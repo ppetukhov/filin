@@ -166,7 +166,7 @@ sealed class PgDbCommandFactory(DbDataSource dataSource, IStorageSerializer seri
 
         sb.Length -= 1; // drop last symbol ','
 
-        sb.Append("]::dcb_event[],");
+        sb.Append("]::dcb_event[]");
         AppendQuery(ref sb, ref position, appendCondition.FailIfEventsMatch, command);
         sb.Append(");");
 #pragma warning disable CA2100 // Review SQL queries for security vulnerabilities
@@ -205,7 +205,7 @@ sealed class PgDbCommandFactory(DbDataSource dataSource, IStorageSerializer seri
 
             sb.Length -= 1; // drop last symbol ','
 
-            sb.Append("]::dcb_event[],");
+            sb.Append("]::dcb_event[]");
         }
 
         AppendQuery(ref sb, ref position, ref querykey);
@@ -363,6 +363,8 @@ sealed class PgDbCommandFactory(DbDataSource dataSource, IStorageSerializer seri
             return;
         }
 
+        AppendComma(ref sb);
+
         sb.Append("VARIADIC array[");
 
         Span<char> buf = stackalloc char[64];
@@ -438,6 +440,14 @@ sealed class PgDbCommandFactory(DbDataSource dataSource, IStorageSerializer seri
         sbNames.Dispose();
     }
 
+    static void AppendComma(ref ValueStringBuilder sb)
+    {
+        if (sb.Length > 0 && sb.AsSpan()[^1] != ',')
+        {
+            sb.Append(',');
+        }
+    }
+
     static void AppendQuery(DcbQuery query, DbCommand command)
     {
         if (query.IsEmpty)
@@ -483,6 +493,8 @@ sealed class PgDbCommandFactory(DbDataSource dataSource, IStorageSerializer seri
         {
             return;
         }
+
+        AppendComma(ref sb);
 
         sb.Append("VARIADIC array[");
 
