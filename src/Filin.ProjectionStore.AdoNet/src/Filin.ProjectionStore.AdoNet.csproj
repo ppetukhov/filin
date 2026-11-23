@@ -13,7 +13,7 @@
     <Compile Include="$(CommonDir)\AdoNet\DbConnectionFactory.cs" LinkBase="Storage" />
     <Compile Include="$(CommonDir)\AdoNet\DbExtensions.cs" LinkBase="Storage" />
 
-    <None Include="Scripts/PostgreSQL-ProjectionStore.sql" Pack="true" Visible="false" PackagePath="/scripts/" />
+    <None Include="Scripts/PostgreSQL-ProjectionStore.sql" Pack="true" Visible="true" PackagePath="/scripts/" />
   </ItemGroup>
 
   <ItemGroup>

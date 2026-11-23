@@ -22,7 +22,7 @@ Currently supports PostgreSQL (Npgsql), with additional database providers plann
     <Compile Include="$(CommonDir)\AdoNet\DbExtensions.cs" LinkBase="Storage" />
     <Compile Include="$(CommonDir)\Text\ValueStringBuilder.cs" LinkBase="Internal" />
 
-    <None Include="Scripts/PostgreSQL-EventStore.sql" Pack="true" Visible="false" PackagePath="/scripts/" />
+    <None Include="Scripts/PostgreSQL-EventStore.sql" Pack="true" Visible="true" PackagePath="/scripts/" />
   </ItemGroup>
 
   <ItemGroup>

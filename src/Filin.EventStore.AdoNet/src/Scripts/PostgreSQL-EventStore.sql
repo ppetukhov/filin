@@ -33,7 +33,7 @@ BEGIN
             event_type      text,                     -- Original text event type name (e.g., "OrderPaid")
             tag_hashes      bigint[],                 -- Pre-computed arrays of 64-bit business tag hashes
             tags            text[],                   -- Original text business tag values for verification
-            payload         json COMPRESSION lz4      -- Plain text JSON event data (~1KB payload text)
+            payload         json                      -- Plain text JSON event data (~1KB payload text)
         );
     END IF;
 END $$;
@@ -341,8 +341,13 @@ END $$;
 -- 📅 2. AUTOMATED DECLARATIVE PARTITION EXPANSION (PREVENTIVE DDL ENGINE)
 -- ==============================================================================
 
+-- Run inside the event_store database as table owner (e.g., postgres)
 CREATE OR REPLACE PROCEDURE dcb_check_and_create_partitions()
-LANGUAGE plpgsql AS $$
+LANGUAGE plpgsql
+SECURITY DEFINER
+-- Lock down search_path to prevent privilege escalation
+SET search_path = public, pg_temp
+AS $$
 DECLARE
     v_current_pos bigint;                             -- Native integer offset baseline tracking reference
     v_partition_size bigint := 2000000;               -- Hard-coded architectural partition range step factor
@@ -375,9 +380,6 @@ BEGIN
     END LOOP;
 END;
 $$;
-
--- Unschedule obsolete jobs to prevent execution duplication conflicts
-SELECT cron.unschedule('dcb-auto-partition-job');
 
 -- Register cron routine executing daily preventive validation sequences at 02:00 AM server time
 SELECT cron.schedule(
