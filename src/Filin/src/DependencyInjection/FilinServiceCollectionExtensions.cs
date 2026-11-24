@@ -31,7 +31,6 @@ public static class FilinServiceCollectionExtensions
             collection.TryAddEnumerable(ServiceDescriptor.Transient<IConfigureOptions<TypeManifestOptions>, TypeManifestProvider>());
             collection.TryAddEnumerable(ServiceDescriptor.Transient<IPostConfigureOptions<TypeManifestOptions>, TypeManifestProvider>());
             collection.TryAddEnumerable(ServiceDescriptor.Transient<IConfigureOptions<FilinOptions>, FilinOptionsProvider>());
-            collection.TryAddEnumerable(ServiceDescriptor.Transient<IPostConfigureOptions<JsonStorageSerializerOptions>, JsonStorageSerializerOptionsProvider>());
 
             collection.TryAddSingleton<IStorageSerializer, JsonStorageSerializer>();
             collection.TryAddKeyedSingleton<IStorageSerializer, JsonStorageSerializer>("json");
