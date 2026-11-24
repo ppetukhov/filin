@@ -1,0 +1,93 @@
+name: dcb-playground
+
+services:
+  db:
+    container_name: event-store-postgres
+    image: event-store-postgres:latest
+    build:
+      context: .
+      args:
+        - POSTGRES_IMAGE
+    ports:
+      - "127.0.0.1:${POSTGRES_PORT:-5432}:5432"
+    environment:
+      - PG_CRON_DB=${PG_CRON_DB:-${POSTGRES_DB:-${POSTGRES_USER:-postgres}}}
+      - PG_CRON_WORKER_PASSWORD=${PG_CRON_WORKER_PASSWORD:?PG_CRON_WORKER_PASSWORD is required}
+      - POSTGRES_DB=${POSTGRES_DB:-postgres}
+      - POSTGRES_USER=${POSTGRES_USER:-postgres}
+      - POSTGRES_PASSWORD=${POSTGRES_PASSWORD:?POSTGRES_PASSWORD is required}
+      - EVENT_STORE_DB=${EVENT_STORE_DB:-filin}
+      - EVENT_STORE_SCHEMA=${EVENT_STORE_SCHEMA:-event_store}
+      - EVENT_STORE_APP_USER=${EVENT_STORE_APP_USER:-svc_event_store_app}
+      - EVENT_STORE_APP_PASSWORD=${EVENT_STORE_APP_PASSWORD:?EVENT_STORE_APP_PASSWORD is required}
+      - PROJECTION_STORE_DB=${PROJECTION_STORE_DB:-filin}
+      - PROJECTION_STORE_SCHEMA=${PROJECTION_STORE_SCHEMA:-projection_store}
+      - PROJECTION_STORE_APP_USER=${PROJECTION_STORE_APP_USER:-svc_projection_store_app}
+      - PROJECTION_STORE_APP_PASSWORD=${PROJECTION_STORE_APP_PASSWORD:?PROJECTION_STORE_APP_PASSWORD is required}
+    shm_size: 256mb
+    volumes:
+      - pgdata:/var/lib/postgresql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER:-postgres} -d $${POSTGRES_DB:-$${POSTGRES_USER:-postgres}}"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+      start_period: 10s
+
+  pgadmin:
+    container_name: pgadmin-ui
+    image: dpage/pgadmin4:latest
+    ports:
+      - "127.0.0.1:${PGADMIN_PORT:-5050}:80"
+    environment:
+      PGADMIN_DEFAULT_EMAIL: ${PGADMIN_EMAIL:-admin@local.dev}
+      PGADMIN_DEFAULT_PASSWORD: ${PGADMIN_PASSWORD:?PGADMIN_PASSWORD is required}
+      PGADMIN_SERVER_JSON_FILE: /pgadmin4/servers.json
+    configs:
+      - source: pgadmin_servers
+        target: /pgadmin4/servers.json
+    entrypoint:
+      - /bin/sh
+      - -c
+      - |
+        USER_DIR=$$(printf '%s' "${PGADMIN_EMAIL:-admin@local.dev}" | tr '@' '_')
+        mkdir -p "/var/lib/pgadmin/storage/$$USER_DIR"
+        printf '%s\n' "db:5432:*:${POSTGRES_USER:-postgres}:${POSTGRES_PASSWORD}" > "/var/lib/pgadmin/storage/$$USER_DIR/pgpass"
+        chmod 600 "/var/lib/pgadmin/storage/$$USER_DIR/pgpass"
+        if [ -f /var/lib/pgadmin/pgadmin4.db ]; then
+          /venv/bin/python3 /pgadmin4/setup.py load-servers /pgadmin4/servers.json --user "${PGADMIN_EMAIL:-admin@local.dev}" --replace
+        fi
+        exec /entrypoint.sh
+    volumes:
+      - pgadmin_data:/var/lib/pgadmin
+    healthcheck:
+      test: ["CMD-SHELL", "wget --no-verbose --tries=1 --spider http://localhost:80/misc/ping || exit 1"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 20s
+    depends_on:
+      db:
+        condition: service_healthy
+
+configs:
+  pgadmin_servers:
+    content: |
+      {
+        "Servers": {
+          "1": {
+            "Name": "Event Store Postgres",
+            "Group": "Servers",
+            "Host": "db",
+            "Port": 5432,
+            "MaintenanceDB": "${POSTGRES_DB:-postgres}",
+            "Username": "${POSTGRES_USER:-postgres}",
+            "PassFile": "pgpass",
+            "SSLMode": "prefer"
+          }
+        }
+      }
+
+volumes:
+  pgdata:
+  pgadmin_data:
