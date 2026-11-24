@@ -1,0 +1,50 @@
+using System.Text.Json.Serialization;
+
+using Edu.ReadModels;
+using Edu.UseCases;
+
+using Filin.DependencyInjection;
+
+using Playground.Web.Edu;
+
+using Scalar.AspNetCore;
+
+var builder = WebApplication.CreateBuilder(args);
+
+// Configure JSON serialization to use string enums (for API responses)
+builder.Services.ConfigureHttpJsonOptions(options =>
+    options.SerializerOptions.Converters.Add(new JsonStringEnumConverter()));
+
+// Configure OpenAPI to use string enums (for Swagger schema)
+builder.Services.Configure<Microsoft.AspNetCore.Http.Json.JsonOptions>(options =>
+    options.SerializerOptions.Converters.Add(new JsonStringEnumConverter()));
+
+// Add Problem Details support (RFC 7807)
+builder.Services.AddProblemDetails();
+
+// Add OpenAPI with native .NET support (respects JsonStringEnumConverter)
+builder.Services.AddOpenApi();
+
+builder.Services.AddFilin()
+        .AddEventStoreAdoNet()
+        .AddProjectionStoreAdoNet()
+        .AddTypeManifestAssembly(typeof(CreateCourse).Assembly, typeof(ReadModelsExtensions).Assembly);
+
+var app = builder.Build();
+
+app.MapOpenApi(); // Native OpenAPI endpoint at /openapi/v1.json
+app.MapScalarApiReference(options => _ = options
+        .WithTitle("Filin Event Sourcing Playground API")
+        .WithDefaultHttpClient(ScalarTarget.CSharp, ScalarClient.HttpClient))
+    .RequireHost("*:*"); // Accessible at /scalar/v1
+
+// Redirect root to Scalar UI
+app.MapGet("/", () => Results.Redirect("/scalar/v1")).ExcludeFromDescription();
+
+app.UseHttpsRedirection();
+
+app.MapEduEndpoints();
+
+app.Run();
+
+partial class Program { }

@@ -14,6 +14,7 @@
   </Folder>
   <Folder Name="/playground/">
     <File Path="playground/Directory.Build.props" />
+    <Project Path="playground/Playground.Web/Playground.Web.csproj" />
   </Folder>
   <Folder Name="/playground/Education/">
     <Project Path="playground/Education/Edu.App/Edu.App.csproj" Id="52698aac-1988-4001-be45-65ad8a617283" />
