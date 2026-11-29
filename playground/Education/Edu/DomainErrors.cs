@@ -14,6 +14,8 @@ static class DomainErrors
         internal static DecideResult SubscriptionLimitReached(Guid studentId, uint maxLimit) => ("STUDENT_SUBSCRIPTION_LIMIT_REACHED", $"Student with ID '{studentId}' has reached the maximum limit of {maxLimit} subscriptions.");
 
         internal static DecideResult AlreadySubscribed(Guid studentId, Guid courseId) => ("STUDENT_ALREADY_SUBSCRIBED", $"Student with ID '{studentId}' is already subscribed to course with ID '{courseId}'.");
+
+        internal static DecideResult AlreadyRegistered(Guid studentId) => ("STUDENT_ALREADY_REGISTERED", $"Student with ID '{studentId}' is already registered.");
     }
 
     internal static class Course

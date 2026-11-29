@@ -1,3 +1,4 @@
+using System.Text.Json;
 using System.Text.Json.Serialization;
 
 using Edu.ReadModels;
@@ -5,7 +6,7 @@ using Edu.UseCases;
 
 using Filin.DependencyInjection;
 
-using Playground.Web.Edu;
+using Playground.Web.Endpoints;
 
 using Scalar.AspNetCore;
 
@@ -13,7 +14,10 @@ var builder = WebApplication.CreateBuilder(args);
 
 // Configure JSON serialization to use string enums (for API responses)
 builder.Services.ConfigureHttpJsonOptions(options =>
-    options.SerializerOptions.Converters.Add(new JsonStringEnumConverter()));
+{
+    options.SerializerOptions.PropertyNamingPolicy = JsonNamingPolicy.SnakeCaseLower;
+    options.SerializerOptions.Converters.Add(new JsonStringEnumConverter());
+});
 
 // Configure OpenAPI to use string enums (for Swagger schema)
 builder.Services.Configure<Microsoft.AspNetCore.Http.Json.JsonOptions>(options =>
@@ -21,6 +25,7 @@ builder.Services.Configure<Microsoft.AspNetCore.Http.Json.JsonOptions>(options =
 
 // Add Problem Details support (RFC 7807)
 builder.Services.AddProblemDetails();
+builder.Services.AddValidation();
 
 // Add OpenAPI with native .NET support (respects JsonStringEnumConverter)
 builder.Services.AddOpenApi(options => _ = options.AddScalarTransformers());
