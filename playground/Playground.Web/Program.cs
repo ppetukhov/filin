@@ -23,7 +23,7 @@ builder.Services.Configure<Microsoft.AspNetCore.Http.Json.JsonOptions>(options =
 builder.Services.AddProblemDetails();
 
 // Add OpenAPI with native .NET support (respects JsonStringEnumConverter)
-builder.Services.AddOpenApi();
+builder.Services.AddOpenApi(options => _ = options.AddScalarTransformers());
 
 builder.Services.AddFilin()
         .AddEventStoreAdoNet()
