@@ -6,6 +6,8 @@ using Edu.UseCases;
 
 using Filin.DependencyInjection;
 
+using Microsoft.AspNetCore.OpenApi;
+
 using Playground.Web.Endpoints;
 
 using Scalar.AspNetCore;
@@ -28,7 +30,20 @@ builder.Services.AddProblemDetails();
 builder.Services.AddValidation();
 
 // Add OpenAPI with native .NET support (respects JsonStringEnumConverter)
-builder.Services.AddOpenApi(options => _ = options.AddScalarTransformers());
+builder.Services.AddOpenApi(options =>
+{
+    _ = options.AddScalarTransformers();
+    _ = options.CreateSchemaReferenceId = typeInfo =>
+        {
+            var defaultId = OpenApiOptions.CreateDefaultSchemaReferenceId(typeInfo);
+            if (defaultId is null)
+            {
+                return null;
+            }
+
+            return typeInfo.Type.FullName?.Replace('+', '.') ?? defaultId;
+        };
+});
 
 builder.Services.AddFilin()
         .AddEventStoreAdoNet()
