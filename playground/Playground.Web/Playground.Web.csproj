@@ -30,6 +30,7 @@
     <ProjectReference Include="..\..\src\Filin.ProjectionStore.AdoNet\src\Filin.ProjectionStore.AdoNet.csproj" />
     <ProjectReference Include="..\..\src\Filin\src\Filin.csproj" />
     <ProjectReference Include="..\Education\Edu\Edu.csproj" />
+    <ProjectReference Include="..\UniqueUsername\UniqueUsername\UniqueUsername.csproj" />
   </ItemGroup>
   
 </Project>

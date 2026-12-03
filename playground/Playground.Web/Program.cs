@@ -12,6 +12,8 @@ using Playground.Web.Endpoints;
 
 using Scalar.AspNetCore;
 
+using UniqueUsername.UseCases;
+
 var builder = WebApplication.CreateBuilder(args);
 
 // Configure JSON serialization to use string enums (for API responses)
@@ -28,6 +30,7 @@ builder.Services.Configure<Microsoft.AspNetCore.Http.Json.JsonOptions>(options =
 // Add Problem Details support (RFC 7807)
 builder.Services.AddProblemDetails();
 builder.Services.AddValidation();
+builder.Services.AddSingleton(TimeProvider.System);
 
 // Add OpenAPI with native .NET support (respects JsonStringEnumConverter)
 builder.Services.AddOpenApi(options =>
@@ -48,7 +51,12 @@ builder.Services.AddOpenApi(options =>
 builder.Services.AddFilin()
         .AddEventStoreAdoNet()
         .AddProjectionStoreAdoNet()
-        .AddTypeManifestAssembly(typeof(CreateCourse).Assembly, typeof(ReadModelsExtensions).Assembly);
+        .AddTypeManifestAssembly(
+            typeof(CreateCourse).Assembly,
+            typeof(ReadModelsExtensions).Assembly,
+            typeof(RegisterAccount).Assembly,
+            typeof(UniqueUsername.Deciders.Constants).Assembly
+        );
 
 var app = builder.Build();
 
@@ -64,6 +72,7 @@ app.MapGet("/", () => Results.Redirect("/scalar/v1")).ExcludeFromDescription();
 app.UseHttpsRedirection();
 
 app.MapEduEndpoints();
+app.MapUniqueUsernameEndpoints();
 
 app.Run();
 

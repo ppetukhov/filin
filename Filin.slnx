@@ -21,6 +21,10 @@
     <Project Path="playground/Education/Edu.Contract/Edu.Contract.csproj" />
     <Project Path="playground/Education/Edu/Edu.csproj" />
   </Folder>
+  <Folder Name="/playground/UniqueUsername/">
+    <Project Path="playground/UniqueUsername/UniqueUsername.Contract/UniqueUsername.Contract.csproj" />
+    <Project Path="playground/UniqueUsername/UniqueUsername/UniqueUsername.csproj" />
+  </Folder>
   <Folder Name="/Solution Items/">
     <File Path=".editorconfig" />
 	<File Path=".git-blame-ignore-revs" />
