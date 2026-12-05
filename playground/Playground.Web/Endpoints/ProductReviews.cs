@@ -126,12 +126,7 @@ static class ProductReviews
                 " Returns an empty collection when no reviews exist.");
     }
 
-    static ProblemHttpResult Problem(DomainRuleError err) =>
-        TypedResults.Problem(
-            type: $"urn:product-reviews:error:{err.Code.ToLowerInvariant()}",
-            detail: err.Message,
-            title: "Business rule violation",
-            statusCode: StatusCodes.Status422UnprocessableEntity);
+    static ProblemHttpResult Problem(DomainRuleError err) => err.Problem("product-reviews");
 }
 
 #pragma warning disable CA1515 // Consider making public types internal

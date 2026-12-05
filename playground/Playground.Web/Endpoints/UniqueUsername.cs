@@ -108,12 +108,7 @@ static class UniqueUsername
 
     static string SanitazeUsername(string username) => username.ToLowerInvariant().Trim();
 
-    static ProblemHttpResult Problem(DomainRuleError err) =>
-        TypedResults.Problem(
-            type: $"urn:unique-username:error:{err.Code.ToLowerInvariant()}",
-            detail: err.Message,
-            title: "Business rule violation",
-            statusCode: StatusCodes.Status422UnprocessableEntity);
+    static ProblemHttpResult Problem(DomainRuleError err) => err.Problem("unique-username");
 
 #pragma warning disable CA1515 // Consider making public types internal
     public sealed record RegisterAccountRequest(Guid? Id, [Required] string Username);

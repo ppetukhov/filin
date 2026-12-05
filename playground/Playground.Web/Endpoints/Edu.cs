@@ -139,12 +139,7 @@ static class Edu
             .WithSummary("Get a student by ID");
     }
 
-    static ProblemHttpResult Problem(DomainRuleError err) =>
-        TypedResults.Problem(
-            type: $"urn:edu:error:{err.Code.ToLowerInvariant()}",
-            detail: err.Message,
-            title: "Business rule violation",
-            statusCode: StatusCodes.Status422UnprocessableEntity);
+    static ProblemHttpResult Problem(DomainRuleError err) => err.Problem("edu");
 
 #pragma warning disable CA1515 // Consider making public types internal
 
