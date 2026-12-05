@@ -132,7 +132,7 @@ static class ProductReviews
     /// <summary>
     /// Represents the request body for creating a review.
     /// </summary>
-    public record ReviewProductRequest(CustomerId CustomerId, int Rating, [MaxLength(1000)] string? Comment);
+    public sealed record ReviewProductRequest(CustomerId CustomerId, int Rating, [MaxLength(1000)] string? Comment);
 
     /// <summary>
     /// Request body for placing an order.
