@@ -10,9 +10,14 @@ using Microsoft.AspNetCore.OpenApi;
 
 using Playground.Web.Endpoints;
 
+using ProductReviews;
+using ProductReviews.ReadModels;
+
 using Scalar.AspNetCore;
 
 using UniqueUsername.UseCases;
+
+using ValueObjects;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -21,6 +26,7 @@ builder.Services.ConfigureHttpJsonOptions(options =>
 {
     options.SerializerOptions.PropertyNamingPolicy = JsonNamingPolicy.SnakeCaseLower;
     options.SerializerOptions.Converters.Add(new JsonStringEnumConverter());
+    options.SerializerOptions.Converters.Add(new ValueObjectJsonConverter());
 });
 
 // Configure OpenAPI to use string enums (for Swagger schema)
@@ -55,7 +61,9 @@ builder.Services.AddFilin()
             typeof(CreateCourse).Assembly,
             typeof(ReadModelsExtensions).Assembly,
             typeof(RegisterAccount).Assembly,
-            typeof(UniqueUsername.Deciders.Constants).Assembly
+            typeof(UniqueUsername.Deciders.Constants).Assembly,
+            typeof(ReviewView).Assembly,
+            typeof(DomainErrors).Assembly
         );
 
 var app = builder.Build();
@@ -73,6 +81,7 @@ app.UseHttpsRedirection();
 
 app.MapEduEndpoints();
 app.MapUniqueUsernameEndpoints();
+app.MapProductReviewsEndpoints();
 
 app.Run();
 
