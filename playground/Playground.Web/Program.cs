@@ -1,6 +1,8 @@
 using System.Text.Json;
 using System.Text.Json.Serialization;
 
+using BikeRental.Endpoints;
+
 using Edu.ReadModels;
 using Edu.UseCases;
 
@@ -63,7 +65,9 @@ builder.Services.AddFilin()
             typeof(RegisterAccount).Assembly,
             typeof(UniqueUsername.Deciders.Constants).Assembly,
             typeof(ReviewView).Assembly,
-            typeof(DomainErrors).Assembly
+            typeof(DomainErrors).Assembly,
+            typeof(BikeRental.DomainErrors).Assembly,
+            typeof(BikeRental.UseCases.AddBikeToFleet).Assembly
         );
 
 var app = builder.Build();
@@ -82,7 +86,13 @@ app.UseHttpsRedirection();
 app.MapEduEndpoints();
 app.MapUniqueUsernameEndpoints();
 app.MapProductReviewsEndpoints();
+app.MapBikeRentalEndpoints();
 
 app.Run();
 
-partial class Program { }
+/// <summary>
+/// Program entry point declaration for integration testing.
+/// </summary>
+#pragma warning disable CA1515 // Consider making public types internal
+public partial class Program { }
+#pragma warning restore CA1515 // Consider making public types internal

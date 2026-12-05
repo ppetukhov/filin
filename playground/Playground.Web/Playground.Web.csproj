@@ -29,6 +29,7 @@
     <ProjectReference Include="..\..\src\Filin.EventStore.AdoNet\src\Filin.EventStore.AdoNet.csproj" />
     <ProjectReference Include="..\..\src\Filin.ProjectionStore.AdoNet\src\Filin.ProjectionStore.AdoNet.csproj" />
     <ProjectReference Include="..\..\src\Filin\src\Filin.csproj" />
+    <ProjectReference Include="..\BikeRental\BikeRental\BikeRental.csproj" />
     <ProjectReference Include="..\Education\Edu\Edu.csproj" />
     <ProjectReference Include="..\ProductReviews\ProductReviews\ProductReviews.csproj" />
     <ProjectReference Include="..\UniqueUsername\UniqueUsername\UniqueUsername.csproj" />

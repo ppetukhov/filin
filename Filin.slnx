@@ -14,7 +14,12 @@
   </Folder>
   <Folder Name="/playground/">
     <File Path="playground/Directory.Build.props" />
+    <Project Path="playground/Playground.Web.Tests/Playground.Web.Tests.csproj" Id="ff367304-d366-4280-abc0-501494512f37" />
     <Project Path="playground/Playground.Web/Playground.Web.csproj" />
+  </Folder>
+  <Folder Name="/playground/BikeRental/">
+    <Project Path="playground/BikeRental/BikeRental.Contract/BikeRental.Contract.csproj" Id="047c5509-4c71-4cf1-8c17-f229ccac5505" />
+    <Project Path="playground/BikeRental/BikeRental/BikeRental.csproj" Id="e04c1bab-818b-451b-9c9c-0cda5d13e63f" />
   </Folder>
   <Folder Name="/playground/Common/">
     <Project Path="playground/Common/ValueObjects/ValueObjects.csproj" Id="3b5139ee-039f-4357-b502-60bb4c1f4e94" />
@@ -91,4 +96,8 @@
   <Folder Name="/src/Filin/tests/">
     <Project Path="src/Filin/tests/Filin.Tests.csproj" />
   </Folder>
+  <Project Path="docker-compose.dcproj">
+    <Platform Project="AnyCPU" />
+    <Build />
+  </Project>
 </Solution>
