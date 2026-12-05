@@ -1,4 +1,3 @@
-
 using System.ComponentModel.DataAnnotations;
 
 using Filin;
@@ -127,27 +126,27 @@ static class ProductReviews
     }
 
     static ProblemHttpResult Problem(DomainRuleError err) => err.Problem("product-reviews");
-}
 
 #pragma warning disable CA1515 // Consider making public types internal
 
-/// <summary>
-/// Represents the request body for creating a review.
-/// </summary>
-public record ReviewProductRequest(CustomerId CustomerId, int Rating, [MaxLength(1000)] string? Comment);
+    /// <summary>
+    /// Represents the request body for creating a review.
+    /// </summary>
+    public record ReviewProductRequest(CustomerId CustomerId, int Rating, [MaxLength(1000)] string? Comment);
 
-/// <summary>
-/// Request body for placing an order.
-/// </summary>
-/// <param name="CustomerId">The customer placing the order.</param>
-/// <param name="Lines">The ordered lines.</param>
-public sealed record PlaceOrderRequest(
-    CustomerId CustomerId,
-    IReadOnlyList<PlaceOrderLineRequest> Lines);
+    /// <summary>
+    /// Request body for placing an order.
+    /// </summary>
+    /// <param name="CustomerId">The customer placing the order.</param>
+    /// <param name="Lines">The ordered lines.</param>
+    public sealed record PlaceOrderRequest(
+        CustomerId CustomerId,
+        IReadOnlyList<PlaceOrderLineRequest> Lines);
 
-/// <summary>
-/// A single order line in the request body.
-/// </summary>
-public sealed record PlaceOrderLineRequest(ProductId ProductId, int Quantity);
+    /// <summary>
+    /// A single order line in the request body.
+    /// </summary>
+    public sealed record PlaceOrderLineRequest(ProductId ProductId, int Quantity);
 
 #pragma warning restore CA1515 // Consider making public types internal
+}
