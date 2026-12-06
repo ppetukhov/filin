@@ -5,8 +5,6 @@ using System.Text.Json.Serialization;
 
 using BikeRental.ReadModels;
 
-using Microsoft.AspNetCore.Mvc.Testing;
-
 using ValueObjects;
 
 namespace BikeRental.Tests;
@@ -18,9 +16,10 @@ namespace BikeRental.Tests;
 /// Initializes a new instance of the <see cref="BikeRentalIntegrationTests"/> class.
 /// </remarks>
 /// <param name="factory">The WebApplicationFactory fixture for the test server.</param>
-public sealed class BikeRentalIntegrationTests(WebApplicationFactory<Program> factory) : IClassFixture<WebApplicationFactory<Program>>
+[Trait("Category", "Integration")]
+public sealed class BikeRentalIntegrationTests(DockerComposeFixture factory) : IClassFixture<DockerComposeFixture>
 {
-    readonly HttpClient _client = factory.CreateClient();
+    readonly HttpClient _client = factory.Client;
     static readonly JsonSerializerOptions JsonOptions = new()
     {
         PropertyNamingPolicy = JsonNamingPolicy.SnakeCaseLower,
