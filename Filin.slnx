@@ -29,6 +29,10 @@
     <Project Path="playground/Education/Edu.Contract/Edu.Contract.csproj" />
     <Project Path="playground/Education/Edu/Edu.csproj" />
   </Folder>
+  <Folder Name="/playground/LibraryLoans/">
+    <Project Path="playground/LibraryLoans/LibraryLoans.Contract/LibraryLoans.Contract.csproj" Id="ff5f20e1-23c2-4d04-91fb-99e3a1d869aa" />
+    <Project Path="playground/LibraryLoans/LibraryLoans/LibraryLoans.csproj" Id="316e6df5-9726-4d5a-941d-d8bc9b5d74fb" />
+  </Folder>
   <Folder Name="/playground/ProductReviews/">
     <Project Path="playground/ProductReviews/ProductReviews.Contract/ProductReviews.Contract.csproj" Id="d598782b-2ef0-4f21-9afb-3837da89eedb" />
     <Project Path="playground/ProductReviews/ProductReviews/ProductReviews.csproj" Id="92d07120-e085-4739-8f23-d480923c90bb" />

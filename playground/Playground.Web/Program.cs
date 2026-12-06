@@ -8,6 +8,8 @@ using Edu.UseCases;
 
 using Filin.DependencyInjection;
 
+using LibraryLoans.Endpoints;
+
 using Microsoft.AspNetCore.OpenApi;
 
 using Playground.Web.Endpoints;
@@ -67,7 +69,9 @@ builder.Services.AddFilin()
             typeof(ReviewView).Assembly,
             typeof(DomainErrors).Assembly,
             typeof(BikeRental.DomainErrors).Assembly,
-            typeof(BikeRental.UseCases.AddBikeToFleet).Assembly
+            typeof(BikeRental.UseCases.AddBikeToFleet).Assembly,
+            typeof(LibraryLoans.UseCases.AddCopyToCatalog).Assembly,
+            typeof(LibraryLoans.DomainErrors).Assembly
         );
 
 var app = builder.Build();
@@ -87,6 +91,7 @@ app.MapEduEndpoints();
 app.MapUniqueUsernameEndpoints();
 app.MapProductReviewsEndpoints();
 app.MapBikeRentalEndpoints();
+app.MapLibraryLoansEndpoints();
 
 app.Run();
 
