@@ -6,6 +6,7 @@ services:
     image: event-store-postgres:latest
     build:
       context: .
+      dockerfile: Dockerfile
       args:
         - POSTGRES_IMAGE
     ports:
@@ -33,6 +34,26 @@ services:
       timeout: 5s
       retries: 5
       start_period: 10s
+
+  playground.web:
+    image: ${DOCKER_REGISTRY-}playgroundweb
+    build:
+      context: .
+      dockerfile: playground/Playground.Web/Dockerfile
+    container_name: playground-web
+    environment:
+      - ASPNETCORE_ENVIRONMENT=Development
+      - ConnectionStrings__EventStorePostgresDev=Server=db;Database=${EVENT_STORE_DB:-filin};Include Error Detail=true;Application Name=Playground.Web App;User Id=${EVENT_STORE_APP_USER:-svc_event_store_app};Password=${EVENT_STORE_APP_PASSWORD:?EVENT_STORE_APP_PASSWORD is required}
+      - ConnectionStrings__ProjectionStorePostgresDev=Server=db;Database=${PROJECTION_STORE_DB:-filin};Include Error Detail=true;Application Name=Playground.Web App;User Id=${PROJECTION_STORE_APP_USER:-svc_projection_store_app};Password=${PROJECTION_STORE_APP_PASSWORD:?PROJECTION_STORE_APP_PASSWORD is required}
+      - Filin__EventStore__ConnectionName=EventStorePostgresDev
+      - Filin__EventStore__Invariant=Npgsql
+      - Filin__ProjectionStore__ConnectionName=ProjectionStorePostgresDev
+      - Filin__ProjectionStore__Invariant=Npgsql
+    ports:
+      - "8080:8080"
+    depends_on:
+      db:
+        condition: service_healthy
 
   pgadmin:
     container_name: pgadmin-ui
