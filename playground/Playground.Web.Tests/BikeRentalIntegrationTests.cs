@@ -5,6 +5,8 @@ using System.Text.Json.Serialization;
 
 using BikeRental.ReadModels;
 
+using Playground.Web.Tests;
+
 using ValueObjects;
 
 namespace BikeRental.Tests;

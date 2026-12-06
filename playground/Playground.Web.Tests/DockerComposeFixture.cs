@@ -1,6 +1,6 @@
 using System.Diagnostics;
 
-namespace BikeRental.Tests;
+namespace Playground.Web.Tests;
 
 /// <summary>
 /// xUnit class fixture that starts the backend using local 'docker compose' commands 
