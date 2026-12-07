@@ -17,6 +17,7 @@ namespace LibraryLoans.Projectors;
 sealed partial class LendCopyStateProjector : IProjector<LendCopyState>
 {
     public static LendCopyState Project(DcbEventSequenced domainEvent) => Apply(new LendCopyState(), domainEvent);
+
     public static LendCopyState Project(LendCopyState state, DcbEventSequenced domainEvent) => Apply(state, domainEvent);
 
     static LendCopyState Apply(LendCopyState state, DcbEventSequenced domainEvent) =>

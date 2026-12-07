@@ -12,10 +12,8 @@ namespace LibraryLoans.Projectors;
 [QueryTagParameters(1, "book")]
 sealed partial class ReserveBookStateProjector : IProjector<ReserveBookState>
 {
-    /// <summary>Projects domain events for book reservation state.</summary>
     public static ReserveBookState Project(DcbEventSequenced domainEvent) => Apply(new ReserveBookState(), domainEvent);
 
-    /// <summary>Projects domain events into existing reservation state.</summary>
     public static ReserveBookState Project(ReserveBookState state, DcbEventSequenced domainEvent) => Apply(state, domainEvent);
 
     static ReserveBookState Apply(ReserveBookState state, DcbEventSequenced domainEvent) =>

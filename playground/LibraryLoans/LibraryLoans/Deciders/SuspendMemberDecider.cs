@@ -10,11 +10,9 @@ namespace LibraryLoans.Deciders;
 [Decider]
 sealed class SuspendMemberDecider : IDecider<SuspendMember, MemberStatusState>
 {
-    /// <summary>Fallback decision logic for non-existent member state.</summary>
     public static DecideResult Decide(SuspendMember command) =>
         new V1.MemberSuspended(command.MemberId).ToDcbEvent(command);
 
-    /// <summary>Validates member suspension rules.</summary>
     public static DecideResult Decide(SuspendMember command, MemberStatusState state)
     {
         return state.IsSuspended

@@ -13,6 +13,7 @@ namespace LibraryLoans.Projectors;
 sealed partial class MemberStatusStateProjector : IProjector<MemberStatusState>
 {
     public static MemberStatusState Project(DcbEventSequenced domainEvent) => Apply(new MemberStatusState(), domainEvent);
+
     public static MemberStatusState Project(MemberStatusState state, DcbEventSequenced domainEvent) => Apply(state, domainEvent);
 
     static MemberStatusState Apply(MemberStatusState state, DcbEventSequenced domainEvent) =>
