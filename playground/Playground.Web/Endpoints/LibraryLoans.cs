@@ -1,3 +1,4 @@
+using System.ComponentModel;
 using System.ComponentModel.DataAnnotations;
 
 using Filin;
@@ -31,7 +32,6 @@ static class LibraryLoans
         var member = members.MapGroup("{memberId}");
 
         // Feature 1: Lending copies
-
         _ = copies.MapGet("/", async Task<Ok<CopiesView>> (
                 IMediator mediator,
                 CancellationToken ct) =>
@@ -54,7 +54,7 @@ static class LibraryLoans
         .WithDescription("Adds a copy to the catalog. Rejects if the copy is already in catalog.");
 
         _ = copy.MapGet("/", async Task<Results<Ok<CopyView>, NotFound>> (
-                CopyId copyId,
+                [Description("Unique barcode identifier of the physical copy (e.g., 'copy-100-123')")] CopyId copyId,
                 IMediator mediator,
                 CancellationToken ct) =>
         {
@@ -62,10 +62,11 @@ static class LibraryLoans
             return result is null ? NotFound() : Ok(result);
         })
         .WithName("GetCopy")
-        .WithSummary("Get a physical copy by barcode identifier");
+        .WithSummary("Get a physical copy by barcode identifier")
+        .WithDescription("Returns information about a physical copy by its barcode identifier (CopyId).");
 
         _ = copy.MapPut("/loan", async Task<Results<Ok<LoanResponse>, ProblemHttpResult>> (
-                CopyId copyId,
+                [Description("Unique barcode identifier of the physical copy (e.g., 'copy-100-123')")] CopyId copyId,
                 [FromBody] LendCopyRequest req,
                 IMediator mediator,
                 TimeProvider timeProvider,
@@ -82,7 +83,10 @@ static class LibraryLoans
         .WithDescription("Lends an available copy. Rejects if member holds 3+ active loans.");
 
         _ = copy.MapDelete("/loan", async Task<Results<NoContent, ProblemHttpResult>> (
-                CopyId copyId, [FromBody] ReturnCopyRequest req, IMediator mediator, CancellationToken ct) =>
+                [Description("Unique barcode identifier of the physical copy (e.g., 'copy-100-123')")] CopyId copyId,
+                [FromBody] ReturnCopyRequest req,
+                IMediator mediator,
+                CancellationToken ct) =>
         {
             var res = await mediator.ExecuteAsync<ReturnCopy, ReturnCopyState>(new(copyId, req.MemberId), ct).ConfigureAwait(false);
             return res.IsSuccess ? NoContent() : Problem(res.Error);
@@ -103,7 +107,7 @@ static class LibraryLoans
         .WithDescription("Returns the full collection of book work view models with active reservations.");
 
         _ = book.MapGet("/", async Task<Results<Ok<BookView>, NotFound>> (
-                BookId bookId,
+                [Description("Unique book title/ISBN identifier (e.g., 'book-978-0134494166')")] BookId bookId,
                 IMediator mediator,
                 CancellationToken ct) =>
         {
@@ -111,11 +115,12 @@ static class LibraryLoans
             return result is null ? NotFound() : Ok(result);
         })
         .WithName("GetBook")
-        .WithSummary("Get book work details and active reservations");
+        .WithSummary("Get book work details and active reservations")
+        .WithDescription("Returns detailed information for a book title, including its current reservation queue.");
 
         // Feature 2: Renewing loans
         _ = copy.MapPatch("/loan", async Task<Results<Ok<LoanResponse>, ProblemHttpResult>> (
-                CopyId copyId,
+                [Description("Unique barcode identifier of the physical copy (e.g., 'copy-100-123')")] CopyId copyId,
                 [FromBody] RenewLoanRequest req,
                 IMediator mediator,
                 TimeProvider timeProvider,
@@ -147,18 +152,21 @@ static class LibraryLoans
 
         // Feature 3: Reservations
         _ = reservation.MapPut("/", async Task<Results<Created, ProblemHttpResult>> (
-                BookId bookId, MemberId memberId, IMediator mediator, CancellationToken ct) =>
-            {
-                var res = await mediator.ExecuteAsync<ReserveBook, ReserveBookState>(new(bookId, memberId), ct).ConfigureAwait(false);
-                return res.IsSuccess ? Created() : Problem(res.Error);
-            })
-            .WithName("ReserveBook")
-            .WithSummary("Reserve a book work")
-            .WithDescription("Places a reservation on the book work by MemberId.");
+                [Description("Unique book title/ISBN identifier (e.g., 'book-978-0134494166')")] BookId bookId,
+                [Description("Unique member library card identifier (e.g., 'member-john-123')")] MemberId memberId,
+                IMediator mediator,
+                CancellationToken ct) =>
+        {
+            var res = await mediator.ExecuteAsync<ReserveBook, ReserveBookState>(new(bookId, memberId), ct).ConfigureAwait(false);
+            return res.IsSuccess ? Created() : Problem(res.Error);
+        })
+        .WithName("ReserveBook")
+        .WithSummary("Reserve a book work")
+        .WithDescription("Places a reservation on the book work by MemberId.");
 
         _ = reservation.MapDelete("/", async Task<Results<Ok, ProblemHttpResult>> (
-                BookId bookId,
-                MemberId memberId,
+                [Description("Unique book title/ISBN identifier (e.g., 'book-978-0134494166')")] BookId bookId,
+                [Description("Unique member library card identifier (e.g., 'member-john-123')")] MemberId memberId,
                 IMediator mediator,
                 CancellationToken ct) =>
         {
@@ -184,7 +192,7 @@ static class LibraryLoans
         .WithDescription("Returns the full collection of member view models including status and active loans.");
 
         _ = member.MapGet("/", async Task<Results<Ok<MemberView>, NotFound>> (
-                MemberId memberId,
+                [Description("Unique member library card identifier (e.g., 'member-john-123')")] MemberId memberId,
                 IMediator mediator,
                 CancellationToken ct) =>
         {
@@ -192,10 +200,11 @@ static class LibraryLoans
             return result is null ? NotFound() : Ok(result);
         })
         .WithName("GetMember")
-        .WithSummary("Get member account details and active loans");
+        .WithSummary("Get member account details and active loans")
+        .WithDescription("Returns profile information for a library member, including their active loans and suspension flag.");
 
         _ = member.MapPut("/suspension", async Task<Results<Ok, ProblemHttpResult>> (
-                MemberId memberId,
+                [Description("Unique member library card identifier (e.g., 'member-john-123')")] MemberId memberId,
                 [FromBody] IsSuspendRequest req,
                 IMediator mediator,
                 CancellationToken ct) =>
@@ -233,7 +242,7 @@ public sealed record AddCopyRequest(CopyId CopyId, BookId BookId);
 /// </summary>
 /// <param name="MemberId">The unique identifier of the member borrowing the copy.</param>
 /// <param name="Days">The loan duration in days (must be greater than 0).</param>
-public sealed record LendCopyRequest(MemberId MemberId, [Required, Range(1, int.MaxValue)] int Days);
+public sealed record LendCopyRequest(MemberId MemberId, [Range(1, int.MaxValue)] int Days);
 
 /// <summary>
 /// Request payload for returning a lent copy.
@@ -245,13 +254,13 @@ public sealed record ReturnCopyRequest(MemberId MemberId);
 /// <param name="CopyId">The identifier of the lent copy.</param>
 /// <param name="MemberId">The identifier of the borrowing member.</param>
 /// <param name="DueDate">The return due date for the copy.</param>
-public sealed record LoanResponse(CopyId CopyId, MemberId MemberId, [Required] DateOnly DueDate);
+public sealed record LoanResponse(CopyId CopyId, MemberId MemberId, DateOnly DueDate);
 
 /// <summary>
 /// Request payload for renewing an active book loan.
 /// </summary>
 /// <param name="Days">The loan duration in days (must be greater than 0).</param>
-public sealed record RenewLoanRequest([Required, Range(1, int.MaxValue)] int Days);
+public sealed record RenewLoanRequest([Range(1, int.MaxValue)] int Days);
 
 /// <summary>
 /// Request payload for setting a member's suspension status.
