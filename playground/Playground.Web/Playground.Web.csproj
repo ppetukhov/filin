@@ -33,6 +33,7 @@
     <ProjectReference Include="..\..\src\Filin\src\Filin.csproj" />
     <ProjectReference Include="..\BikeRental\BikeRental\BikeRental.csproj" />
     <ProjectReference Include="..\Education\Edu\Edu.csproj" />
+    <ProjectReference Include="..\InvoiceNumber\InvoiceNumber\InvoiceNumber.csproj" />
     <ProjectReference Include="..\LibraryLoans\LibraryLoans\LibraryLoans.csproj" />
     <ProjectReference Include="..\ProductReviews\ProductReviews\ProductReviews.csproj" />
     <ProjectReference Include="..\UniqueUsername\UniqueUsername\UniqueUsername.csproj" />

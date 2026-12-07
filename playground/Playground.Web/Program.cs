@@ -8,6 +8,8 @@ using Edu.UseCases;
 
 using Filin.DependencyInjection;
 
+using InvoiceNumber.Endpoints;
+
 using LibraryLoans.Endpoints;
 
 using Microsoft.AspNetCore.OpenApi;
@@ -71,7 +73,9 @@ builder.Services.AddFilin()
             typeof(BikeRental.DomainErrors).Assembly,
             typeof(BikeRental.UseCases.AddBikeToFleet).Assembly,
             typeof(LibraryLoans.UseCases.AddCopyToCatalog).Assembly,
-            typeof(LibraryLoans.DomainErrors).Assembly
+            typeof(LibraryLoans.DomainErrors).Assembly,
+            typeof(InvoiceNumber.DomainErrors).Assembly,
+            typeof(InvoiceNumber.UseCases.CreateInvoice).Assembly
         );
 
 var app = builder.Build();
@@ -92,6 +96,7 @@ app.MapUniqueUsernameEndpoints();
 app.MapProductReviewsEndpoints();
 app.MapBikeRentalEndpoints();
 app.MapLibraryLoansEndpoints();
+app.MapInvoiceEndpoints();
 
 app.Run();
 
