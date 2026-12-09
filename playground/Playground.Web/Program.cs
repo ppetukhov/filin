@@ -3,6 +3,8 @@ using System.Text.Json.Serialization;
 
 using BikeRental.Endpoints;
 
+using DynamicProductPrice.Endpoints;
+
 using Edu.ReadModels;
 using Edu.UseCases;
 
@@ -75,7 +77,9 @@ builder.Services.AddFilin()
             typeof(LibraryLoans.UseCases.AddCopyToCatalog).Assembly,
             typeof(LibraryLoans.DomainErrors).Assembly,
             typeof(InvoiceNumber.DomainErrors).Assembly,
-            typeof(InvoiceNumber.UseCases.CreateInvoice).Assembly
+            typeof(InvoiceNumber.UseCases.CreateInvoice).Assembly,
+            typeof(DynamicProductPrice.DomainErrors).Assembly,
+            typeof(DynamicProductPrice.UseCases.DefineProduct).Assembly
         );
 
 var app = builder.Build();
@@ -97,6 +101,7 @@ app.MapProductReviewsEndpoints();
 app.MapBikeRentalEndpoints();
 app.MapLibraryLoansEndpoints();
 app.MapInvoiceEndpoints();
+app.MapDynamicProductPriceEndpoints();
 
 app.Run();
 

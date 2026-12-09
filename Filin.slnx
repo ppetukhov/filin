@@ -24,6 +24,10 @@
   <Folder Name="/playground/Common/">
     <Project Path="playground/Common/ValueObjects/ValueObjects.csproj" Id="3b5139ee-039f-4357-b502-60bb4c1f4e94" />
   </Folder>
+  <Folder Name="/playground/DynamicProductPrice/">
+    <Project Path="playground/DynamicProductPrice/DynamicProductPrice.Contract/DynamicProductPrice.Contract.csproj" Id="0a045656-3854-44d5-b4ba-bd9254bb6c71" />
+    <Project Path="playground/DynamicProductPrice/DynamicProductPrice/DynamicProductPrice.csproj" Id="b3ece4f2-b541-408e-8b72-8a3f6a89befa" />
+  </Folder>
   <Folder Name="/playground/Education/">
     <Project Path="playground/Education/Edu.App/Edu.App.csproj" Id="52698aac-1988-4001-be45-65ad8a617283" />
     <Project Path="playground/Education/Edu.Contract/Edu.Contract.csproj" />

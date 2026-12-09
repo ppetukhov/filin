@@ -32,6 +32,7 @@
     <ProjectReference Include="..\..\src\Filin.ProjectionStore.AdoNet\src\Filin.ProjectionStore.AdoNet.csproj" />
     <ProjectReference Include="..\..\src\Filin\src\Filin.csproj" />
     <ProjectReference Include="..\BikeRental\BikeRental\BikeRental.csproj" />
+    <ProjectReference Include="..\DynamicProductPrice\DynamicProductPrice\DynamicProductPrice.csproj" />
     <ProjectReference Include="..\Education\Edu\Edu.csproj" />
     <ProjectReference Include="..\InvoiceNumber\InvoiceNumber\InvoiceNumber.csproj" />
     <ProjectReference Include="..\LibraryLoans\LibraryLoans\LibraryLoans.csproj" />
