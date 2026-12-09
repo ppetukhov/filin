@@ -16,6 +16,8 @@ using LibraryLoans.Endpoints;
 
 using Microsoft.AspNetCore.OpenApi;
 
+using OptInToken.Endpoints;
+
 using Playground.Web.Endpoints;
 
 using ProductReviews;
@@ -79,7 +81,9 @@ builder.Services.AddFilin()
             typeof(InvoiceNumber.DomainErrors).Assembly,
             typeof(InvoiceNumber.UseCases.CreateInvoice).Assembly,
             typeof(DynamicProductPrice.DomainErrors).Assembly,
-            typeof(DynamicProductPrice.UseCases.DefineProduct).Assembly
+            typeof(DynamicProductPrice.UseCases.DefineProduct).Assembly,
+            typeof(OptInToken.DomainErrors).Assembly,
+            typeof(OptInToken.UseCases.InitiateSignUp).Assembly
         );
 
 var app = builder.Build();
@@ -102,6 +106,7 @@ app.MapBikeRentalEndpoints();
 app.MapLibraryLoansEndpoints();
 app.MapInvoiceEndpoints();
 app.MapDynamicProductPriceEndpoints();
+app.MapOptInTokenEndpoints();
 
 app.Run();
 

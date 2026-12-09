@@ -36,6 +36,7 @@
     <ProjectReference Include="..\Education\Edu\Edu.csproj" />
     <ProjectReference Include="..\InvoiceNumber\InvoiceNumber\InvoiceNumber.csproj" />
     <ProjectReference Include="..\LibraryLoans\LibraryLoans\LibraryLoans.csproj" />
+    <ProjectReference Include="..\OptInToken\OptInToken\OptInToken.csproj" />
     <ProjectReference Include="..\ProductReviews\ProductReviews\ProductReviews.csproj" />
     <ProjectReference Include="..\UniqueUsername\UniqueUsername\UniqueUsername.csproj" />
   </ItemGroup>
