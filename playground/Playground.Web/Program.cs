@@ -5,6 +5,7 @@ using BikeRental.Endpoints;
 
 using DynamicProductPrice.Endpoints;
 
+using Edu.Endpoints;
 using Edu.ReadModels;
 using Edu.UseCases;
 
@@ -18,15 +19,15 @@ using Microsoft.AspNetCore.OpenApi;
 
 using OptInToken.Endpoints;
 
-using Playground.Web.Endpoints;
-
 using PreventRecordDuplication.Endpoints;
 
 using ProductReviews;
+using ProductReviews.Endpoints;
 using ProductReviews.ReadModels;
 
 using Scalar.AspNetCore;
 
+using UniqueUsername.Endpoints;
 using UniqueUsername.UseCases;
 
 using ValueObjects;

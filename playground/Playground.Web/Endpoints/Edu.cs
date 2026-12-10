@@ -8,9 +8,11 @@ using Filin;
 using Microsoft.AspNetCore.Http.HttpResults;
 using Microsoft.AspNetCore.Mvc;
 
+using Playground.Web;
+
 using static Microsoft.AspNetCore.Http.TypedResults;
 
-namespace Playground.Web.Endpoints;
+namespace Edu.Endpoints;
 
 static class Edu
 {
@@ -140,65 +142,65 @@ static class Edu
     }
 
     static ProblemHttpResult Problem(DomainRuleError err) => err.Problem("edu");
+}
 
 #pragma warning disable CA1515 // Consider making public types internal
 
-    /// <summary>
-    /// Request payload for creating a new course.
-    /// </summary>
-    /// <param name="Name">The name of the course.</param>
-    /// <example>
-    /// {
-    ///   "name": "Microservices Architecture"
-    /// }
-    /// </example>
-    public sealed record CreateCourseRequest([Required] string Name);
+/// <summary>
+/// Request payload for creating a new course.
+/// </summary>
+/// <param name="Name">The name of the course.</param>
+/// <example>
+/// {
+///   "name": "Microservices Architecture"
+/// }
+/// </example>
+public sealed record CreateCourseRequest([Required] string Name);
 
-    /// <summary>
-    /// Request payload for registering a new student.
-    /// </summary>
-    /// <param name="Name">The full name of the student.</param>
-    /// <example>
-    /// {
-    ///   "name": "Roy A. Wilson"
-    /// }
-    /// </example>
-    public sealed record RegisterStudentRequest([Required] string Name);
+/// <summary>
+/// Request payload for registering a new student.
+/// </summary>
+/// <param name="Name">The full name of the student.</param>
+/// <example>
+/// {
+///   "name": "Roy A. Wilson"
+/// }
+/// </example>
+public sealed record RegisterStudentRequest([Required] string Name);
 
-    /// <summary>
-    /// Request payload for subscribe a student to a specific course.
-    /// </summary>
-    /// <param name="StudentId">The unique identifier of the student.</param>
-    /// <example>
-    /// {
-    ///   "student_id": "94874fba-2c93-46e7-80fb-01a480cc77bb",
-    /// }
-    /// </example>
-    public sealed record SubscribeToCourseRequest(Guid StudentId);
+/// <summary>
+/// Request payload for subscribe a student to a specific course.
+/// </summary>
+/// <param name="StudentId">The unique identifier of the student.</param>
+/// <example>
+/// {
+///   "student_id": "94874fba-2c93-46e7-80fb-01a480cc77bb",
+/// }
+/// </example>
+public sealed record SubscribeToCourseRequest(Guid StudentId);
 
-    /// <summary>
-    /// Represents the domain read-state containing course name.
-    /// </summary>
-    /// <example>
-    /// {
-    ///   "id": "3fa85f64-5717-4562-b3fc-2c963f66afa6",
-    ///   "name": "Microservices Architecture"
-    /// }
-    /// </example>
-    public sealed record Course([Required] Guid Id, [Required] string Name);
+/// <summary>
+/// Represents the domain read-state containing course name.
+/// </summary>
+/// <example>
+/// {
+///   "id": "3fa85f64-5717-4562-b3fc-2c963f66afa6",
+///   "name": "Microservices Architecture"
+/// }
+/// </example>
+public sealed record Course([Required] Guid Id, [Required] string Name);
 
-    /// <summary>
-    /// Represents the domain read-state containing student name.
-    /// </summary>
-    /// <param name="Id">The unique identifier of the student.</param>
-    /// <param name="Name">Student name.</param>
-    /// <example>
-    /// {
-    ///   "id": "94874fba-2c93-46e7-80fb-01a480cc77bb",
-    ///   "name": "Roy A. Wilson"
-    /// }
-    /// </example>
-    public sealed record Student([Required] Guid Id, [Required] string Name);
+/// <summary>
+/// Represents the domain read-state containing student name.
+/// </summary>
+/// <param name="Id">The unique identifier of the student.</param>
+/// <param name="Name">Student name.</param>
+/// <example>
+/// {
+///   "id": "94874fba-2c93-46e7-80fb-01a480cc77bb",
+///   "name": "Roy A. Wilson"
+/// }
+/// </example>
+public sealed record Student([Required] Guid Id, [Required] string Name);
 
 #pragma warning restore CA1515 // Consider making public types internal
-}

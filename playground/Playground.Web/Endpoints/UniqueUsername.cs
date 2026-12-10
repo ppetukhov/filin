@@ -1,16 +1,16 @@
-using System.ComponentModel.DataAnnotations;
-
 using Filin;
 
 using Microsoft.AspNetCore.Http.HttpResults;
 using Microsoft.AspNetCore.Mvc;
+
+using Playground.Web;
 
 using UniqueUsername.ReadModels;
 using UniqueUsername.UseCases;
 
 using static Microsoft.AspNetCore.Http.TypedResults;
 
-namespace Playground.Web.Endpoints;
+namespace UniqueUsername.Endpoints;
 
 static class UniqueUsername
 {
@@ -109,9 +109,21 @@ static class UniqueUsername
     static string SanitazeUsername(string username) => username.ToLowerInvariant().Trim();
 
     static ProblemHttpResult Problem(DomainRuleError err) => err.Problem("unique-username");
+}
 
 #pragma warning disable CA1515 // Consider making public types internal
-    public sealed record RegisterAccountRequest(Guid? Id, [Required] string Username);
-    public sealed record ChangeUsernameRequest([Required] string Username);
+
+/// <summary>
+/// Request payload for registering a new account.
+/// </summary>
+/// <param name="Id">Optional client-supplied account identifier. Auto-generated if omitted.</param>
+/// <param name="Username">The desired unique username for the account.</param>
+public sealed record RegisterAccountRequest(Guid? Id, string Username);
+
+/// <summary>
+/// Request payload for updating the username of an existing account.
+/// </summary>
+/// <param name="Username">The new unique username to set for the account.</param>
+public sealed record ChangeUsernameRequest(string Username);
+
 #pragma warning restore CA1515 // Consider making public types internal
-}
