@@ -13,6 +13,10 @@ FROM mcr.microsoft.com/dotnet/sdk:10.0-alpine AS build
 ARG BUILD_CONFIGURATION=Release
 WORKDIR /src
 
+ENV DOTNET_CLI_TELEMETRY_OPTOUT=1 \
+    DOTNET_NOLOGO=true \
+    NUGET_PACKAGES=/var/nuget/packages
+
 COPY ["Directory.Packages.props", "."]
 COPY ["playground/Directory.Build.props", "playground/"]
 COPY ["Directory.Build.props", "."]
@@ -46,22 +50,18 @@ RUN --mount=type=bind,target=/mnt/ctx \
           fi; \
         done
 
-RUN dotnet restore "playground/Playground.Web/Playground.Web.csproj"
+RUN --mount=type=cache,id=nuget,target=$NUGET_PACKAGES \
+    dotnet restore "playground/Playground.Web/Playground.Web.csproj"
 
 COPY . .
 
 WORKDIR "/src/playground/Playground.Web"
 
-RUN dotnet build "./Playground.Web.csproj" \
-    -c $BUILD_CONFIGURATION \
-    -o /app/build \
-    --no-restore \
-    /p:NoWarn=IDE0055
-
 # This stage is used to publish the service project to be copied to the final stage
 FROM build AS publish
 ARG BUILD_CONFIGURATION=Release
-RUN dotnet publish "./Playground.Web.csproj" \
+RUN --mount=type=cache,id=nuget,target=$NUGET_PACKAGES \
+    dotnet publish "./Playground.Web.csproj" \
     -c $BUILD_CONFIGURATION \
     -o /app/publish \
     --no-restore \
