@@ -23,7 +23,7 @@ Console.WriteLine("Edu App");
 var host = Host.CreateDefaultBuilder(args)
     .ConfigureServices((_, services) => services
         .AddFilin()
-        .AddTypeManifestAssembly(typeof(CreateCourse).Assembly, typeof(ReadModelsExtensions).Assembly)
+        .AddTypeManifestAssembly(typeof(CreateCourse).Assembly, typeof(Edu.DomainErrors).Assembly)
         .AddEventStoreAdoNet()
         .AddProjectionStoreAdoNet())
     .Build();
