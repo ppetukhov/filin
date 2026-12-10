@@ -20,6 +20,8 @@ using OptInToken.Endpoints;
 
 using Playground.Web.Endpoints;
 
+using PreventRecordDuplication.Endpoints;
+
 using ProductReviews;
 using ProductReviews.ReadModels;
 
@@ -83,7 +85,9 @@ builder.Services.AddFilin()
             typeof(DynamicProductPrice.DomainErrors).Assembly,
             typeof(DynamicProductPrice.UseCases.DefineProduct).Assembly,
             typeof(OptInToken.DomainErrors).Assembly,
-            typeof(OptInToken.UseCases.InitiateSignUp).Assembly
+            typeof(OptInToken.UseCases.InitiateSignUp).Assembly,
+            typeof(PreventRecordDuplication.DomainErrors).Assembly,
+            typeof(PreventRecordDuplication.UseCases.PlaceOrder).Assembly
         );
 
 var app = builder.Build();
@@ -107,6 +111,7 @@ app.MapLibraryLoansEndpoints();
 app.MapInvoiceEndpoints();
 app.MapDynamicProductPriceEndpoints();
 app.MapOptInTokenEndpoints();
+app.MapPreventRecordDuplicationEndpoints();
 
 app.Run();
 

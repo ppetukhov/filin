@@ -45,6 +45,10 @@
     <Project Path="playground/OptInToken/OptInToken.Contract/OptInToken.Contract.csproj" Id="b25ee551-810a-409a-b85a-829116f35e97" />
     <Project Path="playground/OptInToken/OptInToken/OptInToken.csproj" Id="dd72e05d-62b1-4f7d-8391-3abfdd9aeebb" />
   </Folder>
+  <Folder Name="/playground/PreventRecordDuplication/">
+    <Project Path="playground/PreventRecordDuplication/PreventRecordDuplication.Contract/PreventRecordDuplication.Contract.csproj" Id="95a38315-5e99-481e-84a5-ed2a00a4b695" />
+    <Project Path="playground/PreventRecordDuplication/PreventRecordDuplication/PreventRecordDuplication.csproj" Id="399892f0-bb93-4b8a-9b12-9b43c2471a12" />
+  </Folder>
   <Folder Name="/playground/ProductReviews/">
     <Project Path="playground/ProductReviews/ProductReviews.Contract/ProductReviews.Contract.csproj" Id="d598782b-2ef0-4f21-9afb-3837da89eedb" />
     <Project Path="playground/ProductReviews/ProductReviews/ProductReviews.csproj" Id="92d07120-e085-4739-8f23-d480923c90bb" />
