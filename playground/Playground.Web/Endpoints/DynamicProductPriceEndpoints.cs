@@ -10,28 +10,28 @@ using Filin;
 using Microsoft.AspNetCore.Http.HttpResults;
 using Microsoft.AspNetCore.Mvc;
 
-using Playground.Web;
+using Playground.Web.Extensions;
 
 using static Microsoft.AspNetCore.Http.TypedResults;
 
-namespace DynamicProductPrice.Endpoints;
+namespace DynamicProductPrice;
 
-static class DynamicProductPrice
+static class DynamicProductPriceEndpoints
 {
     /// <summary>
     /// Maps all Dynamic Product Price API endpoints to the routing tree with OpenAPI metadata and route descriptions.
     /// </summary>
-    /// <param name="endpoints">The route builder instance.</param>
+    /// <param name="builder">The route builder instance.</param>
     /// <returns>The updated route builder instance.</returns>
-    public static IEndpointRouteBuilder MapDynamicProductPriceEndpoints(this IEndpointRouteBuilder endpoints)
+    public static IEndpointRouteBuilder MapDynamicProductPriceEndpoints(this IEndpointRouteBuilder builder)
     {
-        var group = endpoints.MapGroup("dynamic-product-price")
+        var group = builder.MapGroup("dynamic-product-price")
             .WithTags("Dynamic product price validation");
 
         MapProductResourceEndpoints(group);
         MapOrderResourceEndpoints(group);
 
-        return endpoints;
+        return builder;
     }
 
     #region 1. Products Resource Endpoints
@@ -218,7 +218,7 @@ public sealed record OrderItemRequest(
 /// </summary>
 /// <param name="Items">Items being purchased in the order.</param>
 public sealed record PlaceOrderRequest(
-    [Required, MinLength(1)] ImmutableArray<OrderItemRequest> Items);
+    [MinLength(1)] ImmutableArray<OrderItemRequest> Items);
 
 /// <summary>
 /// Response payload representing a registered product.

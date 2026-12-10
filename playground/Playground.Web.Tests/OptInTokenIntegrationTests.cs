@@ -3,7 +3,6 @@ using System.Net.Http.Json;
 using System.Text.Json;
 using System.Text.Json.Serialization;
 
-using OptInToken.Endpoints;
 using OptInToken.ReadModels;
 
 using Playground.Web.Tests;

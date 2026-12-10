@@ -3,7 +3,6 @@ using System.Net.Http.Json;
 using System.Text.Json;
 using System.Text.Json.Serialization;
 
-using InvoiceNumber.Endpoints;
 using InvoiceNumber.ReadModels;
 
 using Playground.Web.Tests;

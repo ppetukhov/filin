@@ -2,7 +2,7 @@ using Filin;
 
 using Microsoft.AspNetCore.Http.HttpResults;
 
-namespace Playground.Web;
+namespace Playground.Web.Extensions;
 
 static class DomainRuleErrorExtensions
 {

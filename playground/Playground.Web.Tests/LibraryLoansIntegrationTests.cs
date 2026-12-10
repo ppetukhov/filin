@@ -3,7 +3,6 @@ using System.Net.Http.Json;
 using System.Text.Json;
 using System.Text.Json.Serialization;
 
-using LibraryLoans.Endpoints;
 using LibraryLoans.ReadModels;
 
 using Playground.Web.Tests;

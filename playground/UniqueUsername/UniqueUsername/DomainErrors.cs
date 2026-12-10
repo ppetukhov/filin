@@ -5,7 +5,7 @@ namespace UniqueUsername;
 /// <summary>
 /// Centralized factory for all domain and business errors.
 /// </summary>
-static class DomainErrors
+public static class DomainErrors
 {
     internal static class Account
     {

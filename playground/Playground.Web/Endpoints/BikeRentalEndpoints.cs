@@ -1,5 +1,3 @@
-using System.ComponentModel.DataAnnotations;
-
 using BikeRental.ReadModels;
 using BikeRental.UseCases;
 
@@ -8,17 +6,17 @@ using Filin;
 using Microsoft.AspNetCore.Http.HttpResults;
 using Microsoft.AspNetCore.Mvc;
 
-using Playground.Web;
+using Playground.Web.Extensions;
 
 using static Microsoft.AspNetCore.Http.TypedResults;
 
-namespace BikeRental.Endpoints;
+namespace BikeRental;
 
-static class BikeRental
+static class BikeRentalEndpoints
 {
-    public static void MapBikeRentalEndpoints(this IEndpointRouteBuilder app)
+    public static IEndpointRouteBuilder MapBikeRentalEndpoints(this IEndpointRouteBuilder builder)
     {
-        var root = app.MapGroup("bike-rental").WithTags("Bike Rental");
+        var root = builder.MapGroup("bike-rental").WithTags("Bike Rental");
         var bikes = root.MapGroup("bikes");
         var bike = bikes.MapGroup("{bikeId}");
         var members = root.MapGroup("members");
@@ -30,8 +28,8 @@ static class BikeRental
             var res = await mediator.QueryAsync<GetAllBikes, BikesView>(new GetAllBikes(), ct).ConfigureAwait(false);
             return Ok(res ?? new BikesView());
         })
-            .WithName("GetAllBikes")
-            .WithSummary("Get all bikes in fleet");
+        .WithName("GetAllBikes")
+        .WithSummary("Get all bikes in fleet");
 
         // POST /bike-rental/bikes — Добавление велосипеда в парк (201 Created + CreatedAtRoute)
         _ = bikes.MapPost("/", async Task<Results<CreatedAtRoute<BikeResponse>, ProblemHttpResult>> (
@@ -49,8 +47,8 @@ static class BikeRental
                     new { bikeId = req.BikeId.Value })
                 : Problem(result.Error);
         })
-            .WithName("AddBikeToFleet")
-            .WithSummary("Add a new bike to the rental fleet");
+        .WithName("AddBikeToFleet")
+        .WithSummary("Add a new bike to the rental fleet");
 
         // GET /bike-rental/bikes/{bikeId} — Получение состояния велосипеда по ID
         _ = bike.MapGet("/", async Task<Results<Ok<BikeView>, NotFound>> (
@@ -61,8 +59,8 @@ static class BikeRental
             var res = await mediator.QueryAsync<GetBike, BikeView>(new GetBike(bikeId), ct).ConfigureAwait(false);
             return res is null ? NotFound() : Ok(res);
         })
-            .WithName("GetBikeById")
-            .WithSummary("Get a bike by ID");
+        .WithName("GetBikeById")
+        .WithSummary("Get a bike by ID");
 
         // POST /bike-rental/bikes/{bikeId}/rent — Аренда велосипеда (201 Created + CreatedAtRoute)
         _ = bike.MapPost("/rent", async Task<Results<CreatedAtRoute<RentalResponse>, ProblemHttpResult>> (
@@ -81,8 +79,8 @@ static class BikeRental
                     new { memberId = req.MemberId.Value })
                 : Problem(result.Error);
         })
-            .WithName("RentBike")
-            .WithSummary("Rent an available bike");
+        .WithName("RentBike")
+        .WithSummary("Rent an available bike");
 
         // POST /bike-rental/bikes/{bikeId}/return — Возврат велосипеда (200 OK + учет повреждений)
         _ = bike.MapPost("/return", async Task<Results<Ok<ReturnResponse>, ProblemHttpResult>> (
@@ -98,8 +96,8 @@ static class BikeRental
                 ? Ok(new ReturnResponse(bikeId, req.MemberId, req.Damaged, req.Damaged ? BikeStatus.InRepair : BikeStatus.Available))
                 : Problem(result.Error);
         })
-            .WithName("ReturnBike")
-            .WithSummary("Return a rented bike (with optional damage report)");
+        .WithName("ReturnBike")
+        .WithSummary("Return a rented bike (with optional damage report)");
 
         // POST /bike-rental/bikes/{bikeId}/send-to-repair — Отправка велосипеда в ремонт
         _ = bike.MapPost("/send-to-repair", async Task<Results<Ok, ProblemHttpResult>> (
@@ -112,8 +110,8 @@ static class BikeRental
 
             return result.IsSuccess ? Ok() : Problem(result.Error);
         })
-            .WithName("SendBikeToRepair")
-            .WithSummary("Send an available bike to repair");
+        .WithName("SendBikeToRepair")
+        .WithSummary("Send an available bike to repair");
 
         // POST /bike-rental/bikes/{bikeId}/repair — Завершение ремонта велосипеда
         _ = bike.MapPost("/repair", async Task<Results<Ok, ProblemHttpResult>> (
@@ -126,8 +124,8 @@ static class BikeRental
 
             return result.IsSuccess ? Ok() : Problem(result.Error);
         })
-            .WithName("RepairBike")
-            .WithSummary("Mark a bike as repaired");
+        .WithName("RepairBike")
+        .WithSummary("Mark a bike as repaired");
 
         // GET /bike-rental/members/{memberId}/rentals — Получение списка активных аренд участника
         _ = members.MapGet("/{memberId}/rentals", async Task<Results<Ok<MemberRentalsView>, NotFound>> (
@@ -138,8 +136,10 @@ static class BikeRental
             var res = await mediator.QueryAsync<GetMemberRentals, MemberRentalsView>(new GetMemberRentals(memberId), ct).ConfigureAwait(false);
             return res is null ? NotFound() : Ok(res);
         })
-            .WithName("GetMemberRentals")
-            .WithSummary("Get active rentals for a member");
+        .WithName("GetMemberRentals")
+        .WithSummary("Get active rentals for a member");
+
+        return builder;
     }
 
     static ProblemHttpResult Problem(DomainRuleError err) => err.Problem("bike-rental");
@@ -148,13 +148,13 @@ static class BikeRental
 #pragma warning disable CA1515 // Consider making public types internal
 
 /// <summary>Request payload for adding a bike to the fleet.</summary>
-public sealed record AddBikeRequest([Required] BikeId BikeId);
+public sealed record AddBikeRequest(BikeId BikeId);
 
 /// <summary>Request payload for renting a bike.</summary>
-public sealed record RentBikeRequest([Required] MemberId MemberId);
+public sealed record RentBikeRequest(MemberId MemberId);
 
 /// <summary>Request payload for returning a bike.</summary>
-public sealed record ReturnBikeRequest([Required] MemberId MemberId, bool Damaged = false);
+public sealed record ReturnBikeRequest(MemberId MemberId, bool Damaged = false);
 
 /// <summary>Response payload representing bike details.</summary>
 public sealed record BikeResponse(BikeId BikeId, BikeStatus Status, MemberId? CurrentMemberId);

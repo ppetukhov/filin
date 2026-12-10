@@ -49,7 +49,7 @@ public sealed class BikeRentalIntegrationTests(DockerComposeFixture factory) : I
         Assert.NotNull(response.Headers.Location);
         Assert.Contains($"/bike-rental/bikes/{bikeId.Value}", response.Headers.Location.ToString(), StringComparison.Ordinal);
 
-        var bikeResponse = await response.Content.ReadFromJsonAsync<Endpoints.BikeResponse>(JsonOptions);
+        var bikeResponse = await response.Content.ReadFromJsonAsync<BikeResponse>(JsonOptions);
         Assert.NotNull(bikeResponse);
         Assert.Equal(bikeId, bikeResponse.BikeId);
         Assert.Equal(BikeStatus.Available, bikeResponse.Status);
@@ -188,7 +188,7 @@ public sealed class BikeRentalIntegrationTests(DockerComposeFixture factory) : I
 
         // Assert 1: Response confirms InRepair status
         Assert.Equal(HttpStatusCode.OK, response.StatusCode);
-        var returnResult = await response.Content.ReadFromJsonAsync<Endpoints.ReturnResponse>(JsonOptions);
+        var returnResult = await response.Content.ReadFromJsonAsync<ReturnResponse>(JsonOptions);
 
         Assert.NotNull(returnResult);
         Assert.True(returnResult.Damaged);

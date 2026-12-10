@@ -1,34 +1,13 @@
 using System.Text.Json;
 using System.Text.Json.Serialization;
 
-using BikeRental.Endpoints;
-
-using DynamicProductPrice.Endpoints;
-
-using Edu.Endpoints;
-using Edu.ReadModels;
-using Edu.UseCases;
-
 using Filin.DependencyInjection;
-
-using InvoiceNumber.Endpoints;
-
-using LibraryLoans.Endpoints;
 
 using Microsoft.AspNetCore.OpenApi;
 
-using OptInToken.Endpoints;
-
-using PreventRecordDuplication.Endpoints;
-
-using ProductReviews;
-using ProductReviews.Endpoints;
-using ProductReviews.ReadModels;
+using Playground.Web.Extensions;
 
 using Scalar.AspNetCore;
-
-using UniqueUsername.Endpoints;
-using UniqueUsername.UseCases;
 
 using ValueObjects;
 
@@ -41,10 +20,6 @@ builder.Services.ConfigureHttpJsonOptions(options =>
     options.SerializerOptions.Converters.Add(new JsonStringEnumConverter());
     options.SerializerOptions.Converters.Add(new ValueObjectJsonConverter());
 });
-
-// Configure OpenAPI to use string enums (for Swagger schema)
-builder.Services.Configure<Microsoft.AspNetCore.Http.Json.JsonOptions>(options =>
-    options.SerializerOptions.Converters.Add(new JsonStringEnumConverter()));
 
 // Add Problem Details support (RFC 7807)
 builder.Services.AddProblemDetails();
@@ -70,26 +45,7 @@ builder.Services.AddOpenApi(options =>
 builder.Services.AddFilin()
         .AddEventStoreAdoNet()
         .AddProjectionStoreAdoNet()
-        .AddTypeManifestAssembly(
-            typeof(CreateCourse).Assembly,
-            typeof(ReadModelsExtensions).Assembly,
-            typeof(RegisterAccount).Assembly,
-            typeof(UniqueUsername.Deciders.Constants).Assembly,
-            typeof(ReviewView).Assembly,
-            typeof(DomainErrors).Assembly,
-            typeof(BikeRental.DomainErrors).Assembly,
-            typeof(BikeRental.UseCases.AddBikeToFleet).Assembly,
-            typeof(LibraryLoans.UseCases.AddCopyToCatalog).Assembly,
-            typeof(LibraryLoans.DomainErrors).Assembly,
-            typeof(InvoiceNumber.DomainErrors).Assembly,
-            typeof(InvoiceNumber.UseCases.CreateInvoice).Assembly,
-            typeof(DynamicProductPrice.DomainErrors).Assembly,
-            typeof(DynamicProductPrice.UseCases.DefineProduct).Assembly,
-            typeof(OptInToken.DomainErrors).Assembly,
-            typeof(OptInToken.UseCases.InitiateSignUp).Assembly,
-            typeof(PreventRecordDuplication.DomainErrors).Assembly,
-            typeof(PreventRecordDuplication.UseCases.PlaceOrder).Assembly
-        );
+        .AddPlaygoundTypeManifestAssemblies();
 
 var app = builder.Build();
 
@@ -104,15 +60,7 @@ app.MapGet("/", () => Results.Redirect("/scalar/v1")).ExcludeFromDescription();
 
 app.UseHttpsRedirection();
 
-app.MapEduEndpoints();
-app.MapUniqueUsernameEndpoints();
-app.MapProductReviewsEndpoints();
-app.MapBikeRentalEndpoints();
-app.MapLibraryLoansEndpoints();
-app.MapInvoiceEndpoints();
-app.MapDynamicProductPriceEndpoints();
-app.MapOptInTokenEndpoints();
-app.MapPreventRecordDuplicationEndpoints();
+app.MapPlaygroundEndpoints();
 
 app.Run();
 

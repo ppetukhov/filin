@@ -1,5 +1,3 @@
-using System.ComponentModel.DataAnnotations;
-
 using Edu.ReadModels;
 using Edu.UseCases;
 
@@ -8,17 +6,17 @@ using Filin;
 using Microsoft.AspNetCore.Http.HttpResults;
 using Microsoft.AspNetCore.Mvc;
 
-using Playground.Web;
+using Playground.Web.Extensions;
 
 using static Microsoft.AspNetCore.Http.TypedResults;
 
-namespace Edu.Endpoints;
+namespace Edu;
 
-static class Edu
+static class EduEndpoints
 {
-    public static void MapEduEndpoints(this IEndpointRouteBuilder app)
+    public static IEndpointRouteBuilder MapEduEndpoints(this IEndpointRouteBuilder builder)
     {
-        var edu = app.MapGroup("edu").WithTags("Edu");
+        var edu = builder.MapGroup("edu").WithTags("Edu");
 
         var cources = edu.MapGroup("cources").WithTags("Edu - Cources");
 
@@ -139,6 +137,8 @@ static class Edu
             })
             .WithName("GetStudent")
             .WithSummary("Get a student by ID");
+
+        return builder;
     }
 
     static ProblemHttpResult Problem(DomainRuleError err) => err.Problem("edu");
@@ -155,7 +155,7 @@ static class Edu
 ///   "name": "Microservices Architecture"
 /// }
 /// </example>
-public sealed record CreateCourseRequest([Required] string Name);
+public sealed record CreateCourseRequest(string Name);
 
 /// <summary>
 /// Request payload for registering a new student.
@@ -166,7 +166,7 @@ public sealed record CreateCourseRequest([Required] string Name);
 ///   "name": "Roy A. Wilson"
 /// }
 /// </example>
-public sealed record RegisterStudentRequest([Required] string Name);
+public sealed record RegisterStudentRequest(string Name);
 
 /// <summary>
 /// Request payload for subscribe a student to a specific course.
@@ -188,7 +188,7 @@ public sealed record SubscribeToCourseRequest(Guid StudentId);
 ///   "name": "Microservices Architecture"
 /// }
 /// </example>
-public sealed record Course([Required] Guid Id, [Required] string Name);
+public sealed record Course(Guid Id, string Name);
 
 /// <summary>
 /// Represents the domain read-state containing student name.
@@ -201,6 +201,6 @@ public sealed record Course([Required] Guid Id, [Required] string Name);
 ///   "name": "Roy A. Wilson"
 /// }
 /// </example>
-public sealed record Student([Required] Guid Id, [Required] string Name);
+public sealed record Student(Guid Id, string Name);
 
 #pragma warning restore CA1515 // Consider making public types internal

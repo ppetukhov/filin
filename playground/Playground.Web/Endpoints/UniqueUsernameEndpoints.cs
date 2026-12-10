@@ -3,20 +3,20 @@ using Filin;
 using Microsoft.AspNetCore.Http.HttpResults;
 using Microsoft.AspNetCore.Mvc;
 
-using Playground.Web;
+using Playground.Web.Extensions;
 
 using UniqueUsername.ReadModels;
 using UniqueUsername.UseCases;
 
 using static Microsoft.AspNetCore.Http.TypedResults;
 
-namespace UniqueUsername.Endpoints;
+namespace UniqueUsername;
 
-static class UniqueUsername
+static class UniqueUsernameEndpoints
 {
-    public static void MapUniqueUsernameEndpoints(this IEndpointRouteBuilder app)
+    public static IEndpointRouteBuilder MapUniqueUsernameEndpoints(this IEndpointRouteBuilder builder)
     {
-        var rb = app.MapGroup("unique-username").WithTags("Unique Username");
+        var rb = builder.MapGroup("unique-username").WithTags("Unique Username");
 
         var accounts = rb.MapGroup("accounts");
 
@@ -104,6 +104,8 @@ static class UniqueUsername
             .WithName("CloseAccount")
             .WithSummary("Close an account")
             .WithDescription("Marks the account as closed and releases its username. Returns 422 when the account does not exist.");
+
+        return builder;
     }
 
     static string SanitazeUsername(string username) => username.ToLowerInvariant().Trim();

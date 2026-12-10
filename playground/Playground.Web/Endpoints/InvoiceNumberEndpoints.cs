@@ -9,17 +9,17 @@ using InvoiceNumber.UseCases;
 using Microsoft.AspNetCore.Http.HttpResults;
 using Microsoft.AspNetCore.Mvc;
 
-using Playground.Web;
+using Playground.Web.Extensions;
 
 using static Microsoft.AspNetCore.Http.TypedResults;
 
-namespace InvoiceNumber.Endpoints;
+namespace InvoiceNumber;
 
-static class InvoiceNumber
+static class InvoiceNumberEndpoints
 {
-    public static IEndpointRouteBuilder MapInvoiceEndpoints(this IEndpointRouteBuilder endpoints)
+    public static IEndpointRouteBuilder MapInvoiceEndpoints(this IEndpointRouteBuilder builder)
     {
-        var invoices = endpoints.MapGroup("/invoice-number/invoices")
+        var invoices = builder.MapGroup("/invoice-number/invoices")
             .WithTags("Invoice Number")
             .WithDescription("API for creating invoices with gapless, monotonic sequence numbers.");
 
@@ -79,7 +79,7 @@ static class InvoiceNumber
         .WithSummary("Retrieve details for a specific invoice")
         .WithDescription("Returns detail for an invoice by its unique identifier.");
 
-        return endpoints;
+        return builder;
     }
 
     static ProblemHttpResult Problem(DomainRuleError err) => err.Problem("invoice-number");

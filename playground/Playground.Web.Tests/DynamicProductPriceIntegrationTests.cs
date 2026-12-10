@@ -3,7 +3,6 @@ using System.Net.Http.Json;
 using System.Text.Json;
 using System.Text.Json.Serialization;
 
-using DynamicProductPrice.Endpoints;
 using DynamicProductPrice.ReadModels;
 
 using Playground.Web.Tests;

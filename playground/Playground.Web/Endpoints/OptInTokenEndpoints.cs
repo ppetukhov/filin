@@ -11,22 +11,22 @@ using Microsoft.AspNetCore.Mvc;
 using OptInToken.ReadModels;
 using OptInToken.UseCases;
 
-using Playground.Web;
+using Playground.Web.Extensions;
 
 using static Microsoft.AspNetCore.Http.TypedResults;
 
-namespace OptInToken.Endpoints;
+namespace OptInToken;
 
-static class OptInToken
+static class OptInTokenEndpoints
 {
     /// <summary>
     /// Maps all Opt-In Token API endpoints.
     /// </summary>
-    /// <param name="endpoints">The endpoint route builder.</param>
+    /// <param name="builder">The endpoint route builder.</param>
     /// <returns>The updated route builder.</returns>
-    public static IEndpointRouteBuilder MapOptInTokenEndpoints(this IEndpointRouteBuilder endpoints)
+    public static IEndpointRouteBuilder MapOptInTokenEndpoints(this IEndpointRouteBuilder builder)
     {
-        var group = endpoints.MapGroup("opt-in-token")
+        var group = builder.MapGroup("opt-in-token")
             .WithTags("Opt-In Token");
 
         var signUps = group.MapGroup("sign-ups")
@@ -104,7 +104,7 @@ static class OptInToken
         .WithSummary("Retrieve all opt-in registrations")
         .WithDescription("Returns a collection of all opt-in records in the system.");
 
-        return endpoints;
+        return builder;
     }
 
     static ProblemHttpResult Problem(DomainRuleError err) => err.Problem("opt-in-token");

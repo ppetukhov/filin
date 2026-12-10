@@ -5,7 +5,6 @@ using System.Text.Json.Serialization;
 
 using Playground.Web.Tests;
 
-using PreventRecordDuplication.Endpoints;
 using PreventRecordDuplication.ReadModels;
 
 using ValueObjects;

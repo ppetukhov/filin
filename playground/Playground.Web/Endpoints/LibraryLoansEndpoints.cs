@@ -9,20 +9,20 @@ using LibraryLoans.UseCases;
 using Microsoft.AspNetCore.Http.HttpResults;
 using Microsoft.AspNetCore.Mvc;
 
-using Playground.Web;
+using Playground.Web.Extensions;
 
 using static Microsoft.AspNetCore.Http.TypedResults;
 
-namespace LibraryLoans.Endpoints;
+namespace LibraryLoans;
 
-static class LibraryLoans
+static class LibraryLoansEndpoints
 {
     /// <summary>
     /// Maps Library Loans REST API endpoints.
     /// </summary>
-    public static void MapLibraryLoansEndpoints(this IEndpointRouteBuilder app)
+    public static IEndpointRouteBuilder MapLibraryLoansEndpoints(this IEndpointRouteBuilder builder)
     {
-        var root = app.MapGroup("library-loans").WithTags("Library Loans");
+        var root = builder.MapGroup("library-loans").WithTags("Library Loans");
         var copies = root.MapGroup("copies");
         var copy = copies.MapGroup("{copyId}");
         var books = root.MapGroup("books");
@@ -223,6 +223,8 @@ static class LibraryLoans
         .WithName("SetMemberSuspension")
         .WithSummary("Set member suspension status")
         .WithDescription("Suspends (true) or reinstates (false) a member's borrowing privileges.");
+
+        return builder;
     }
 
     static ProblemHttpResult Problem(DomainRuleError err) => err.Problem("library-loans");

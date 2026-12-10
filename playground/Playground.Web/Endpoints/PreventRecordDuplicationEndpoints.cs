@@ -5,25 +5,25 @@ using Filin;
 using Microsoft.AspNetCore.Http.HttpResults;
 using Microsoft.AspNetCore.Mvc;
 
-using Playground.Web;
+using Playground.Web.Extensions;
 
 using PreventRecordDuplication.ReadModels;
 using PreventRecordDuplication.UseCases;
 
 using static Microsoft.AspNetCore.Http.TypedResults;
 
-namespace PreventRecordDuplication.Endpoints;
+namespace PreventRecordDuplication;
 
-static class PreventRecordDuplication
+static class PreventRecordDuplicationEndpoints
 {
     /// <summary>
     /// Maps all Prevent Record Duplication API endpoints.
     /// </summary>
-    /// <param name="endpoints">The endpoint route builder.</param>
+    /// <param name="builder">The endpoint route builder.</param>
     /// <returns>The updated route builder.</returns>
-    public static IEndpointRouteBuilder MapPreventRecordDuplicationEndpoints(this IEndpointRouteBuilder endpoints)
+    public static IEndpointRouteBuilder MapPreventRecordDuplicationEndpoints(this IEndpointRouteBuilder builder)
     {
-        var group = endpoints.MapGroup("prevent-record-duplication")
+        var group = builder.MapGroup("prevent-record-duplication")
             .WithTags("Prevent Record Duplication");
 
         var orders = group.MapGroup("orders");
@@ -87,7 +87,7 @@ static class PreventRecordDuplication
         .WithSummary("Retrieve all placed orders")
         .WithDescription("Returns a collection of all orders placed in the system.");
 
-        return endpoints;
+        return builder;
     }
 
     static ProblemHttpResult Problem(DomainRuleError err) => err.Problem("prevent-record-duplication");

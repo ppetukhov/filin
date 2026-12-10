@@ -5,20 +5,20 @@ using Filin;
 using Microsoft.AspNetCore.Http.HttpResults;
 using Microsoft.AspNetCore.Mvc;
 
-using Playground.Web;
+using Playground.Web.Extensions;
 
 using ProductReviews.ReadModels;
 using ProductReviews.UseCases;
 
 using static Microsoft.AspNetCore.Http.TypedResults;
 
-namespace ProductReviews.Endpoints;
+namespace ProductReviews;
 
-static class ProductReviews
+static class ProductReviewsEndpoints
 {
-    public static void MapProductReviewsEndpoints(this IEndpointRouteBuilder app)
+    public static IEndpointRouteBuilder MapProductReviewsEndpoints(this IEndpointRouteBuilder builder)
     {
-        var rootRoute = app.MapGroup("product-reviews").WithTags("Product reviews");
+        var rootRoute = builder.MapGroup("product-reviews").WithTags("Product reviews");
         var products = rootRoute.MapGroup("products");
         var product = products.MapGroup("{productId}");
         var reviews = product.MapGroup("reviews");
@@ -124,6 +124,8 @@ static class ProductReviews
             .WithSummary("Retrieves all reviews for a product.")
             .WithDescription("Returns the collection of review view models for the product." +
                 " Returns an empty collection when no reviews exist.");
+
+        return builder;
     }
 
     static ProblemHttpResult Problem(DomainRuleError err) => err.Problem("product-reviews");
