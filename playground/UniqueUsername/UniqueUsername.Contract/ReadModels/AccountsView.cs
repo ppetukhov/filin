@@ -21,12 +21,12 @@ public sealed record AccountView
     /// <summary>
     /// Gets the unique identifier of the account.
     /// </summary>
-    public required Guid Id { get; init; }
+    public required AccountId Id { get; init; }
 
     /// <summary>
     /// Gets the username of the account.
     /// </summary>
-    public string Username { get; init; } = string.Empty;
+    public required Username Username { get; init; }
 
     /// <summary>
     /// Gets a value indicating whether the account is active.

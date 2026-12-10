@@ -21,7 +21,7 @@ sealed partial class AccountsViewProjector : IProjector<AccountsView>
         {
             Accounts = [new AccountView { Id = evt.AccountId, IsActive = true, Username = evt.Username }]
         },
-        var data => throw UnexpectedEventTypeException(data)
+        var evt => throw new UnexpectedEventTypeException(evt?.GetType())
     };
 
     /// <inheritdoc/>
@@ -44,12 +44,12 @@ sealed partial class AccountsViewProjector : IProjector<AccountsView>
             {
                 Accounts = Update(state.Accounts, evt.AccountId, a => a with { Username = evt.Username })
             },
-            var evt => throw UnexpectedEventTypeException(evt)
+            var evt => throw new UnexpectedEventTypeException(evt?.GetType())
         };
 
     static ImmutableArray<AccountView> Upsert(
         ImmutableArray<AccountView> accounts,
-        Guid accountId,
+        AccountId accountId,
         Func<AccountView, AccountView> update)
     {
         var idx = -1;
@@ -64,12 +64,12 @@ sealed partial class AccountsViewProjector : IProjector<AccountsView>
             }
         }
 
-        return accounts.Add(update(new AccountView { Id = accountId }));
+        return accounts.Add(update(new AccountView { Id = accountId, Username = Username.Create("Unknown") }));
     }
 
     static ImmutableArray<AccountView> Update(
         ImmutableArray<AccountView> accounts,
-        Guid accountId,
+        AccountId accountId,
         Func<AccountView, AccountView> update)
     {
         var idx = -1;
@@ -86,8 +86,4 @@ sealed partial class AccountsViewProjector : IProjector<AccountsView>
 
         return accounts;
     }
-
-    static UnexpectedEventTypeException UnexpectedEventTypeException(object? evt) =>
-        new UnexpectedEventTypeException(evt?.GetType())
-            .EnrichWithProjector(typeof(AccountsViewProjector));
 }

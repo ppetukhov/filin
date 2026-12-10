@@ -39,9 +39,9 @@ static class UniqueUsernameEndpoints
                 TimeProvider timeProvider,
                 CancellationToken cancellationToken) =>
             {
-                var id = request.Id is not null ? request.Id.Value : Guid.NewGuid();
+                var id = request.Id is not null ? request.Id.Value : AccountId.New();
                 var now = timeProvider.GetUtcNow();
-                var command = new RegisterAccount(id, SanitazeUsername(request.Username), now);
+                var command = new RegisterAccount(id, request.Username, now);
                 var result = await mediator.ExecuteAsync<RegisterAccount, UsernameState>(command, cancellationToken)
                             .ConfigureAwait(false);
 
@@ -54,8 +54,8 @@ static class UniqueUsernameEndpoints
             .WithDescription("Creates a new account identified by a server-generated account ID and claims the normalized username." +
                 " Returns 422 when the username is already taken or still within its retention period.");
 
-        _ = accounts.MapGet("/{id:guid}", async Task<Results<Ok<AccountView>, NotFound>> (
-                Guid id,
+        _ = accounts.MapGet("/{id}", async Task<Results<Ok<AccountView>, NotFound>> (
+                AccountId id,
                 IMediator mediator,
                 CancellationToken ct) =>
             {
@@ -68,15 +68,15 @@ static class UniqueUsernameEndpoints
             .WithSummary("Retrieves a single account by its identifier.")
             .WithDescription("Returns the account view model, or 404 when the account does not exist.");
 
-        _ = accounts.MapPatch("/{id:guid}/", async Task<Results<NoContent, ProblemHttpResult>> (
-                Guid id,
+        _ = accounts.MapPatch("/{id}", async Task<Results<NoContent, ProblemHttpResult>> (
+                AccountId id,
                 [FromBody] ChangeUsernameRequest req,
                 IMediator mediator,
                 TimeProvider timeProvider,
                 CancellationToken cancellationToken) =>
             {
                 var now = timeProvider.GetUtcNow();
-                var command = new ChangeUsername(id, SanitazeUsername(req.Username), now);
+                var command = new ChangeUsername(id, req.Username, now);
                 var result = await mediator.ExecuteAsync<ChangeUsername, UsernameChangeState>(command, cancellationToken)
                                 .ConfigureAwait(false);
 
@@ -89,8 +89,8 @@ static class UniqueUsernameEndpoints
             .WithDescription("Releases the current username and claims the new one. Returns 404 when the account does not exist, and" +
                 " 422 when the new username is already taken or still within its retention period.");
 
-        _ = accounts.MapDelete("/{accountId:guid}", async Task<Results<NoContent, ProblemHttpResult>> (
-                Guid accountId,
+        _ = accounts.MapDelete("/{accountId}", async Task<Results<NoContent, ProblemHttpResult>> (
+                AccountId accountId,
                 IMediator mediator,
                 CancellationToken ct) =>
             {
@@ -108,8 +108,6 @@ static class UniqueUsernameEndpoints
         return builder;
     }
 
-    static string SanitazeUsername(string username) => username.ToLowerInvariant().Trim();
-
     static ProblemHttpResult Problem(DomainRuleError err) => err.Problem("unique-username");
 }
 
@@ -120,12 +118,12 @@ static class UniqueUsernameEndpoints
 /// </summary>
 /// <param name="Id">Optional client-supplied account identifier. Auto-generated if omitted.</param>
 /// <param name="Username">The desired unique username for the account.</param>
-public sealed record RegisterAccountRequest(Guid? Id, string Username);
+public sealed record RegisterAccountRequest(AccountId? Id, Username Username);
 
 /// <summary>
 /// Request payload for updating the username of an existing account.
 /// </summary>
 /// <param name="Username">The new unique username to set for the account.</param>
-public sealed record ChangeUsernameRequest(string Username);
+public sealed record ChangeUsernameRequest(Username Username);
 
 #pragma warning restore CA1515 // Consider making public types internal

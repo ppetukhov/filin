@@ -18,7 +18,7 @@ sealed partial class AccountViewProjector : IProjector<AccountView>
             Username = evt.Username,
             IsActive = true
         },
-        var evt => throw UnexpectedEventTypeException(evt)
+        var evt => throw new UnexpectedEventTypeException(evt?.GetType())
     };
 
     public static AccountView Project(AccountView s, DcbEventSequenced e) => e.Event.Payload switch
@@ -26,10 +26,6 @@ sealed partial class AccountViewProjector : IProjector<AccountView>
         DomainEvents.V1.AccountRegistered evt => s with { Username = evt.Username, IsActive = true },
         DomainEvents.V1.AccountClosed => s with { IsActive = false, ClosedAt = e.Timestamp },
         DomainEvents.V1.UsernameClaimed evt => s with { Username = evt.Username },
-        var evt => throw UnexpectedEventTypeException(evt)
+        var evt => throw new UnexpectedEventTypeException(evt?.GetType())
     };
-
-    static UnexpectedEventTypeException UnexpectedEventTypeException(object? evt) =>
-        new UnexpectedEventTypeException(evt?.GetType())
-            .EnrichWithProjector(typeof(AccountsViewProjector));
 }

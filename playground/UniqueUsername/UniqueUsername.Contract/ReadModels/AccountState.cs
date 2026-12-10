@@ -13,5 +13,5 @@ public sealed record AccountState
     /// <summary>
     /// Gets the username of the account.
     /// </summary>
-    public required string Username { get; init; }
+    public required Username Username { get; init; }
 }

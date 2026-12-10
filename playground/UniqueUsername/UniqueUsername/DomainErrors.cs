@@ -9,19 +9,19 @@ public static class DomainErrors
 {
     internal static class Account
     {
-        internal static DecideResult NotFound(Guid accountId) =>
+        internal static DecideResult NotFound(AccountId accountId) =>
             ("ACCOUNT_NOT_FOUND", $"Account with ID '{accountId}' was not found.");
 
-        internal static DecideResult Closed(Guid accountId) =>
+        internal static DecideResult Closed(AccountId accountId) =>
             ("ACCOUNT_CLOSED", $"Account with ID '{accountId}' was closed.");
     }
 
     internal static class Username
     {
-        internal static DecideResult AlreadyTaken(string username) =>
+        internal static DecideResult AlreadyTaken(UniqueUsername.Username username) =>
             ("USERNAME_TAKEN", $"Username '{username}' is already taken.");
 
-        internal static DecideResult AlreadyTakenWithRetention(string username, DateTimeOffset until) =>
+        internal static DecideResult AlreadyTakenWithRetention(UniqueUsername.Username username, DateTimeOffset until) =>
             ("USERNAME_TAKEN", $"Username '{username}' is already taken (retention until {until}).");
     }
 }

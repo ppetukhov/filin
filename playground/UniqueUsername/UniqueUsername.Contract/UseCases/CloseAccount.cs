@@ -8,4 +8,4 @@ namespace UniqueUsername.UseCases;
 /// Represents a command to close an existing account.
 /// </summary>
 /// <param name="AccountId">The unique identifier of the account to close.</param>
-public sealed partial record CloseAccount([EventTag("account")] Guid AccountId) : ICommand<AccountState>;
+public sealed partial record CloseAccount([EventTag("account")] AccountId AccountId) : ICommand<AccountState>;

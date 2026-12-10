@@ -21,7 +21,7 @@ sealed partial class UsernameChangeStateProjector : IProjector<UsernameChangeSta
         V1.AccountClosed evt => Apply(new(), evt, e.Timestamp),
         V1.UsernameClaimed evt => Apply(new(), evt),
         V1.UsernameReleased evt => Apply(new(), evt, e.Timestamp),
-        var evt => throw UnexpectedEventTypeException(evt)
+        var evt => throw new UnexpectedEventTypeException(evt?.GetType())
     };
 
     public static UsernameChangeState Project(UsernameChangeState s, DcbEventSequenced e) =>
@@ -31,7 +31,7 @@ sealed partial class UsernameChangeStateProjector : IProjector<UsernameChangeSta
             V1.AccountClosed evt => Apply(s, evt, e.Timestamp),
             V1.UsernameClaimed evt => Apply(s, evt),
             V1.UsernameReleased evt => Apply(s, evt, e.Timestamp),
-            var evt => throw UnexpectedEventTypeException(evt)
+            var evt => throw new UnexpectedEventTypeException(evt?.GetType())
         };
 
     static UsernameChangeState Apply(UsernameChangeState state, V1.AccountRegistered evt)
@@ -78,8 +78,4 @@ sealed partial class UsernameChangeStateProjector : IProjector<UsernameChangeSta
         {
             Usernames = state.Usernames.SetItem(evt.Username, new UsernameState { IsTaken = false, ReleasedAt = ts })
         };
-
-    static UnexpectedEventTypeException UnexpectedEventTypeException(object? evt) =>
-        new UnexpectedEventTypeException(evt?.GetType())
-            .EnrichWithProjector(typeof(UsernameChangeStateProjector));
 }

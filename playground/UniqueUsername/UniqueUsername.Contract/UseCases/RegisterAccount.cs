@@ -11,6 +11,6 @@ namespace UniqueUsername.UseCases;
 /// <param name="Username">The username for the new account.</param>
 /// <param name="Now">The timestamp when the account registration was requested.</param>
 public sealed partial record RegisterAccount(
-    [EventTag("account")] Guid AccountId,
-    [EventTag("username")] string Username,
+    [EventTag("account")] AccountId AccountId,
+    [EventTag("username")] Username Username,
     DateTimeOffset Now) : ICommand<UsernameState>;

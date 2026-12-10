@@ -11,6 +11,6 @@ namespace UniqueUsername.UseCases;
 /// <param name="NewUsername">The new username to assign to the account.</param>
 /// <param name="Now">The timestamp when the username change was requested.</param>
 public sealed partial record ChangeUsername(
-    [EventTag("account")] Guid AccountId,
-    [EventTag("username")] string NewUsername,
+    [EventTag("account")] AccountId AccountId,
+    [EventTag("username")] Username NewUsername,
     DateTimeOffset Now) : ICommand<UsernameChangeState>;
