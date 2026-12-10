@@ -1,4 +1,5 @@
 using System.Diagnostics;
+using System.Net.Sockets;
 
 namespace Playground.Web.Tests;
 
@@ -9,33 +10,37 @@ namespace Playground.Web.Tests;
 public sealed class DockerComposeFixture : IAsyncLifetime
 {
     const string BaseUrl = "http://localhost:8080";
-    public HttpClient Client { get; private set; } = null!;
 
-    public async Task InitializeAsync()
+    static readonly Lazy<Task> StartBackendTask = new(async () =>
     {
-        var envUrl = Environment.GetEnvironmentVariable("TEST_BACKEND_URL");
-        if (!string.IsNullOrEmpty(envUrl))
-        {
-            Client = new HttpClient { BaseAddress = new Uri(envUrl) };
-            return;
-        }
+        AppDomain.CurrentDomain.ProcessExit += async (_, _) => await RunDockerCompose("down -v");
 
         await RunDockerCompose("up -d --build");
 
-        Client = new HttpClient { BaseAddress = new Uri(BaseUrl) };
+        await WaitForBackendAsync(BaseUrl);
+    });
 
-        await WaitForBackendAsync();
-    }
+    public HttpClient Client { get; private set; } = null!;
 
-    public Task DisposeAsync()
+    public Task InitializeAsync()
     {
-        if (Environment.GetEnvironmentVariable("TEST_BACKEND_URL") is null)
-        {
-            return RunDockerCompose("down -v");
-        }
+        var envUrl = Environment.GetEnvironmentVariable("TEST_BACKEND_URL");
 
-        return Task.CompletedTask;
+        if (string.IsNullOrEmpty(envUrl))
+        {
+            Client = new HttpClient { BaseAddress = new Uri(BaseUrl) };
+
+            return StartBackendTask.Value;
+        }
+        else
+        {
+            Client = new HttpClient { BaseAddress = new Uri(envUrl) };
+
+            return Task.CompletedTask;
+        }
     }
+
+    public Task DisposeAsync() => Task.CompletedTask;
 
     static async Task RunDockerCompose(string arguments)
     {
@@ -68,26 +73,34 @@ public sealed class DockerComposeFixture : IAsyncLifetime
         }
     }
 
-    async Task WaitForBackendAsync()
+    static async Task WaitForBackendAsync(string baseUrl)
     {
         using var cts = new CancellationTokenSource(TimeSpan.FromSeconds(30));
+        using var client = new HttpClient { BaseAddress = new Uri(baseUrl) };
+
         while (!cts.IsCancellationRequested)
         {
             try
             {
-                var response = await Client.GetAsync(new Uri("/bike-rental/bikes", UriKind.Relative), cts.Token);
+                var response = await client.GetAsync(new Uri("/health", UriKind.Relative), cts.Token);
+
                 if (response.IsSuccessStatusCode)
                 {
-                    return;
+                    var status = await response.Content.ReadAsStringAsync(cts.Token).ConfigureAwait(false);
+
+                    if (status.Contains("Healthy", StringComparison.OrdinalIgnoreCase))
+                    {
+                        return;
+                    }
                 }
             }
-            catch
+            catch (Exception ex) when (ex is HttpRequestException or SocketException or TaskCanceledException)
             {
             }
 
-            await Task.Delay(500, cts.Token);
+            await Task.Delay(25, cts.Token);
         }
 
-        throw new TimeoutException("Backend container in Docker did not respond within 30 seconds.");
+        throw new TimeoutException($"Backend service failed to reach 'Healthy' status via '/health' endpoint within timeout limit at '{baseUrl}'.");
     }
 }

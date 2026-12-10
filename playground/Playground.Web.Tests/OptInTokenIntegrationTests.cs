@@ -15,6 +15,7 @@ namespace OptInToken.Tests;
 /// Integration tests for the Opt-In Token REST API endpoints.
 /// Verifies double opt-in registration initiation, OTP verification, single-use guarantees, expiration limits, and queries.
 /// </summary>
+[Trait("Category", "Integration")]
 public sealed class OptInTokenIntegrationTests(DockerComposeFixture factory) : IClassFixture<DockerComposeFixture>
 {
     readonly HttpClient _client = factory.Client;

@@ -39,7 +39,7 @@ public sealed class BikeRentalIntegrationTests(DockerComposeFixture factory) : I
     {
         // Arrange
         var bikeId = new BikeId($"bike-lifecycle-{Guid.NewGuid():N}");
-        var request = new Endpoints.AddBikeRequest(bikeId);
+        var request = new AddBikeRequest(bikeId);
 
         // Act
         var response = await _client.PostAsJsonAsync("/bike-rental/bikes", request, JsonOptions);
@@ -159,7 +159,7 @@ public sealed class BikeRentalIntegrationTests(DockerComposeFixture factory) : I
         await RentBikeAsync(bikeId, ownerMember);
 
         // Act: Other member tries to return the bike
-        var returnReq = new Endpoints.ReturnBikeRequest(otherMember, Damaged: false);
+        var returnReq = new ReturnBikeRequest(otherMember, Damaged: false);
         var returnResponse = await _client.PostAsJsonAsync($"/bike-rental/bikes/{bikeId.Value}/return", returnReq, JsonOptions);
 
         // Assert
@@ -183,7 +183,7 @@ public sealed class BikeRentalIntegrationTests(DockerComposeFixture factory) : I
         await RentBikeAsync(bikeId, memberId);
 
         // Act: Return bike marked as damaged
-        var returnReq = new Endpoints.ReturnBikeRequest(memberId, Damaged: true);
+        var returnReq = new ReturnBikeRequest(memberId, Damaged: true);
         var response = await _client.PostAsJsonAsync($"/bike-rental/bikes/{bikeId.Value}/return", returnReq, JsonOptions);
 
         // Assert 1: Response confirms InRepair status
@@ -207,7 +207,7 @@ public sealed class BikeRentalIntegrationTests(DockerComposeFixture factory) : I
     async Task<BikeId> CreateAvailableBikeAsync(string prefix)
     {
         var bikeId = new BikeId($"{prefix}-{Guid.NewGuid():N}");
-        var request = new Endpoints.AddBikeRequest(bikeId);
+        var request = new AddBikeRequest(bikeId);
 
         var response = await _client.PostAsJsonAsync("/bike-rental/bikes", request, JsonOptions);
         response.EnsureSuccessStatusCode();
@@ -217,7 +217,7 @@ public sealed class BikeRentalIntegrationTests(DockerComposeFixture factory) : I
 
     Task<HttpResponseMessage> RentBikeAsync(BikeId bikeId, MemberId memberId)
     {
-        var request = new Endpoints.RentBikeRequest(memberId);
+        var request = new RentBikeRequest(memberId);
         return _client.PostAsJsonAsync($"/bike-rental/bikes/{bikeId.Value}/rent", request, JsonOptions);
     }
 

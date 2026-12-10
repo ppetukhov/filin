@@ -9,7 +9,6 @@ using PreventRecordDuplication.ReadModels;
 
 using ValueObjects;
 
-
 namespace PreventRecordDuplication.Tests;
 
 /// <summary>
@@ -20,6 +19,7 @@ namespace PreventRecordDuplication.Tests;
 /// Initializes a new instance of the <see cref="PreventRecordDuplicationIntegrationTests"/> class with the web application factory.
 /// </remarks>
 /// <param name="factory">The web application factory instance.</param>
+[Trait("Category", "Integration")]
 public sealed class PreventRecordDuplicationIntegrationTests(DockerComposeFixture factory) : IClassFixture<DockerComposeFixture>
 {
     readonly HttpClient _client = factory.Client;

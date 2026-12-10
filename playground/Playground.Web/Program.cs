@@ -24,6 +24,7 @@ builder.Services.ConfigureHttpJsonOptions(options =>
 // Add Problem Details support (RFC 7807)
 builder.Services.AddProblemDetails();
 builder.Services.AddValidation();
+builder.Services.AddHealthChecks();
 builder.Services.AddSingleton(TimeProvider.System);
 
 // Add OpenAPI with native .NET support (respects JsonStringEnumConverter)
@@ -48,6 +49,8 @@ builder.Services.AddFilin()
         .AddPlaygoundTypeManifestAssemblies();
 
 var app = builder.Build();
+
+app.MapHealthChecks("/health");
 
 app.MapOpenApi(); // Native OpenAPI endpoint at /openapi/v1.json
 app.MapScalarApiReference(options => _ = options
