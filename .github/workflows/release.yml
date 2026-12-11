@@ -47,6 +47,12 @@ jobs:
         with:
           dotnet-version: '10.0.x'
 
+      - name: Build CI solution (.slnx without .dcproj)
+        shell: bash
+        run: |
+          cp Filin.slnx ci.slnx
+          dotnet sln ci.slnx remove docker-compose.dcproj
+
       - name: Build and Pack
         id: build
         run: |
@@ -54,7 +60,7 @@ jobs:
           PROMOTE_FLAG="${{ github.event_name == 'workflow_dispatch' && github.event.inputs.promote_to_major || 'false' }}"
           RAW_FORCE="${{ github.event_name == 'workflow_dispatch' && github.event.inputs.force_projects || '' }}"
 
-          ARGS=(--target Pack --channel "$TARGET_CHANNEL" --promote-to-major "$PROMOTE_FLAG")
+          ARGS=(ci.slnx --target Pack --channel "$TARGET_CHANNEL" --promote-to-major "$PROMOTE_FLAG")
 
           if [ -n "$RAW_FORCE" ]; then
             NORMALIZED_FORCE=$(echo "$RAW_FORCE" | tr ',' ' ')
@@ -83,7 +89,7 @@ jobs:
           
           # shellcheck disable=SC2206
           TAGS_ARRAY=($RELEASE_TAGS)
-          ./build.sh --target CreateGitTags --skip --channel "$TARGET_CHANNEL" --release-tags "${TAGS_ARRAY[@]}"
+          ./build.sh ci.slnx --target CreateGitTags --skip --channel "$TARGET_CHANNEL" --release-tags "${TAGS_ARRAY[@]}"
 
       - name: NuGet Login (OIDC)
         if: ${{ github.event_name == 'workflow_dispatch' && steps.build.outputs.has_packages == 'true' }}
