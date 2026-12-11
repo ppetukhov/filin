@@ -179,7 +179,7 @@ Filin.IProjector<TState>
 Filin.IProjector<TState>.GetProjectionId(Filin.Tags tags) -> Filin.ProjectionId
 Filin.IProjector<TState>.GetQuery(Filin.Tags tags) -> Filin.DcbQuery
 Filin.IProjector<TState>.Project(Filin.DcbEventSequenced domainEvent) -> TState
-Filin.IProjector<TState>.Project(TState state, Filin.DcbEventSequenced domainEvent) -> TState
+Filin.IProjector<TState>.Project(Filin.DcbEventSequenced domainEvent, TState state) -> TState
 Filin.IProjector<TState>.ProjectorId.get -> Filin.ProjectorId
 Filin.IQuery<TProjection>
 Filin.IWithQueryTags
