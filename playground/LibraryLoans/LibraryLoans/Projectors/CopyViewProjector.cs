@@ -19,7 +19,7 @@ sealed partial class CopyViewProjector : IProjector<CopyView>
             var evt => throw new UnexpectedEventTypeException(evt?.GetType())
         };
 
-    public static CopyView Project(CopyView state, DcbEventSequenced domainEvent) =>
+    public static CopyView Project(DcbEventSequenced domainEvent, CopyView state) =>
         domainEvent.Event.Payload switch
         {
             V1.CopyAddedToCatalog evt => state with { Id = evt.CopyId, BookId = evt.BookId },

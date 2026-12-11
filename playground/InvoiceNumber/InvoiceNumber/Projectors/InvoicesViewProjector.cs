@@ -16,7 +16,7 @@ sealed partial class InvoicesViewProjector : IProjector<InvoicesView>
     public static InvoicesView Project(DcbEventSequenced domainEvent) =>
         Apply(new(), domainEvent);
 
-    public static InvoicesView Project(InvoicesView state, DcbEventSequenced domainEvent) =>
+    public static InvoicesView Project(DcbEventSequenced domainEvent, InvoicesView state) =>
         Apply(state, domainEvent);
 
     static InvoicesView Apply(InvoicesView state, DcbEventSequenced domainEvent) =>

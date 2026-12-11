@@ -57,9 +57,9 @@ public interface IProjector<TState> where TState : notnull
     /// <summary>
     /// Incrementally updates (evolves) the existing projection state by applying a subsequent event.
     /// </summary>
-    /// <param name="state">The current snapshot of the projection state.</param>
     /// <param name="domainEvent">The subsequent sequenced domain event to apply.</param>
+    /// <param name="state">The current snapshot of the projection state.</param>
     /// <returns>The evolved <typeparamref name="TState"/> instance.</returns>
     /// <exception cref="ProjectorException">Thrown when an infrastructure or projection mapping failure occurs.</exception>
-    static abstract TState Project(TState state, DcbEventSequenced domainEvent);
+    static abstract TState Project(DcbEventSequenced domainEvent, TState state);
 }

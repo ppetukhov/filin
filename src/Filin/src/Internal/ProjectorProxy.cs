@@ -18,5 +18,5 @@ sealed class ProjectorProxy<TProjector, TState> : IProjectorProxy<TState>
     public TState Project(DcbEventSequenced domainEvent) => TProjector.Project(domainEvent);
 
     /// <inheritdoc/>
-    public TState Project(TState state, DcbEventSequenced domainEvent) => TProjector.Project(state, domainEvent);
+    public TState Project(TState state, DcbEventSequenced domainEvent) => TProjector.Project(domainEvent, state);
 }

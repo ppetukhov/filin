@@ -14,7 +14,7 @@ sealed partial class ReserveBookStateProjector : IProjector<ReserveBookState>
 {
     public static ReserveBookState Project(DcbEventSequenced domainEvent) => Apply(new ReserveBookState(), domainEvent);
 
-    public static ReserveBookState Project(ReserveBookState state, DcbEventSequenced domainEvent) => Apply(state, domainEvent);
+    public static ReserveBookState Project(DcbEventSequenced domainEvent, ReserveBookState state) => Apply(state, domainEvent);
 
     static ReserveBookState Apply(ReserveBookState state, DcbEventSequenced domainEvent) =>
         domainEvent.Event.Payload switch

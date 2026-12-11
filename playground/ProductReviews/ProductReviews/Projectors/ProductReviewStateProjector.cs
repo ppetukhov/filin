@@ -23,7 +23,7 @@ sealed partial class ProductReviewStateProjector : IProjector<ProductReviewState
         var evt => throw new UnexpectedEventTypeException(evt?.GetType())
     };
 
-    public static ProductReviewState Project(ProductReviewState state, DcbEventSequenced domainEvent) =>
+    public static ProductReviewState Project(DcbEventSequenced domainEvent, ProductReviewState state) =>
         domainEvent.Event.Payload switch
         {
             V1.OrderPlaced => state with { IsBoughtByCustomer = true },

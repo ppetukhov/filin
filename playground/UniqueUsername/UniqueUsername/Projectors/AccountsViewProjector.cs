@@ -25,7 +25,7 @@ sealed partial class AccountsViewProjector : IProjector<AccountsView>
     };
 
     /// <inheritdoc/>
-    public static AccountsView Project(AccountsView state, DcbEventSequenced domainEvent) =>
+    public static AccountsView Project(DcbEventSequenced domainEvent, AccountsView state) =>
         domainEvent.Event.Payload switch
         {
             V1.AccountRegistered evt => state with

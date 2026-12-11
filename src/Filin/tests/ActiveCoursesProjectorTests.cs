@@ -35,7 +35,7 @@ public class ActiveCoursesProjectorTests
         var domainEvent = CreateSequencedEvent(new DomainEvents.V1.CourseCreated(newCourseId, newCourseName));
 
         // Act - Fold existing state with the new course event
-        var updatedState = ActiveCoursesProjector.Project(initialState, domainEvent);
+        var updatedState = ActiveCoursesProjector.Project(domainEvent, initialState);
 
         // Assert
         Assert.Equal(2, updatedState.Courses.Count);

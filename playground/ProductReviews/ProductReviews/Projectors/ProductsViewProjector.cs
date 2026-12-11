@@ -21,7 +21,7 @@ sealed partial class ProductsViewProjector : IProjector<ProductsView>
     /// <summary>
     /// Evolves the view with a subsequent relevant event.
     /// </summary>
-    public static ProductsView Project(ProductsView s, DcbEventSequenced e) => Apply(s, e);
+    public static ProductsView Project(DcbEventSequenced e, ProductsView s) => Apply(s, e);
 
     static ProductsView Apply(ProductsView s, DcbEventSequenced e) => e.Event.Payload switch
     {

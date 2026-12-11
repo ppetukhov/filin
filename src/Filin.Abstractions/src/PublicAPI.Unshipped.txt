@@ -1,1 +1,3 @@
 #nullable enable
+*REMOVED*Filin.IProjector<TState>.Project(TState state, Filin.DcbEventSequenced domainEvent) -> TState
+Filin.IProjector<TState>.Project(Filin.DcbEventSequenced domainEvent, TState state) -> TState

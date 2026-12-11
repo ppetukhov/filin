@@ -16,7 +16,7 @@ sealed partial class ProductDelistStateProjector : IProjector<ProductDelistState
     public static ProductDelistState Project(DcbEventSequenced domainEvent) => ToState(domainEvent);
 
     /// <inheritdoc/>
-    public static ProductDelistState Project(ProductDelistState state, DcbEventSequenced domainEvent) =>
+    public static ProductDelistState Project(DcbEventSequenced domainEvent, ProductDelistState state) =>
         ToState(domainEvent);
 
     static ProductDelistState ToState(DcbEventSequenced domainEvent) =>

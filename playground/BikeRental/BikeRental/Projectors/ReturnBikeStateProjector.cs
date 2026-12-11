@@ -14,7 +14,7 @@ sealed partial class ReturnBikeStateProjector : IProjector<ReturnBikeState>
 {
     public static ReturnBikeState Project(DcbEventSequenced domainEvent) => Apply(new ReturnBikeState(), domainEvent);
 
-    public static ReturnBikeState Project(ReturnBikeState state, DcbEventSequenced domainEvent) => Apply(state, domainEvent);
+    public static ReturnBikeState Project(DcbEventSequenced domainEvent, ReturnBikeState state) => Apply(state, domainEvent);
 
     static ReturnBikeState Apply(ReturnBikeState state, DcbEventSequenced domainEvent) =>
         domainEvent.Event.Payload switch

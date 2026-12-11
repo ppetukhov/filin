@@ -25,7 +25,7 @@ sealed partial class OrderViewProjector : IProjector<OrderView>
             var evt => throw new UnexpectedEventTypeException(evt?.GetType())
         };
 
-    public static OrderView Project(OrderView state, DcbEventSequenced domainEvent) =>
+    public static OrderView Project(DcbEventSequenced domainEvent, OrderView state) =>
         domainEvent.Event.Payload switch
         {
             V1.ProductsOrdered evt => state with

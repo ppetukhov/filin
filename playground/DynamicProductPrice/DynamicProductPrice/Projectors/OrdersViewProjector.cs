@@ -13,7 +13,7 @@ sealed partial class OrdersViewProjector : IProjector<OrdersView>
 {
     public static OrdersView Project(DcbEventSequenced domainEvent) => Apply(new OrdersView(), domainEvent);
 
-    public static OrdersView Project(OrdersView state, DcbEventSequenced domainEvent) => Apply(state, domainEvent);
+    public static OrdersView Project(DcbEventSequenced domainEvent, OrdersView state) => Apply(state, domainEvent);
 
     static OrdersView Apply(OrdersView state, DcbEventSequenced domainEvent) =>
         domainEvent.Event.Payload switch

@@ -27,7 +27,7 @@ sealed partial class OptInViewProjector : IProjector<OptInView>
             var evt => throw new UnexpectedEventTypeException(evt?.GetType())
         };
 
-    public static OptInView Project(OptInView state, DcbEventSequenced domainEvent) =>
+    public static OptInView Project(DcbEventSequenced domainEvent, OptInView state) =>
         domainEvent.Event.Payload switch
         {
             V1.SignUpConfirmed evt => state with

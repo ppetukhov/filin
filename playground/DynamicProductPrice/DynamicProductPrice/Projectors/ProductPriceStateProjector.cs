@@ -15,7 +15,7 @@ sealed partial class ProductPriceStateProjector : IProjector<ProductPriceState>
 {
     public static ProductPriceState Project(DcbEventSequenced domainEvent) => Apply(new ProductPriceState(), domainEvent);
 
-    public static ProductPriceState Project(ProductPriceState state, DcbEventSequenced domainEvent) => Apply(state, domainEvent);
+    public static ProductPriceState Project(DcbEventSequenced domainEvent, ProductPriceState state) => Apply(state, domainEvent);
 
     static ProductPriceState Apply(ProductPriceState state, DcbEventSequenced domainEvent) =>
         domainEvent.Event.Payload switch

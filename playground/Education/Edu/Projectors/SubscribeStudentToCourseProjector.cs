@@ -22,7 +22,7 @@ sealed partial class SubscribeStudentToCourseProjector : IProjector<StudentCours
             var evt => throw new UnexpectedEventTypeException(evt?.GetType())
         };
 
-    public static StudentCourseSubscriptionState Project(StudentCourseSubscriptionState state, DcbEventSequenced domainEvent) =>
+    public static StudentCourseSubscriptionState Project(DcbEventSequenced domainEvent, StudentCourseSubscriptionState state) =>
         domainEvent.Event.Payload switch
         {
             V1.CourseCreated evt => Update(state, evt),

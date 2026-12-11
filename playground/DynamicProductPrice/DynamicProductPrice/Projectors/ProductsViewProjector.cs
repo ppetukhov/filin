@@ -16,7 +16,7 @@ sealed partial class ProductsViewProjector : IProjector<ProductsView>
     public static ProductsView Project(DcbEventSequenced domainEvent) =>
         Apply(new(), domainEvent);
 
-    public static ProductsView Project(ProductsView state, DcbEventSequenced domainEvent) =>
+    public static ProductsView Project(DcbEventSequenced domainEvent, ProductsView state) =>
         Apply(state, domainEvent);
 
     static ProductsView Apply(ProductsView state, DcbEventSequenced domainEvent) =>

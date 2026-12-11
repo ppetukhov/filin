@@ -14,7 +14,7 @@ sealed partial class MemberStatusStateProjector : IProjector<MemberStatusState>
 {
     public static MemberStatusState Project(DcbEventSequenced domainEvent) => Apply(new MemberStatusState(), domainEvent);
 
-    public static MemberStatusState Project(MemberStatusState state, DcbEventSequenced domainEvent) => Apply(state, domainEvent);
+    public static MemberStatusState Project(DcbEventSequenced domainEvent, MemberStatusState state) => Apply(state, domainEvent);
 
     static MemberStatusState Apply(MemberStatusState state, DcbEventSequenced domainEvent) =>
         domainEvent.Event.Payload switch

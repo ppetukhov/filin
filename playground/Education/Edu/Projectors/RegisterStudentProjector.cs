@@ -19,7 +19,7 @@ sealed partial class RegisterStudentProjector : IProjector<StudentState>
             var evt => throw new UnexpectedEventTypeException(evt?.GetType())
         };
 
-    public static StudentState Project(StudentState state, DcbEventSequenced domainEvent) =>
+    public static StudentState Project(DcbEventSequenced domainEvent, StudentState state) =>
         domainEvent.Event.Payload switch
         {
             V1.StudentRegistered evt => throw new InvalidStateException($"Error apply event {typeof(V1.StudentRegistered).FullName}" +

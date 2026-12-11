@@ -18,7 +18,7 @@ sealed partial class RenewLoanStateProjector : IProjector<RenewLoanState>
 {
     public static RenewLoanState Project(DcbEventSequenced domainEvent) => Apply(new RenewLoanState(), domainEvent);
 
-    public static RenewLoanState Project(RenewLoanState state, DcbEventSequenced domainEvent) => Apply(state, domainEvent);
+    public static RenewLoanState Project(DcbEventSequenced domainEvent, RenewLoanState state) => Apply(state, domainEvent);
 
     static RenewLoanState Apply(RenewLoanState state, DcbEventSequenced domainEvent) =>
         domainEvent.Event.Payload switch

@@ -24,7 +24,7 @@ sealed partial class ActiveCoursesProjector : IProjector<ActiveCourses>
         };
 
     /// <inheritdoc/>
-    public static ActiveCourses Project(ActiveCourses state, DcbEventSequenced domainEvent) =>
+    public static ActiveCourses Project(DcbEventSequenced domainEvent, ActiveCourses state) =>
         domainEvent.Event.Payload switch
         {
             V1.CourseCreated evt => Upsert(state, evt.CourseId, evt.Name),

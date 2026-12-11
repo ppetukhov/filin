@@ -20,7 +20,7 @@ sealed partial class MemberRentalsViewProjector : IProjector<MemberRentalsView>
             var evt => throw new UnexpectedEventTypeException(evt?.GetType())
         };
 
-    public static MemberRentalsView Project(MemberRentalsView state, DcbEventSequenced domainEvent) =>
+    public static MemberRentalsView Project(DcbEventSequenced domainEvent, MemberRentalsView state) =>
         domainEvent.Event.Payload switch
         {
             V1.BikeRented evt => state with { MemberId = evt.MemberId, RentedBikeIds = state.RentedBikeIds.Add(evt.BikeId) },

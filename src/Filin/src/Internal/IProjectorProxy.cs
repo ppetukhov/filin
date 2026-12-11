@@ -15,6 +15,6 @@ interface IProjectorProxy<TState> where TState : notnull
     /// <inheritdoc cref="IProjector{TState}.Project(DcbEventSequenced)"/>
     TState Project(DcbEventSequenced domainEvent);
 
-    /// <inheritdoc cref="IProjector{TState}.Project(TState, DcbEventSequenced)"/>
+    /// <inheritdoc cref="IProjector{TState}.Project(DcbEventSequenced, TState)"/>
     TState Project(TState state, DcbEventSequenced domainEvent);
 }

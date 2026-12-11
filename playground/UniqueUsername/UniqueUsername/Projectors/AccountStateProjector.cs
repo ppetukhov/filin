@@ -18,7 +18,7 @@ sealed partial class AccountStateProjector : IProjector<AccountState>
         var evt => throw new UnexpectedEventTypeException(evt?.GetType())
     };
 
-    public static AccountState Project(AccountState state, DcbEventSequenced e) => e.Event.Payload switch
+    public static AccountState Project(DcbEventSequenced e, AccountState state) => e.Event.Payload switch
     {
         V1.AccountClosed => state with { IsActive = false },
         V1.UsernameClaimed evt => state with { Username = evt.Username },

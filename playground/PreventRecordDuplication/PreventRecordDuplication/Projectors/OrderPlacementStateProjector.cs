@@ -20,7 +20,7 @@ sealed partial class OrderPlacementStateProjector : IProjector<OrderPlacementSta
     public static OrderPlacementState Project(DcbEventSequenced domainEvent) => Apply(new OrderPlacementState(), domainEvent);
 
     /// <inheritdoc/>
-    public static OrderPlacementState Project(OrderPlacementState state, DcbEventSequenced domainEvent) => Apply(state, domainEvent);
+    public static OrderPlacementState Project(DcbEventSequenced domainEvent, OrderPlacementState state) => Apply(state, domainEvent);
 
     static OrderPlacementState Apply(OrderPlacementState state, DcbEventSequenced domainEvent) =>
         domainEvent.Event.Payload switch
