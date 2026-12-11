@@ -259,7 +259,7 @@ public class PublicApiManagerTests
             """;
         var unshippedContent = """
             #nullable enable
-            REMOVED CoreLib.ClassA.RemoveMethod() -> void
+            *REMOVED*CoreLib.ClassA.RemoveMethod() -> void
             CoreLib.ClassB.NewMethod() -> void
             """;
 
