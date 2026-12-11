@@ -38,6 +38,6 @@ jobs:
     
     - name: Build
       run: dotnet build ci.slnx -c Release
-    
+ 
     - name: Test
-      run: dotnet test ci.slnx --no-build --verbosity normal -c Release --filter "Category!=Integration"
+      run: dotnet test --solution ci.slnx --no-build --verbosity normal -c Release -- --filter-trait "Category!=Integration"
