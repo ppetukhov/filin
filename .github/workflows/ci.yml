@@ -25,16 +25,16 @@ jobs:
       shell: bash
       run: |
         cp Filin.slnx ci.slnx
-        sed -i '/docker-compose\.dcproj/d' ci.slnx
+        dotnet sln ci.slnx remove docker-compose.dcproj
     
     - name: Restore
       run: dotnet restore ci.slnx
     
     - name: Verify Code Formatting
-      run: dotnet format Filin.slnx --verify-no-changes --no-restore --exclude src/Filin/tests/ src/Filin.Abstractions/tests/ playground/
+      run: dotnet format ci.slnx --verify-no-changes --no-restore --exclude src/Filin/tests/ src/Filin.Abstractions/tests/ playground/
     
     - name: Verify Code Formatting - codegen
-      run: dotnet format Filin.slnx --verify-no-changes --no-restore --include src/Filin/tests/ src/Filin.Abstractions/tests/ playground/ --exclude-diagnostics CS0246 CS0535
+      run: dotnet format ci.slnx --verify-no-changes --no-restore --include src/Filin/tests/ src/Filin.Abstractions/tests/ playground/ --exclude-diagnostics CS0246 CS0535
     
     - name: Build
       run: dotnet build ci.slnx -c Release
