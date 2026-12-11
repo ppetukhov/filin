@@ -1,4 +1,4 @@
-﻿namespace PreventRecordDuplication.ReadModels;
+namespace PreventRecordDuplication.ReadModels;
 
 /// <summary>
 /// Decision state required to validate idempotency token constraints within a dynamic consistency boundary.

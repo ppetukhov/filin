@@ -1,4 +1,4 @@
-﻿namespace OptInToken.ReadModels;
+namespace OptInToken.ReadModels;
 
 /// <summary>
 /// Decision state required to validate sign-up initiation and OTP confirmation rules within a dynamic consistency boundary.

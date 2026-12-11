@@ -1,4 +1,4 @@
-﻿using Filin;
+using Filin;
 
 using LibraryLoans.ReadModels;
 
