@@ -4,6 +4,19 @@
     <Platform Name="x64" />
     <Platform Name="x86" />
   </Configurations>
+  <Folder Name="/docs/" />
+  <Folder Name="/docs/examples/">
+    <File Path="docs/examples/BikeRental.md" />
+    <File Path="docs/examples/DynamicProductPrice.md" />
+    <File Path="docs/examples/Edu.md" />
+    <File Path="docs/examples/InvoiceNumber.md" />
+    <File Path="docs/examples/LibraryLoans.md" />
+    <File Path="docs/examples/OptInToken.md" />
+    <File Path="docs/examples/PreventRecordDuplication.md" />
+    <File Path="docs/examples/ProductReviews.md" />
+    <File Path="docs/examples/README.md" />
+    <File Path="docs/examples/UniqueUsername.md" />
+  </Folder>
   <Folder Name="/eng/" />
   <Folder Name="/eng/Release.Automation/" />
   <Folder Name="/eng/Release.Automation/src/">
@@ -59,6 +72,7 @@
   </Folder>
   <Folder Name="/Solution Items/">
     <File Path=".editorconfig" />
+    <File Path=".env.example" />
 	<File Path=".git-blame-ignore-revs" />
     <File Path=".gitignore" />
 	<File Path=".markdownlint.json" />
