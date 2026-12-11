@@ -20,17 +20,24 @@ jobs:
       uses: actions/setup-dotnet@v6
       with:
         dotnet-version: 10.0.x
+    
     - name: Build CI solution (.slnx without .dcproj)
       shell: bash
       run: |
         cp Filin.slnx ci.slnx
         sed -i '/docker-compose\.dcproj/d' ci.slnx
-
+    
+    - name: Restore
+      run: dotnet restore ci.slnx
+    
     - name: Verify Code Formatting
-      run: dotnet format ci.slnx --verify-no-changes --no-restore --exclude src/Filin/tests/ src/Filin.Abstractions/tests/ playground/
+      run: dotnet format Filin.slnx --verify-no-changes --no-restore --exclude src/Filin/tests/ src/Filin.Abstractions/tests/ playground/
+    
     - name: Verify Code Formatting - codegen
-      run: dotnet format ci.slnx --verify-no-changes --no-restore --include src/Filin/tests/ src/Filin.Abstractions/tests/ playground/ --exclude-diagnostics CS0246 CS0535
+      run: dotnet format Filin.slnx --verify-no-changes --no-restore --include src/Filin/tests/ src/Filin.Abstractions/tests/ playground/ --exclude-diagnostics CS0246 CS0535
+    
     - name: Build
       run: dotnet build ci.slnx -c Release
+    
     - name: Test
       run: dotnet test ci.slnx --no-build --verbosity normal -c Release
