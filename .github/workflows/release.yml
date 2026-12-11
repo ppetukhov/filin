@@ -47,11 +47,21 @@ jobs:
         with:
           dotnet-version: '10.0.x'
 
-      - name: Build CI solution (.slnx without .dcproj)
+      - name: Build CI solution (.slnx without .dcproj, playground, and tests)
         shell: bash
         run: |
-          cp Filin.slnx ci.slnx
-          dotnet sln ci.slnx remove docker-compose.dcproj
+          cp Filin.slnx release.slnx
+          dotnet sln release.slnx remove docker-compose.dcproj
+
+          mapfile -t projects_to_remove < <(
+            dotnet sln release.slnx list \
+              | tr -d '\r' \
+              | grep -Ei '^\.?[\\/]?playground[\\/]|(^|[\\/])tests?[\\/]|(\.|_)tests?\.[a-z]+proj$' || true
+          )
+
+          if ((${#projects_to_remove[@]} > 0)); then
+            dotnet sln release.slnx remove "${projects_to_remove[@]}"
+          fi
 
       - name: Build and Pack
         id: build
@@ -60,7 +70,7 @@ jobs:
           PROMOTE_FLAG="${{ github.event_name == 'workflow_dispatch' && github.event.inputs.promote_to_major || 'false' }}"
           RAW_FORCE="${{ github.event_name == 'workflow_dispatch' && github.event.inputs.force_projects || '' }}"
 
-          ARGS=(ci.slnx --target Pack --channel "$TARGET_CHANNEL" --promote-to-major "$PROMOTE_FLAG")
+          ARGS=(release.slnx --target Pack --channel "$TARGET_CHANNEL" --promote-to-major "$PROMOTE_FLAG")
 
           if [ -n "$RAW_FORCE" ]; then
             NORMALIZED_FORCE=$(echo "$RAW_FORCE" | tr ',' ' ')
@@ -68,7 +78,7 @@ jobs:
             FORCE_ARRAY=($NORMALIZED_FORCE)
             ARGS+=(--force-projects "${FORCE_ARRAY[@]}")
           fi
-          
+
           ./build.sh "${ARGS[@]}"
 
       - name: Commit and Push Release Metadata (Beta, Rc, Stable)
@@ -89,7 +99,7 @@ jobs:
           
           # shellcheck disable=SC2206
           TAGS_ARRAY=($RELEASE_TAGS)
-          ./build.sh ci.slnx --target CreateGitTags --skip --channel "$TARGET_CHANNEL" --release-tags "${TAGS_ARRAY[@]}"
+          ./build.sh release.slnx --target CreateGitTags --skip --channel "$TARGET_CHANNEL" --release-tags "${TAGS_ARRAY[@]}"
 
       - name: NuGet Login (OIDC)
         if: ${{ github.event_name == 'workflow_dispatch' && steps.build.outputs.has_packages == 'true' }}
