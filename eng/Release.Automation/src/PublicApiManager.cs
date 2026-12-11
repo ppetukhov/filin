@@ -115,9 +115,9 @@ static class PublicApiManager
 
         foreach (var line in unshippedLines)
         {
-            if (line.StartsWith("REMOVED", StringComparison.Ordinal))
+            if (line.StartsWith("*REMOVED*", StringComparison.Ordinal))
             {
-                var apiToRemove = line["REMOVED".Length..].Trim();
+                var apiToRemove = line["*REMOVED*".Length..].Trim();
                 _ = shippedLines.Remove(apiToRemove);
             }
             else
