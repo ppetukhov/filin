@@ -39,12 +39,12 @@ public sealed class DynamicProductPriceIntegrationTests(DockerComposeFixture fac
         var request = new DefineProductRequest(productId, "4K Gaming Monitor", new(499.99m));
 
         // Act
-        var response = await _client.PostAsJsonAsync("/dynamic-product-price/products", request, JsonOptions);
+        var response = await _client.PostAsJsonAsync("/dynamic-product-price/products", request, JsonOptions, cancellationToken: TestContext.Current.CancellationToken);
 
         // Assert
         Assert.Equal(HttpStatusCode.Created, response.StatusCode);
 
-        var product = await response.Content.ReadFromJsonAsync<ProductResponse>(JsonOptions);
+        var product = await response.Content.ReadFromJsonAsync<ProductResponse>(JsonOptions, cancellationToken: TestContext.Current.CancellationToken);
         Assert.NotNull(product);
         Assert.Equal(productId, product.ProductId);
         Assert.Equal("4K Gaming Monitor", product.Name);
@@ -59,18 +59,18 @@ public sealed class DynamicProductPriceIntegrationTests(DockerComposeFixture fac
     {
         // Arrange
         var productId = new ProductId($"prod-{Guid.NewGuid():N}");
-        await _client.PostAsJsonAsync("/dynamic-product-price/products", new DefineProductRequest(productId, "Wireless Mouse", new(29.99m)), JsonOptions);
+        await _client.PostAsJsonAsync("/dynamic-product-price/products", new DefineProductRequest(productId, "Wireless Mouse", new(29.99m)), JsonOptions, cancellationToken: TestContext.Current.CancellationToken);
 
         // Act: Update price to 34.99
         var changePriceReq = new ChangePriceRequest(new(34.99m));
-        var changeResponse = await _client.PutAsJsonAsync($"/dynamic-product-price/products/{productId}/price", changePriceReq, JsonOptions);
+        var changeResponse = await _client.PutAsJsonAsync($"/dynamic-product-price/products/{productId}/price", changePriceReq, JsonOptions, cancellationToken: TestContext.Current.CancellationToken);
         Assert.Equal(HttpStatusCode.NoContent, changeResponse.StatusCode);
 
         // Assert: Query product view
-        var getResponse = await _client.GetAsync(new Uri($"/dynamic-product-price/products/{productId}", UriKind.Relative));
+        var getResponse = await _client.GetAsync(new Uri($"/dynamic-product-price/products/{productId}", UriKind.Relative), TestContext.Current.CancellationToken);
         Assert.Equal(HttpStatusCode.OK, getResponse.StatusCode);
 
-        var productView = await getResponse.Content.ReadFromJsonAsync<ProductView>(JsonOptions);
+        var productView = await getResponse.Content.ReadFromJsonAsync<ProductView>(JsonOptions, cancellationToken: TestContext.Current.CancellationToken);
         Assert.NotNull(productView);
         Assert.Equal(new(34.99m), productView.CurrentPrice);
         Assert.Equal(2, productView.PriceHistory.Count);
@@ -86,15 +86,15 @@ public sealed class DynamicProductPriceIntegrationTests(DockerComposeFixture fac
     {
         // Arrange
         var productId = new ProductId($"prod-{Guid.NewGuid():N}");
-        await _client.PostAsJsonAsync("/dynamic-product-price/products", new DefineProductRequest(productId, "Mechanical Keyboard", new(89.99m)), JsonOptions);
+        await _client.PostAsJsonAsync("/dynamic-product-price/products", new DefineProductRequest(productId, "Mechanical Keyboard", new(89.99m)), JsonOptions, cancellationToken: TestContext.Current.CancellationToken);
 
         // Act
-        var response = await _client.GetAsync(new Uri("/dynamic-product-price/products", UriKind.Relative));
+        var response = await _client.GetAsync(new Uri("/dynamic-product-price/products", UriKind.Relative), TestContext.Current.CancellationToken);
 
         // Assert
         Assert.Equal(HttpStatusCode.OK, response.StatusCode);
 
-        var catalog = await response.Content.ReadFromJsonAsync<ProductsView>(JsonOptions);
+        var catalog = await response.Content.ReadFromJsonAsync<ProductsView>(JsonOptions, cancellationToken: TestContext.Current.CancellationToken);
         Assert.NotNull(catalog);
         Assert.NotEmpty(catalog.Products);
     }
@@ -111,19 +111,19 @@ public sealed class DynamicProductPriceIntegrationTests(DockerComposeFixture fac
     {
         // Arrange
         var productId = new ProductId($"prod-{Guid.NewGuid():N}");
-        await _client.PostAsJsonAsync("/dynamic-product-price/products", new DefineProductRequest(productId, "USB-C Hub", new(45.00m)), JsonOptions);
+        await _client.PostAsJsonAsync("/dynamic-product-price/products", new DefineProductRequest(productId, "USB-C Hub", new(45.00m)), JsonOptions, cancellationToken: TestContext.Current.CancellationToken);
 
         var orderRequest = new PlaceOrderRequest([
             new OrderItemRequest(productId, new(45.00m), 2)
         ]);
 
         // Act
-        var response = await _client.PostAsJsonAsync("/dynamic-product-price/orders", orderRequest, JsonOptions);
+        var response = await _client.PostAsJsonAsync("/dynamic-product-price/orders", orderRequest, JsonOptions, cancellationToken: TestContext.Current.CancellationToken);
 
         // Assert
         Assert.Equal(HttpStatusCode.Created, response.StatusCode);
 
-        var orderResponse = await response.Content.ReadFromJsonAsync<OrderResponse>(JsonOptions);
+        var orderResponse = await response.Content.ReadFromJsonAsync<OrderResponse>(JsonOptions, cancellationToken: TestContext.Current.CancellationToken);
         Assert.NotNull(orderResponse);
         Assert.NotEmpty(orderResponse.OrderId.Value); // Server-generated ID
         Assert.Equal(new(90.00m), orderResponse.TotalAmount);
@@ -138,10 +138,10 @@ public sealed class DynamicProductPriceIntegrationTests(DockerComposeFixture fac
         // Arrange
         var productId = new ProductId($"prod-{Guid.NewGuid():N}");
         // 1. Initial price: 100.00
-        await _client.PostAsJsonAsync("/dynamic-product-price/products", new DefineProductRequest(productId, "Smart Desk Lamp", new(100.00m)), JsonOptions);
+        await _client.PostAsJsonAsync("/dynamic-product-price/products", new DefineProductRequest(productId, "Smart Desk Lamp", new(100.00m)), JsonOptions, cancellationToken: TestContext.Current.CancellationToken);
 
         // 2. Update price to 120.00 immediately after
-        await _client.PutAsJsonAsync($"/dynamic-product-price/products/{productId.Value}/price", new ChangePriceRequest(new(120.00m)), JsonOptions);
+        await _client.PutAsJsonAsync($"/dynamic-product-price/products/{productId.Value}/price", new ChangePriceRequest(new(120.00m)), JsonOptions, cancellationToken: TestContext.Current.CancellationToken);
 
         // 3. Customer submits order using the OLD price (100.00) displayed when they added item to cart
         var orderRequest = new PlaceOrderRequest([
@@ -149,12 +149,12 @@ public sealed class DynamicProductPriceIntegrationTests(DockerComposeFixture fac
         ]);
 
         // Act
-        var response = await _client.PostAsJsonAsync("/dynamic-product-price/orders", orderRequest, JsonOptions);
+        var response = await _client.PostAsJsonAsync("/dynamic-product-price/orders", orderRequest, JsonOptions, cancellationToken: TestContext.Current.CancellationToken);
 
         // Assert: Succeeded because 100.00 is still valid within the grace period
         Assert.Equal(HttpStatusCode.Created, response.StatusCode);
 
-        var orderResponse = await response.Content.ReadFromJsonAsync<OrderResponse>(JsonOptions);
+        var orderResponse = await response.Content.ReadFromJsonAsync<OrderResponse>(JsonOptions, cancellationToken: TestContext.Current.CancellationToken);
         Assert.NotNull(orderResponse);
         Assert.Equal(new(100.00m), orderResponse.TotalAmount);
     }
@@ -167,7 +167,7 @@ public sealed class DynamicProductPriceIntegrationTests(DockerComposeFixture fac
     {
         // Arrange
         var productId = new ProductId($"prod-{Guid.NewGuid():N}");
-        await _client.PostAsJsonAsync("/dynamic-product-price/products", new DefineProductRequest(productId, "Noise-Cancelling Headphones", new(250.00m)), JsonOptions);
+        await _client.PostAsJsonAsync("/dynamic-product-price/products", new DefineProductRequest(productId, "Noise-Cancelling Headphones", new(250.00m)), JsonOptions, cancellationToken: TestContext.Current.CancellationToken);
 
         // Attempting to purchase at an unapproved price (e.g. 150.00)
         var orderRequest = new PlaceOrderRequest([
@@ -175,12 +175,12 @@ public sealed class DynamicProductPriceIntegrationTests(DockerComposeFixture fac
         ]);
 
         // Act
-        var response = await _client.PostAsJsonAsync("/dynamic-product-price/orders", orderRequest, JsonOptions);
+        var response = await _client.PostAsJsonAsync("/dynamic-product-price/orders", orderRequest, JsonOptions, cancellationToken: TestContext.Current.CancellationToken);
 
         // Assert
         Assert.Equal(HttpStatusCode.UnprocessableEntity, response.StatusCode);
 
-        var problem = await response.Content.ReadFromJsonAsync<JsonElement>();
+        var problem = await response.Content.ReadFromJsonAsync<JsonElement>(cancellationToken: TestContext.Current.CancellationToken);
         Assert.Equal("urn:dynamic-product-price:error:price_no_longer_valid", problem.GetProperty("type").GetString());
     }
 
@@ -194,14 +194,14 @@ public sealed class DynamicProductPriceIntegrationTests(DockerComposeFixture fac
     {
         // Arrange
         var productId = new ProductId($"prod-{Guid.NewGuid():N}");
-        await _client.PostAsJsonAsync("/dynamic-product-price/products", new DefineProductRequest(productId, "Webcam 1080p", new(60.00m)), JsonOptions);
+        await _client.PostAsJsonAsync("/dynamic-product-price/products", new DefineProductRequest(productId, "Webcam 1080p", new(60.00m)), JsonOptions, cancellationToken: TestContext.Current.CancellationToken);
 
         var orderRequest = new PlaceOrderRequest([
             new OrderItemRequest(productId, new(60.00m), invalidQuantity)
         ]);
 
         // Act
-        var response = await _client.PostAsJsonAsync("/dynamic-product-price/orders", orderRequest, JsonOptions);
+        var response = await _client.PostAsJsonAsync("/dynamic-product-price/orders", orderRequest, JsonOptions, cancellationToken: TestContext.Current.CancellationToken);
 
         // Assert
         Assert.Equal(HttpStatusCode.UnprocessableEntity, response.StatusCode);
@@ -219,21 +219,21 @@ public sealed class DynamicProductPriceIntegrationTests(DockerComposeFixture fac
     {
         // Arrange
         var productId = new ProductId($"prod-{Guid.NewGuid():N}");
-        await _client.PostAsJsonAsync("/dynamic-product-price/products", new DefineProductRequest(productId, "Ergonomic Chair", new(300.00m)), JsonOptions);
+        await _client.PostAsJsonAsync("/dynamic-product-price/products", new DefineProductRequest(productId, "Ergonomic Chair", new(300.00m)), JsonOptions, cancellationToken: TestContext.Current.CancellationToken);
 
         var createOrderRes = await _client.PostAsJsonAsync("/dynamic-product-price/orders", new PlaceOrderRequest([
             new OrderItemRequest(productId, new(300.00m), 1)
-        ]), JsonOptions);
+        ]), JsonOptions, cancellationToken: TestContext.Current.CancellationToken);
 
-        var createdOrder = await createOrderRes.Content.ReadFromJsonAsync<OrderResponse>(JsonOptions);
+        var createdOrder = await createOrderRes.Content.ReadFromJsonAsync<OrderResponse>(JsonOptions, cancellationToken: TestContext.Current.CancellationToken);
 
         // Act
-        var response = await _client.GetAsync(new Uri($"/dynamic-product-price/orders/{createdOrder!.OrderId}", UriKind.Relative));
+        var response = await _client.GetAsync(new Uri($"/dynamic-product-price/orders/{createdOrder!.OrderId}", UriKind.Relative), TestContext.Current.CancellationToken);
 
         // Assert
         Assert.Equal(HttpStatusCode.OK, response.StatusCode);
 
-        var orderView = await response.Content.ReadFromJsonAsync<OrderView>(JsonOptions);
+        var orderView = await response.Content.ReadFromJsonAsync<OrderView>(JsonOptions, cancellationToken: TestContext.Current.CancellationToken);
         Assert.NotNull(orderView);
         Assert.Equal(createdOrder.OrderId, orderView.Id);
         Assert.Equal(new(300.00m), orderView.TotalAmount);
@@ -249,19 +249,19 @@ public sealed class DynamicProductPriceIntegrationTests(DockerComposeFixture fac
     {
         // Arrange
         var productId = new ProductId($"prod-{Guid.NewGuid():N}");
-        await _client.PostAsJsonAsync("/dynamic-product-price/products", new DefineProductRequest(productId, "Monitor Stand", new(40.00m)), JsonOptions);
+        await _client.PostAsJsonAsync("/dynamic-product-price/products", new DefineProductRequest(productId, "Monitor Stand", new(40.00m)), JsonOptions, cancellationToken: TestContext.Current.CancellationToken);
 
         await _client.PostAsJsonAsync("/dynamic-product-price/orders", new PlaceOrderRequest([
             new OrderItemRequest(productId, new(40.00m), 1)
-        ]), JsonOptions);
+        ]), JsonOptions, cancellationToken: TestContext.Current.CancellationToken);
 
         // Act
-        var response = await _client.GetAsync(new Uri("/dynamic-product-price/orders", UriKind.Relative));
+        var response = await _client.GetAsync(new Uri("/dynamic-product-price/orders", UriKind.Relative), TestContext.Current.CancellationToken);
 
         // Assert
         Assert.Equal(HttpStatusCode.OK, response.StatusCode);
 
-        var ordersView = await response.Content.ReadFromJsonAsync<OrdersView>(JsonOptions);
+        var ordersView = await response.Content.ReadFromJsonAsync<OrdersView>(JsonOptions, cancellationToken: TestContext.Current.CancellationToken);
         Assert.NotNull(ordersView);
         Assert.NotEmpty(ordersView.Orders);
     }

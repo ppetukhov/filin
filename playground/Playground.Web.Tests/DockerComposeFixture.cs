@@ -11,7 +11,7 @@ public sealed class DockerComposeFixture : IAsyncLifetime
 {
     const string BaseUrl = "http://localhost:8080";
 
-    static readonly Lazy<Task> StartBackendTask = new(async () =>
+    static readonly Lazy<ValueTask> StartBackendTask = new(async () =>
     {
         AppDomain.CurrentDomain.ProcessExit += async (_, _) => await RunDockerCompose("down -v");
 
@@ -22,7 +22,7 @@ public sealed class DockerComposeFixture : IAsyncLifetime
 
     public HttpClient Client { get; private set; } = null!;
 
-    public Task InitializeAsync()
+    public ValueTask InitializeAsync()
     {
         var envUrl = Environment.GetEnvironmentVariable("TEST_BACKEND_URL");
 
@@ -36,11 +36,11 @@ public sealed class DockerComposeFixture : IAsyncLifetime
         {
             Client = new HttpClient { BaseAddress = new Uri(envUrl) };
 
-            return Task.CompletedTask;
+            return ValueTask.CompletedTask;
         }
     }
 
-    public Task DisposeAsync() => Task.CompletedTask;
+    public ValueTask DisposeAsync() => ValueTask.CompletedTask;
 
     static async Task RunDockerCompose(string arguments)
     {

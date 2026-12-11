@@ -14,6 +14,14 @@ updates:
     labels:
       - "dependencies"
       - "nuget"
+    ignore:
+      - dependency-name: "Microsoft.CodeAnalysis.*"
+        update-types:
+          - "version-update:semver-major"
+          - "version-update:semver-minor"
+      - dependency-name: "Microsoft.AspNetCore.*"
+        update-types:
+          - "version-update:semver-major"   
     groups:
       postgre-packages:
         patterns:

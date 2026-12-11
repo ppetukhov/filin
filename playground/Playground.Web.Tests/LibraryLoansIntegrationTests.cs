@@ -43,7 +43,7 @@ public sealed class LibraryLoansIntegrationTests(DockerComposeFixture factory) :
         var request = new AddCopyRequest(copyId, bookId);
 
         // Act
-        var response = await _client.PostAsJsonAsync("/library-loans/copies", request, JsonOptions);
+        var response = await _client.PostAsJsonAsync("/library-loans/copies", request, JsonOptions, cancellationToken: TestContext.Current.CancellationToken);
 
         // Assert
         Assert.Equal(HttpStatusCode.Created, response.StatusCode);
@@ -64,12 +64,12 @@ public sealed class LibraryLoansIntegrationTests(DockerComposeFixture factory) :
         var duplicateRequest = new AddCopyRequest(copyId, bookId);
 
         // Act
-        var response = await _client.PostAsJsonAsync("/library-loans/copies", duplicateRequest, JsonOptions);
+        var response = await _client.PostAsJsonAsync("/library-loans/copies", duplicateRequest, JsonOptions, cancellationToken: TestContext.Current.CancellationToken);
 
         // Assert (RFC 7807 ProblemDetails)
         Assert.Equal(HttpStatusCode.UnprocessableEntity, response.StatusCode);
 
-        var problem = await response.Content.ReadFromJsonAsync<JsonElement>();
+        var problem = await response.Content.ReadFromJsonAsync<JsonElement>(cancellationToken: TestContext.Current.CancellationToken);
         Assert.Equal("urn:library-loans:error:copy_already_exists", problem.GetProperty("type").GetString());
     }
 
@@ -86,7 +86,7 @@ public sealed class LibraryLoansIntegrationTests(DockerComposeFixture factory) :
         // Assert
         Assert.Equal(HttpStatusCode.OK, response.StatusCode);
 
-        var loanResponse = await response.Content.ReadFromJsonAsync<LoanResponse>(JsonOptions);
+        var loanResponse = await response.Content.ReadFromJsonAsync<LoanResponse>(JsonOptions, cancellationToken: TestContext.Current.CancellationToken);
         Assert.NotNull(loanResponse);
         Assert.Equal(copyId, loanResponse.CopyId);
         Assert.Equal(memberId, loanResponse.MemberId);
@@ -112,7 +112,7 @@ public sealed class LibraryLoansIntegrationTests(DockerComposeFixture factory) :
         // Assert
         Assert.Equal(HttpStatusCode.UnprocessableEntity, response.StatusCode);
 
-        var problem = await response.Content.ReadFromJsonAsync<JsonElement>();
+        var problem = await response.Content.ReadFromJsonAsync<JsonElement>(cancellationToken: TestContext.Current.CancellationToken);
         Assert.Equal("urn:library-loans:error:copy_already_lent", problem.GetProperty("type").GetString());
     }
 
@@ -136,7 +136,7 @@ public sealed class LibraryLoansIntegrationTests(DockerComposeFixture factory) :
         // Assert
         Assert.Equal(HttpStatusCode.UnprocessableEntity, response.StatusCode);
 
-        var problem = await response.Content.ReadFromJsonAsync<JsonElement>();
+        var problem = await response.Content.ReadFromJsonAsync<JsonElement>(cancellationToken: TestContext.Current.CancellationToken);
         Assert.Equal("urn:library-loans:error:member_too_many_loans", problem.GetProperty("type").GetString());
     }
 
@@ -176,7 +176,7 @@ public sealed class LibraryLoansIntegrationTests(DockerComposeFixture factory) :
         // Assert
         Assert.Equal(HttpStatusCode.UnprocessableEntity, response.StatusCode);
 
-        var problem = await response.Content.ReadFromJsonAsync<JsonElement>();
+        var problem = await response.Content.ReadFromJsonAsync<JsonElement>(cancellationToken: TestContext.Current.CancellationToken);
         Assert.Equal("urn:library-loans:error:copy_borrower_mismatch", problem.GetProperty("type").GetString());
     }
 
@@ -200,7 +200,7 @@ public sealed class LibraryLoansIntegrationTests(DockerComposeFixture factory) :
         // Assert
         Assert.Equal(HttpStatusCode.OK, response.StatusCode);
 
-        var renewResult = await response.Content.ReadFromJsonAsync<LoanResponse>(JsonOptions);
+        var renewResult = await response.Content.ReadFromJsonAsync<LoanResponse>(JsonOptions, cancellationToken: TestContext.Current.CancellationToken);
         Assert.NotNull(renewResult);
         Assert.True(renewResult.DueDate > initialCopy.DueDate);
     }
@@ -228,7 +228,7 @@ public sealed class LibraryLoansIntegrationTests(DockerComposeFixture factory) :
         // Assert
         Assert.Equal(HttpStatusCode.UnprocessableEntity, r3.StatusCode);
 
-        var problem = await r3.Content.ReadFromJsonAsync<JsonElement>();
+        var problem = await r3.Content.ReadFromJsonAsync<JsonElement>(cancellationToken: TestContext.Current.CancellationToken);
         Assert.Equal("urn:library-loans:error:loan_already_renewed_twice", problem.GetProperty("type").GetString());
     }
 
@@ -248,7 +248,7 @@ public sealed class LibraryLoansIntegrationTests(DockerComposeFixture factory) :
         // Assert
         Assert.Equal(HttpStatusCode.UnprocessableEntity, response.StatusCode);
 
-        var problem = await response.Content.ReadFromJsonAsync<JsonElement>();
+        var problem = await response.Content.ReadFromJsonAsync<JsonElement>(cancellationToken: TestContext.Current.CancellationToken);
         Assert.Equal("urn:library-loans:error:member_suspended", problem.GetProperty("type").GetString());
     }
 
@@ -316,7 +316,7 @@ public sealed class LibraryLoansIntegrationTests(DockerComposeFixture factory) :
         // Assert: Chained read detects reservation for bookId resolved via copyId
         Assert.Equal(HttpStatusCode.UnprocessableEntity, response.StatusCode);
 
-        var problem = await response.Content.ReadFromJsonAsync<JsonElement>();
+        var problem = await response.Content.ReadFromJsonAsync<JsonElement>(cancellationToken: TestContext.Current.CancellationToken);
         Assert.Equal("urn:library-loans:error:book_is_reserved", problem.GetProperty("type").GetString());
     }
 

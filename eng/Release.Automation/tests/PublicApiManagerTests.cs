@@ -236,15 +236,15 @@ public class PublicApiManagerTests
         PublicApiManager.PromoteUnshippedApiToShipped(project, Logger);
 
         // Assert Shipped file updated with merged entries
-        var shippedLines = await File.ReadAllLinesAsync(project.Directory / "PublicAPI.Shipped.txt");
+        var shippedLines = await File.ReadAllLinesAsync(project.Directory / "PublicAPI.Shipped.txt", TestContext.Current.CancellationToken);
         Assert.Equal("#nullable enable", shippedLines[0]);
         Assert.Contains("CoreLib.ClassA.MethodA() -> void", shippedLines);
         Assert.Contains("CoreLib.ClassB.MethodB() -> void", shippedLines);
 
         // Assert Unshipped file reset to header only
-        var unshippedLines = await File.ReadAllLinesAsync(project.Directory / "PublicAPI.Unshipped.txt");
-        Assert.Single(unshippedLines);
-        Assert.Equal("#nullable enable", unshippedLines[0]);
+        var unshippedLines = await File.ReadAllLinesAsync(project.Directory / "PublicAPI.Unshipped.txt", TestContext.Current.CancellationToken);
+        var item = Assert.Single(unshippedLines);
+        Assert.Equal("#nullable enable", item);
     }
 
     [Fact]
@@ -274,7 +274,7 @@ public class PublicApiManagerTests
         PublicApiManager.PromoteUnshippedApiToShipped(project, Logger);
 
         // Assert
-        var shippedLines = await File.ReadAllLinesAsync(project.Directory / "PublicAPI.Shipped.txt");
+        var shippedLines = await File.ReadAllLinesAsync(project.Directory / "PublicAPI.Shipped.txt", TestContext.Current.CancellationToken);
         Assert.Contains("CoreLib.ClassA.KeepMethod() -> void", shippedLines);
         Assert.Contains("CoreLib.ClassB.NewMethod() -> void", shippedLines);
         Assert.DoesNotContain("CoreLib.ClassA.RemoveMethod() -> void", shippedLines);
@@ -302,7 +302,7 @@ public class PublicApiManagerTests
         PublicApiManager.PromoteUnshippedApiToShipped(project, Logger);
 
         // Assert
-        var shippedLines = await File.ReadAllLinesAsync(project.Directory / "PublicAPI.Shipped.txt");
+        var shippedLines = await File.ReadAllLinesAsync(project.Directory / "PublicAPI.Shipped.txt", TestContext.Current.CancellationToken);
         Assert.Equal(4, shippedLines.Length);
         Assert.Equal("#nullable enable", shippedLines[0]);
         Assert.Equal("AClass.Method() -> void", shippedLines[1]);
