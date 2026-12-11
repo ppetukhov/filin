@@ -51,23 +51,23 @@ public sealed class PreventRecordDuplicationIntegrationTests(DockerComposeFixtur
         httpRequest.Headers.Add("X-Idempotency-Token", headerToken);
 
         // Act
-        var response = await _client.SendAsync(httpRequest);
+        var response = await _client.SendAsync(httpRequest, TestContext.Current.CancellationToken);
 
         // Assert
         Assert.Equal(HttpStatusCode.Created, response.StatusCode);
         Assert.NotNull(response.Headers.Location);
 
-        var payload = await response.Content.ReadFromJsonAsync<PlaceOrderResponse>(JsonOptions);
+        var payload = await response.Content.ReadFromJsonAsync<PlaceOrderResponse>(JsonOptions, cancellationToken: TestContext.Current.CancellationToken);
         Assert.NotNull(payload);
         Assert.Equal(headerToken, payload.IdempotencyToken.Value);
         Assert.Equal("Alice Smith", payload.CustomerName);
         Assert.False(string.IsNullOrWhiteSpace(payload.OrderId.Value));
 
         // Verify GET endpoint returns the placed order
-        var getResponse = await _client.GetAsync(new Uri($"/prevent-record-duplication/orders/{payload.OrderId}", UriKind.Relative));
+        var getResponse = await _client.GetAsync(new Uri($"/prevent-record-duplication/orders/{payload.OrderId}", UriKind.Relative), TestContext.Current.CancellationToken);
         Assert.Equal(HttpStatusCode.OK, getResponse.StatusCode);
 
-        var view = await getResponse.Content.ReadFromJsonAsync<OrderView>(JsonOptions);
+        var view = await getResponse.Content.ReadFromJsonAsync<OrderView>(JsonOptions, cancellationToken: TestContext.Current.CancellationToken);
         Assert.NotNull(view);
         Assert.Equal(payload.OrderId, view.OrderId);
         Assert.Equal(payload.IdempotencyToken, view.IdempotencyToken);
@@ -85,12 +85,12 @@ public sealed class PreventRecordDuplicationIntegrationTests(DockerComposeFixtur
         var request = new PlaceOrderRequest(null, bodyToken, "Bob Jones");
 
         // Act
-        var response = await _client.PostAsJsonAsync("/prevent-record-duplication/orders", request, JsonOptions);
+        var response = await _client.PostAsJsonAsync("/prevent-record-duplication/orders", request, JsonOptions, cancellationToken: TestContext.Current.CancellationToken);
 
         // Assert
         Assert.Equal(HttpStatusCode.Created, response.StatusCode);
 
-        var payload = await response.Content.ReadFromJsonAsync<PlaceOrderResponse>(JsonOptions);
+        var payload = await response.Content.ReadFromJsonAsync<PlaceOrderResponse>(JsonOptions, cancellationToken: TestContext.Current.CancellationToken);
         Assert.NotNull(payload);
         Assert.Equal(bodyToken, payload.IdempotencyToken);
         Assert.Equal("Bob Jones", payload.CustomerName);
@@ -106,12 +106,12 @@ public sealed class PreventRecordDuplicationIntegrationTests(DockerComposeFixtur
         var request = new PlaceOrderRequest(null, null, "Charlie Brown");
 
         // Act
-        var response = await _client.PostAsJsonAsync("/prevent-record-duplication/orders", request, JsonOptions);
+        var response = await _client.PostAsJsonAsync("/prevent-record-duplication/orders", request, JsonOptions, cancellationToken: TestContext.Current.CancellationToken);
 
         // Assert
         Assert.Equal(HttpStatusCode.Created, response.StatusCode);
 
-        var payload = await response.Content.ReadFromJsonAsync<PlaceOrderResponse>(JsonOptions);
+        var payload = await response.Content.ReadFromJsonAsync<PlaceOrderResponse>(JsonOptions, cancellationToken: TestContext.Current.CancellationToken);
         Assert.NotNull(payload);
         Assert.False(string.IsNullOrWhiteSpace(payload.IdempotencyToken.Value));
         Assert.StartsWith("tok-", payload.IdempotencyToken.Value, StringComparison.Ordinal);
@@ -135,12 +135,12 @@ public sealed class PreventRecordDuplicationIntegrationTests(DockerComposeFixtur
         httpRequest.Headers.Add("X-Idempotency-Token", headerToken);
 
         // Act
-        var response = await _client.SendAsync(httpRequest);
+        var response = await _client.SendAsync(httpRequest, TestContext.Current.CancellationToken);
 
         // Assert
         Assert.Equal(HttpStatusCode.Created, response.StatusCode);
 
-        var payload = await response.Content.ReadFromJsonAsync<PlaceOrderResponse>(JsonOptions);
+        var payload = await response.Content.ReadFromJsonAsync<PlaceOrderResponse>(JsonOptions, cancellationToken: TestContext.Current.CancellationToken);
         Assert.NotNull(payload);
         Assert.Equal(headerToken, payload.IdempotencyToken.Value);
     }
@@ -156,17 +156,17 @@ public sealed class PreventRecordDuplicationIntegrationTests(DockerComposeFixtur
         var request = new PlaceOrderRequest(null, token, "Edward Nygma");
 
         // First placement succeeds
-        var firstResponse = await _client.PostAsJsonAsync("/prevent-record-duplication/orders", request, JsonOptions);
+        var firstResponse = await _client.PostAsJsonAsync("/prevent-record-duplication/orders", request, JsonOptions, cancellationToken: TestContext.Current.CancellationToken);
         Assert.Equal(HttpStatusCode.Created, firstResponse.StatusCode);
 
         // Act - Second submission attempt with the same token
         var secondRequest = new PlaceOrderRequest(null, token, "Edward Nygma Duplicate");
-        var secondResponse = await _client.PostAsJsonAsync("/prevent-record-duplication/orders", secondRequest, JsonOptions);
+        var secondResponse = await _client.PostAsJsonAsync("/prevent-record-duplication/orders", secondRequest, JsonOptions, cancellationToken: TestContext.Current.CancellationToken);
 
         // Assert
         Assert.Equal(HttpStatusCode.UnprocessableEntity, secondResponse.StatusCode);
 
-        var problem = await secondResponse.Content.ReadFromJsonAsync<JsonElement>(JsonOptions);
+        var problem = await secondResponse.Content.ReadFromJsonAsync<JsonElement>(JsonOptions, cancellationToken: TestContext.Current.CancellationToken);
         Assert.Equal("urn:prevent-record-duplication:error:idempotency_token_already_used", problem.GetProperty("type").GetString());
     }
 
@@ -177,7 +177,7 @@ public sealed class PreventRecordDuplicationIntegrationTests(DockerComposeFixtur
     public async Task GetOrderById_ShouldReturn404NotFound_WhenOrderDoesNotExist()
     {
         // Act
-        var response = await _client.GetAsync(new Uri($"/prevent-record-duplication/orders/ord-nonexistent-{Guid.NewGuid():N}", UriKind.Relative));
+        var response = await _client.GetAsync(new Uri($"/prevent-record-duplication/orders/ord-nonexistent-{Guid.NewGuid():N}", UriKind.Relative), TestContext.Current.CancellationToken);
 
         // Assert
         Assert.Equal(HttpStatusCode.NotFound, response.StatusCode);
@@ -193,15 +193,15 @@ public sealed class PreventRecordDuplicationIntegrationTests(DockerComposeFixtur
         var orderId = new OrderId($"ord-list-{Guid.NewGuid():N}");
         var request = new PlaceOrderRequest(orderId, null, "Fiona Gallagher");
 
-        await _client.PostAsJsonAsync("/prevent-record-duplication/orders", request, JsonOptions);
+        await _client.PostAsJsonAsync("/prevent-record-duplication/orders", request, JsonOptions, cancellationToken: TestContext.Current.CancellationToken);
 
         // Act
-        var response = await _client.GetAsync(new Uri("/prevent-record-duplication/orders", UriKind.Relative));
+        var response = await _client.GetAsync(new Uri("/prevent-record-duplication/orders", UriKind.Relative), TestContext.Current.CancellationToken);
 
         // Assert
         Assert.Equal(HttpStatusCode.OK, response.StatusCode);
 
-        var view = await response.Content.ReadFromJsonAsync<OrdersView>(JsonOptions);
+        var view = await response.Content.ReadFromJsonAsync<OrdersView>(JsonOptions, cancellationToken: TestContext.Current.CancellationToken);
         Assert.NotNull(view);
         Assert.Contains(view.Orders, item => item.OrderId == orderId && item.CustomerName == "Fiona Gallagher");
     }

@@ -67,8 +67,8 @@ public class VersionBumpProcessorTests
             logger: Logger);
 
         // Assert
-        Assert.Single(activeProjects);
-        var ctx = activeProjects[0];
+        var item = Assert.Single(activeProjects);
+        var ctx = item;
         Assert.True(ctx.IsNewProject);
         Assert.Equal("0.1.0", ctx.CalculatedVersion);
 
@@ -744,7 +744,7 @@ public class VersionBumpProcessorTests
         // Assert 2: PublicAPI SHOULD be promoted on Stable channel
         Assert.Single(stableProjects);
         Assert.True(File.Exists(shippedPath));
-        var shippedLines = await File.ReadAllLinesAsync(shippedPath);
+        var shippedLines = await File.ReadAllLinesAsync(shippedPath, TestContext.Current.CancellationToken);
         Assert.Contains("CoreLib.ClassA.NewApiMethod() -> void", shippedLines);
     }
 

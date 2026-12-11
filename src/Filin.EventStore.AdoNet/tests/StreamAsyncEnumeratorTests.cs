@@ -56,7 +56,7 @@ public class StreamAsyncEnumeratorTests
 
         // Act 2
         var evt3 = CreateEvent(13);
-        await channel.Writer.WriteAsync(evt3);
+        await channel.Writer.WriteAsync(evt3, TestContext.Current.CancellationToken);
 
         Assert.True(await enumerator.MoveNextAsync());
         Assert.Equal(evt3, enumerator.Current);
@@ -83,9 +83,9 @@ public class StreamAsyncEnumeratorTests
             CancellationToken.None
         );
 
-        await channel.Writer.WriteAsync(CreateEvent(8));
-        await channel.Writer.WriteAsync(CreateEvent(10));
-        await channel.Writer.WriteAsync(CreateEvent(15));
+        await channel.Writer.WriteAsync(CreateEvent(8), TestContext.Current.CancellationToken);
+        await channel.Writer.WriteAsync(CreateEvent(10), TestContext.Current.CancellationToken);
+        await channel.Writer.WriteAsync(CreateEvent(15), TestContext.Current.CancellationToken);
 
         // Act
         var hasNext = await enumerator.MoveNextAsync();

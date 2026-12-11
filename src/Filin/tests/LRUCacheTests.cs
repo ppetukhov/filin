@@ -119,7 +119,7 @@ public class LRUCacheTests
         cache.Set("key1", "initialValue");
 
         // Wait for TTL expiration
-        await Task.Delay(100);
+        await Task.Delay(100, TestContext.Current.CancellationToken);
 
         var addValueInvoked = false;
 
