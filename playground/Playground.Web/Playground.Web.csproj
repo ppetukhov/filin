@@ -1,0 +1,45 @@
+﻿<Project Sdk="Microsoft.NET.Sdk.Web">
+
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>$(NetCurrent)</TargetFramework>
+    <NuGetAuditMode>all</NuGetAuditMode>
+    <Nullable>enable</Nullable>
+    <NeutralLanguage>en</NeutralLanguage>
+    <DockerDefaultTargetOS>Linux</DockerDefaultTargetOS>
+  </PropertyGroup>
+
+  <ItemGroup>  
+    <Content Remove="appsettings.json" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <None Include="appsettings.json">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </None>
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.AspNetCore.OpenApi" />
+    <PackageReference Include="Microsoft.VisualStudio.Azure.Containers.Tools.Targets" />
+    <PackageReference Include="Scalar.AspNetCore" />
+    <PackageReference Include="Scalar.AspNetCore.Microsoft" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\src\Filin.Abstractions\src\Filin.Abstractions.csproj" />
+    <ProjectReference Include="..\..\src\Filin.EventStore.AdoNet\src\Filin.EventStore.AdoNet.csproj" />
+    <ProjectReference Include="..\..\src\Filin.ProjectionStore.AdoNet\src\Filin.ProjectionStore.AdoNet.csproj" />
+    <ProjectReference Include="..\..\src\Filin\src\Filin.csproj" />
+    <ProjectReference Include="..\BikeRental\BikeRental\BikeRental.csproj" />
+    <ProjectReference Include="..\DynamicProductPrice\DynamicProductPrice\DynamicProductPrice.csproj" />
+    <ProjectReference Include="..\Education\Edu\Edu.csproj" />
+    <ProjectReference Include="..\InvoiceNumber\InvoiceNumber\InvoiceNumber.csproj" />
+    <ProjectReference Include="..\LibraryLoans\LibraryLoans\LibraryLoans.csproj" />
+    <ProjectReference Include="..\OptInToken\OptInToken\OptInToken.csproj" />
+    <ProjectReference Include="..\PreventRecordDuplication\PreventRecordDuplication\PreventRecordDuplication.csproj" />
+    <ProjectReference Include="..\ProductReviews\ProductReviews\ProductReviews.csproj" />
+    <ProjectReference Include="..\UniqueUsername\UniqueUsername\UniqueUsername.csproj" />
+  </ItemGroup>
+  
+</Project>

@@ -2,6 +2,7 @@
 
 using System.Diagnostics;
 
+using Edu;
 using Edu.App.Properties;
 using Edu.ReadModels;
 using Edu.UseCases;
@@ -23,7 +24,7 @@ Console.WriteLine("Edu App");
 var host = Host.CreateDefaultBuilder(args)
     .ConfigureServices((_, services) => services
         .AddFilin()
-        .AddTypeManifestAssembly(typeof(CreateCourse).Assembly, typeof(ReadModelsExtensions).Assembly)
+        .AddTypeManifestAssembly(typeof(CreateCourse).Assembly, typeof(Edu.DomainErrors).Assembly)
         .AddEventStoreAdoNet()
         .AddProjectionStoreAdoNet())
     .Build();
@@ -69,19 +70,19 @@ await Task.Run(async () =>
 
     const int iterationsCount = 1;
 
-    const int createCourcesCount = 5000;
+    const int createCoursesCount = 5000;
 
-    var createCoursecCountSize = (int)double.Round((double)(createCourcesCount * iterationsCount) / parallelTasks, MidpointRounding.AwayFromZero);
+    var createCoursecCountSize = (int)double.Round((double)(createCoursesCount * iterationsCount) / parallelTasks, MidpointRounding.AwayFromZero);
 
     Console.WriteLine();
-    Console.WriteLine($"Execute {nameof(CreateCourse)} commands: {{0}}", createCourcesCount * iterationsCount);
+    Console.WriteLine($"Execute {nameof(CreateCourse)} commands: {{0}}", createCoursesCount * iterationsCount);
     Console.WriteLine("Parallel tasks: {0}", parallelTasks);
     Console.WriteLine(" . - Success added");
     Console.WriteLine(" ! - Business rule error");
     Console.WriteLine(" x - Exception");
     Console.WriteLine();
 
-    var allCources = new List<(Guid Id, string Name)>(capacity: 5000);
+    var allCourses = new List<(CourseId Id, string Name)>(capacity: 5000);
     {
         var all = Resources.AllCourses.AsSpan();
 
@@ -95,7 +96,7 @@ await Task.Run(async () =>
 
             if (idx >= 0)
             {
-                var guid = Guid.Parse(textLine[..idx]);
+                var guid = CourseId.Create(Guid.Parse(textLine[..idx]));
 
                 var span = textLine[(idx + 1)..];
 
@@ -106,18 +107,18 @@ await Task.Run(async () =>
 
                 var name = new string(span);
 
-                allCources.Add((guid, name));
+                allCourses.Add((guid, name));
             }
         }
     }
 
-    var tasks = new List<Task<List<(object command, long timeTaken, object result)>>>(capacity: allCources.Count * iterationsCount);
+    var tasks = new List<Task<List<(object command, long timeTaken, object result)>>>(capacity: allCourses.Count * iterationsCount);
 
     var sw = Stopwatch.StartNew();
 
     foreach (var __ in Enumerable.Range(0, iterationsCount))
     {
-        foreach (var chunk in allCources.Take(createCourcesCount).Chunk(createCoursecCountSize))
+        foreach (var chunk in allCourses.Take(createCoursesCount).Chunk(createCoursecCountSize))
         {
             var task = Task.Run(async () =>
             {

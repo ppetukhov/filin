@@ -147,7 +147,7 @@ public sealed class PgDbCommandFactoryTests : IDisposable
 
         var condition = new AppendCondition(default, new EventPosition(0));
 
-        const string expectedSql = "SELECT * from dcb_append_events($1,array[($2,$3,array[],array[],$4::json)::dcb_event,($5,$6,array[],array[],$7::json)::dcb_event]::dcb_event[],);";
+        const string expectedSql = "SELECT * from dcb_append_events($1,array[($2,$3,array[],array[],$4::json)::dcb_event,($5,$6,array[],array[],$7::json)::dcb_event]::dcb_event[]);";
 
         // Act
         var command = _factory.CreateAppendEventsCommand(events, condition);

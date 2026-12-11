@@ -22,9 +22,9 @@ sealed class CreateCourseDecider : IDecider<CreateCourse, CreateCourseState /*Ac
             return DomainErrors.Course.AlreadyExists(existCourseName, command.CourseId);
         }
 
-        bool Predicate(KeyValuePair<Guid, string> kv) => StringComparer.OrdinalIgnoreCase.Equals(kv.Value, command.Name);
+        bool Predicate(KeyValuePair<CourseId, string> kv) => StringComparer.OrdinalIgnoreCase.Equals(kv.Value, command.Name);
 
-        if (state.Courses.FirstOrDefault(Predicate, defaultValue: new KeyValuePair<Guid, string>(default, string.Empty)) is { Value.Length: > 0 } existingCourse)
+        if (state.Courses.FirstOrDefault(Predicate, defaultValue: new KeyValuePair<CourseId, string>(default, string.Empty)) is { Value.Length: > 0 } existingCourse)
         {
             return DomainErrors.Course.DuplicateName(existingCourse.Value, existingCourse.Key);
         }

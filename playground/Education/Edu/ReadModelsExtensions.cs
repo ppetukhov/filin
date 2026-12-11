@@ -5,7 +5,7 @@ namespace Edu.ReadModels;
 /// <summary>
 /// Provides core validation metrics and status evaluations for domain read models.
 /// </summary>
-public static class ReadModelsExtensions
+static class ReadModelsExtensions
 {
     extension(StudentCourseSubscriptionState state)
     {

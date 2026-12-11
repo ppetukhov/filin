@@ -19,7 +19,7 @@ sealed partial class SubscribeStudentToCourseProjector : IProjector<StudentCours
         {
             V1.CourseCreated evt => Create(evt),
             V1.StudentRegistered evt => Create(evt),
-            var data => throw UnexpectedEventTypeException(data)
+            var evt => throw new UnexpectedEventTypeException(evt?.GetType())
         };
 
     public static StudentCourseSubscriptionState Project(StudentCourseSubscriptionState state, DcbEventSequenced domainEvent) =>
@@ -30,18 +30,21 @@ sealed partial class SubscribeStudentToCourseProjector : IProjector<StudentCours
             V1.CourseCapacityChanged evt => Update(state, evt),
             V1.StudentSubscribed evt => Update(state, evt),
             V1.StudentUnsubscribed evt => Update(state, evt),
-            var data => throw UnexpectedEventTypeException(data)
+            var evt => throw new UnexpectedEventTypeException(evt?.GetType())
         };
 
     static StudentCourseSubscriptionState Create(V1.CourseCreated evt) => new() { StudentId = default, CourseId = evt.CourseId };
 
     static StudentCourseSubscriptionState Create(V1.StudentRegistered evt) => new() { StudentId = evt.StudentId, CourseId = default };
 
-    static StudentCourseSubscriptionState Update(StudentCourseSubscriptionState state, V1.CourseCreated evt) => state with { CourseId = evt.CourseId };
+    static StudentCourseSubscriptionState Update(StudentCourseSubscriptionState state, V1.CourseCreated evt) =>
+        state with { CourseId = evt.CourseId };
 
-    static StudentCourseSubscriptionState Update(StudentCourseSubscriptionState state, V1.StudentRegistered evt) => state with { StudentId = evt.StudentId };
+    static StudentCourseSubscriptionState Update(StudentCourseSubscriptionState state, V1.StudentRegistered evt) =>
+        state with { StudentId = evt.StudentId };
 
-    static StudentCourseSubscriptionState Update(StudentCourseSubscriptionState state, V1.CourseCapacityChanged evt) => state with { CourseCapacity = evt.Capacity };
+    static StudentCourseSubscriptionState Update(StudentCourseSubscriptionState state, V1.CourseCapacityChanged evt) =>
+        state with { CourseCapacity = evt.Capacity };
 
     static StudentCourseSubscriptionState Update(StudentCourseSubscriptionState state, V1.StudentUnsubscribed evt)
     {
@@ -74,8 +77,4 @@ sealed partial class SubscribeStudentToCourseProjector : IProjector<StudentCours
 
         return state with { CourseSubscriptionCount = totalCount };
     }
-
-    static UnexpectedEventTypeException UnexpectedEventTypeException(object? evt) =>
-        new UnexpectedEventTypeException(evt?.GetType())
-            .EnrichWithProjector(typeof(StudentCourseSubscriptionState));
 }

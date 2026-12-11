@@ -4,6 +4,19 @@
     <Platform Name="x64" />
     <Platform Name="x86" />
   </Configurations>
+  <Folder Name="/docs/" />
+  <Folder Name="/docs/examples/">
+    <File Path="docs/examples/BikeRental.md" />
+    <File Path="docs/examples/DynamicProductPrice.md" />
+    <File Path="docs/examples/Edu.md" />
+    <File Path="docs/examples/InvoiceNumber.md" />
+    <File Path="docs/examples/LibraryLoans.md" />
+    <File Path="docs/examples/OptInToken.md" />
+    <File Path="docs/examples/PreventRecordDuplication.md" />
+    <File Path="docs/examples/ProductReviews.md" />
+    <File Path="docs/examples/README.md" />
+    <File Path="docs/examples/UniqueUsername.md" />
+  </Folder>
   <Folder Name="/eng/" />
   <Folder Name="/eng/Release.Automation/" />
   <Folder Name="/eng/Release.Automation/src/">
@@ -14,14 +27,52 @@
   </Folder>
   <Folder Name="/playground/">
     <File Path="playground/Directory.Build.props" />
+    <Project Path="playground/Playground.Web.Tests/Playground.Web.Tests.csproj" Id="ff367304-d366-4280-abc0-501494512f37" />
+    <Project Path="playground/Playground.Web/Playground.Web.csproj" />
   </Folder>
-  <Folder Name="/playground/Education/">
+  <Folder Name="/playground/BikeRental/">
+    <Project Path="playground/BikeRental/BikeRental.Contract/BikeRental.Contract.csproj" Id="047c5509-4c71-4cf1-8c17-f229ccac5505" />
+    <Project Path="playground/BikeRental/BikeRental/BikeRental.csproj" Id="e04c1bab-818b-451b-9c9c-0cda5d13e63f" />
+  </Folder>
+  <Folder Name="/playground/Common/">
+    <Project Path="playground/Common/ValueObjects/ValueObjects.csproj" Id="3b5139ee-039f-4357-b502-60bb4c1f4e94" />
+  </Folder>
+  <Folder Name="/playground/DynamicProductPrice/">
+    <Project Path="playground/DynamicProductPrice/DynamicProductPrice.Contract/DynamicProductPrice.Contract.csproj" Id="0a045656-3854-44d5-b4ba-bd9254bb6c71" />
+    <Project Path="playground/DynamicProductPrice/DynamicProductPrice/DynamicProductPrice.csproj" Id="b3ece4f2-b541-408e-8b72-8a3f6a89befa" />
+  </Folder>
+  <Folder Name="/playground/Edu/">
     <Project Path="playground/Education/Edu.App/Edu.App.csproj" Id="52698aac-1988-4001-be45-65ad8a617283" />
     <Project Path="playground/Education/Edu.Contract/Edu.Contract.csproj" />
     <Project Path="playground/Education/Edu/Edu.csproj" />
   </Folder>
+  <Folder Name="/playground/InvoiceNumber/">
+    <Project Path="playground/InvoiceNumber/InvoiceNumber.Contract/InvoiceNumber.Contract.csproj" Id="1d3c389f-f83f-4177-a1fe-00d58a474edb" />
+    <Project Path="playground/InvoiceNumber/InvoiceNumber/InvoiceNumber.csproj" Id="9c0bf4c3-ec9a-42a7-8c7e-0e7ffdd4dee8" />
+  </Folder>
+  <Folder Name="/playground/LibraryLoans/">
+    <Project Path="playground/LibraryLoans/LibraryLoans.Contract/LibraryLoans.Contract.csproj" Id="ff5f20e1-23c2-4d04-91fb-99e3a1d869aa" />
+    <Project Path="playground/LibraryLoans/LibraryLoans/LibraryLoans.csproj" Id="316e6df5-9726-4d5a-941d-d8bc9b5d74fb" />
+  </Folder>
+  <Folder Name="/playground/OptInToken/">
+    <Project Path="playground/OptInToken/OptInToken.Contract/OptInToken.Contract.csproj" Id="b25ee551-810a-409a-b85a-829116f35e97" />
+    <Project Path="playground/OptInToken/OptInToken/OptInToken.csproj" Id="dd72e05d-62b1-4f7d-8391-3abfdd9aeebb" />
+  </Folder>
+  <Folder Name="/playground/PreventRecordDuplication/">
+    <Project Path="playground/PreventRecordDuplication/PreventRecordDuplication.Contract/PreventRecordDuplication.Contract.csproj" Id="95a38315-5e99-481e-84a5-ed2a00a4b695" />
+    <Project Path="playground/PreventRecordDuplication/PreventRecordDuplication/PreventRecordDuplication.csproj" Id="399892f0-bb93-4b8a-9b12-9b43c2471a12" />
+  </Folder>
+  <Folder Name="/playground/ProductReviews/">
+    <Project Path="playground/ProductReviews/ProductReviews.Contract/ProductReviews.Contract.csproj" Id="d598782b-2ef0-4f21-9afb-3837da89eedb" />
+    <Project Path="playground/ProductReviews/ProductReviews/ProductReviews.csproj" Id="92d07120-e085-4739-8f23-d480923c90bb" />
+  </Folder>
+  <Folder Name="/playground/UniqueUsername/">
+    <Project Path="playground/UniqueUsername/UniqueUsername.Contract/UniqueUsername.Contract.csproj" />
+    <Project Path="playground/UniqueUsername/UniqueUsername/UniqueUsername.csproj" />
+  </Folder>
   <Folder Name="/Solution Items/">
     <File Path=".editorconfig" />
+    <File Path=".env.example" />
 	<File Path=".git-blame-ignore-revs" />
     <File Path=".gitignore" />
 	<File Path=".markdownlint.json" />
@@ -79,4 +130,8 @@
   <Folder Name="/src/Filin/tests/">
     <Project Path="src/Filin/tests/Filin.Tests.csproj" />
   </Folder>
+  <Project Path="docker-compose.dcproj">
+    <Platform Project="AnyCPU" />
+    <Build />
+  </Project>
 </Solution>

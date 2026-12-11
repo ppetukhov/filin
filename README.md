@@ -44,6 +44,12 @@ no conflicting events matching that specific query criteria have been appended s
 | [Filin.EventStore.AdoNet](https://www.nuget.org/packages/Filin.EventStore.AdoNet) | ADO.NET-based implementation of the Filin `IEventStore`. |
 | [Filin.ProjectionStore.AdoNet](https://www.nuget.org/packages/Filin.ProjectionStore.AdoNet) | ADO.NET-based implementation of the Filin `IProjectionStore`. |
 
+## 🛠️ Getting started
+- Visit the [Examples](docs/examples/README.md) to explore various use cases for DCB
+- Run the [Playground project](playground/Playground.Web/README.md) to try Filin hands-on
+- The [Related topics](https://dcb.events/topics/) section provides in-depth articles on additional subjects related to DCB
+- If you want to understand the underlying workings or create your own implementation, read the [DCB Specification](https://dcb.events/specification/)
+
 ## 🚀 Quick Start
 
 ### 1. Install the NuGet Package

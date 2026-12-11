@@ -1,0 +1,19 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <RootNamespace>UniqueUsername</RootNamespace>
+    <Nullable>enable</Nullable>
+    <TargetFramework>$(NetCurrent)</TargetFramework>
+    <LaunchDebugger>true</LaunchDebugger>
+    <GenerateDocumentationFile>true</GenerateDocumentationFile>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\..\src\Filin.Abstractions\gen\Filin.Generators.csproj">
+      <ReferenceOutputAssembly>false</ReferenceOutputAssembly>
+      <OutputItemType>Analyzer</OutputItemType>
+    </ProjectReference>
+    <ProjectReference Include="..\UniqueUsername.Contract\UniqueUsername.Contract.csproj" />
+  </ItemGroup>
+
+</Project>
