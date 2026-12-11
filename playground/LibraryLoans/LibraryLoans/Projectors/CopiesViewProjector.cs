@@ -15,7 +15,7 @@ sealed partial class CopiesViewProjector : IProjector<CopiesView>
 {
     public static CopiesView Project(DcbEventSequenced domainEvent) => Apply(new CopiesView(), domainEvent);
 
-    public static CopiesView Project(CopiesView state, DcbEventSequenced domainEvent) => Apply(state, domainEvent);
+    public static CopiesView Project(DcbEventSequenced domainEvent, CopiesView state) => Apply(state, domainEvent);
 
     static CopiesView Apply(CopiesView state, DcbEventSequenced domainEvent) =>
         domainEvent.Event.Payload switch

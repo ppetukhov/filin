@@ -23,7 +23,7 @@ sealed partial class ActiveStudentsProjector : IProjector<ActiveStudents>
         };
 
     /// <inheritdoc/>
-    public static ActiveStudents Project(ActiveStudents state, DcbEventSequenced domainEvent) =>
+    public static ActiveStudents Project(DcbEventSequenced domainEvent, ActiveStudents state) =>
         domainEvent.Event.Payload switch
         {
             V1.StudentRegistered evt => Upsert(state, evt.StudentId, evt.Name),

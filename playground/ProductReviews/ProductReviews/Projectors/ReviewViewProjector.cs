@@ -25,7 +25,7 @@ sealed partial class ReviewViewProjector : IProjector<ReviewView>
         var evt => throw new UnexpectedEventTypeException(evt.GetType())
     };
 
-    public static ReviewView Project(ReviewView state, DcbEventSequenced domainEvent) =>
+    public static ReviewView Project(DcbEventSequenced domainEvent, ReviewView state) =>
         domainEvent.Event.Payload switch
         {
             V1.ProductReviewed evt => state with

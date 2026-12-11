@@ -12,7 +12,7 @@ namespace Filin.Abstractions.ProjectorTests;
 [QueryEventTypes(10, "CoursesPaused", "CoursesResumed")]
 sealed partial class ProjectorWithQueryTagParameters : IProjector<ProjParamsState>
 {
-    public static ProjParamsState Project(ProjParamsState state, DcbEventSequenced domainEvent) => throw new NotImplementedException();
+    public static ProjParamsState Project(DcbEventSequenced domainEvent, ProjParamsState state) => throw new NotImplementedException();
     public static ProjParamsState Project(DcbEventSequenced domainEvent) => throw new NotImplementedException();
 }
 
@@ -26,7 +26,7 @@ sealed partial class ProjectorWithQueryTagParameters : IProjector<ProjParamsStat
 [QueryEventTypes(10, "CoursesPaused", "CoursesResumed")]
 sealed partial class ProjectorWithQueryTagParametersV1 : IProjector<ProjParamsV1State>
 {
-    public static ProjParamsV1State Project(ProjParamsV1State state, DcbEventSequenced domainEvent) => throw new NotImplementedException();
+    public static ProjParamsV1State Project(DcbEventSequenced domainEvent, ProjParamsV1State state) => throw new NotImplementedException();
     public static ProjParamsV1State Project(DcbEventSequenced domainEvent) => throw new NotImplementedException();
 }
 
@@ -44,7 +44,7 @@ sealed partial class TestDomainProjectors
         [QueryEventTypes(10, "CoursesPaused", "CoursesResumed")]
         internal sealed partial record NestedProjectorWithQueryTagParameters : IProjector<ProjNestedParamsState>
         {
-            public static ProjNestedParamsState Project(ProjNestedParamsState state, DcbEventSequenced domainEvent) => throw new NotImplementedException();
+            public static ProjNestedParamsState Project(DcbEventSequenced domainEvent, ProjNestedParamsState state) => throw new NotImplementedException();
             public static ProjNestedParamsState Project(DcbEventSequenced domainEvent) => throw new NotImplementedException();
         }
     }

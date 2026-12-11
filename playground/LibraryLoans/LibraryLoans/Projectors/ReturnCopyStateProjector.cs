@@ -14,7 +14,7 @@ sealed partial class ReturnCopyStateProjector : IProjector<ReturnCopyState>
 {
     public static ReturnCopyState Project(DcbEventSequenced domainEvent) => Apply(new ReturnCopyState(), domainEvent);
 
-    public static ReturnCopyState Project(ReturnCopyState state, DcbEventSequenced domainEvent) => Apply(state, domainEvent);
+    public static ReturnCopyState Project(DcbEventSequenced domainEvent, ReturnCopyState state) => Apply(state, domainEvent);
 
     static ReturnCopyState Apply(ReturnCopyState state, DcbEventSequenced domainEvent) =>
         domainEvent.Event.Payload switch

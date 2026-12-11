@@ -16,7 +16,7 @@ sealed partial class RentBikeStateProjector : IProjector<RentBikeState>
 {
     public static RentBikeState Project(DcbEventSequenced domainEvent) => Apply(new RentBikeState(), domainEvent);
 
-    public static RentBikeState Project(RentBikeState state, DcbEventSequenced domainEvent) => Apply(state, domainEvent);
+    public static RentBikeState Project(DcbEventSequenced domainEvent, RentBikeState state) => Apply(state, domainEvent);
 
     static RentBikeState Apply(RentBikeState state, DcbEventSequenced domainEvent) =>
         domainEvent.Event.Payload switch

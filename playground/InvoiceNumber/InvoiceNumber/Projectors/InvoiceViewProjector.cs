@@ -26,7 +26,7 @@ sealed partial class InvoiceViewProjector : IProjector<InvoiceView>
             var evt => throw new UnexpectedEventTypeException(evt?.GetType())
         };
 
-    public static InvoiceView Project(InvoiceView state, DcbEventSequenced domainEvent) =>
+    public static InvoiceView Project(DcbEventSequenced domainEvent, InvoiceView state) =>
         domainEvent.Event.Payload switch
         {
             V1.InvoiceCreated evt => state with

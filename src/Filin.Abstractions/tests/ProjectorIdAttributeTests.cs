@@ -7,7 +7,7 @@ sealed partial class SomeProjector : IProjector<SomeProjState>
 {
     public static ProjectionId GetProjectionId(Tags tags) => throw new NotImplementedException();
     public static DcbQuery GetQuery(Tags tags) => throw new NotImplementedException();
-    public static SomeProjState Project(SomeProjState state, DcbEventSequenced domainEvent) => throw new NotImplementedException();
+    public static SomeProjState Project(DcbEventSequenced domainEvent, SomeProjState state) => throw new NotImplementedException();
     public static SomeProjState Project(DcbEventSequenced domainEvent) => throw new NotImplementedException();
 }
 
@@ -16,7 +16,7 @@ sealed partial class SomeProjectorWithDefaultVersion : IProjector<SomeProjDefVer
 {
     public static ProjectionId GetProjectionId(Tags tags) => throw new NotImplementedException();
     public static DcbQuery GetQuery(Tags tags) => throw new NotImplementedException();
-    public static SomeProjDefVerState Project(SomeProjDefVerState state, DcbEventSequenced domainEvent) => throw new NotImplementedException();
+    public static SomeProjDefVerState Project(DcbEventSequenced domainEvent, SomeProjDefVerState state) => throw new NotImplementedException();
     public static SomeProjDefVerState Project(DcbEventSequenced domainEvent) => throw new NotImplementedException();
 }
 
@@ -25,7 +25,7 @@ sealed partial class SomeProjectorV1 : IProjector<SomeProjV1State>
 {
     public static ProjectionId GetProjectionId(Tags tags) => throw new NotImplementedException();
     public static DcbQuery GetQuery(Tags tags) => throw new NotImplementedException();
-    public static SomeProjV1State Project(SomeProjV1State state, DcbEventSequenced domainEvent) => throw new NotImplementedException();
+    public static SomeProjV1State Project(DcbEventSequenced domainEvent, SomeProjV1State state) => throw new NotImplementedException();
     public static SomeProjV1State Project(DcbEventSequenced domainEvent) => throw new NotImplementedException();
 }
 
@@ -34,7 +34,7 @@ sealed partial record SomeProjectorV2025_05 : IProjector<SomeProjV2025_05State>
 {
     public static ProjectionId GetProjectionId(Tags tags) => throw new NotImplementedException();
     public static DcbQuery GetQuery(Tags tags) => throw new NotImplementedException();
-    public static SomeProjV2025_05State Project(SomeProjV2025_05State state, DcbEventSequenced domainEvent) => throw new NotImplementedException();
+    public static SomeProjV2025_05State Project(DcbEventSequenced domainEvent, SomeProjV2025_05State state) => throw new NotImplementedException();
     public static SomeProjV2025_05State Project(DcbEventSequenced domainEvent) => throw new NotImplementedException();
 }
 
@@ -47,7 +47,7 @@ sealed partial class TestDomainEvents
         {
             public static ProjectionId GetProjectionId(Tags tags) => throw new NotImplementedException();
             public static DcbQuery GetQuery(Tags tags) => throw new NotImplementedException();
-            public static SomeProjNestedState Project(SomeProjNestedState state, DcbEventSequenced domainEvent) => throw new NotImplementedException();
+            public static SomeProjNestedState Project(DcbEventSequenced domainEvent, SomeProjNestedState state) => throw new NotImplementedException();
             public static SomeProjNestedState Project(DcbEventSequenced domainEvent) => throw new NotImplementedException();
         }
     }

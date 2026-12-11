@@ -19,7 +19,7 @@ sealed partial class PlaceOrderStateProjector : IProjector<PlaceOrderState>
             var evt => throw new UnexpectedEventTypeException(evt?.GetType())
         };
 
-    public static PlaceOrderState Project(PlaceOrderState state, DcbEventSequenced domainEvent) =>
+    public static PlaceOrderState Project(DcbEventSequenced domainEvent, PlaceOrderState state) =>
         domainEvent.Event.Payload switch
         {
             V1.ProductDelisted evt => state with { Delisted = state.Delisted.Add(evt.ProductId) },

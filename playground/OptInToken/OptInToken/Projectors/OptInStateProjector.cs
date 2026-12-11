@@ -14,7 +14,7 @@ sealed partial class OptInStateProjector : IProjector<OptInState>
 {
     public static OptInState Project(DcbEventSequenced domainEvent) => Apply(new OptInState(), domainEvent);
 
-    public static OptInState Project(OptInState state, DcbEventSequenced domainEvent) => Apply(state, domainEvent);
+    public static OptInState Project(DcbEventSequenced domainEvent, OptInState state) => Apply(state, domainEvent);
 
     static OptInState Apply(OptInState state, DcbEventSequenced domainEvent) =>
         domainEvent.Event.Payload switch

@@ -94,7 +94,7 @@ sealed partial class SubscribeStudentToCourseProjector : IProjector<StudentCours
         };
 
     // State folding for subsequent domain events
-    public static StudentCourseSubscriptionState Project(StudentCourseSubscriptionState state, DcbEventSequenced domainEvent) =>
+    public static StudentCourseSubscriptionState Project(DcbEventSequenced domainEvent, StudentCourseSubscriptionState state) =>
         domainEvent.Event.Payload switch
         {
             DomainEvents.V1.CourseCreated evt => state with { CourseId = evt.CourseId },
@@ -120,7 +120,7 @@ public sealed partial class ActiveCoursesProjector : IProjector<ActiveCourses>
         };
 
     // State folding for subsequent domain events
-    public static ActiveCourses Project(ActiveCourses state, DcbEventSequenced domainEvent) =>
+    public static ActiveCourses Project(DcbEventSequenced domainEvent, ActiveCourses state) =>
         domainEvent.Event.Payload switch
         {
             DomainEvents.V1.CourseCreated evt => state with

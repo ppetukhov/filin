@@ -28,7 +28,7 @@ sealed partial class ProductViewProjector : IProjector<ProductView>
         };
 
     /// <inheritdoc/>
-    public static ProductView Project(ProductView state, DcbEventSequenced domainEvent) =>
+    public static ProductView Project(DcbEventSequenced domainEvent, ProductView state) =>
         domainEvent.Event.Payload switch
         {
             V1.ProductPriceChanged evt => state with

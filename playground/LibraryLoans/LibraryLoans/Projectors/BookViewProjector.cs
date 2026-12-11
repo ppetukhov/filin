@@ -19,7 +19,7 @@ sealed partial class BookViewProjector : IProjector<BookView>
             var evt => throw new UnexpectedEventTypeException(evt?.GetType())
         };
 
-    public static BookView Project(BookView state, DcbEventSequenced domainEvent) =>
+    public static BookView Project(DcbEventSequenced domainEvent, BookView state) =>
         domainEvent.Event.Payload switch
         {
             V1.BookReserved evt => state with { Id = evt.BookId, ReservingMemberIds = state.ReservingMemberIds.Add(evt.MemberId) },

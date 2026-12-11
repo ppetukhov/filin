@@ -24,7 +24,7 @@ sealed partial class UsernameChangeStateProjector : IProjector<UsernameChangeSta
         var evt => throw new UnexpectedEventTypeException(evt?.GetType())
     };
 
-    public static UsernameChangeState Project(UsernameChangeState s, DcbEventSequenced e) =>
+    public static UsernameChangeState Project(DcbEventSequenced e, UsernameChangeState s) =>
         e.Event.Payload switch
         {
             V1.AccountRegistered evt => Apply(s, evt),

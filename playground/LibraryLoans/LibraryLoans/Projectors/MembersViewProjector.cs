@@ -15,7 +15,7 @@ sealed partial class MembersViewProjector : IProjector<MembersView>
 {
     public static MembersView Project(DcbEventSequenced domainEvent) => Apply(new MembersView(), domainEvent);
 
-    public static MembersView Project(MembersView state, DcbEventSequenced domainEvent) => Apply(state, domainEvent);
+    public static MembersView Project(DcbEventSequenced domainEvent, MembersView state) => Apply(state, domainEvent);
 
     static MembersView Apply(MembersView state, DcbEventSequenced domainEvent) =>
         domainEvent.Event.Payload switch

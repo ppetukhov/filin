@@ -20,7 +20,7 @@ sealed partial class CreateInvoiceStateProjector : IProjector<CreateInvoiceState
     public static CreateInvoiceState Project(DcbEventSequenced domainEvent) =>
         Apply(new(), domainEvent);
 
-    public static CreateInvoiceState Project(CreateInvoiceState state, DcbEventSequenced domainEvent) =>
+    public static CreateInvoiceState Project(DcbEventSequenced domainEvent, CreateInvoiceState state) =>
         Apply(state, domainEvent);
 
     static CreateInvoiceState Apply(CreateInvoiceState state, DcbEventSequenced domainEvent) =>

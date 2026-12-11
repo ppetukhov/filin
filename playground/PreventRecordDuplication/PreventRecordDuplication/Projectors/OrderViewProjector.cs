@@ -29,7 +29,7 @@ sealed partial class OrderViewProjector : IProjector<OrderView>
         };
 
     /// <inheritdoc/>
-    public static OrderView Project(OrderView state, DcbEventSequenced domainEvent) =>
+    public static OrderView Project(DcbEventSequenced domainEvent, OrderView state) =>
         domainEvent.Event.Payload switch
         {
             V1.OrderPlaced evt => state with

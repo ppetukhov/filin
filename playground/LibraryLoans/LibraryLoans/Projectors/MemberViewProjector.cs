@@ -21,7 +21,7 @@ sealed partial class MemberViewProjector : IProjector<MemberView>
             var evt => throw new UnexpectedEventTypeException(evt?.GetType())
         };
 
-    public static MemberView Project(MemberView state, DcbEventSequenced domainEvent) =>
+    public static MemberView Project(DcbEventSequenced domainEvent, MemberView state) =>
         domainEvent.Event.Payload switch
         {
             V1.CopyLent evt => state with { Id = evt.MemberId, ActiveCopyIds = state.ActiveCopyIds.Add(evt.CopyId) },

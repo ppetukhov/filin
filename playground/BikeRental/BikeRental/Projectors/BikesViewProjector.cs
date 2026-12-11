@@ -16,7 +16,7 @@ sealed partial class BikesViewProjector : IProjector<BikesView>
     public static BikesView Project(DcbEventSequenced domainEvent) =>
         Apply(new BikesView { Bikes = [] }, domainEvent);
 
-    public static BikesView Project(BikesView state, DcbEventSequenced domainEvent) =>
+    public static BikesView Project(DcbEventSequenced domainEvent, BikesView state) =>
         Apply(state, domainEvent);
 
     static BikesView Apply(BikesView state, DcbEventSequenced domainEvent) =>

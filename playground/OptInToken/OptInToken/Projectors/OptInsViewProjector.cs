@@ -15,7 +15,7 @@ sealed partial class OptInsViewProjector : IProjector<OptInsView>
 {
     public static OptInsView Project(DcbEventSequenced domainEvent) => Apply(new OptInsView(), domainEvent);
 
-    public static OptInsView Project(OptInsView state, DcbEventSequenced domainEvent) => Apply(state, domainEvent);
+    public static OptInsView Project(DcbEventSequenced domainEvent, OptInsView state) => Apply(state, domainEvent);
 
     static OptInsView Apply(OptInsView state, DcbEventSequenced domainEvent) =>
         domainEvent.Event.Payload switch

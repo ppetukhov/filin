@@ -10,7 +10,7 @@ namespace Filin.Abstractions.ProjectorTests;
 [QueryEventTypes(-1, "StudentSubscribed")]
 sealed partial class ProjectorWithoutQueryTags : IProjector<ProjState>
 {
-    public static ProjState Project(ProjState state, DcbEventSequenced domainEvent) => throw new NotImplementedException();
+    public static ProjState Project(DcbEventSequenced domainEvent, ProjState state) => throw new NotImplementedException();
     public static ProjState Project(DcbEventSequenced domainEvent) => throw new NotImplementedException();
 }
 
@@ -22,7 +22,7 @@ sealed partial class ProjectorWithoutQueryTags : IProjector<ProjState>
 [QueryEventTypes(-1, "StudentSubscribed")]
 sealed partial class ProjectorWithoutQueryTagsV1 : IProjector<ProjV1State>
 {
-    public static ProjV1State Project(ProjV1State state, DcbEventSequenced domainEvent) => throw new NotImplementedException();
+    public static ProjV1State Project(DcbEventSequenced domainEvent, ProjV1State state) => throw new NotImplementedException();
     public static ProjV1State Project(DcbEventSequenced domainEvent) => throw new NotImplementedException();
 }
 
@@ -38,7 +38,7 @@ sealed partial class TestDomainProjectors
         [QueryEventTypes(-1, "StudentSubscribed")]
         internal sealed partial record NestedProjectorWithoutQueryTags : IProjector<ProjNestedState>
         {
-            public static ProjNestedState Project(ProjNestedState state, DcbEventSequenced domainEvent) => throw new NotImplementedException();
+            public static ProjNestedState Project(DcbEventSequenced domainEvent, ProjNestedState state) => throw new NotImplementedException();
             public static ProjNestedState Project(DcbEventSequenced domainEvent) => throw new NotImplementedException();
         }
     }

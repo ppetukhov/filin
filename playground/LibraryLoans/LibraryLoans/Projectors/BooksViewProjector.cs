@@ -15,7 +15,7 @@ sealed partial class BooksViewProjector : IProjector<BooksView>
 {
     public static BooksView Project(DcbEventSequenced domainEvent) => Apply(new BooksView(), domainEvent);
 
-    public static BooksView Project(BooksView state, DcbEventSequenced domainEvent) => Apply(state, domainEvent);
+    public static BooksView Project(DcbEventSequenced domainEvent, BooksView state) => Apply(state, domainEvent);
 
     static BooksView Apply(BooksView state, DcbEventSequenced domainEvent) =>
         domainEvent.Event.Payload switch

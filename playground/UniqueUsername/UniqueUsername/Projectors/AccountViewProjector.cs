@@ -21,7 +21,7 @@ sealed partial class AccountViewProjector : IProjector<AccountView>
         var evt => throw new UnexpectedEventTypeException(evt?.GetType())
     };
 
-    public static AccountView Project(AccountView s, DcbEventSequenced e) => e.Event.Payload switch
+    public static AccountView Project(DcbEventSequenced e, AccountView s) => e.Event.Payload switch
     {
         DomainEvents.V1.AccountRegistered evt => s with { Username = evt.Username, IsActive = true },
         DomainEvents.V1.AccountClosed => s with { IsActive = false, ClosedAt = e.Timestamp },

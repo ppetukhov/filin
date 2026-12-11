@@ -16,7 +16,7 @@ sealed partial class ProductReviewsViewProjector : IProjector<ProductReviewsView
 {
     public static ProductReviewsView Project(DcbEventSequenced domainEvent) => Apply(new ProductReviewsView(), domainEvent);
 
-    public static ProductReviewsView Project(ProductReviewsView s, DcbEventSequenced domainEvent) => Apply(s, domainEvent);
+    public static ProductReviewsView Project(DcbEventSequenced domainEvent, ProductReviewsView s) => Apply(s, domainEvent);
 
     static ProductReviewsView Apply(ProductReviewsView state, DcbEventSequenced domainEvent) =>
         domainEvent.Event.Payload switch
