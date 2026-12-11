@@ -2,8 +2,8 @@
 <Project>
   <PropertyGroup>
     <FilinAbstractionsVersion>0.1.0</FilinAbstractionsVersion>
-    <FilinProjectionStoreAdoNetVersion>0.1.0</FilinProjectionStoreAdoNetVersion>
-    <FilinVersion>0.1.0</FilinVersion>
-    <FilinEventStoreAdoNetVersion>0.1.0</FilinEventStoreAdoNetVersion>
+    <FilinProjectionStoreAdoNetVersion>0.1.1-beta.1</FilinProjectionStoreAdoNetVersion>
+    <FilinVersion>0.1.1-beta.1</FilinVersion>
+    <FilinEventStoreAdoNetVersion>0.1.1-beta.1</FilinEventStoreAdoNetVersion>
   </PropertyGroup>
 </Project>
