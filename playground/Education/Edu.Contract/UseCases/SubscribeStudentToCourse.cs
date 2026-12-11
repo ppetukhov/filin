@@ -9,4 +9,6 @@ namespace Edu.UseCases;
 /// </summary>
 /// <param name="CourseId">The unique identifier of the target course.</param>
 /// <param name="StudentId">The unique identifier of the student.</param>
-public sealed partial record SubscribeStudentToCourse([EventTag("course")] Guid CourseId, [EventTag("student")] Guid StudentId) : ICommand<StudentCourseSubscriptionState>;
+public sealed partial record SubscribeStudentToCourse(
+    [EventTag("course")] CourseId CourseId,
+    [EventTag("student")] StudentId StudentId) : ICommand<StudentCourseSubscriptionState>;

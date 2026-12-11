@@ -19,7 +19,7 @@ sealed partial class CreateCourseStateProjector : IProjector<CreateCourseState>
         {
             V1.CourseCreated evt => new CreateCourseState { CourseId = evt.CourseId, CourseName = evt.Name },
             V1.CourseRenamed evt => new CreateCourseState { ExistNames = [evt.NewName] },
-            var evt => throw UnexpectedEventTypeException(evt)
+            var evt => throw new UnexpectedEventTypeException(evt?.GetType())
         };
 
     public static CreateCourseState Project(CreateCourseState state, DcbEventSequenced domainEvent) =>
@@ -27,16 +27,16 @@ sealed partial class CreateCourseStateProjector : IProjector<CreateCourseState>
         {
             V1.CourseCreated evt => Apply(state, evt),
             V1.CourseRenamed evt => Apply(state, evt),
-            var data => throw UnexpectedEventTypeException(data)
+            var evt => throw new UnexpectedEventTypeException(evt?.GetType())
         };
-
 
     static CreateCourseState Apply(CreateCourseState state, V1.CourseCreated evt)
     {
         if (state.CourseId is not null)
         {
-            throw new InvalidStateException($"Error apply event {typeof(V1.CourseCreated).FullName} with CourseId {evt.CourseId} to {typeof(CreateCourseState)} because it's already initialized with CourseId: {state.CourseId}")
-                .EnrichWithProjector(typeof(CreateCourseStateProjector));
+            throw new InvalidStateException($"Error apply event {typeof(V1.CourseCreated).FullName}" +
+                $" with CourseId {evt.CourseId} to {typeof(CreateCourseState)} because it's already" +
+                $" initialized with CourseId: {state.CourseId}");
         }
 
         return state with
@@ -62,8 +62,4 @@ sealed partial class CreateCourseStateProjector : IProjector<CreateCourseState>
             ExistNames = state.ExistNames is null ? [evt.NewName] : state.ExistNames.Remove(evt.OldName).Add(evt.NewName)
         };
     }
-
-    static UnexpectedEventTypeException UnexpectedEventTypeException(object? evt) =>
-        new UnexpectedEventTypeException(evt?.GetType())
-            .EnrichWithProjector(typeof(CreateCourseStateProjector));
 }

@@ -19,7 +19,7 @@ sealed partial class ActiveStudentsProjector : IProjector<ActiveStudents>
         domainEvent.Event.Payload switch
         {
             V1.StudentRegistered evt => Add(evt.StudentId, evt.Name),
-            var evt => throw UnexpectedEventTypeException(evt)
+            var evt => throw new UnexpectedEventTypeException(evt?.GetType())
         };
 
     /// <inheritdoc/>
@@ -27,14 +27,10 @@ sealed partial class ActiveStudentsProjector : IProjector<ActiveStudents>
         domainEvent.Event.Payload switch
         {
             V1.StudentRegistered evt => Upsert(state, evt.StudentId, evt.Name),
-            var data => throw UnexpectedEventTypeException(data)
+            var evt => throw new UnexpectedEventTypeException(evt?.GetType())
         };
 
-    static ActiveStudents Add(Guid studentId, string name) => new() { Students = ImmutableDictionary<Guid, string>.Empty.Add(studentId, name) };
+    static ActiveStudents Add(StudentId studentId, string name) => new() { Students = ImmutableDictionary<StudentId, string>.Empty.Add(studentId, name) };
 
-    static ActiveStudents Upsert(ActiveStudents state, Guid studentId, string courseName) => state with { Students = state.Students.SetItem(studentId, courseName) };
-
-    static UnexpectedEventTypeException UnexpectedEventTypeException(object? evt) =>
-        new UnexpectedEventTypeException(evt?.GetType())
-            .EnrichWithProjector(typeof(ActiveStudentsProjector));
+    static ActiveStudents Upsert(ActiveStudents state, StudentId studentId, string courseName) => state with { Students = state.Students.SetItem(studentId, courseName) };
 }

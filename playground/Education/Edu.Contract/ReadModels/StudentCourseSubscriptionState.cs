@@ -12,19 +12,19 @@ public sealed record StudentCourseSubscriptionState
     /// Gets the unique identifier of the student.
     /// </summary>
     [JsonPropertyName("student_id")]
-    public required Guid StudentId { get; init; }
+    public required StudentId StudentId { get; init; }
 
     /// <summary>
     /// Gets the unique identifier of the target course.
     /// </summary>
     [JsonPropertyName("course_id")]
-    public required Guid CourseId { get; init; }
+    public required CourseId CourseId { get; init; }
 
     /// <summary>
     /// Gets the set of course IDs the student is currently subscribed to.
     /// </summary>
     [JsonPropertyName("subscribed_course_ids")]
-    public ImmutableHashSet<Guid> SubscribedCourseIds { get; init; } = [];
+    public ImmutableHashSet<CourseId> SubscribedCourseIds { get; init; } = [];
 
     /// <summary>
     /// Gets the maximum subscriber capacity of the target course.

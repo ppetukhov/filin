@@ -18,5 +18,5 @@ public sealed record ActiveCourses
     /// }
     /// </example>
     [JsonPropertyName("courses")]
-    public required ImmutableDictionary<Guid, string> Courses { get; init; }
+    public required ImmutableDictionary<CourseId, string> Courses { get; init; }
 }

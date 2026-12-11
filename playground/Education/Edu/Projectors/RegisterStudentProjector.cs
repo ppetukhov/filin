@@ -16,19 +16,14 @@ sealed partial class RegisterStudentProjector : IProjector<StudentState>
         domainEvent.Event.Payload switch
         {
             V1.StudentRegistered evt => new StudentState(evt.StudentId, evt.Name),
-            var evt => throw UnexpectedEventTypeException(evt)
+            var evt => throw new UnexpectedEventTypeException(evt?.GetType())
         };
 
     public static StudentState Project(StudentState state, DcbEventSequenced domainEvent) =>
         domainEvent.Event.Payload switch
         {
             V1.StudentRegistered evt => throw new InvalidStateException($"Error apply event {typeof(V1.StudentRegistered).FullName}" +
-                $" with StudentId {evt.StudentId} to {typeof(StudentState)} because it's already initialized with StudentId: {state.Id}")
-                .EnrichWithProjector(typeof(RegisterStudentProjector)),
-            var evt => throw UnexpectedEventTypeException(evt)
+                $" with StudentId {evt.StudentId} to {typeof(StudentState)} because it's already initialized with StudentId: {state.Id}"),
+            var evt => throw new UnexpectedEventTypeException(evt?.GetType())
         };
-
-    static UnexpectedEventTypeException UnexpectedEventTypeException(object? evt) =>
-        new UnexpectedEventTypeException(evt?.GetType())
-            .EnrichWithProjector(typeof(RegisterStudentProjector));
 }

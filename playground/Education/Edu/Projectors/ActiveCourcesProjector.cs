@@ -20,7 +20,7 @@ sealed partial class ActiveCoursesProjector : IProjector<ActiveCourses>
         {
             V1.CourseCreated evt => Add(evt.CourseId, evt.Name),
             V1.CourseRenamed evt => Add(evt.CourseId, evt.NewName),
-            var evt => throw UnexpectedEventTypeException(evt)
+            var evt => throw new UnexpectedEventTypeException(evt?.GetType())
         };
 
     /// <inheritdoc/>
@@ -29,14 +29,10 @@ sealed partial class ActiveCoursesProjector : IProjector<ActiveCourses>
         {
             V1.CourseCreated evt => Upsert(state, evt.CourseId, evt.Name),
             V1.CourseRenamed evt => Upsert(state, evt.CourseId, evt.NewName),
-            var data => throw UnexpectedEventTypeException(data)
+            var evt => throw new UnexpectedEventTypeException(evt?.GetType())
         };
 
-    static ActiveCourses Add(Guid courseId, string name) => new() { Courses = ImmutableDictionary<Guid, string>.Empty.Add(courseId, name) };
+    static ActiveCourses Add(CourseId courseId, string name) => new() { Courses = ImmutableDictionary<CourseId, string>.Empty.Add(courseId, name) };
 
-    static ActiveCourses Upsert(ActiveCourses state, Guid courseId, string courseName) => state with { Courses = state.Courses.SetItem(courseId, courseName) };
-
-    static UnexpectedEventTypeException UnexpectedEventTypeException(object? evt) =>
-        new UnexpectedEventTypeException(evt?.GetType())
-            .EnrichWithProjector(typeof(ActiveCoursesProjector));
+    static ActiveCourses Upsert(ActiveCourses state, CourseId courseId, string courseName) => state with { Courses = state.Courses.SetItem(courseId, courseName) };
 }

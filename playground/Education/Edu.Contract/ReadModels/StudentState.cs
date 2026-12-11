@@ -11,4 +11,4 @@ namespace Edu.ReadModels;
 ///   "name": "Roy A. Wilson"
 /// }
 /// </example>
-public sealed partial record StudentState(Guid Id, string Name);
+public sealed partial record StudentState(StudentId Id, string Name);

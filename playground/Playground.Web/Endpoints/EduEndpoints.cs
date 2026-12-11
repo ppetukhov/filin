@@ -17,10 +17,10 @@ static class EduEndpoints
     public static IEndpointRouteBuilder MapEduEndpoints(this IEndpointRouteBuilder builder)
     {
         var edu = builder.MapGroup("edu").WithTags("Edu");
+        var courses = edu.MapGroup("courses").WithTags("Edu - Courses");
+        var students = edu.MapGroup("students").WithTags("Edu - Students");
 
-        var cources = edu.MapGroup("cources").WithTags("Edu - Cources");
-
-        _ = cources.MapGet("/", async (IMediator mediator, CancellationToken cancellationToken) =>
+        _ = courses.MapGet("/", async (IMediator mediator, CancellationToken cancellationToken) =>
             {
                 var res = await mediator.QueryAsync<GetActiveCourses, ActiveCourses>(new GetActiveCourses(), cancellationToken)
                             .ConfigureAwait(false);
@@ -28,12 +28,12 @@ static class EduEndpoints
                 return Ok(res ?? new ActiveCourses { Courses = [] });
             })
             .WithName("GetActiveCourses")
-            .WithSummary("Get active cources");
+            .WithSummary("Get active courses");
 
-        _ = cources.MapPost("/", async Task<Results<CreatedAtRoute<Course>, ProblemHttpResult>>
+        _ = courses.MapPost("/", async Task<Results<CreatedAtRoute<Course>, ProblemHttpResult>>
             ([FromBody] CreateCourseRequest request, IMediator mediator, CancellationToken cancellationToken) =>
             {
-                var id = Guid.NewGuid();
+                var id = CourseId.New();
                 var name = request.Name;
                 var res = await mediator.ExecuteAsync<CreateCourse, CreateCourseState>(new CreateCourse(id, name), cancellationToken)
                             .ConfigureAwait(false);
@@ -48,8 +48,8 @@ static class EduEndpoints
             .WithName("CreateCourse")
             .WithSummary("Create course");
 
-        _ = cources.MapGet("/{id:guid}", async Task<Results<Ok<Course>, NotFound>>
-            (Guid id, IMediator mediator, CancellationToken cancellationToken) =>
+        _ = courses.MapGet("/{id}", async Task<Results<Ok<Course>, NotFound>>
+            (CourseId id, IMediator mediator, CancellationToken cancellationToken) =>
             {
                 var res = await mediator.QueryAsync<GetActiveCourses, ActiveCourses>(new GetActiveCourses(), cancellationToken)
                             .ConfigureAwait(false);
@@ -64,7 +64,7 @@ static class EduEndpoints
             .WithName("GetCourse")
             .WithSummary("Get a course by ID");
 
-        _ = cources.MapGet("/{id:guid}/students", async (Guid id, IMediator mediator, CancellationToken cancellationToken) =>
+        _ = courses.MapGet("/{id}/students", async (CourseId id, IMediator mediator, CancellationToken cancellationToken) =>
             {
                 var query = new GetCourseSubscriptions(id);
                 var res = await mediator.QueryAsync<GetCourseSubscriptions, CourseSubscriptions>(query, cancellationToken)
@@ -75,8 +75,8 @@ static class EduEndpoints
             .WithName("GetCourseStudents")
             .WithSummary("Get students subscribed to the course");
 
-        _ = cources.MapPost("/{id:guid}/students", async Task<Results<Created, ProblemHttpResult>>
-            (Guid id, [FromBody] SubscribeToCourseRequest request, IMediator mediator, CancellationToken cancellationToken) =>
+        _ = courses.MapPost("/{id}/students", async Task<Results<Created, ProblemHttpResult>>
+            (CourseId id, [FromBody] SubscribeToCourseRequest request, IMediator mediator, CancellationToken cancellationToken) =>
             {
                 var command = new SubscribeStudentToCourse(id, request.StudentId);
                 var res = await mediator.ExecuteAsync<SubscribeStudentToCourse, StudentCourseSubscriptionState>(command, cancellationToken)
@@ -92,8 +92,6 @@ static class EduEndpoints
             .WithName("SubscribeStudent")
             .WithSummary("Subscribe a student to the course");
 
-        var students = edu.MapGroup("students").WithTags("Edu - Students");
-
         _ = students.MapGet("/", async (IMediator mediator, CancellationToken cancellationToken) =>
             {
                 var res = await mediator.QueryAsync<GetActiveStudents, ActiveStudents>(new GetActiveStudents(), cancellationToken)
@@ -107,7 +105,7 @@ static class EduEndpoints
         _ = students.MapPost("/", async Task<Results<CreatedAtRoute<Student>, ProblemHttpResult>>
             ([FromBody] RegisterStudentRequest request, IMediator mediator, CancellationToken cancellationToken) =>
             {
-                var id = Guid.NewGuid();
+                var id = StudentId.New();
                 var name = request.Name;
                 var res = await mediator.ExecuteAsync<RegisterStudent, StudentState>(new RegisterStudent(id, name), cancellationToken)
                             .ConfigureAwait(false);
@@ -122,8 +120,8 @@ static class EduEndpoints
             .WithName("RegisterStudent")
             .WithSummary("Register a student");
 
-        _ = students.MapGet("/{id:guid}", async Task<Results<Ok<Student>, NotFound>>
-            (Guid id, IMediator mediator, CancellationToken cancellationToken) =>
+        _ = students.MapGet("/{id}", async Task<Results<Ok<Student>, NotFound>>
+            (StudentId id, IMediator mediator, CancellationToken cancellationToken) =>
             {
                 var res = await mediator.QueryAsync<GetStudent, StudentState>(new GetStudent(id), cancellationToken)
                             .ConfigureAwait(false);
@@ -177,7 +175,7 @@ public sealed record RegisterStudentRequest(string Name);
 ///   "student_id": "94874fba-2c93-46e7-80fb-01a480cc77bb",
 /// }
 /// </example>
-public sealed record SubscribeToCourseRequest(Guid StudentId);
+public sealed record SubscribeToCourseRequest(StudentId StudentId);
 
 /// <summary>
 /// Represents the domain read-state containing course name.
@@ -188,7 +186,7 @@ public sealed record SubscribeToCourseRequest(Guid StudentId);
 ///   "name": "Microservices Architecture"
 /// }
 /// </example>
-public sealed record Course(Guid Id, string Name);
+public sealed record Course(CourseId Id, string Name);
 
 /// <summary>
 /// Represents the domain read-state containing student name.
@@ -201,6 +199,6 @@ public sealed record Course(Guid Id, string Name);
 ///   "name": "Roy A. Wilson"
 /// }
 /// </example>
-public sealed record Student(Guid Id, string Name);
+public sealed record Student(StudentId Id, string Name);
 
 #pragma warning restore CA1515 // Consider making public types internal

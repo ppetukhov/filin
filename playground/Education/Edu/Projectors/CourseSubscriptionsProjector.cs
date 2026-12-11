@@ -16,7 +16,7 @@ sealed partial class CourseSubscriptionsProjector : IProjector<CourseSubscriptio
         domainEvent.Event.Payload switch
         {
             V1.CourseCreated evt => new CourseSubscriptions { CourseId = evt.CourseId, Students = [] },
-            var data => throw UnexpectedEventTypeException(data)
+            var evt => throw new UnexpectedEventTypeException(evt?.GetType())
         };
 
     public static CourseSubscriptions Project(CourseSubscriptions state, DcbEventSequenced domainEvent) =>
@@ -24,10 +24,6 @@ sealed partial class CourseSubscriptionsProjector : IProjector<CourseSubscriptio
         {
             V1.StudentSubscribed evt when state.CourseId == evt.CourseId => state with { Students = state.Students.Add(evt.StudentId) },
             V1.StudentUnsubscribed evt when state.CourseId == evt.CourseId => state with { Students = state.Students.Remove(evt.StudentId) },
-            var data => throw UnexpectedEventTypeException(data)
+            var evt => throw new UnexpectedEventTypeException(evt?.GetType())
         };
-
-    static UnexpectedEventTypeException UnexpectedEventTypeException(object? evt) =>
-        new UnexpectedEventTypeException(evt?.GetType())
-            .EnrichWithProjector(typeof(CourseSubscriptionsProjector));
 }
