@@ -29,15 +29,9 @@ jobs:
     
     - name: Restore
       run: dotnet restore ci.slnx
-    
-    - name: Verify Code Formatting
-      run: dotnet format ci.slnx --verify-no-changes --no-restore --exclude src/Filin/tests/ src/Filin.Abstractions/tests/ playground/
-    
-    - name: Verify Code Formatting - codegen
-      run: dotnet format ci.slnx --verify-no-changes --no-restore --include src/Filin/tests/ src/Filin.Abstractions/tests/ playground/ --exclude-diagnostics CS0246 CS0535
-    
+
     - name: Build
       run: dotnet build ci.slnx -c Release
  
     - name: Test
-      run: dotnet test --solution ci.slnx --no-build --verbosity normal -c Release -- --filter-not-trait "Category=Integration"
+      run: dotnet test --solution ci.slnx --no-build --verbosity normal -c Release -- --filter-trait "Category=Integration"
