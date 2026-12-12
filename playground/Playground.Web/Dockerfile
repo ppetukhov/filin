@@ -15,7 +15,7 @@ WORKDIR /src
 
 ENV DOTNET_CLI_TELEMETRY_OPTOUT=1 \
     DOTNET_NOLOGO=true \
-    NUGET_PACKAGES=/var/nuget/packages
+    NUGET_PACKAGES=/root/.nuget/packages
 
 COPY ["Directory.Packages.props", "."]
 COPY ["playground/Directory.Build.props", "playground/"]
