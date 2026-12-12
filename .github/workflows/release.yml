@@ -50,6 +50,11 @@ jobs:
 
       - name: Build playground_web (diagnostics)
         env:
+          POSTGRES_PASSWORD: admin
+          PGADMIN_PASSWORD: admin
+          PG_CRON_WORKER_PASSWORD: workerpass
+          EVENT_STORE_APP_PASSWORD: qwerty
+          PROJECTION_STORE_APP_PASSWORD: qwerty
           BUILDKIT_PROGRESS: plain
         run: docker compose -f docker-compose.yml build playground_web
 
