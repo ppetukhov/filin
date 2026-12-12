@@ -47,78 +47,17 @@ jobs:
         with:
           dotnet-version: '10.0.x'
 
-      - name: Build CI solution (.slnx without .dcproj, playground, and tests)
+      - name: Build CI solution (.slnx without .dcproj)
         shell: bash
         run: |
-          cp Filin.slnx release.slnx
-          dotnet sln release.slnx remove docker-compose.dcproj
+          cp Filin.slnx ci.slnx
+          dotnet sln ci.slnx remove docker-compose.dcproj
 
-          mapfile -t projects_to_remove < <(
-            dotnet sln release.slnx list \
-              | tr -d '\r' \
-              | grep -Ei '^\.?[\\/]?playground[\\/]|(^|[\\/])tests?[\\/]|(\.|_)tests?\.[a-z]+proj$' || true
-          )
+      - name: Restore
+        run: dotnet restore ci.slnx
 
-          if ((${#projects_to_remove[@]} > 0)); then
-            dotnet sln release.slnx remove "${projects_to_remove[@]}"
-          fi
+      - name: Build
+        run: dotnet build ci.slnx -c Release
 
-      - name: Build and Pack
-        id: build
-        run: |
-          TARGET_CHANNEL="${{ github.event_name == 'workflow_dispatch' && github.event.inputs.channel || 'Alpha' }}"
-          PROMOTE_FLAG="${{ github.event_name == 'workflow_dispatch' && github.event.inputs.promote_to_major || 'false' }}"
-          RAW_FORCE="${{ github.event_name == 'workflow_dispatch' && github.event.inputs.force_projects || '' }}"
-
-          ARGS=(release.slnx --target Pack --channel "$TARGET_CHANNEL" --promote-to-major "$PROMOTE_FLAG")
-
-          if [ -n "$RAW_FORCE" ]; then
-            NORMALIZED_FORCE=$(echo "$RAW_FORCE" | tr ',' ' ')
-            # shellcheck disable=SC2206
-            FORCE_ARRAY=($NORMALIZED_FORCE)
-            ARGS+=(--force-projects "${FORCE_ARRAY[@]}")
-          fi
-
-          ./build.sh "${ARGS[@]}"
-
-      - name: Commit and Push Release Metadata (Beta, Rc, Stable)
-        if: ${{ github.event_name == 'workflow_dispatch' && steps.build.outputs.has_packages == 'true' }}
-        run: |
-          TARGET_CHANNEL="${{ github.event_name == 'workflow_dispatch' && github.event.inputs.channel || 'Alpha' }}"
-          
-          git config --global user.name "github-actions[bot]"
-          git config --global user.email "github-actions[bot]@://github.com"
-          git add Versions.props "**/PublicAPI.Shipped.txt" "**/PublicAPI.Unshipped.txt"
-          git diff --quiet && git diff --staged --quiet || (git commit -m "chore: release $TARGET_CHANNEL packages [skip ci]" && git push)
-
-      - name: Create and Push Git Tags (Beta, Rc, Stable)
-        if: ${{ github.event_name == 'workflow_dispatch' && steps.build.outputs.has_packages == 'true' }}
-        run: |
-          RELEASE_TAGS="${{ steps.build.outputs.release_tags }}"
-          TARGET_CHANNEL="${{ github.event_name == 'workflow_dispatch' && github.event.inputs.channel || 'Alpha' }}"
-          
-          # shellcheck disable=SC2206
-          TAGS_ARRAY=($RELEASE_TAGS)
-          ./build.sh release.slnx --target CreateGitTags --skip --channel "$TARGET_CHANNEL" --release-tags "${TAGS_ARRAY[@]}"
-
-      - name: NuGet Login (OIDC)
-        if: ${{ github.event_name == 'workflow_dispatch' && steps.build.outputs.has_packages == 'true' }}
-        uses: NuGet/login@v1.2.0
-        id: login
-        with:
-          user: petukhov
-
-      - name: Publish to NuGet
-        if: ${{ github.event_name == 'workflow_dispatch' && steps.build.outputs.has_packages == 'true' }}
-        run: |
-          dotnet nuget push "./artifacts/Release/*.nupkg" \
-            --api-key ${{ steps.login.outputs.NUGET_API_KEY }} \
-            --source https://nuget.org \
-            --skip-duplicate
-
-          if compgen -G "./artifacts/Release/*.snupkg" > /dev/null; then
-            dotnet nuget push "./artifacts/Release/*.snupkg" \
-              --api-key ${{ steps.login.outputs.NUGET_API_KEY }} \
-              --source https://nuget.org \
-              --skip-duplicate
-          fi
+      - name: Test
+        run: dotnet test --solution ci.slnx --no-build --verbosity normal -c Release -- --filter-not-trait "Category=Integration"
