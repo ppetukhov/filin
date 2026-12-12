@@ -42,6 +42,7 @@ jobs:
       PG_CRON_WORKER_PASSWORD: workerpass
       EVENT_STORE_APP_PASSWORD: qwerty
       PROJECTION_STORE_APP_PASSWORD: qwerty
+      BUILDKIT_PROGRESS: plain
 
     steps:
       - name: Checkout code
