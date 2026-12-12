@@ -56,7 +56,7 @@ jobs:
           EVENT_STORE_APP_PASSWORD: qwerty
           PROJECTION_STORE_APP_PASSWORD: qwerty
           BUILDKIT_PROGRESS: plain
-        run: docker compose -f docker-compose.yml build playground_web
+        run: docker compose -f docker-compose.yml build
 
       - name: Build CI solution (.slnx without .dcproj)
         shell: bash
