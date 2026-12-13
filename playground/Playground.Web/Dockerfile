@@ -17,45 +17,12 @@ ENV DOTNET_CLI_TELEMETRY_OPTOUT=1 \
     DOTNET_NOLOGO=true \
     NUGET_PACKAGES=/var/nuget/packages
 
-COPY ["Directory.Packages.props", "."]
-COPY ["playground/Directory.Build.props", "playground/"]
-COPY ["Directory.Build.props", "."]
-COPY ["src/Directory.Build.props", "src/"]
-COPY ["Directory.Build.targets", "."]
-COPY ["src/Directory.Build.targets", "src/"]
-COPY ["nuget.config", "."]
-COPY ["*.sln*", "./"]
-
-# Copy non-test .csproj files from the solution (excluding root eng/*) while preserving directory structure
-RUN --mount=type=bind,target=/mnt/ctx \
-    set -e && \
-    # Debug: inspect working directory and raw solution project list
-    # echo "PWD: $(pwd)" && \
-    # echo "--- SLN LIST ---" && \
-    # dotnet sln list && \
-    # cho "--- COPYING ---" && \
-    dotnet sln list \
-      | tail -n +3 \
-      | tr -d '\r' \
-      | tr '\\' '/' \
-      | grep -E '\.csproj$' \
-      | grep -vE '^(\./)?eng(/|$)|(^|/)[^/]*Tests?\.csproj$|(^|/)[Tt]ests?(/|$)' \
-      | while IFS= read -r proj; do \
-          [ -z "$proj" ] && continue; \
-          # Debug: verify each matched project exists in the build context
-          # echo "Candidate: '$proj' | exists: $( [ -f "/mnt/ctx/$proj" ] && echo yes || echo no )"; \
-          # Copy only existing project files from the build context
-          if [ -f "/mnt/ctx/$proj" ]; then \
-            mkdir -p "$(dirname "$proj")" && cp "/mnt/ctx/$proj" "$proj"; \
-          fi; \
-        done
-
-RUN --mount=type=cache,id=nuget,target=$NUGET_PACKAGES \
-    dotnet restore "playground/Playground.Web/Playground.Web.csproj"
-
 COPY . .
 
 WORKDIR "/src/playground/Playground.Web"
+
+RUN --mount=type=cache,id=nuget,target=$NUGET_PACKAGES \
+    dotnet restore "Playground.Web.csproj"
 
 # This stage is used to publish the service project to be copied to the final stage
 FROM build AS publish

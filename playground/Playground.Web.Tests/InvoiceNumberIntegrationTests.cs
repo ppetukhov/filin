@@ -16,7 +16,7 @@ namespace InvoiceNumber.Tests;
 /// </summary>
 /// <param name="factory">The WebApplicationFactory or DockerComposeFixture for the test web server.</param>
 [Trait("Category", "Integration")]
-public sealed class InvoiceNumberIntegrationTests(DockerComposeFixture factory) : IClassFixture<DockerComposeFixture>
+public sealed class InvoiceNumberIntegrationTests(DockerComposeFixture factory)
 {
     readonly HttpClient _client = factory.Client;
 
@@ -44,17 +44,17 @@ public sealed class InvoiceNumberIntegrationTests(DockerComposeFixture factory) 
         // Act 1: Create 1st invoice
         var res1 = await CreateInvoiceAsync(seriesId, "Acme Corp", 100.00m);
         Assert.Equal(HttpStatusCode.Created, res1.StatusCode);
-        var inv1 = await res1.Content.ReadFromJsonAsync<InvoiceResponse>(JsonOptions, cancellationToken: TestContext.Current.CancellationToken);
+        var inv1 = await res1.Content.ReadFromJsonAsync<InvoiceResponse>(JsonOptions, TestContext.Current.CancellationToken);
 
         // Act 2: Create 2nd invoice
         var res2 = await CreateInvoiceAsync(seriesId, "Beta LLC", 250.50m);
         Assert.Equal(HttpStatusCode.Created, res2.StatusCode);
-        var inv2 = await res2.Content.ReadFromJsonAsync<InvoiceResponse>(JsonOptions, cancellationToken: TestContext.Current.CancellationToken);
+        var inv2 = await res2.Content.ReadFromJsonAsync<InvoiceResponse>(JsonOptions, TestContext.Current.CancellationToken);
 
         // Act 3: Create 3rd invoice
         var res3 = await CreateInvoiceAsync(seriesId, "Gamma Inc", 500.00m);
         Assert.Equal(HttpStatusCode.Created, res3.StatusCode);
-        var inv3 = await res3.Content.ReadFromJsonAsync<InvoiceResponse>(JsonOptions, cancellationToken: TestContext.Current.CancellationToken);
+        var inv3 = await res3.Content.ReadFromJsonAsync<InvoiceResponse>(JsonOptions, TestContext.Current.CancellationToken);
 
         // Assert
         Assert.NotNull(inv1);
@@ -83,17 +83,17 @@ public sealed class InvoiceNumberIntegrationTests(DockerComposeFixture factory) 
 
         // Act & Assert 1: First invoice in US series gets number 1
         var resUs1 = await CreateInvoiceAsync(seriesUs, "US Customer 1", 150.00m);
-        var invUs1 = await resUs1.Content.ReadFromJsonAsync<InvoiceResponse>(JsonOptions, cancellationToken: TestContext.Current.CancellationToken);
+        var invUs1 = await resUs1.Content.ReadFromJsonAsync<InvoiceResponse>(JsonOptions, TestContext.Current.CancellationToken);
         Assert.Equal(1, invUs1!.Number);
 
         // Act & Assert 2: First invoice in EU series gets number 1 (independent stream)
         var resEu1 = await CreateInvoiceAsync(seriesEu, "EU Customer 1", 300.00m);
-        var invEu1 = await resEu1.Content.ReadFromJsonAsync<InvoiceResponse>(JsonOptions, cancellationToken: TestContext.Current.CancellationToken);
+        var invEu1 = await resEu1.Content.ReadFromJsonAsync<InvoiceResponse>(JsonOptions, TestContext.Current.CancellationToken);
         Assert.Equal(1, invEu1!.Number);
 
         // Act & Assert 3: Second invoice in US series gets number 2
         var resUs2 = await CreateInvoiceAsync(seriesUs, "US Customer 2", 450.00m);
-        var invUs2 = await resUs2.Content.ReadFromJsonAsync<InvoiceResponse>(JsonOptions, cancellationToken: TestContext.Current.CancellationToken);
+        var invUs2 = await resUs2.Content.ReadFromJsonAsync<InvoiceResponse>(JsonOptions, TestContext.Current.CancellationToken);
         Assert.Equal(2, invUs2!.Number);
     }
 
@@ -112,17 +112,17 @@ public sealed class InvoiceNumberIntegrationTests(DockerComposeFixture factory) 
         var duplicateInvoiceId = new InvoiceId($"inv-dup-{Guid.NewGuid():N}");
 
         var request1 = new CreateInvoiceRequest(duplicateInvoiceId, seriesId, "First Attempt", 100.00m);
-        var response1 = await _client.PostAsJsonAsync("/invoice-number/invoices", request1, JsonOptions, cancellationToken: TestContext.Current.CancellationToken);
+        var response1 = await _client.PostAsJsonAsync("/invoice-number/invoices", request1, JsonOptions, TestContext.Current.CancellationToken);
         Assert.Equal(HttpStatusCode.Created, response1.StatusCode);
 
         // Act: Attempt to create another invoice with the exact same InvoiceId
         var request2 = new CreateInvoiceRequest(duplicateInvoiceId, seriesId, "Second Attempt", 200.00m);
-        var response2 = await _client.PostAsJsonAsync("/invoice-number/invoices", request2, JsonOptions, cancellationToken: TestContext.Current.CancellationToken);
+        var response2 = await _client.PostAsJsonAsync("/invoice-number/invoices", request2, JsonOptions, TestContext.Current.CancellationToken);
 
         // Assert (RFC 7807 ProblemDetails)
         Assert.Equal(HttpStatusCode.UnprocessableEntity, response2.StatusCode);
 
-        var problem = await response2.Content.ReadFromJsonAsync<JsonElement>(cancellationToken: TestContext.Current.CancellationToken);
+        var problem = await response2.Content.ReadFromJsonAsync<JsonElement>(TestContext.Current.CancellationToken);
         Assert.Equal("urn:invoice-number:error:invoice_already_exists", problem.GetProperty("type").GetString());
     }
 
@@ -139,7 +139,7 @@ public sealed class InvoiceNumberIntegrationTests(DockerComposeFixture factory) 
         var request = new CreateInvoiceRequest(null, seriesId, "Invalid Amount Corp", invalidAmount);
 
         // Act
-        var response = await _client.PostAsJsonAsync("/invoice-number/invoices", request, JsonOptions, cancellationToken: TestContext.Current.CancellationToken);
+        var response = await _client.PostAsJsonAsync("/invoice-number/invoices", request, JsonOptions, TestContext.Current.CancellationToken);
 
         // Assert
         Assert.Equal(HttpStatusCode.UnprocessableEntity, response.StatusCode);
@@ -158,7 +158,7 @@ public sealed class InvoiceNumberIntegrationTests(DockerComposeFixture factory) 
         // Arrange
         var seriesId = new SeriesId($"series-get-{Guid.NewGuid():N}");
         var createRes = await CreateInvoiceAsync(seriesId, "Query Target Client", 777.00m);
-        var createdInvoice = await createRes.Content.ReadFromJsonAsync<InvoiceResponse>(JsonOptions, cancellationToken: TestContext.Current.CancellationToken);
+        var createdInvoice = await createRes.Content.ReadFromJsonAsync<InvoiceResponse>(JsonOptions, TestContext.Current.CancellationToken);
 
         // Act
         var response = await _client.GetAsync(new Uri($"/invoice-number/invoices/{createdInvoice!.InvoiceId.Value}", UriKind.Relative), TestContext.Current.CancellationToken);
@@ -166,7 +166,7 @@ public sealed class InvoiceNumberIntegrationTests(DockerComposeFixture factory) 
         // Assert
         Assert.Equal(HttpStatusCode.OK, response.StatusCode);
 
-        var view = await response.Content.ReadFromJsonAsync<InvoiceView>(JsonOptions, cancellationToken: TestContext.Current.CancellationToken);
+        var view = await response.Content.ReadFromJsonAsync<InvoiceView>(JsonOptions, TestContext.Current.CancellationToken);
         Assert.NotNull(view);
         Assert.Equal(createdInvoice.InvoiceId, view.Id);
         Assert.Equal(seriesId, view.SeriesId);
@@ -192,7 +192,7 @@ public sealed class InvoiceNumberIntegrationTests(DockerComposeFixture factory) 
         // Assert
         Assert.Equal(HttpStatusCode.OK, response.StatusCode);
 
-        var view = await response.Content.ReadFromJsonAsync<InvoicesView>(JsonOptions, cancellationToken: TestContext.Current.CancellationToken);
+        var view = await response.Content.ReadFromJsonAsync<InvoicesView>(JsonOptions, TestContext.Current.CancellationToken);
         Assert.NotNull(view);
         Assert.NotEmpty(view.Invoices);
     }
@@ -204,7 +204,7 @@ public sealed class InvoiceNumberIntegrationTests(DockerComposeFixture factory) 
     Task<HttpResponseMessage> CreateInvoiceAsync(SeriesId seriesId, string customerName, decimal amount)
     {
         var request = new CreateInvoiceRequest(null, seriesId, customerName, amount);
-        return _client.PostAsJsonAsync("/invoice-number/invoices", request, JsonOptions);
+        return _client.PostAsJsonAsync("/invoice-number/invoices", request, JsonOptions, TestContext.Current.CancellationToken);
     }
 
     #endregion

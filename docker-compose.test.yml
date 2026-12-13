@@ -1,0 +1,11 @@
+services:
+  db:
+    ports: !override
+      - "127.0.0.1:${POSTGRES_PORT:+5000}:5432"
+  playground.web:
+    environment:
+      - ASPNETCORE_ENVIRONMENT=Development
+      - ASPNETCORE_HTTP_PORTS=8880
+      - POSTGRES_PORT=${POSTGRES_PORT:+5000}
+    ports: !override
+      - "8880:8880"

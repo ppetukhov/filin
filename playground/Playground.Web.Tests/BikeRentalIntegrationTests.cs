@@ -19,7 +19,7 @@ namespace BikeRental.Tests;
 /// </remarks>
 /// <param name="factory">The WebApplicationFactory fixture for the test server.</param>
 [Trait("Category", "Integration")]
-public sealed class BikeRentalIntegrationTests(DockerComposeFixture factory) : IClassFixture<DockerComposeFixture>
+public sealed class BikeRentalIntegrationTests(DockerComposeFixture factory)
 {
     readonly HttpClient _client = factory.Client;
     static readonly JsonSerializerOptions JsonOptions = new()
@@ -42,14 +42,14 @@ public sealed class BikeRentalIntegrationTests(DockerComposeFixture factory) : I
         var request = new AddBikeRequest(bikeId);
 
         // Act
-        var response = await _client.PostAsJsonAsync("/bike-rental/bikes", request, JsonOptions, cancellationToken: TestContext.Current.CancellationToken);
+        var response = await _client.PostAsJsonAsync("/bike-rental/bikes", request, JsonOptions, TestContext.Current.CancellationToken);
 
         // Assert
         Assert.Equal(HttpStatusCode.Created, response.StatusCode);
         Assert.NotNull(response.Headers.Location);
         Assert.Contains($"/bike-rental/bikes/{bikeId.Value}", response.Headers.Location.ToString(), StringComparison.Ordinal);
 
-        var bikeResponse = await response.Content.ReadFromJsonAsync<BikeResponse>(JsonOptions, cancellationToken: TestContext.Current.CancellationToken);
+        var bikeResponse = await response.Content.ReadFromJsonAsync<BikeResponse>(JsonOptions, TestContext.Current.CancellationToken);
         Assert.NotNull(bikeResponse);
         Assert.Equal(bikeId, bikeResponse.BikeId);
         Assert.Equal(BikeStatus.Available, bikeResponse.Status);
@@ -91,7 +91,7 @@ public sealed class BikeRentalIntegrationTests(DockerComposeFixture factory) : I
         // Assert: RFC 7807 ProblemDetails response
         Assert.Equal(HttpStatusCode.UnprocessableEntity, response.StatusCode);
 
-        var problem = await response.Content.ReadFromJsonAsync<JsonElement>(cancellationToken: TestContext.Current.CancellationToken);
+        var problem = await response.Content.ReadFromJsonAsync<JsonElement>(TestContext.Current.CancellationToken);
         Assert.Equal("urn:bike-rental:error:bike_not_in_repair", problem.GetProperty("type").GetString());
     }
 
@@ -122,7 +122,7 @@ public sealed class BikeRentalIntegrationTests(DockerComposeFixture factory) : I
         // Assert: 422 Unprocessable Entity
         Assert.Equal(HttpStatusCode.UnprocessableEntity, rent3.StatusCode);
 
-        var problem = await rent3.Content.ReadFromJsonAsync<JsonElement>(cancellationToken: TestContext.Current.CancellationToken);
+        var problem = await rent3.Content.ReadFromJsonAsync<JsonElement>(TestContext.Current.CancellationToken);
         Assert.Equal("urn:bike-rental:error:member_rental_limit_reached", problem.GetProperty("type").GetString());
     }
 
@@ -144,7 +144,7 @@ public sealed class BikeRentalIntegrationTests(DockerComposeFixture factory) : I
         // Assert
         Assert.Equal(HttpStatusCode.UnprocessableEntity, duplicateRent.StatusCode);
 
-        var problem = await duplicateRent.Content.ReadFromJsonAsync<JsonElement>(cancellationToken: TestContext.Current.CancellationToken);
+        var problem = await duplicateRent.Content.ReadFromJsonAsync<JsonElement>(TestContext.Current.CancellationToken);
         Assert.Equal("urn:bike-rental:error:bike_not_available", problem.GetProperty("type").GetString());
     }
 
@@ -160,12 +160,12 @@ public sealed class BikeRentalIntegrationTests(DockerComposeFixture factory) : I
 
         // Act: Other member tries to return the bike
         var returnReq = new ReturnBikeRequest(otherMember, Damaged: false);
-        var returnResponse = await _client.PostAsJsonAsync($"/bike-rental/bikes/{bikeId.Value}/return", returnReq, JsonOptions, cancellationToken: TestContext.Current.CancellationToken);
+        var returnResponse = await _client.PostAsJsonAsync($"/bike-rental/bikes/{bikeId.Value}/return", returnReq, JsonOptions, TestContext.Current.CancellationToken);
 
         // Assert
         Assert.Equal(HttpStatusCode.UnprocessableEntity, returnResponse.StatusCode);
 
-        var problem = await returnResponse.Content.ReadFromJsonAsync<JsonElement>(cancellationToken: TestContext.Current.CancellationToken);
+        var problem = await returnResponse.Content.ReadFromJsonAsync<JsonElement>(TestContext.Current.CancellationToken);
         Assert.Equal("urn:bike-rental:error:bike_rented_by_another_member", problem.GetProperty("type").GetString());
     }
 
@@ -184,11 +184,11 @@ public sealed class BikeRentalIntegrationTests(DockerComposeFixture factory) : I
 
         // Act: Return bike marked as damaged
         var returnReq = new ReturnBikeRequest(memberId, Damaged: true);
-        var response = await _client.PostAsJsonAsync($"/bike-rental/bikes/{bikeId.Value}/return", returnReq, JsonOptions, cancellationToken: TestContext.Current.CancellationToken);
+        var response = await _client.PostAsJsonAsync($"/bike-rental/bikes/{bikeId.Value}/return", returnReq, JsonOptions, TestContext.Current.CancellationToken);
 
         // Assert 1: Response confirms InRepair status
         Assert.Equal(HttpStatusCode.OK, response.StatusCode);
-        var returnResult = await response.Content.ReadFromJsonAsync<ReturnResponse>(JsonOptions, cancellationToken: TestContext.Current.CancellationToken);
+        var returnResult = await response.Content.ReadFromJsonAsync<ReturnResponse>(JsonOptions, TestContext.Current.CancellationToken);
 
         Assert.NotNull(returnResult);
         Assert.True(returnResult.Damaged);
@@ -209,7 +209,7 @@ public sealed class BikeRentalIntegrationTests(DockerComposeFixture factory) : I
         var bikeId = new BikeId($"{prefix}-{Guid.NewGuid():N}");
         var request = new AddBikeRequest(bikeId);
 
-        var response = await _client.PostAsJsonAsync("/bike-rental/bikes", request, JsonOptions);
+        var response = await _client.PostAsJsonAsync("/bike-rental/bikes", request, JsonOptions, TestContext.Current.CancellationToken);
         response.EnsureSuccessStatusCode();
 
         return bikeId;
@@ -218,15 +218,15 @@ public sealed class BikeRentalIntegrationTests(DockerComposeFixture factory) : I
     Task<HttpResponseMessage> RentBikeAsync(BikeId bikeId, MemberId memberId)
     {
         var request = new RentBikeRequest(memberId);
-        return _client.PostAsJsonAsync($"/bike-rental/bikes/{bikeId.Value}/rent", request, JsonOptions);
+        return _client.PostAsJsonAsync($"/bike-rental/bikes/{bikeId.Value}/rent", request, JsonOptions, TestContext.Current.CancellationToken);
     }
 
     async Task<BikeView> GetBikeAsync(BikeId bikeId)
     {
-        var response = await _client.GetAsync(new Uri($"/bike-rental/bikes/{bikeId.Value}", UriKind.Relative));
+        var response = await _client.GetAsync(new Uri($"/bike-rental/bikes/{bikeId.Value}", UriKind.Relative), TestContext.Current.CancellationToken);
         response.EnsureSuccessStatusCode();
 
-        var bike = await response.Content.ReadFromJsonAsync<BikeView>(JsonOptions);
+        var bike = await response.Content.ReadFromJsonAsync<BikeView>(JsonOptions, TestContext.Current.CancellationToken);
         return bike!;
     }
 
