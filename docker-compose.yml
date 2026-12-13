@@ -2,7 +2,6 @@ name: dcb-playground
 
 services:
   db:
-    container_name: event-store-postgres
     image: event-store-postgres:latest
     build:
       context: .
@@ -13,18 +12,18 @@ services:
       - "127.0.0.1:${POSTGRES_PORT:-5432}:5432"
     environment:
       - PG_CRON_DB=${PG_CRON_DB:-${POSTGRES_DB:-${POSTGRES_USER:-postgres}}}
-      - PG_CRON_WORKER_PASSWORD=${PG_CRON_WORKER_PASSWORD:?PG_CRON_WORKER_PASSWORD is required}
+      - PG_CRON_WORKER_PASSWORD=${PG_CRON_WORKER_PASSWORD:-cron_worker}
       - POSTGRES_DB=${POSTGRES_DB:-postgres}
       - POSTGRES_USER=${POSTGRES_USER:-postgres}
-      - POSTGRES_PASSWORD=${POSTGRES_PASSWORD:?POSTGRES_PASSWORD is required}
+      - POSTGRES_PASSWORD=${POSTGRES_PASSWORD:-postgres}
       - EVENT_STORE_DB=${EVENT_STORE_DB:-filin}
       - EVENT_STORE_SCHEMA=${EVENT_STORE_SCHEMA:-event_store}
       - EVENT_STORE_APP_USER=${EVENT_STORE_APP_USER:-svc_event_store_app}
-      - EVENT_STORE_APP_PASSWORD=${EVENT_STORE_APP_PASSWORD:?EVENT_STORE_APP_PASSWORD is required}
+      - EVENT_STORE_APP_PASSWORD=${EVENT_STORE_APP_PASSWORD:-svc_event_store_app}
       - PROJECTION_STORE_DB=${PROJECTION_STORE_DB:-filin}
       - PROJECTION_STORE_SCHEMA=${PROJECTION_STORE_SCHEMA:-projection_store}
       - PROJECTION_STORE_APP_USER=${PROJECTION_STORE_APP_USER:-svc_projection_store_app}
-      - PROJECTION_STORE_APP_PASSWORD=${PROJECTION_STORE_APP_PASSWORD:?PROJECTION_STORE_APP_PASSWORD is required}
+      - PROJECTION_STORE_APP_PASSWORD=${PROJECTION_STORE_APP_PASSWORD:-svc_projection_store_app}
     shm_size: 256mb
     volumes:
       - pgdata:/var/lib/postgresql
@@ -40,29 +39,29 @@ services:
     build:
       context: .
       dockerfile: playground/Playground.Web/Dockerfile
-    container_name: playground-web
     environment:
-      - ASPNETCORE_ENVIRONMENT=Development
-      - ConnectionStrings__EventStorePostgresDev=Server=db;Database=${EVENT_STORE_DB:-filin};Include Error Detail=true;Application Name=Playground.Web App;User Id=${EVENT_STORE_APP_USER:-svc_event_store_app};Password=${EVENT_STORE_APP_PASSWORD:?EVENT_STORE_APP_PASSWORD is required}
-      - ConnectionStrings__ProjectionStorePostgresDev=Server=db;Database=${PROJECTION_STORE_DB:-filin};Include Error Detail=true;Application Name=Playground.Web App;User Id=${PROJECTION_STORE_APP_USER:-svc_projection_store_app};Password=${PROJECTION_STORE_APP_PASSWORD:?PROJECTION_STORE_APP_PASSWORD is required}
+      - ConnectionStrings__EventStorePostgresDev=Server=db;Port=${POSTGRES_PORT:-5432};Database=${EVENT_STORE_DB:-filin};Include Error Detail=true;Application Name=Playground.Web App;User Id=${EVENT_STORE_APP_USER:-svc_event_store_app};Password=${EVENT_STORE_APP_PASSWORD:-svc_event_store_app}
+      - ConnectionStrings__ProjectionStorePostgresDev=Server=db;Port=${POSTGRES_PORT:-5432};Database=${PROJECTION_STORE_DB:-filin};Include Error Detail=true;Application Name=Playground.Web App;User Id=${PROJECTION_STORE_APP_USER:-svc_projection_store_app};Password=${PROJECTION_STORE_APP_PASSWORD:-svc_projection_store_app}
       - Filin__EventStore__ConnectionName=EventStorePostgresDev
       - Filin__EventStore__Invariant=Npgsql
       - Filin__ProjectionStore__ConnectionName=ProjectionStorePostgresDev
       - Filin__ProjectionStore__Invariant=Npgsql
     ports:
-      - "8080:8080"
+      - "8080"
+      - "8081"
     depends_on:
       db:
         condition: service_healthy
 
   pgadmin:
-    container_name: pgadmin-ui
     image: dpage/pgadmin4:latest
+    profiles:
+      - develop
     ports:
       - "127.0.0.1:${PGADMIN_PORT:-5050}:80"
     environment:
       PGADMIN_DEFAULT_EMAIL: ${PGADMIN_EMAIL:-admin@local.dev}
-      PGADMIN_DEFAULT_PASSWORD: ${PGADMIN_PASSWORD:?PGADMIN_PASSWORD is required}
+      PGADMIN_DEFAULT_PASSWORD: ${PGADMIN_PASSWORD:-admin}
       PGADMIN_SERVER_JSON_FILE: /pgadmin4/servers.json
     configs:
       - source: pgadmin_servers
@@ -73,7 +72,7 @@ services:
       - |
         USER_DIR=$$(printf '%s' "${PGADMIN_EMAIL:-admin@local.dev}" | tr '@' '_')
         mkdir -p "/var/lib/pgadmin/storage/$$USER_DIR"
-        printf '%s\n' "db:5432:*:${POSTGRES_USER:-postgres}:${POSTGRES_PASSWORD}" > "/var/lib/pgadmin/storage/$$USER_DIR/pgpass"
+        printf '%s\n' "db:${POSTGRES_PORT:-5432}:*:${POSTGRES_USER:-postgres}:${POSTGRES_PASSWORD:-postgres}" > "/var/lib/pgadmin/storage/$$USER_DIR/pgpass"
         chmod 600 "/var/lib/pgadmin/storage/$$USER_DIR/pgpass"
         if [ -f /var/lib/pgadmin/pgadmin4.db ]; then
           /venv/bin/python3 /pgadmin4/setup.py load-servers /pgadmin4/servers.json --user "${PGADMIN_EMAIL:-admin@local.dev}" --replace
@@ -100,7 +99,7 @@ configs:
             "Name": "Event Store Postgres",
             "Group": "Servers",
             "Host": "db",
-            "Port": 5432,
+            "Port": ${POSTGRES_PORT:-5432},
             "MaintenanceDB": "${POSTGRES_DB:-postgres}",
             "Username": "${POSTGRES_USER:-postgres}",
             "PassFile": "pgpass",

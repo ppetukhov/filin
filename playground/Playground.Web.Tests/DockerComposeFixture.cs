@@ -1,6 +1,8 @@
 using System.Diagnostics;
 using System.Net.Sockets;
 
+[assembly: AssemblyFixture(typeof(Playground.Web.Tests.DockerComposeFixture))]
+
 namespace Playground.Web.Tests;
 
 /// <summary>
@@ -9,49 +11,61 @@ namespace Playground.Web.Tests;
 /// </summary>
 public sealed class DockerComposeFixture : IAsyncLifetime
 {
-    const string BaseUrl = "http://localhost:8080";
-
-    static readonly Lazy<ValueTask> StartBackendTask = new(async () =>
-    {
-        AppDomain.CurrentDomain.ProcessExit += async (_, _) => await RunDockerCompose("down -v");
-
-        await RunDockerCompose("up -d --build");
-
-        await WaitForBackendAsync(BaseUrl);
-    });
+    const string BaseUrl = "http://localhost:8880";
+    const string ProjectName = "filin-playground-tests";
+    bool _startedByFixture;
 
     public HttpClient Client { get; private set; } = null!;
 
-    public ValueTask InitializeAsync()
+    public async ValueTask InitializeAsync()
     {
         var envUrl = Environment.GetEnvironmentVariable("TEST_BACKEND_URL");
 
+        var url = BaseUrl;
+
         if (string.IsNullOrEmpty(envUrl))
         {
-            Client = new HttpClient { BaseAddress = new Uri(BaseUrl) };
+            _startedByFixture = true;
 
-            return StartBackendTask.Value;
+            var buildFlag = Environment.GetEnvironmentVariable("DOCKER_COMPOSE_NO_BUILD") == "1"
+                ? ""
+                : " --build";
+
+            await RunDockerCompose($"up -d{buildFlag}");
         }
         else
         {
-            Client = new HttpClient { BaseAddress = new Uri(envUrl) };
+            url = envUrl;
+        }
 
-            return ValueTask.CompletedTask;
+        Client = new HttpClient { BaseAddress = new Uri(url) };
+
+        await WaitForBackendAsync(url);
+    }
+
+    public async ValueTask DisposeAsync()
+    {
+        Client?.Dispose();
+
+        if (_startedByFixture)
+        {
+            await RunDockerCompose("down -v");
         }
     }
 
-    public ValueTask DisposeAsync() => ValueTask.CompletedTask;
-
     static async Task RunDockerCompose(string arguments)
     {
-        var dockerComposePath = Path.GetFullPath(Path.Combine(AppContext.BaseDirectory, "../../../../../docker-compose.yml"));
-        var workingDir = Path.GetDirectoryName(dockerComposePath);
+        var composePath = FindComposeFile();
+        var dir = Path.GetDirectoryName(composePath);
+        var composeTestPath = Path.Combine(dir!, "docker-compose.test.yml");
+
+        var dockerArgs = $"compose -p {ProjectName} --profile test -f \"{composePath}\" -f \"{composeTestPath}\" {arguments}";
 
         var startInfo = new ProcessStartInfo
         {
             FileName = "docker",
-            Arguments = $"compose -f \"{dockerComposePath}\" {arguments}",
-            WorkingDirectory = workingDir,
+            Arguments = dockerArgs,
+            WorkingDirectory = dir,
             RedirectStandardOutput = false,
             RedirectStandardError = true,
             UseShellExecute = false,
@@ -67,9 +81,7 @@ public sealed class DockerComposeFixture : IAsyncLifetime
 
         if (process.ExitCode != 0)
         {
-            var err = await errorTask;
-
-            throw new InvalidOperationException($"'docker compose -f \"{dockerComposePath}\" {arguments}' failed with exit code {process.ExitCode}\n{err}");
+            throw new InvalidOperationException($"'docker {dockerArgs} failed with exit code {process.ExitCode}\n{await errorTask}");
         }
     }
 
@@ -98,9 +110,25 @@ public sealed class DockerComposeFixture : IAsyncLifetime
             {
             }
 
-            await Task.Delay(25, cts.Token);
+            await Task.Delay(50, cts.Token);
         }
 
         throw new TimeoutException($"Backend service failed to reach 'Healthy' status via '/health' endpoint within timeout limit at '{baseUrl}'.");
+    }
+
+    static string FindComposeFile()
+    {
+        var dir = new DirectoryInfo(AppContext.BaseDirectory);
+        while (dir is not null)
+        {
+            var candidate = Path.Combine(dir.FullName, "docker-compose.yml");
+            if (File.Exists(candidate))
+            {
+                return candidate;
+            }
+            dir = dir.Parent;
+        }
+
+        throw new FileNotFoundException("docker-compose.yml not found above AppContext.BaseDirectory.");
     }
 }

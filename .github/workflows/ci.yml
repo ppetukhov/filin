@@ -39,5 +39,8 @@ jobs:
     - name: Build
       run: dotnet build ci.slnx -c Release
  
-    - name: Test
-      run: dotnet test --solution ci.slnx --no-build --verbosity normal -c Release -- --filter-not-trait "Category=Integration"
+    - name: Unit Tests
+      run: dotnet test --solution ci.slnx -c Release --filter-not-trait "Category=Integration"  --ignore-exit-code 8
+
+    - name: Integration Tests
+      run: dotnet test --solution ci.slnx -c Release --filter-trait "Category=Integration"  --ignore-exit-code 8

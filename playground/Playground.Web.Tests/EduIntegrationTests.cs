@@ -16,7 +16,7 @@ namespace Edu.Tests;
 /// </summary>
 /// <param name="factory">The DockerComposeFixture for the test web server environment.</param>
 [Trait("Category", "Integration")]
-public sealed class EduIntegrationTests(DockerComposeFixture factory) : IClassFixture<DockerComposeFixture>
+public sealed class EduIntegrationTests(DockerComposeFixture factory)
 {
     readonly HttpClient _client = factory.Client;
 
@@ -40,7 +40,7 @@ public sealed class EduIntegrationTests(DockerComposeFixture factory) : IClassFi
         var request = new CreateCourseRequest(courseName);
 
         // Act
-        var response = await _client.PostAsJsonAsync("/edu/courses", request, JsonOptions, cancellationToken: TestContext.Current.CancellationToken);
+        var response = await _client.PostAsJsonAsync("/edu/courses", request, JsonOptions, TestContext.Current.CancellationToken);
 
         // Assert
         Assert.Equal(HttpStatusCode.Created, response.StatusCode);
@@ -53,16 +53,16 @@ public sealed class EduIntegrationTests(DockerComposeFixture factory) : IClassFi
     {
         // Arrange
         var existingCourseName = $"Unique-Name-{Guid.NewGuid():N}";
-        await _client.PostAsJsonAsync("/edu/courses", new CreateCourseRequest(existingCourseName), JsonOptions, cancellationToken: TestContext.Current.CancellationToken);
+        await _client.PostAsJsonAsync("/edu/courses", new CreateCourseRequest(existingCourseName), JsonOptions, TestContext.Current.CancellationToken);
 
         // Act: Attempt to create another course with the exact same name
         var duplicateNameRequest = new CreateCourseRequest(existingCourseName);
-        var response = await _client.PostAsJsonAsync("/edu/courses", duplicateNameRequest, JsonOptions, cancellationToken: TestContext.Current.CancellationToken);
+        var response = await _client.PostAsJsonAsync("/edu/courses", duplicateNameRequest, JsonOptions, TestContext.Current.CancellationToken);
 
         // Assert
         Assert.Equal(HttpStatusCode.UnprocessableEntity, response.StatusCode);
 
-        var problem = await response.Content.ReadFromJsonAsync<JsonElement>(cancellationToken: TestContext.Current.CancellationToken);
+        var problem = await response.Content.ReadFromJsonAsync<JsonElement>(TestContext.Current.CancellationToken);
         Assert.Equal("urn:edu:error:duplicate_course_name", problem.GetProperty("type").GetString());
     }
 
@@ -78,7 +78,7 @@ public sealed class EduIntegrationTests(DockerComposeFixture factory) : IClassFi
         var request = new RegisterStudentRequest(studentName);
 
         // Act
-        var response = await _client.PostAsJsonAsync("/edu/students", request, JsonOptions, cancellationToken: TestContext.Current.CancellationToken);
+        var response = await _client.PostAsJsonAsync("/edu/students", request, JsonOptions, TestContext.Current.CancellationToken);
 
         // Assert
         Assert.Equal(HttpStatusCode.Created, response.StatusCode);
@@ -122,7 +122,7 @@ public sealed class EduIntegrationTests(DockerComposeFixture factory) : IClassFi
         // Assert
         Assert.Equal(HttpStatusCode.UnprocessableEntity, duplicateSubResponse.StatusCode);
 
-        var problem = await duplicateSubResponse.Content.ReadFromJsonAsync<JsonElement>(cancellationToken: TestContext.Current.CancellationToken);
+        var problem = await duplicateSubResponse.Content.ReadFromJsonAsync<JsonElement>(TestContext.Current.CancellationToken);
         Assert.Equal("urn:edu:error:student_already_subscribed", problem.GetProperty("type").GetString());
     }
 
@@ -146,7 +146,7 @@ public sealed class EduIntegrationTests(DockerComposeFixture factory) : IClassFi
         // Assert
         Assert.Equal(HttpStatusCode.UnprocessableEntity, response.StatusCode);
 
-        var problem = await response.Content.ReadFromJsonAsync<JsonElement>(cancellationToken: TestContext.Current.CancellationToken);
+        var problem = await response.Content.ReadFromJsonAsync<JsonElement>(TestContext.Current.CancellationToken);
         Assert.Equal("urn:edu:error:course_subscription_limit_reached", problem.GetProperty("type").GetString());
     }
 
@@ -170,7 +170,7 @@ public sealed class EduIntegrationTests(DockerComposeFixture factory) : IClassFi
         // Assert
         Assert.Equal(HttpStatusCode.UnprocessableEntity, response.StatusCode);
 
-        var problem = await response.Content.ReadFromJsonAsync<JsonElement>(cancellationToken: TestContext.Current.CancellationToken);
+        var problem = await response.Content.ReadFromJsonAsync<JsonElement>(TestContext.Current.CancellationToken);
         Assert.Equal("urn:edu:error:student_subscription_limit_reached", problem.GetProperty("type").GetString());
     }
 
@@ -183,7 +183,7 @@ public sealed class EduIntegrationTests(DockerComposeFixture factory) : IClassFi
         var name = $"{namePrefix}-{Guid.NewGuid():N}";
         var request = new CreateCourseRequest(name);
 
-        var response = await _client.PostAsJsonAsync("/edu/courses", request, JsonOptions);
+        var response = await _client.PostAsJsonAsync("/edu/courses", request, JsonOptions, TestContext.Current.CancellationToken);
         response.EnsureSuccessStatusCode();
 
         var id = response.Headers.Location?.Segments[^1];
@@ -197,7 +197,7 @@ public sealed class EduIntegrationTests(DockerComposeFixture factory) : IClassFi
     {
         var request = new RegisterStudentRequest(name);
 
-        var response = await _client.PostAsJsonAsync("/edu/students", request, JsonOptions);
+        var response = await _client.PostAsJsonAsync("/edu/students", request, JsonOptions, TestContext.Current.CancellationToken);
         response.EnsureSuccessStatusCode();
 
         var id = response.Headers.Location?.Segments[^1];
@@ -210,15 +210,15 @@ public sealed class EduIntegrationTests(DockerComposeFixture factory) : IClassFi
     Task<HttpResponseMessage> SubscribeStudentAsync(CourseId courseId, StudentId studentId)
     {
         var request = new SubscribeToCourseRequest(studentId);
-        return _client.PostAsJsonAsync($"/edu/courses/{courseId}/students", request, JsonOptions);
+        return _client.PostAsJsonAsync($"/edu/courses/{courseId}/students", request, JsonOptions, TestContext.Current.CancellationToken);
     }
 
     async Task<CourseSubscriptions> GetCourseSubscriptionsAsync(CourseId courseId)
     {
-        var response = await _client.GetAsync(new Uri($"/edu/courses/{courseId}/students", UriKind.Relative));
+        var response = await _client.GetAsync(new Uri($"/edu/courses/{courseId}/students", UriKind.Relative), TestContext.Current.CancellationToken);
         response.EnsureSuccessStatusCode();
 
-        var view = await response.Content.ReadFromJsonAsync<CourseSubscriptions>(JsonOptions);
+        var view = await response.Content.ReadFromJsonAsync<CourseSubscriptions>(JsonOptions, TestContext.Current.CancellationToken);
         return view!;
     }
 

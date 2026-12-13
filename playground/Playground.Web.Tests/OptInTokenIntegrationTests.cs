@@ -16,7 +16,7 @@ namespace OptInToken.Tests;
 /// Verifies double opt-in registration initiation, OTP verification, single-use guarantees, expiration limits, and queries.
 /// </summary>
 [Trait("Category", "Integration")]
-public sealed class OptInTokenIntegrationTests(DockerComposeFixture factory) : IClassFixture<DockerComposeFixture>
+public sealed class OptInTokenIntegrationTests(DockerComposeFixture factory)
 {
     readonly HttpClient _client = factory.Client;
 
@@ -42,13 +42,13 @@ public sealed class OptInTokenIntegrationTests(DockerComposeFixture factory) : I
         var request = new InitiateSignUpRequest(email, "Alice Smith", otp, 30);
 
         // Act
-        var response = await _client.PostAsJsonAsync("/opt-in-token/sign-ups", request, JsonOptions, cancellationToken: TestContext.Current.CancellationToken);
+        var response = await _client.PostAsJsonAsync("/opt-in-token/sign-ups", request, JsonOptions, TestContext.Current.CancellationToken);
 
         // Assert
         Assert.Equal(HttpStatusCode.Created, response.StatusCode);
         Assert.NotNull(response.Headers.Location);
 
-        var payload = await response.Content.ReadFromJsonAsync<InitiateSignUpResponse>(JsonOptions, cancellationToken: TestContext.Current.CancellationToken);
+        var payload = await response.Content.ReadFromJsonAsync<InitiateSignUpResponse>(JsonOptions, TestContext.Current.CancellationToken);
         Assert.NotNull(payload);
         Assert.Equal(email, payload.EmailAddress);
         Assert.Equal(otp, payload.Otp);
@@ -59,7 +59,7 @@ public sealed class OptInTokenIntegrationTests(DockerComposeFixture factory) : I
         var getResponse = await _client.GetAsync(new Uri($"/opt-in-token/sign-ups/{email.Value}/{otp.Value}", UriKind.Relative), TestContext.Current.CancellationToken);
         Assert.Equal(HttpStatusCode.OK, getResponse.StatusCode);
 
-        var view = await getResponse.Content.ReadFromJsonAsync<OptInView>(JsonOptions, cancellationToken: TestContext.Current.CancellationToken);
+        var view = await getResponse.Content.ReadFromJsonAsync<OptInView>(JsonOptions, TestContext.Current.CancellationToken);
         Assert.NotNull(view);
         Assert.Equal(email, view.EmailAddress);
         Assert.Equal(otp, view.Otp);
@@ -78,12 +78,12 @@ public sealed class OptInTokenIntegrationTests(DockerComposeFixture factory) : I
         var request = new InitiateSignUpRequest(email, "Bob Jones", null, 60);
 
         // Act
-        var response = await _client.PostAsJsonAsync("/opt-in-token/sign-ups", request, JsonOptions, cancellationToken: TestContext.Current.CancellationToken);
+        var response = await _client.PostAsJsonAsync("/opt-in-token/sign-ups", request, JsonOptions, TestContext.Current.CancellationToken);
 
         // Assert
         Assert.Equal(HttpStatusCode.Created, response.StatusCode);
 
-        var payload = await response.Content.ReadFromJsonAsync<InitiateSignUpResponse>(JsonOptions, cancellationToken: TestContext.Current.CancellationToken);
+        var payload = await response.Content.ReadFromJsonAsync<InitiateSignUpResponse>(JsonOptions, TestContext.Current.CancellationToken);
         Assert.NotNull(payload);
         Assert.Equal(email, payload.EmailAddress);
         Assert.False(string.IsNullOrWhiteSpace(payload.Otp.Value));
@@ -102,16 +102,16 @@ public sealed class OptInTokenIntegrationTests(DockerComposeFixture factory) : I
         var request = new InitiateSignUpRequest(email, "Charlie Brown", otp, 60);
 
         // First initiation
-        var firstResponse = await _client.PostAsJsonAsync("/opt-in-token/sign-ups", request, JsonOptions, cancellationToken: TestContext.Current.CancellationToken);
+        var firstResponse = await _client.PostAsJsonAsync("/opt-in-token/sign-ups", request, JsonOptions, TestContext.Current.CancellationToken);
         Assert.Equal(HttpStatusCode.Created, firstResponse.StatusCode);
 
         // Act - Attempt duplicate initiation
-        var secondResponse = await _client.PostAsJsonAsync("/opt-in-token/sign-ups", request, JsonOptions, cancellationToken: TestContext.Current.CancellationToken);
+        var secondResponse = await _client.PostAsJsonAsync("/opt-in-token/sign-ups", request, JsonOptions, TestContext.Current.CancellationToken);
 
         // Assert
         Assert.Equal(HttpStatusCode.UnprocessableEntity, secondResponse.StatusCode);
 
-        var problem = await secondResponse.Content.ReadFromJsonAsync<JsonElement>(JsonOptions, cancellationToken: TestContext.Current.CancellationToken);
+        var problem = await secondResponse.Content.ReadFromJsonAsync<JsonElement>(JsonOptions, TestContext.Current.CancellationToken);
         Assert.Equal("urn:opt-in-token:error:sign_up_already_pending", problem.GetProperty("type").GetString());
     }
 
@@ -126,18 +126,18 @@ public sealed class OptInTokenIntegrationTests(DockerComposeFixture factory) : I
         var otp = new Otp("654321");
         var initRequest = new InitiateSignUpRequest(email, "Diana Prince", otp, 60);
 
-        var initResponse = await _client.PostAsJsonAsync("/opt-in-token/sign-ups", initRequest, JsonOptions, cancellationToken: TestContext.Current.CancellationToken);
+        var initResponse = await _client.PostAsJsonAsync("/opt-in-token/sign-ups", initRequest, JsonOptions, TestContext.Current.CancellationToken);
         Assert.Equal(HttpStatusCode.Created, initResponse.StatusCode);
 
         var confirmRequest = new ConfirmSignUpRequest(email, otp);
 
         // Act
-        var confirmResponse = await _client.PostAsJsonAsync("/opt-in-token/sign-ups/confirm", confirmRequest, JsonOptions, cancellationToken: TestContext.Current.CancellationToken);
+        var confirmResponse = await _client.PostAsJsonAsync("/opt-in-token/sign-ups/confirm", confirmRequest, JsonOptions, TestContext.Current.CancellationToken);
 
         // Assert
         Assert.Equal(HttpStatusCode.OK, confirmResponse.StatusCode);
 
-        var payload = await confirmResponse.Content.ReadFromJsonAsync<ConfirmSignUpResponse>(JsonOptions, cancellationToken: TestContext.Current.CancellationToken);
+        var payload = await confirmResponse.Content.ReadFromJsonAsync<ConfirmSignUpResponse>(JsonOptions, TestContext.Current.CancellationToken);
         Assert.NotNull(payload);
         Assert.Equal(email, payload.EmailAddress);
         Assert.Equal(otp, payload.Otp);
@@ -147,7 +147,7 @@ public sealed class OptInTokenIntegrationTests(DockerComposeFixture factory) : I
         var getResponse = await _client.GetAsync(new Uri($"/opt-in-token/sign-ups/{email.Value}/{otp.Value}", UriKind.Relative), TestContext.Current.CancellationToken);
         Assert.Equal(HttpStatusCode.OK, getResponse.StatusCode);
 
-        var view = await getResponse.Content.ReadFromJsonAsync<OptInView>(JsonOptions, cancellationToken: TestContext.Current.CancellationToken);
+        var view = await getResponse.Content.ReadFromJsonAsync<OptInView>(JsonOptions, TestContext.Current.CancellationToken);
         Assert.NotNull(view);
         Assert.True(view.IsConfirmed);
         Assert.NotNull(view.ConfirmedAt);
@@ -165,12 +165,12 @@ public sealed class OptInTokenIntegrationTests(DockerComposeFixture factory) : I
         var request = new ConfirmSignUpRequest(email, otp);
 
         // Act
-        var response = await _client.PostAsJsonAsync("/opt-in-token/sign-ups/confirm", request, JsonOptions, cancellationToken: TestContext.Current.CancellationToken);
+        var response = await _client.PostAsJsonAsync("/opt-in-token/sign-ups/confirm", request, JsonOptions, TestContext.Current.CancellationToken);
 
         // Assert
         Assert.Equal(HttpStatusCode.UnprocessableEntity, response.StatusCode);
 
-        var problem = await response.Content.ReadFromJsonAsync<JsonElement>(JsonOptions, cancellationToken: TestContext.Current.CancellationToken);
+        var problem = await response.Content.ReadFromJsonAsync<JsonElement>(JsonOptions, TestContext.Current.CancellationToken);
         Assert.Equal("urn:opt-in-token:error:opt_in_not_found", problem.GetProperty("type").GetString());
     }
 
@@ -185,21 +185,21 @@ public sealed class OptInTokenIntegrationTests(DockerComposeFixture factory) : I
         var otp = new Otp("777777");
         var initRequest = new InitiateSignUpRequest(email, "Edward Nygma", otp, 60);
 
-        await _client.PostAsJsonAsync("/opt-in-token/sign-ups", initRequest, JsonOptions, cancellationToken: TestContext.Current.CancellationToken);
+        await _client.PostAsJsonAsync("/opt-in-token/sign-ups", initRequest, JsonOptions, TestContext.Current.CancellationToken);
 
         var confirmRequest = new ConfirmSignUpRequest(email, otp);
 
         // First confirmation succeeds
-        var firstConfirm = await _client.PostAsJsonAsync("/opt-in-token/sign-ups/confirm", confirmRequest, JsonOptions, cancellationToken: TestContext.Current.CancellationToken);
+        var firstConfirm = await _client.PostAsJsonAsync("/opt-in-token/sign-ups/confirm", confirmRequest, JsonOptions, TestContext.Current.CancellationToken);
         Assert.Equal(HttpStatusCode.OK, firstConfirm.StatusCode);
 
         // Act - Second confirmation attempt
-        var secondConfirm = await _client.PostAsJsonAsync("/opt-in-token/sign-ups/confirm", confirmRequest, JsonOptions, cancellationToken: TestContext.Current.CancellationToken);
+        var secondConfirm = await _client.PostAsJsonAsync("/opt-in-token/sign-ups/confirm", confirmRequest, JsonOptions, TestContext.Current.CancellationToken);
 
         // Assert
         Assert.Equal(HttpStatusCode.UnprocessableEntity, secondConfirm.StatusCode);
 
-        var problem = await secondConfirm.Content.ReadFromJsonAsync<JsonElement>(JsonOptions, cancellationToken: TestContext.Current.CancellationToken);
+        var problem = await secondConfirm.Content.ReadFromJsonAsync<JsonElement>(JsonOptions, TestContext.Current.CancellationToken);
         Assert.Equal("urn:opt-in-token:error:otp_already_used", problem.GetProperty("type").GetString());
     }
 
@@ -227,7 +227,7 @@ public sealed class OptInTokenIntegrationTests(DockerComposeFixture factory) : I
         var otp = new Otp("112233");
         var initRequest = new InitiateSignUpRequest(email, "Fiona Gallagher", otp, 60);
 
-        await _client.PostAsJsonAsync("/opt-in-token/sign-ups", initRequest, JsonOptions, cancellationToken: TestContext.Current.CancellationToken);
+        await _client.PostAsJsonAsync("/opt-in-token/sign-ups", initRequest, JsonOptions, TestContext.Current.CancellationToken);
 
         // Act
         var response = await _client.GetAsync(new Uri("/opt-in-token/sign-ups", UriKind.Relative), TestContext.Current.CancellationToken);
@@ -235,7 +235,7 @@ public sealed class OptInTokenIntegrationTests(DockerComposeFixture factory) : I
         // Assert
         Assert.Equal(HttpStatusCode.OK, response.StatusCode);
 
-        var view = await response.Content.ReadFromJsonAsync<OptInsView>(JsonOptions, cancellationToken: TestContext.Current.CancellationToken);
+        var view = await response.Content.ReadFromJsonAsync<OptInsView>(JsonOptions, TestContext.Current.CancellationToken);
         Assert.NotNull(view);
         Assert.Contains(view.OptIns, item => item.EmailAddress == email && item.Otp == otp);
     }
