@@ -6,6 +6,25 @@
 # dotenv files
 .env
 
+# AI Agents & Assistants (project-local state/overrides)
+.opencode/
+.claude/
+!.claude/settings.json
+.cursor/
+.windsurf/
+.aider*
+.goose/
+.cline/
+.roo/
+.kilocode/
+.agents/
+
+# Local personal instructions & cache
+CLAUDE.local.md
+GEMINI.local.md
+AGENTS.override.md
+.mcp.json
+
 # User-specific files
 *.rsuser
 *.suo
