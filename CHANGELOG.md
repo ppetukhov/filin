@@ -5,3 +5,27 @@ All notable changes to this project are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
+
+## [Filin 0.2.0] - 2026-12-20
+
+### Changed
+- **BREAKING:** **api:** change IProjector signature (#23)
+
+## [Filin.Abstractions 0.3.0] - 2026-12-20
+
+### Changed
+- **BREAKING:** **api:** change IProjector signature (#23)
+
+### Security
+- **abstractions:** add From tag mapping to QueryTagParameters (#28)
+
+## [Filin.EventStore.AdoNet 0.1.2] - 2026-12-20
+
+### Fixed
+- **event-store:** fix init sql script
+- **event-store:** fixup append event sql
+
+## [Filin.ProjectionStore.AdoNet 0.1.2] - 2026-12-20
+
+### Fixed
+- **event-store:** fix init sql script

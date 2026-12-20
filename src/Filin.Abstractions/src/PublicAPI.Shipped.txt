@@ -250,6 +250,8 @@ Filin.QueryEventTypesAttribute.QueryEventTypesAttribute(int queryId, params stri
 Filin.QueryEventTypesAttribute.QueryEventTypesAttribute(params string![]! eventTypes) -> void
 Filin.QueryEventTypesAttribute.QueryId.get -> int
 Filin.QueryTagParametersAttribute
+Filin.QueryTagParametersAttribute.From.get -> string?
+Filin.QueryTagParametersAttribute.From.set -> void
 Filin.QueryTagParametersAttribute.QueryId.get -> int
 Filin.QueryTagParametersAttribute.QueryTagParametersAttribute(int queryId, params string![]! tagParameters) -> void
 Filin.QueryTagParametersAttribute.QueryTagParametersAttribute(params string![]! tagParameters) -> void
