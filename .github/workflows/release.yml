@@ -32,6 +32,7 @@ env:
 permissions:
   id-token: write
   contents: write
+  packages: write
 
 jobs:
   run-pipeline:
@@ -123,6 +124,42 @@ jobs:
           TAGS_ARRAY=($RELEASE_TAGS)
           ./build.sh release.slnx --target CreateGitTags --skip --channel "$TARGET_CHANNEL" --release-tags "${TAGS_ARRAY[@]}"
 
+      - name: Create GitHub Releases (Beta, Rc, Stable)
+        if: ${{ github.event_name == 'workflow_dispatch' && steps.build.outputs.has_packages == 'true' }}
+        env:
+          GH_TOKEN: ${{ steps.app-token.outputs.token }}
+          TARGET_CHANNEL: ${{ github.event.inputs.channel }}
+          RELEASE_TAGS: ${{ steps.build.outputs.release_tags }}
+        run: |
+          set -euo pipefail
+
+          for TAG in $RELEASE_TAGS; do
+            if gh release view "$TAG" >/dev/null 2>&1; then
+              echo "Release $TAG already exists. Skipping."
+              continue
+            fi
+
+            PROJECT="${TAG%-v*}"
+            VERSION="${TAG##*-v}"
+            NOTES_FILE="./artifacts/Release/release-notes/$TAG.md"
+            ASSETS=()
+
+            for EXT in nupkg snupkg; do
+              ASSET="./artifacts/Release/$PROJECT.$VERSION.$EXT"
+              if [ -f "$ASSET" ]; then
+                ASSETS+=("$ASSET")
+              fi
+            done
+
+            RELEASE_ARGS=(release create "$TAG" "${ASSETS[@]}" --verify-tag --title "$PROJECT $VERSION" --notes-file "$NOTES_FILE")
+
+            if [ "$TARGET_CHANNEL" != "Stable" ]; then
+              RELEASE_ARGS+=(--prerelease)
+            fi
+
+            gh "${RELEASE_ARGS[@]}"
+          done
+
       - name: NuGet Login (OIDC)
         if: ${{ github.event_name == 'workflow_dispatch' && steps.build.outputs.has_packages == 'true' }}
         uses: NuGet/login@v1.2.0
@@ -144,3 +181,21 @@ jobs:
               --source https://nuget.org \
               --skip-duplicate
           fi
+
+      - name: Publish to GitHub Packages
+        if: ${{ github.event_name == 'workflow_dispatch' && steps.build.outputs.has_packages == 'true' }}
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -euo pipefail
+
+          dotnet nuget add source \
+            --username "${{ github.actor }}" \
+            --password "$GITHUB_TOKEN" \
+            --store-password-in-clear-text \
+            --name github \
+            "https://nuget.pkg.github.com/${{ github.repository_owner }}/index.json"
+
+          dotnet nuget push "./artifacts/Release/*.nupkg" \
+            --source github \
+            --skip-duplicate

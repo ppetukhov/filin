@@ -108,6 +108,38 @@ static partial class GitTasksHelper
     }
 
     /// <summary>
+    /// Finds the latest stable release tag for the project reachable from HEAD.
+    /// </summary>
+    public static string? GetLatestStableTag(AbsolutePath rootDirectory, string projectName)
+    {
+        var prefix = $"{projectName}-v";
+        var output = GitTasks.Git(
+            $"tag --list \"{prefix}*\" --merged HEAD --sort=-version:refname",
+            rootDirectory,
+            logInvocation: false,
+            logOutput: false);
+
+        foreach (var line in output)
+        {
+            var tag = line.Text.Trim();
+
+            if (!tag.StartsWith(prefix, StringComparison.Ordinal))
+            {
+                continue;
+            }
+
+            var version = tag[prefix.Length..];
+
+            if (version.Length > 0 && version.All(c => char.IsDigit(c) || c == '.'))
+            {
+                return tag;
+            }
+        }
+
+        return null;
+    }
+
+    /// <summary>
     /// Checks if the project has any breaking change commit markers since the baseline tag.
     /// </summary>
     public static bool HasBreakingCommitMarker(AbsolutePath rootDirectory, RelativePath relativePath, string? baselineTag)

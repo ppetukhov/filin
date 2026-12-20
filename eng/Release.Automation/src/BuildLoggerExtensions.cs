@@ -111,4 +111,12 @@ static partial class BuildLoggerExtensions
         this ILogger logger,
         string projectName,
         string version);
+
+    [LoggerMessage(
+        EventId = 16,
+        Level = LogLevel.Information,
+        Message = "[Changelog] Wrote release notes for '{TagName}'.")]
+    internal static partial void ReleaseNotesWritten(
+        this ILogger logger,
+        string tagName);
 }

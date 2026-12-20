@@ -88,7 +88,7 @@ static partial class ChangelogManager
                 continue;
             }
 
-            sectionBlocks.Add(BuildSection(project, heading, rootDirectory));
+            sectionBlocks.Add(BuildSection(project, heading, channel));
             addedProjects.Add(project);
         }
 
@@ -104,6 +104,35 @@ static partial class ChangelogManager
         foreach (var project in addedProjects)
         {
             logger.ChangelogSectionAdded(project.Project.Name, project.CalculatedVersion);
+        }
+    }
+
+    /// <summary>
+    /// Writes per-package release notes markdown files into the artifacts directory for explicit releases.
+    /// </summary>
+    public static void WriteReleaseNotes(
+        AbsolutePath artifactsDirectory,
+        IReadOnlyCollection<ProjectReleaseContext> releasedProjects,
+        ReleaseChannel channel,
+        ILogger logger)
+    {
+        if (!channel.IsExplicitRelease || releasedProjects.Count == 0)
+        {
+            return;
+        }
+
+        var notesDirectory = artifactsDirectory / "release-notes";
+        Directory.CreateDirectory(notesDirectory);
+
+        foreach (var project in releasedProjects.OrderBy(p => p.Project.Name, StringComparer.Ordinal))
+        {
+            var tagName = $"{project.Project.Name}-v{project.CalculatedVersion}";
+            var lines = BuildReleaseNotesBody(project, channel);
+            var content = string.Join('\n', lines) + "\n";
+            var notesPath = notesDirectory / $"{tagName}.md";
+
+            File.WriteAllText(notesPath, content, new UTF8Encoding(encoderShouldEmitUTF8Identifier: false));
+            logger.ReleaseNotesWritten(tagName);
         }
     }
 
@@ -123,7 +152,21 @@ static partial class ChangelogManager
     static List<string> BuildSection(
         ProjectReleaseContext project,
         string heading,
-        AbsolutePath rootDirectory)
+        ReleaseChannel channel)
+    {
+        var lines = new List<string> { heading };
+        var body = BuildReleaseNotesBody(project, channel);
+
+        if (body.Count > 0)
+        {
+            lines.Add(string.Empty);
+            lines.AddRange(body);
+        }
+
+        return lines;
+    }
+
+    static List<string> BuildReleaseNotesBody(ProjectReleaseContext project, ReleaseChannel channel)
     {
         var entries = new Dictionary<NoteCategory, List<string>>
         {
@@ -133,10 +176,11 @@ static partial class ChangelogManager
             [NoteCategory.Security] = [],
         };
 
+        var baselineTag = ResolveBaselineTag(project, channel);
         var commits = GitTasksHelper.GetStructuredCommits(
-            rootDirectory,
+            project.RootDirectory,
             (RelativePath)project.ReleativePath,
-            project.BaselineTag);
+            baselineTag);
 
         foreach (var commit in commits)
         {
@@ -155,7 +199,7 @@ static partial class ChangelogManager
             entries[NoteCategory.Changed].Add(MaintenanceReleaseEntry);
         }
 
-        var lines = new List<string> { heading };
+        var lines = new List<string>();
 
         foreach (var category in new[] { NoteCategory.Added, NoteCategory.Changed, NoteCategory.Fixed, NoteCategory.Security })
         {
@@ -166,7 +210,11 @@ static partial class ChangelogManager
                 continue;
             }
 
-            lines.Add(string.Empty);
+            if (lines.Count > 0)
+            {
+                lines.Add(string.Empty);
+            }
+
             lines.Add($"### {category}");
 
             foreach (var entry in categoryEntries)
@@ -176,6 +224,32 @@ static partial class ChangelogManager
         }
 
         return lines;
+    }
+
+    static string? ResolveBaselineTag(ProjectReleaseContext project, ReleaseChannel channel)
+    {
+        var baselineTag = project.BaselineTag;
+
+        if (channel != ReleaseChannel.Stable || string.IsNullOrEmpty(baselineTag))
+        {
+            return baselineTag;
+        }
+
+        var prefix = $"{project.Project.Name}-v";
+
+        if (!baselineTag.StartsWith(prefix, StringComparison.Ordinal))
+        {
+            return baselineTag;
+        }
+
+        var version = baselineTag[prefix.Length..];
+
+        if (!version.Contains('-', StringComparison.Ordinal))
+        {
+            return baselineTag;
+        }
+
+        return GitTasksHelper.GetLatestStableTag(project.RootDirectory, project.Project.Name) ?? baselineTag;
     }
 
     static (NoteCategory Category, string Text)? TryCreateEntry(GitCommit commit)
