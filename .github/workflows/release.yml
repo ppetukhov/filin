@@ -108,6 +108,8 @@ jobs:
 
       - name: Commit and Push Release Metadata (Beta, Rc, Stable)
         if: ${{ github.event_name == 'workflow_dispatch' && steps.build.outputs.has_packages == 'true' }}
+        env:
+          GH_TOKEN: ${{ steps.app-token.outputs.token }}
         run: |
           TARGET_CHANNEL="${{ github.event_name == 'workflow_dispatch' && github.event.inputs.channel || 'Alpha' }}"
           
@@ -116,6 +118,8 @@ jobs:
 
       - name: Create and Push Git Tags (Beta, Rc, Stable)
         if: ${{ github.event_name == 'workflow_dispatch' && steps.build.outputs.has_packages == 'true' }}
+        env:
+          GH_TOKEN: ${{ steps.app-token.outputs.token }}
         run: |
           RELEASE_TAGS="${{ steps.build.outputs.release_tags }}"
           TARGET_CHANNEL="${{ github.event_name == 'workflow_dispatch' && github.event.inputs.channel || 'Alpha' }}"
