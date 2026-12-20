@@ -273,3 +273,5 @@ After creating the `.env` file in the solution root directory, start all contain
 ```bash
 docker compose up -d
 ```
+
+> **Note:** PostgreSQL initialization scripts create the service roles and set their passwords only on a fresh `pgdata` volume. If you change passwords in `.env` after the database has already been initialized, recreate the volume with `docker compose down -v` (or update the roles manually with `ALTER USER`) before restarting the services.
