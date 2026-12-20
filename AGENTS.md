@@ -1,0 +1,59 @@
+# AGENTS.md
+
+## Repository at a glance
+
+- .NET 10 (`global.json` pins SDK `10.0.405`, `rollForward: latestFeature`), C# `preview`, `.slnx` solutions. `global.json` opts into Microsoft.Testing.Platform, so `dotnet test` uses MTP/xUnit v3 options, not VSTest.
+- Shipped packages (`src/`):
+  - `Filin.Abstractions` (`src/Filin.Abstractions/src`): primitives, attributes, interfaces.
+  - `Filin` (`src/Filin/src`): mediator/command/query pipeline and JSON storage serializer.
+  - `Filin.EventStore.AdoNet` / `Filin.ProjectionStore.AdoNet`: PostgreSQL implementations; packaged schema lives in `src/<project>/src/Scripts/PostgreSQL-*.sql`.
+- `Filin.Generators` is at `src/Filin.Abstractions/gen/Filin.Generators.csproj` (not under `src/Filin.Generators/`).
+- `src/Common` files are `<Compile Include="$(CommonDir)...">`-linked into provider projects, not a standalone project.
+- `eng/Release.Automation` is the Nuke release/pack pipeline (plus its tests).
+- `playground/` contains nine DCB example domains (`*.Contract` + domain project each), the `Playground.Web` host, and `Playground.Web.Tests`; `docs/examples/` documents the same examples.
+- Database schema/procedures are duplicated between the packaged scripts (`src/*/src/Scripts/`) and the Docker/test DB init scripts (`postgres/init/*.sql`, split into roles/ownership/partitions/cron). Keep both in sync when changing SQL.
+
+## Build, format, test
+
+CI (`.github/workflows/ci.yml`) is the source of truth. It copies `Filin.slnx` to `ci.slnx` and removes `docker-compose.dcproj` first; `ci.slnx` is generated/untracked, so do not treat it as an editable source file. For local CLI builds/tests, use an equivalent solution without the `.dcproj` or target individual projects.
+
+```bash
+dotnet restore ci.slnx
+dotnet format ci.slnx --verify-no-changes --no-restore --exclude src/Filin/tests/ src/Filin.Abstractions/tests/ playground/
+dotnet format ci.slnx --verify-no-changes --no-restore --include src/Filin/tests/ src/Filin.Abstractions/tests/ playground/ --exclude-diagnostics CS0246 CS0535
+dotnet build ci.slnx -c Release
+dotnet test --solution ci.slnx -c Release --filter-not-trait "Category=Integration" --ignore-exit-code 8
+dotnet test --solution ci.slnx -c Release --filter-trait "Category=Integration" --ignore-exit-code 8
+```
+
+- Formatting must run as two passes: test/playground code depends on source-generated members that the first pass cannot resolve.
+- Release is strict: `TreatWarningsAsErrors` (non-Debug), `AnalysisMode=All`, `EnforceCodeStyleInBuild`, XML docs (`GenerateDocumentationFile`) and PublicAPI analyzer rules (`RS0016` etc.) are errors. Debug relaxes warnings, so verify with `-c Release`.
+- Single test: `dotnet test --project src/Filin/tests/Filin.Tests.csproj -c Release --filter-method "Filin.Tests.MediatorTests.SendAsync_ValidCommand_ShouldExecuteSuccessfully"`. Available xUnit v3 MTP filters include `--filter-class`, `--filter-method`, `--filter-namespace`, `--filter-trait`, `--filter-not-trait`.
+- MTP exit code `8` means "no tests matched the filter" (e.g. integration filter on unit-only projects); CI ignores it with `--ignore-exit-code 8`.
+
+## Integration tests and playground
+
+- Unit tests need no PostgreSQL; EventStore unit tests use fake `DbCommand`/`DbDataReader`/data source types under `src/Filin.EventStore.AdoNet/tests/Internal`.
+- Integration tests are the `*IntegrationTests.cs` files in `playground/Playground.Web.Tests`, tagged `[Trait("Category", "Integration")]`. `DockerComposeFixture` (assembly fixture) runs `docker compose -p filin-playground-tests --profile test -f docker-compose.yml -f docker-compose.test.yml up -d --build`, waits for `/health` at `http://localhost:8880`, and tears down with `down -v`.
+- Running integration tests requires Docker and a root `.env` copied from `.env.example`. `postgres/init/00-init.sh` aborts if `PG_CRON_WORKER_PASSWORD`, `EVENT_STORE_APP_PASSWORD`, or `PROJECTION_STORE_APP_PASSWORD` is empty.
+- Set `TEST_BACKEND_URL` to test an already running backend and skip Docker Compose; set `DOCKER_COMPOSE_NO_BUILD=1` to reuse existing images. Run the host locally with `dotnet run --project playground/Playground.Web`; `docker compose --profile develop up -d` adds pgAdmin.
+- The Playground DB image (`Dockerfile`) installs `pg_cron` and executes `postgres/init/*.sql` in alphabetical order.
+
+## Source generator and public API
+
+- `Filin.Generators` must target `netstandard2.0` (`GeneratorProjects.targets` enforces this) and is packed into the `Filin.Abstractions` NuGet package as an analyzer; it is not a separately shipped package. `Filin.Tests` references it with `<OutputItemType>Analyzer</OutputItemType>`; generator tests live in `src/Filin.Abstractions/tests/Filin.Generators.Tests` and reference it as a normal project.
+- Every source and generator project under `src/` has `PublicAPI.Shipped.txt` / `PublicAPI.Unshipped.txt` (with `#nullable enable`). Any public API addition/change must be added to `PublicAPI.Unshipped.txt`; the release pipeline promotes Unshipped to Shipped on Stable releases, so do not promote manually.
+- `GetTags()`, `ToDcbEvent()` and type manifests used by tests/playground are source-generated; rebuild after generator changes before chasing downstream compile errors.
+
+## MSBuild/project conventions
+
+- Central package management is enabled in `Directory.Packages.props` (with transitive pinning): use `<PackageReference Include="..." />` without `Version` in project files.
+- Path/name conventions in root `Directory.Build.props`: a project under a `tests/` directory ending in `.Tests` is a test project (nullable defaults to `annotations`); a project whose directory or parent directory is `gen` is a generator project; everything else is a source project. `InternalsVisibleTo` is auto-added for `$(MSBuildProjectName).Tests`. On net8+ source projects set `IsAotCompatible=true` by default.
+- `NetCurrent` and `NetMinimum` are both `net10.0` currently.
+- The window/repo structure may have uncommitted work; check `git status` before modifying shared interfaces or generator files.
+
+## Release automation
+
+- `./build.sh` / `build.cmd` invoke the Nuke release pipeline (`eng/Release.Automation`, default target `Pack`), not a normal dev build. It cleans `artifacts/<Configuration>`, computes per-project versions, packs into `artifacts/<Configuration>`, and with `--channel Beta|Rc|Stable` rewrites `Versions.props` (and promotes `PublicAPI.Unshipped.txt` to Shipped on Stable). Avoid running it for routine verification.
+- Version bumps are derived from git history per project using tags `<ProjectName>-vX.Y.Z`: commits touching project paths or changing referenced package versions in `Directory.Packages.props` trigger a bump; `!`/`BREAKING CHANGE` or PublicAPI removals are major; `feat:` or new `PublicAPI.Unshipped.txt` entries are minor; otherwise patch. Use conventional commit prefixes (`feat:`, `fix:`, `refactor:`) deliberately.
+- `Versions.props` is release metadata maintained by this pipeline; do not hand-edit it unless doing release work.

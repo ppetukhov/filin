@@ -9,11 +9,11 @@ public static class DomainErrors
 {
     internal static class Account
     {
-        internal static DecideResult NotFound(AccountId accountId) =>
-            ("ACCOUNT_NOT_FOUND", $"Account with ID '{accountId}' was not found.");
+        internal static DecideResult NotFound(UniqueUsername.Username username) =>
+            ("ACCOUNT_NOT_FOUND", $"Account with username '{username}' was not found.");
 
-        internal static DecideResult Closed(AccountId accountId) =>
-            ("ACCOUNT_CLOSED", $"Account with ID '{accountId}' was closed.");
+        internal static DecideResult Closed(UniqueUsername.Username username) =>
+            ("ACCOUNT_CLOSED", $"Account with username '{username}' was closed.");
     }
 
     internal static class Username

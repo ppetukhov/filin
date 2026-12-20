@@ -12,19 +12,19 @@ namespace UniqueUsername.Deciders;
 sealed class ChangeUsernameDecider : IDecider<ChangeUsername, UsernameChangeState>
 {
     /// <inheritdoc/>
-    public static DecideResult Decide(ChangeUsername command) => DomainErrors.Account.NotFound(command.AccountId);
+    public static DecideResult Decide(ChangeUsername command) => DomainErrors.Account.NotFound(command.CurrentUsername);
 
     /// <inheritdoc/>
     public static DecideResult Decide(ChangeUsername command, UsernameChangeState state)
     {
-        if (!state.Accounts.TryGetValue(command.AccountId, out var account))
+        if (!state.Usernames.TryGetValue(command.CurrentUsername, out var current))
         {
-            return DomainErrors.Account.NotFound(command.AccountId);
+            return DomainErrors.Account.NotFound(command.CurrentUsername);
         }
 
-        if (!account.IsActive)
+        if (!current.IsTaken)
         {
-            return DomainErrors.Account.Closed(command.AccountId);
+            return DomainErrors.Account.Closed(command.CurrentUsername);
         }
 
         if (state.Usernames.TryGetValue(command.NewUsername, out var target))
@@ -48,8 +48,8 @@ sealed class ChangeUsernameDecider : IDecider<ChangeUsername, UsernameChangeStat
 
         return
             (
-                new V1.UsernameReleased(command.AccountId, account.Username).ToDcbEvent(command),
-                new V1.UsernameClaimed(command.AccountId, command.NewUsername).ToDcbEvent(command)
+                new V1.UsernameReleased(command.CurrentUsername).ToDcbEvent([]),
+                new V1.UsernameClaimed(command.NewUsername).ToDcbEvent([])
             );
     }
 }

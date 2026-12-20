@@ -1,1 +1,3 @@
 #nullable enable
+Filin.QueryTagParametersAttribute.From.get -> string?
+Filin.QueryTagParametersAttribute.From.set -> void

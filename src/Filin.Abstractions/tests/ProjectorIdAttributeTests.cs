@@ -99,7 +99,7 @@ public sealed class ProjectorIdAttributeTests
 
         provider.Configure(options);
 
-        Assert.Equal(11, options.ProjectorTypes.Count);
+        Assert.Equal(14, options.ProjectorTypes.Count);
     }
 
     [Fact]
@@ -110,7 +110,7 @@ public sealed class ProjectorIdAttributeTests
 
         provider.Configure(options);
 
-        Assert.Equal(11, options.ProjectionTypes.Count);
+        Assert.Equal(14, options.ProjectionTypes.Count);
     }
 
     [Fact]

@@ -13,7 +13,7 @@ sealed class RegisterAccountDecider : IDecider<RegisterAccount, UsernameState>
 {
     /// <inheritdoc/>
     public static DecideResult Decide(RegisterAccount command) =>
-        new V1.AccountRegistered(command.AccountId, command.Username).ToDcbEvent(command);
+        new V1.AccountRegistered(command.Username).ToDcbEvent(command);
 
     /// <inheritdoc/>
     public static DecideResult Decide(RegisterAccount command, UsernameState state)
@@ -33,6 +33,6 @@ sealed class RegisterAccountDecider : IDecider<RegisterAccount, UsernameState>
             }
         }
 
-        return new V1.AccountRegistered(command.AccountId, command.Username).ToDcbEvent(command);
+        return new V1.AccountRegistered(command.Username).ToDcbEvent(command);
     }
 }

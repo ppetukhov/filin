@@ -11,7 +11,7 @@ namespace UniqueUsername.Projectors;
 
 /// <inheritdoc cref="IProjector{AccountsView}"/>
 [ProjectorId("AccountsViewProjector")]
-[QueryEventTypes("AccountRegistered", "AccountClosed", "UsernameClaimed")]
+[QueryEventTypes("AccountRegistered", "AccountClosed", "UsernameClaimed", "UsernameReleased")]
 sealed partial class AccountsViewProjector : IProjector<AccountsView>
 {
     /// <inheritdoc/>
@@ -19,7 +19,19 @@ sealed partial class AccountsViewProjector : IProjector<AccountsView>
     {
         V1.AccountRegistered evt => new AccountsView
         {
-            Accounts = [new AccountView { Id = evt.AccountId, IsActive = true, Username = evt.Username }]
+            Accounts = [new AccountView { IsActive = true, Username = evt.Username }]
+        },
+        V1.UsernameClaimed evt => new AccountsView
+        {
+            Accounts = [new AccountView { IsActive = true, Username = evt.Username }]
+        },
+        V1.AccountClosed evt => new AccountsView
+        {
+            Accounts = [new AccountView { IsActive = false, Username = evt.Username, ClosedAt = domainEvent.Timestamp }]
+        },
+        V1.UsernameReleased evt => new AccountsView
+        {
+            Accounts = [new AccountView { IsActive = false, Username = evt.Username, ClosedAt = domainEvent.Timestamp }]
         },
         var evt => throw new UnexpectedEventTypeException(evt?.GetType())
     };
@@ -30,26 +42,36 @@ sealed partial class AccountsViewProjector : IProjector<AccountsView>
         {
             V1.AccountRegistered evt => state with
             {
-                Accounts = Upsert(state.Accounts, evt.AccountId, a => a with
+                Accounts = Upsert(state.Accounts, evt.Username, a => a with
                 {
                     Username = evt.Username,
-                    IsActive = true
+                    IsActive = true,
+                    ClosedAt = null
+                })
+            },
+            V1.UsernameClaimed evt => state with
+            {
+                Accounts = Upsert(state.Accounts, evt.Username, a => a with
+                {
+                    Username = evt.Username,
+                    IsActive = true,
+                    ClosedAt = null
                 })
             },
             V1.AccountClosed evt => state with
             {
-                Accounts = Update(state.Accounts, evt.AccountId, a => a with { IsActive = false, ClosedAt = domainEvent.Timestamp })
+                Accounts = Update(state.Accounts, evt.Username, a => a with { IsActive = false, ClosedAt = domainEvent.Timestamp })
             },
-            V1.UsernameClaimed evt => state with
+            V1.UsernameReleased evt => state with
             {
-                Accounts = Update(state.Accounts, evt.AccountId, a => a with { Username = evt.Username })
+                Accounts = Update(state.Accounts, evt.Username, a => a with { IsActive = false, ClosedAt = domainEvent.Timestamp })
             },
             var evt => throw new UnexpectedEventTypeException(evt?.GetType())
         };
 
     static ImmutableArray<AccountView> Upsert(
         ImmutableArray<AccountView> accounts,
-        AccountId accountId,
+        Username username,
         Func<AccountView, AccountView> update)
     {
         var idx = -1;
@@ -58,18 +80,18 @@ sealed partial class AccountsViewProjector : IProjector<AccountsView>
         {
             idx++;
 
-            if (item.Id == accountId)
+            if (item.Username == username)
             {
                 return accounts.SetItem(idx, update(item));
             }
         }
 
-        return accounts.Add(update(new AccountView { Id = accountId, Username = Username.Create("Unknown") }));
+        return accounts.Add(update(new AccountView { Username = username, IsActive = true }));
     }
 
     static ImmutableArray<AccountView> Update(
         ImmutableArray<AccountView> accounts,
-        AccountId accountId,
+        Username username,
         Func<AccountView, AccountView> update)
     {
         var idx = -1;
@@ -78,7 +100,7 @@ sealed partial class AccountsViewProjector : IProjector<AccountsView>
         {
             idx++;
 
-            if (item.Id == accountId)
+            if (item.Username == username)
             {
                 return accounts.SetItem(idx, update(item));
             }

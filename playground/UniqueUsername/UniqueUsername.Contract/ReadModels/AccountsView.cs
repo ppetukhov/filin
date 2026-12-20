@@ -19,11 +19,6 @@ public sealed record AccountsView
 public sealed record AccountView
 {
     /// <summary>
-    /// Gets the unique identifier of the account.
-    /// </summary>
-    public required AccountId Id { get; init; }
-
-    /// <summary>
     /// Gets the username of the account.
     /// </summary>
     public required Username Username { get; init; }
