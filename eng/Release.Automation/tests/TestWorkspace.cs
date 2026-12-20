@@ -50,6 +50,15 @@ public sealed class TestWorkspace : IDisposable
     }
 
     /// <summary>
+    /// Stages all changes and creates a Git commit with a subject and body.
+    /// </summary>
+    public async Task CommitAllWithBodyAsync(string subject, string body)
+    {
+        await RunGitCommandAsync("add .");
+        await RunGitCommandAsync(string.Format(CultureInfo.InvariantCulture, "commit -m \"{0}\" -m \"{1}\"", subject, body));
+    }
+
+    /// <summary>
     /// Creates a file, commit and tags it.
     /// </summary>
     public async Task CreateFileCommitWithTagsAsync(string relativePath, string content, params string[] tags)

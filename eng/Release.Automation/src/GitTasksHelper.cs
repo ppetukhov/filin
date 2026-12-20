@@ -1,3 +1,4 @@
+using System.Collections.Immutable;
 using System.Text.RegularExpressions;
 
 using Nuke.Common.IO;
@@ -31,6 +32,56 @@ static partial class GitTasksHelper
         var range = GetRange(baselineTag);
 
         return GitTasks.Git($"log {range} --format=%s%x20%b -- \"{relativePath}\"", rootDirectory, logInvocation: false, logOutput: false);
+    }
+
+    /// <summary>
+    /// Returns structured commit information (hash, subject, body) for non-merge commits touching the path since the baseline tag.
+    /// </summary>
+    public static IReadOnlyList<GitCommit> GetStructuredCommits(
+        AbsolutePath rootDirectory,
+        RelativePath relativePath,
+        string? baselineTag)
+    {
+        var range = GetRange(baselineTag);
+
+        var output = GitTasks.Git(
+            $"log {range} --no-merges --format=%H%x1f%s%x1f%b%x1e -- \"{relativePath}\"",
+            rootDirectory,
+            logInvocation: false,
+            logOutput: false);
+
+        var text = string.Join('\n', output.Select(line => line.Text));
+        var commits = ImmutableList<GitCommit>.Empty.ToBuilder();
+
+        foreach (var rawRecord in text.Split('\x1e', StringSplitOptions.RemoveEmptyEntries))
+        {
+            var record = rawRecord.Trim();
+
+            if (record.Length == 0)
+            {
+                continue;
+            }
+
+            var parts = record.Split('\x1f', 3);
+
+            if (parts.Length < 2)
+            {
+                continue;
+            }
+
+            var hash = parts[0].Trim();
+            var subject = parts[1].Trim();
+            var body = parts.Length > 2 ? parts[2].Trim() : string.Empty;
+
+            if (hash.Length == 0 || subject.Length == 0)
+            {
+                continue;
+            }
+
+            commits.Add(new GitCommit(hash, subject, body));
+        }
+
+        return commits.ToImmutable();
     }
 
     public static int GetCommitCount(AbsolutePath rootDirectory)
