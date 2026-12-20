@@ -30,6 +30,9 @@ sealed partial class ReleaseBuild : NukeBuild
     [Parameter("Relative path to the central Versions.props file.")]
     internal string VersionsPropsFile { get; set; } = "Versions.props";
 
+    [Parameter("Relative path to the changelog file.")]
+    internal string ChangelogFile { get; set; } = "CHANGELOG.md";
+
     [Parameter("Relative path to the directory where build artifacts (NuGet packages) will be outputted.")]
     internal string ArtifactsRelativeDirectory { get; set; } = "artifacts";
 
@@ -67,6 +70,13 @@ sealed partial class ReleaseBuild : NukeBuild
                 Channel,
                 PromoteToMajor,
                 ForceProjects,
+                Logger);
+
+            ChangelogManager.Update(
+                RootDirectory,
+                (RelativePath)ChangelogFile,
+                ProjectsToPack,
+                Channel,
                 Logger);
         });
 

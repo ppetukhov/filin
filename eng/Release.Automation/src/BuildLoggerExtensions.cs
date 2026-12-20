@@ -93,4 +93,22 @@ static partial class BuildLoggerExtensions
         this ILogger logger,
         string projectName,
         string packageName);
+
+    [LoggerMessage(
+        EventId = 14,
+        Level = LogLevel.Information,
+        Message = "[Changelog] Added release section for '{ProjectName} {Version}'.")]
+    internal static partial void ChangelogSectionAdded(
+        this ILogger logger,
+        string projectName,
+        string version);
+
+    [LoggerMessage(
+        EventId = 15,
+        Level = LogLevel.Information,
+        Message = "[Changelog] Release section for '{ProjectName} {Version}' already exists. Skipping.")]
+    internal static partial void ChangelogSectionSkipped(
+        this ILogger logger,
+        string projectName,
+        string version);
 }
