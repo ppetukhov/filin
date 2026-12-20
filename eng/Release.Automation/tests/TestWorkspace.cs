@@ -61,6 +61,9 @@ public sealed class TestWorkspace : IDisposable
     /// <summary>
     /// Creates a file, commit and tags it.
     /// </summary>
+    public async Task CreateTagAsync(string tag) =>
+        await RunGitCommandAsync(string.Format(CultureInfo.InvariantCulture, "tag \"{0}\"", tag));
+
     public async Task CreateFileCommitWithTagsAsync(string relativePath, string content, params string[] tags)
     {
         await CreateTextFileAsync(relativePath, content);

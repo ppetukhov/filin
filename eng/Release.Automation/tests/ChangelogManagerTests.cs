@@ -293,6 +293,98 @@ public class ChangelogManagerTests
         Assert.Contains("### Changed\n- **BREAKING:** **core:** adjust serializer", actual.Replace("\r\n", "\n", StringComparison.Ordinal), StringComparison.Ordinal);
     }
 
+    [Fact]
+    public async Task WriteReleaseNotes_ShouldWritePrereleaseNotes()
+    {
+        // Arrange
+        using var ws = TestWorkspace.CreateWorkspace();
+        await ws.InitGitRepositoryAsync();
+
+        var project = await CreateProjectAsync(ws, "CoreLib", "src/CoreLib");
+        await ws.CreateFileCommitWithTagsAsync("src/CoreLib/CoreLib.csproj", "<Project />", "CoreLib-v1.0.0");
+
+        await ws.CreateTextFileAsync("src/CoreLib/File.cs", "1");
+        await ws.CommitAllAsync("feat(core): add preview feature");
+
+        var context = ProjectReleaseContextBuilder.Create(project, ws.RootDirectory)
+            .WithRelativePath("src/CoreLib")
+            .WithCurrentVersion("1.0.0")
+            .WithBaselineTag("CoreLib-v1.0.0")
+            .WithBumpType(VersionBumpType.Minor)
+            .WithChannel(ReleaseChannel.Beta);
+
+        // Act
+        ChangelogManager.WriteReleaseNotes(ws.RootDirectory / "artifacts", [context], ReleaseChannel.Beta, Logger);
+
+        // Assert
+        var notesPath = ws.RootDirectory / "artifacts" / "release-notes" / "CoreLib-v1.1.0-beta.1.md";
+        Assert.True(notesPath.FileExists());
+
+        var actual = (await File.ReadAllTextAsync(notesPath, TestContext.Current.CancellationToken)).Replace("\r\n", "\n", StringComparison.Ordinal);
+        Assert.Equal("### Added\n- **core:** add preview feature\n", actual);
+    }
+
+    [Fact]
+    public async Task WriteReleaseNotes_ShouldNotWriteNotesForAlpha()
+    {
+        // Arrange
+        using var ws = TestWorkspace.CreateWorkspace();
+        await ws.InitGitRepositoryAsync();
+
+        var project = await CreateProjectAsync(ws, "CoreLib", "src/CoreLib");
+        await ws.CreateFileCommitWithTagsAsync("src/CoreLib/CoreLib.csproj", "<Project />", "CoreLib-v1.0.0");
+
+        await ws.CreateTextFileAsync("src/CoreLib/File.cs", "1");
+        await ws.CommitAllAsync("feat: add feature");
+
+        var context = ProjectReleaseContextBuilder.Create(project, ws.RootDirectory)
+            .WithRelativePath("src/CoreLib")
+            .WithCurrentVersion("1.0.0")
+            .WithBaselineTag("CoreLib-v1.0.0")
+            .WithBumpType(VersionBumpType.Minor)
+            .WithChannel(ReleaseChannel.Alpha);
+
+        // Act
+        ChangelogManager.WriteReleaseNotes(ws.RootDirectory / "artifacts", [context], ReleaseChannel.Alpha, Logger);
+
+        // Assert
+        Assert.False(Directory.Exists(ws.RootDirectory / "artifacts"));
+    }
+
+    [Fact]
+    public async Task Update_ShouldUseLastStableTagAsBaseline_WhenBaselineTagIsPrerelease()
+    {
+        // Arrange
+        using var ws = TestWorkspace.CreateWorkspace();
+        await ws.InitGitRepositoryAsync();
+
+        var project = await CreateProjectAsync(ws, "CoreLib", "src/CoreLib");
+        await ws.CreateFileCommitWithTagsAsync("src/CoreLib/CoreLib.csproj", "<Project />", "CoreLib-v1.0.0");
+
+        await ws.CreateTextFileAsync("src/CoreLib/File.cs", "1");
+        await ws.CommitAllAsync("feat: pre-beta feature");
+        await ws.CreateTagAsync("CoreLib-v1.1.0-beta.1");
+
+        await ws.CreateTextFileAsync("src/CoreLib/File.cs", "2");
+        await ws.CommitAllAsync("fix: post-beta fix");
+
+        var context = ProjectReleaseContextBuilder.Create(project, ws.RootDirectory)
+            .WithRelativePath("src/CoreLib")
+            .WithCurrentVersion("1.1.0-beta.1")
+            .WithBaselineTag("CoreLib-v1.1.0-beta.1")
+            .WithBumpType(VersionBumpType.Minor)
+            .WithChannel(ReleaseChannel.Stable);
+
+        // Act
+        ChangelogManager.Update(ws.RootDirectory, (RelativePath)"CHANGELOG.md", [context], ReleaseChannel.Stable, Logger, ReleaseDate);
+
+        // Assert
+        var actual = (await File.ReadAllTextAsync(ws.RootDirectory / "CHANGELOG.md", TestContext.Current.CancellationToken)).Replace("\r\n", "\n", StringComparison.Ordinal);
+        Assert.Contains("## [CoreLib 1.1.0] - 2026-12-20", actual, StringComparison.Ordinal);
+        Assert.Contains("- pre-beta feature", actual, StringComparison.Ordinal);
+        Assert.Contains("- post-beta fix", actual, StringComparison.Ordinal);
+    }
+
     static async Task<Project> CreateProjectAsync(TestWorkspace ws, string name, string relativeDirectory)
     {
         var projectPath = $"{relativeDirectory}/{name}.csproj";

@@ -112,6 +112,8 @@ sealed partial class ReleaseBuild : NukeBuild
 #pragma warning restore IDE0058 // Expression value is never used
             }
 
+            ChangelogManager.WriteReleaseNotes(ArtifactsDirectory, ProjectsToPack, Channel, Logger);
+
             var githubOutputFile = Environment.GetEnvironmentVariable("GITHUB_OUTPUT");
 
             if (!string.IsNullOrWhiteSpace(githubOutputFile))
