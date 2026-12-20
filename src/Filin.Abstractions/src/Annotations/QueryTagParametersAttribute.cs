@@ -27,4 +27,10 @@ public sealed class QueryTagParametersAttribute(int queryId, params string[] tag
     /// Gets the event filter tag parameters or tag prefixes.
     /// </summary>
     public IEnumerable<string> TagParameters => tagParameters;
+
+    /// <summary>
+    /// Gets or sets the source or origin from which the tag parameters are resolved.
+    /// </summary>
+    /// <value>The default value is <see langword="null"/>.</value>
+    public string? From { get; set; }
 }

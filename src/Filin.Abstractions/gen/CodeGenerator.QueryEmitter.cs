@@ -19,9 +19,11 @@ partial class CodeGenerator
     {
         static readonly TypeSyntax ProjectionIdTypeSyntax = ParseTypeName(Constants.ProjectionIdTypeFullName);
         static readonly TypeSyntax TagsTypeSyntax = ParseTypeName(Constants.TagsFullName);
-        static readonly TypeSyntax ImmutableArrayTagParameterTypeSyntax = ParseTypeName($"global::System.Collections.Immutable.ImmutableArray<({Constants.IdSpanTypeFullName}, global::System.Collections.Immutable.ImmutableArray<int>)>");
+        static readonly TypeSyntax ImmutableArrayTagParameterTypeSyntax = ParseTypeName($"global::System.Collections.Immutable.ImmutableArray<({Constants.IdSpanTypeFullName}, {Constants.IdSpanTypeFullName}, global::System.Collections.Immutable.ImmutableArray<int>)>");
 
         static readonly SyntaxToken IsMatchTagParamToken = Identifier("IsMatchTagParam");
+        static readonly SyntaxToken MapTagParamToken = Identifier("MapTagParam");
+        static readonly SyntaxToken WriteTagParamToken = Identifier("WriteTagParam");
         static readonly SyntaxToken CreateQueryCoreToken = Identifier("CreateQueryCore");
         static readonly SyntaxToken CreateProjectionIdCoreToken = Identifier("CreateProjectionIdCore");
         static readonly SyntaxToken QueryFieldToken = Identifier("Query");
@@ -122,8 +124,9 @@ partial class CodeGenerator
         {
             var queryItemCreation = new List<CollectionElementSyntax>(capacity: tagParameters.Length);
 
-            foreach (var (tagParam, idxs) in tagParameters)
+            foreach (var tagParameter in tagParameters)
             {
+                var idxs = tagParameter.QueryItemIndex;
                 var collectionElemetTagList = new List<CollectionElementSyntax>(capacity: idxs.Length);
 
                 foreach (var idx in idxs)
@@ -133,7 +136,14 @@ partial class CodeGenerator
 
                 var tags = CollectionExpression(SeparatedList(collectionElemetTagList));
 
-                var evts = TupleExpression(SeparatedList([Argument((tagParam + Constants.TagSuffixSeparator).GetLiteralExpression()), Argument(tags)]));
+                var targetPrefix = tagParameter.TagParam + Constants.TagSuffixSeparator;
+                var sourcePrefix = (tagParameter.From ?? tagParameter.TagParam) + Constants.TagSuffixSeparator;
+
+                var evts = TupleExpression(SeparatedList([
+                    Argument(targetPrefix.GetLiteralExpression()),
+                    Argument(sourcePrefix.GetLiteralExpression()),
+                    Argument(tags)
+                ]));
 
                 queryItemCreation.Add(ExpressionElement(evts));
             }
@@ -195,7 +205,41 @@ partial class CodeGenerator
                                 ))),
                 semicolonToken: Token(SyntaxKind.SemicolonToken));
 
-        // static DcbQuery CreateQueryCore(ImmutableArray<DcbQueryItem> queryParts, ImmutableArray<(Identity, ImmutableArray<int>)> queryTagParams, ImmutableSortedSet<Tag> tags)
+        // static Tag MapTagParam(IdSpan targetTagParam, IdSpan sourceTagParam, Tag tag)
+        static readonly MethodDeclarationSyntax MapTagParamMethodSyntax = (MethodDeclarationSyntax)ParseMemberDeclaration(
+            $$"""
+            static {{Constants.TagTypeFullName}} {{MapTagParamToken}}({{Constants.IdSpanTypeFullName}} targetTagParam, {{Constants.IdSpanTypeFullName}} sourceTagParam, {{Constants.TagTypeFullName}} tag)
+            {
+                if (targetTagParam == sourceTagParam)
+                {
+                    return tag;
+                }
+
+                return new {{Constants.TagTypeFullName}}(global::System.String.Concat(targetTagParam.AsSpan(), tag.AsSpan()[sourceTagParam.AsSpan().Length..]));
+            }
+            """)!;
+
+        // static int WriteTagParam(Span<char> destination, IdSpan targetTagParam, IdSpan sourceTagParam, Tag tag)
+        static readonly MethodDeclarationSyntax WriteTagParamMethodSyntax = (MethodDeclarationSyntax)ParseMemberDeclaration(
+            $$"""
+            static int {{WriteTagParamToken}}(global::System.Span<char> destination, {{Constants.IdSpanTypeFullName}} targetTagParam, {{Constants.IdSpanTypeFullName}} sourceTagParam, {{Constants.TagTypeFullName}} tag)
+            {
+                if (targetTagParam == sourceTagParam)
+                {
+                    var tagSpan = tag.AsSpan();
+                    tagSpan.CopyTo(destination);
+                    return tagSpan.Length;
+                }
+
+                var targetSpan = targetTagParam.AsSpan();
+                targetSpan.CopyTo(destination);
+                var suffix = tag.AsSpan()[sourceTagParam.AsSpan().Length..];
+                suffix.CopyTo(destination[targetSpan.Length..]);
+                return targetSpan.Length + suffix.Length;
+            }
+            """)!;
+
+        // static DcbQuery CreateQueryCore(ImmutableArray<DcbQueryItem> queryParts, ImmutableArray<(Identity, Identity, ImmutableArray<int>)> queryTagParams, Tags tags)
         static MethodDeclarationSyntax CreateQueryCoreMethod()
         {
             #region Method Block
@@ -218,18 +262,28 @@ partial class CodeGenerator
                         // foreach (var tag in tags)
                         ForEachStatement(IdentifierName("var"), Identifier("tag"), IdentifierName(Identifier("tags")),
                             Block(
-                                // if (IsMatchTagParam(tagParam.Item1, tag))
+                                // if (IsMatchTagParam(tagParam.Item2, tag))
                                 IfStatement(
                                         InvocationExpression(IdentifierName(IsMatchTagParamToken),
                                             ArgumentList()
                                                 .AddArguments(
-                                                    Argument(IdentifierName(Identifier("tagParam")).Member("Item1")),
+                                                    Argument(IdentifierName(Identifier("tagParam")).Member("Item2")),
                                                     Argument(IdentifierName(Identifier("tag")))
                                                 )
                                         ),
                                         Block(
-                                            // foreach (var queryIdx in tagParam.Item2)
-                                            ForEachStatement(IdentifierName("var"), Identifier("queryIdx"), IdentifierName(Identifier("tagParam")).Member("Item2"),
+                                            // var mappedTag = MapTagParam(tagParam.Item1, tagParam.Item2, tag);
+                                            LocalDeclarationStatement(VariableDeclaration(IdentifierName("var")))
+                                                .AddDeclarationVariables(
+                                                    VariableDeclarator(Identifier("mappedTag"), null,
+                                                        EqualsValueClause(InvocationExpression(IdentifierName(MapTagParamToken),
+                                                            ArgumentList().AddArguments(
+                                                                Argument(IdentifierName(Identifier("tagParam")).Member("Item1")),
+                                                                Argument(IdentifierName(Identifier("tagParam")).Member("Item2")),
+                                                                Argument(IdentifierName(Identifier("tag")))
+                                                            ))))),
+                                            // foreach (var queryIdx in tagParam.Item3)
+                                            ForEachStatement(IdentifierName("var"), Identifier("queryIdx"), IdentifierName(Identifier("tagParam")).Member("Item3"),
                                                 Block(
                                                     // var (qEventTypes, qTags) = queryItems[queryIdx];
                                                     ExpressionStatement(
@@ -265,7 +319,7 @@ partial class CodeGenerator
                                                                             CollectionExpression(
                                                                                 [
                                                                                     SpreadElement(IdentifierName(Identifier("qTags"))),
-                                                                                    ExpressionElement(IdentifierName(Identifier("tag")))
+                                                                                    ExpressionElement(IdentifierName("mappedTag"))
                                                                                 ]
                                                                             )
                                                                         )
@@ -302,7 +356,7 @@ partial class CodeGenerator
                                                                         "Required tag started with ",
                                                                         string.Empty,
                                                                         TriviaList())),
-                                                                    Interpolation(IdentifierName(Identifier("tagParam")).Member("Item1"))
+                                                                    Interpolation(IdentifierName(Identifier("tagParam")).Member("Item2"))
                                                                 )
                                                         ),
                                                         Argument(
@@ -325,7 +379,7 @@ partial class CodeGenerator
                                             BracketedArgumentList([Argument("TagParameter".GetLiteralExpression())])
                                         ),
                                         InvocationExpression(
-                                            IdentifierName(Identifier("tagParam")).Member("Item1").Member("ToString")
+                                            IdentifierName(Identifier("tagParam")).Member("Item2").Member("ToString")
                                         )
                                     )
                                 ),
@@ -381,19 +435,25 @@ partial class CodeGenerator
         {
             #region Method Block
             var statements = Block(
-                // var minimumLength = queryTagParams.Length;
+                // var minimumLength = 1;
                 LocalDeclarationStatement(VariableDeclaration(IdentifierName("var")))
                     .AddDeclarationVariables(
                         VariableDeclarator(Identifier("minimumLength"), null,
-                            EqualsValueClause(IdentifierName(Identifier("queryTagParams")).Member("Length")))),
+                            EqualsValueClause(LiteralExpression(SyntaxKind.NumericLiteralExpression, Literal(1))))),
 
-                // foreach (var tag in tags)
-                ForEachStatement(IdentifierName("var"), Identifier("tag"), IdentifierName(Identifier("tags")),
-                    Block(
-                        // minimumLength += tag.AsSpan().Length;
-                        ExpressionStatement(AssignmentExpression(SyntaxKind.AddAssignmentExpression, IdentifierName(Identifier("minimumLength")), InvocationExpression(IdentifierName(Identifier("tag")).Member("AsSpan")).Member("Length")))
-                    )
-                ),
+                // foreach (var tagParam in queryTagParams) { ... }
+                ParseStatement(
+                    """
+                    foreach (var tagParam in queryTagParams)
+                    {
+                        var targetLength = tagParam.Item1.AsSpan().Length;
+
+                        foreach (var tag in tags)
+                        {
+                            minimumLength += tag.AsSpan().Length + targetLength + 1;
+                        }
+                    }
+                    """),
 
                 // var buf = global::System.Buffers.ArrayPool<char>.Shared.Rent(minimumLength);
                 LocalDeclarationStatement(VariableDeclaration(IdentifierName("var")))
@@ -418,12 +478,13 @@ partial class CodeGenerator
                                     EqualsValueClause(ObjectCreationExpression(ParseTypeName("global::System.Span<char>"),
                                         ArgumentList(SingletonSeparatedList(Argument(IdentifierName(Identifier("buf"))))), null)))),
 
-                        // foreach (var (tagParam, _) in queryTagParams)
+                        // foreach (var (tagParam, sourceTagParam, _) in queryTagParams)
                         ForEachVariableStatement(
                             DeclarationExpression(IdentifierName("var"),
                                 ParenthesizedVariableDesignation()
                                     .AddVariables(
                                         SingleVariableDesignation("tagParam".ToIdentifier()),
+                                        SingleVariableDesignation("sourceTagParam".ToIdentifier()),
                                         DiscardDesignation()
                                     )
                                 ),
@@ -438,38 +499,40 @@ partial class CodeGenerator
                                 // foreach (var tag in tags)
                                 ForEachStatement(IdentifierName("var"), Identifier("tag"), IdentifierName(Identifier("tags")),
                                     Block(
-                                        // if (IsMatchTagParam(tagParam.Item1, tag))
+                                        // if (IsMatchTagParam(sourceTagParam, tag))
                                         IfStatement(
                                                 InvocationExpression(IdentifierName(IsMatchTagParamToken),
                                                     ArgumentList()
                                                         .AddArguments(
-                                                            Argument(IdentifierName(Identifier("tagParam"))),
+                                                            Argument(IdentifierName(Identifier("sourceTagParam"))),
                                                             Argument(IdentifierName(Identifier("tag")))
                                                         )
                                                 ),
                                                 Block(
-                                                    // var tagSpan = foundTag.AsSpan();
+                                                    // var written = WriteTagParam(span, tagParam.Item1, tagParam.Item2, tag);
                                                     LocalDeclarationStatement(VariableDeclaration(IdentifierName("var")))
                                                         .AddDeclarationVariables(
-                                                            VariableDeclarator(Identifier("tagSpan"), null,
-                                                                EqualsValueClause(InvocationExpression(IdentifierName("tag").Member("AsSpan"))))),
+                                                            VariableDeclarator(Identifier("written"), null,
+                                                                EqualsValueClause(InvocationExpression(IdentifierName(WriteTagParamToken),
+                                                                    ArgumentList().AddArguments(
+                                                                        Argument(IdentifierName(Identifier("span"))),
+                                                                        Argument(IdentifierName(Identifier("tagParam"))),
+                                                                        Argument(IdentifierName(Identifier("sourceTagParam"))),
+                                                                        Argument(IdentifierName(Identifier("tag")))
+                                                                    ))))),
 
-                                                    // tagSpan.CopyTo(span);
-                                                    ExpressionStatement(InvocationExpression(IdentifierName(Identifier("tagSpan")).Member("CopyTo"),
-                                                                            ArgumentList(SingletonSeparatedList(Argument(IdentifierName(Identifier("span"))))))),
-
-                                                    // span[tagSpan.Length] = '&';
+                                                    // span[written] = '&';
                                                     ExpressionStatement(
                                                         AssignmentExpression(SyntaxKind.SimpleAssignmentExpression,
                                                             ElementAccessExpression(
                                                                 IdentifierName(Identifier("span")),
-                                                                BracketedArgumentList([Argument(IdentifierName(Identifier("tagSpan")).Member("Length"))])
+                                                                BracketedArgumentList([Argument(IdentifierName("written"))])
                                                             ),
                                                             LiteralExpression(SyntaxKind.CharacterLiteralExpression, Literal('&'))
                                                         )
                                                     ),
 
-                                                    // span = span[(tagSpan.Length + 1)..];
+                                                    // span = span[(written + 1)..];
                                                     ExpressionStatement(
                                                         AssignmentExpression(SyntaxKind.SimpleAssignmentExpression,
                                                             IdentifierName(Identifier("span")),
@@ -478,7 +541,7 @@ partial class CodeGenerator
                                                                 BracketedArgumentList([Argument(
                                                                     RangeExpression(ParenthesizedExpression(
                                                                         BinaryExpression(SyntaxKind.AddExpression,
-                                                                            IdentifierName(Identifier("tagSpan")).Member("Length"),
+                                                                            IdentifierName("written"),
                                                                             LiteralExpression(SyntaxKind.NumericLiteralExpression, Literal(1)))),
                                                                         Token(SyntaxKind.DotDotToken),
                                                                         null))
@@ -487,12 +550,12 @@ partial class CodeGenerator
                                                         )
                                                     ),
 
-                                                    // writtenBytes += tagSpan.Length + 1;
+                                                    // writtenBytes += written + 1;
                                                     ExpressionStatement(
                                                         AssignmentExpression(SyntaxKind.AddAssignmentExpression,
                                                             IdentifierName(Identifier("writtenBytes")),
                                                             BinaryExpression(SyntaxKind.AddExpression,
-                                                                IdentifierName(Identifier("tagSpan")).Member("Length"),
+                                                                IdentifierName("written"),
                                                                 LiteralExpression(SyntaxKind.NumericLiteralExpression, Literal(1)))
                                                         )
                                                     ),
@@ -522,7 +585,7 @@ partial class CodeGenerator
                                                                                 "Required tag started with ",
                                                                                 string.Empty,
                                                                                 TriviaList())),
-                                                                            Interpolation(IdentifierName(Identifier("tagParam")))
+                                                                            Interpolation(IdentifierName(Identifier("sourceTagParam")))
                                                                         )
                                                                 ),
                                                                 Argument(
@@ -545,7 +608,7 @@ partial class CodeGenerator
                                                     BracketedArgumentList([Argument("TagParameter".GetLiteralExpression())])
                                                 ),
                                                 InvocationExpression(
-                                                    IdentifierName(Identifier("tagParam")).Member("ToString")
+                                                    IdentifierName(Identifier("sourceTagParam")).Member("ToString")
                                                 )
                                             )
                                         ),
@@ -715,7 +778,7 @@ partial class CodeGenerator
 
             var cu = CompilationUnit()
                 .AddUsings(UsingDirective(ParseName("global::System.Collections.Immutable")))
-                .AddMembers(QueriesGeneratedSyntax.AddMembers(IsMatchTagParamMethodSyntax, CreateQueryCoreMethodSyntax, CreateProjectionIdCoreSyntax))
+                .AddMembers(QueriesGeneratedSyntax.AddMembers(IsMatchTagParamMethodSyntax, MapTagParamMethodSyntax, WriteTagParamMethodSyntax, CreateQueryCoreMethodSyntax, CreateProjectionIdCoreSyntax))
                 .AddMembers([.. GenerateClassHeirerarhy(ctx, queries)])
                 .WithLeadingTrivia(Emitter.HeaderSyntaxTriviaList)
                 .NormalizeWhitespace();

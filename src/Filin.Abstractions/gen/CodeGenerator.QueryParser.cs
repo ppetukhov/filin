@@ -41,7 +41,7 @@ partial class CodeGenerator
 
             var ((eventTypes, tags), tagParams) = input;
 
-            var dict = new Dictionary<(ObjectSpec TargetType, int QueryId), (ImmutableArray<string>.Builder EventTypes, ImmutableArray<string>.Builder Tags, ImmutableArray<string>.Builder TagParams)>(TypeSpecWithQueryIdEqualityComparer.Instance);
+            var dict = new Dictionary<(ObjectSpec TargetType, int QueryId), (ImmutableArray<string>.Builder EventTypes, ImmutableArray<string>.Builder Tags, ImmutableArray<(string TagParam, string? From)>.Builder TagParams)>(TypeSpecWithQueryIdEqualityComparer.Instance);
 
             foreach (var (targetType, queryId, values) in eventTypes)
             {
@@ -53,7 +53,7 @@ partial class CodeGenerator
                 }
                 else
                 {
-                    dict[key] = (EventTypes: values.ToBuilder(), Tags: ImmutableArray.CreateBuilder<string>(), TagParams: ImmutableArray.CreateBuilder<string>());
+                    dict[key] = (EventTypes: values.ToBuilder(), Tags: ImmutableArray.CreateBuilder<string>(), TagParams: ImmutableArray.CreateBuilder<(string TagParam, string? From)>());
                 }
             }
 
@@ -69,23 +69,33 @@ partial class CodeGenerator
                 }
                 else
                 {
-                    dict[key] = (EventTypes: ImmutableArray.CreateBuilder<string>(), Tags: values.ToBuilder(), TagParams: ImmutableArray.CreateBuilder<string>());
+                    dict[key] = (EventTypes: ImmutableArray.CreateBuilder<string>(), Tags: values.ToBuilder(), TagParams: ImmutableArray.CreateBuilder<(string TagParam, string? From)>());
                 }
             }
 
             token.ThrowIfCancellationRequested();
 
-            foreach (var (targetType, queryId, values) in tagParams)
+            foreach (var (targetType, queryId, values, from) in tagParams)
             {
                 var key = (targetType, queryId);
 
                 if (dict.TryGetValue(key, out var exist))
                 {
-                    exist.TagParams.AddRange(values);
+                    foreach (var value in values)
+                    {
+                        exist.TagParams.Add((value, from));
+                    }
                 }
                 else
                 {
-                    dict[key] = (EventTypes: ImmutableArray.CreateBuilder<string>(), Tags: ImmutableArray.CreateBuilder<string>(), TagParams: values.ToBuilder());
+                    var builder = ImmutableArray.CreateBuilder<(string TagParam, string? From)>(values.Length);
+
+                    foreach (var value in values)
+                    {
+                        builder.Add((value, from));
+                    }
+
+                    dict[key] = (EventTypes: ImmutableArray.CreateBuilder<string>(), Tags: ImmutableArray.CreateBuilder<string>(), TagParams: builder);
                 }
             }
 
@@ -107,13 +117,15 @@ partial class CodeGenerator
                 }
                 else
                 {
-                    var tagParameters = items.Aggregate(seed: (Dict: new Dictionary<string, ImmutableArray<int>.Builder>(StringComparer.Ordinal), Index: 0), func: static (result, item) =>
+                    var tagParameters = items.Aggregate(seed: (Dict: new Dictionary<(string TagParam, string? From), ImmutableArray<int>.Builder>(), Index: 0), func: static (result, item) =>
                     {
                         var (dict, index) = result;
 
-                        foreach (var tagParam in item.Value.TagParams)
+                        foreach (var (tagParam, from) in item.Value.TagParams)
                         {
-                            if (dict.TryGetValue(tagParam, out var listIdx))
+                            var key = (tagParam, from);
+
+                            if (dict.TryGetValue(key, out var listIdx))
                             {
                                 listIdx.Add(index);
                             }
@@ -123,14 +135,15 @@ partial class CodeGenerator
 
                                 builder.Add(index);
 
-                                dict[tagParam] = builder;
+                                dict[key] = builder;
                             }
                         }
 
                         return (Dict: dict, Index: index + 1);
                     }).Dict
-                        .Select(static x => new TagParameter(TagParam: x.Key, QueryItemIndex: x.Value.ToImmutable()))
-                        .OrderBy(static x => x.TagParam) // for stable ProjectionId
+                        .Select(static x => new TagParameter(TagParam: x.Key.TagParam, From: x.Key.From, QueryItemIndex: x.Value.ToImmutable()))
+                        .OrderBy(static x => x.TagParam, StringComparer.Ordinal) // for stable ProjectionId
+                        .ThenBy(static x => x.From, StringComparer.Ordinal)
                         .ToImmutableArray();
 
                     query = new QueryParametrized(TargetType: targetType, Items: queryItems, TagParameters: tagParameters);
@@ -157,7 +170,7 @@ partial class CodeGenerator
 
         static ImmutableArray<QueryEventTypes> ConvertToQueryEventTypes(GeneratorAttributeSyntaxContext ctx, CancellationToken token)
         {
-            static QueryEventTypes Factory(ObjectSpec targetType, int queryId, ImmutableArray<string> eventTypes)
+            static QueryEventTypes Factory(AttributeData _, ObjectSpec targetType, int queryId, ImmutableArray<string> eventTypes)
                 => new(targetType, queryId, eventTypes);
 
             return ConvertCore(ctx, Factory, token);
@@ -165,7 +178,7 @@ partial class CodeGenerator
 
         static ImmutableArray<QueryTags> ConvertToQueryTags(GeneratorAttributeSyntaxContext ctx, CancellationToken token)
         {
-            static QueryTags Factory(ObjectSpec targetType, int queryId, ImmutableArray<string> tags)
+            static QueryTags Factory(AttributeData _, ObjectSpec targetType, int queryId, ImmutableArray<string> tags)
                 => new(targetType, queryId, tags);
 
             return ConvertCore(ctx, Factory, token);
@@ -173,13 +186,31 @@ partial class CodeGenerator
 
         static ImmutableArray<QueryTagParameters> ConvertToQueryTagParameters(GeneratorAttributeSyntaxContext ctx, CancellationToken token)
         {
-            static QueryTagParameters Factory(ObjectSpec targetType, int queryId, ImmutableArray<string> tagParameters)
-                => new(targetType, queryId, tagParameters);
+            static QueryTagParameters Factory(AttributeData attr, ObjectSpec targetType, int queryId, ImmutableArray<string> tagParameters)
+            {
+                string? from = null;
+
+                foreach (var namedArgument in attr.NamedArguments)
+                {
+                    if (string.Equals(namedArgument.Key, "From", StringComparison.Ordinal))
+                    {
+                        from = namedArgument.Value.Value is string value ? value.Trim() : null;
+                        break;
+                    }
+                }
+
+                if (string.IsNullOrWhiteSpace(from))
+                {
+                    from = null;
+                }
+
+                return new(targetType, queryId, tagParameters, from);
+            }
 
             return ConvertCore(ctx, Factory, token);
         }
 
-        static ImmutableArray<T> ConvertCore<T>(GeneratorAttributeSyntaxContext ctx, Func<ObjectSpec, int, ImmutableArray<string>, T> factory, CancellationToken token)
+        static ImmutableArray<T> ConvertCore<T>(GeneratorAttributeSyntaxContext ctx, Func<AttributeData, ObjectSpec, int, ImmutableArray<string>, T> factory, CancellationToken token)
         {
             token.ThrowIfCancellationRequested();
 
@@ -218,7 +249,7 @@ partial class CodeGenerator
                     continue;
                 }
 
-                array.Add(factory(targetType, queryId, items));
+                array.Add(factory(attr, targetType, queryId, items));
             }
 
             return array.ToImmutable();
@@ -259,6 +290,6 @@ partial class CodeGenerator
 
         sealed record QueryTags(ObjectSpec TargetType, int QueryId, ImmutableArray<string> Tags);
 
-        sealed record QueryTagParameters(ObjectSpec TargetType, int QueryId, ImmutableArray<string> TagParameters);
+        sealed record QueryTagParameters(ObjectSpec TargetType, int QueryId, ImmutableArray<string> TagParameters, string? From);
     }
 }
