@@ -104,8 +104,8 @@ Below is the complete list of implemented domain examples. Click on any example 
 
 ### 9. 👤 [Unique Username](UniqueUsername.md)
 * **Domain Challenge**: Enforce global username uniqueness across all active accounts, manage account lifecycles (registration, handle changes, closure), and enforce a **3-day retention period** on released handles to prevent instant identity sniping.
-* **DCB Solution**: Scopes consistency boundaries strictly to `username:{handle}` and `account:{accountId}`. Deciders validate handle availability and retention timestamps deterministically, emitting multi-event transactions (e.g. `UsernameReleased` + `UsernameClaimed`) atomically.
-* **Key Endpoints**: `POST /unique-username/accounts`, `PATCH /unique-username/accounts/{id}`, `DELETE /unique-username/accounts/{accountId}`
+* **DCB Solution**: Scopes consistency boundaries strictly to `username:{handle}`. `ChangeUsername` maps its input tag `new-username:{handle}` to the target tag `username:{handle}` via `[QueryTagParameters(..., From = "new-username")]`. Deciders validate handle availability and retention timestamps deterministically, emitting multi-event transactions (e.g. `UsernameReleased` + `UsernameClaimed`) atomically, while `CloseAccount` emits `AccountClosed`.
+* **Key Endpoints**: `POST /unique-username/accounts`, `GET /unique-username/accounts/{username}`, `PATCH /unique-username/accounts/{username}`, `DELETE /unique-username/accounts/{username}`
 * **Full Documentation**: [`UniqueUsername.md`](UniqueUsername.md)
 
 ---
@@ -122,7 +122,7 @@ Below is the complete list of implemented domain examples. Click on any example 
 | **Opt-In Token** | Email, OTP Code | `emailAddress:{email}`, `otp:{otp}` | Single-use OTP code, time-based expiration, zero Redis | [`OptInToken.md`](OptInToken.md) |
 | **Prevent Record Duplication** | Command, Idempotency Token | `idempotencyToken:{token}` | Client command & reaction handler idempotency | [`PreventRecordDuplication.md`](PreventRecordDuplication.md) |
 | **Product Reviews** | Product, Customer, Order | `product:{id}`, `customer:{id}` | 1 review per product/customer, verified purchase, delisting check | [`ProductReviews.md`](ProductReviews.md) |
-| **Unique Username** | Account, Username | `username:{handle}`, `account:{id}` | Global handle uniqueness, 3-day handle retention window | [`UniqueUsername.md`](UniqueUsername.md) |
+| **Unique Username** | Username (account identity) | `username:{handle}` (`new-username:{handle}` maps to `username:{handle}`) | Global handle uniqueness, 3-day handle retention window | [`UniqueUsername.md`](UniqueUsername.md) |
 
 ---
 

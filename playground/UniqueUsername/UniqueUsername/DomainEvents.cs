@@ -8,21 +8,18 @@ static partial class DomainEvents
     {
         [EventType("AccountRegistered")]
         public sealed record AccountRegistered(
-            [EventTag("account")] AccountId AccountId,
             [EventTag("username")] Username Username);
 
         [EventType("AccountClosed")]
         public sealed record AccountClosed(
-            [EventTag("account")] AccountId AccountId);
+            [EventTag("username")] Username Username);
 
         [EventType("UsernameClaimed")]
         public sealed record UsernameClaimed(
-            [EventTag("account")] AccountId AccountId,
             [EventTag("username")] Username Username);
 
         [EventType("UsernameReleased")]
         public sealed record UsernameReleased(
-            [EventTag("account")] AccountId AccountId,
             [EventTag("username")] Username Username);
     }
 }

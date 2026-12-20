@@ -11,15 +11,12 @@ namespace UniqueUsername.Deciders;
 sealed class CloseAccountDecider : IDecider<CloseAccount, AccountState>
 {
     public static DecideResult Decide(CloseAccount command) =>
-        DomainErrors.Account.NotFound(command.AccountId);
+        DomainErrors.Account.NotFound(command.Username);
 
     public static DecideResult Decide(CloseAccount command, AccountState state)
     {
         return state.IsActive
-            ? (
-                new V1.AccountClosed(command.AccountId).ToDcbEvent(command),
-                new V1.UsernameReleased(command.AccountId, state.Username).ToDcbEvent(command)
-              )
-            : DomainErrors.Account.Closed(command.AccountId);
+            ? new V1.AccountClosed(command.Username).ToDcbEvent(command)
+            : DomainErrors.Account.Closed(command.Username);
     }
 }

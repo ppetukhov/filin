@@ -48,19 +48,21 @@ The **Filin** library solves this challenge cleanly using **Dynamic Consistency 
 ### Key Concepts in Filin:
 
 #### 1. Dynamic Tag-Based Boundaries
-Commands declare domain tags using declarative attributes:
+Accounts are identified by their normalized `Username`; there is no separate account identifier. Commands declare domain tags using declarative attributes:
 ```csharp
 public sealed partial record RegisterAccount(
-    [EventTag("account")] AccountId AccountId,
     [EventTag("username")] Username Username,
     DateTimeOffset Now) : ICommand<UsernameState>;
 
 public sealed partial record ChangeUsername(
-    [EventTag("account")] AccountId AccountId,
-    [EventTag("username")] Username NewUsername,
+    [EventTag("username")] Username CurrentUsername,
+    [EventTag("new-username")] Username NewUsername,
     DateTimeOffset Now) : ICommand<UsernameChangeState>;
+
+public sealed partial record CloseAccount(
+    [EventTag("username")] Username Username) : ICommand<AccountState>;
 ```
-When `RegisterAccount` or `ChangeUsername` is executed, Filin dynamically locks only the streams tagged with `username:{username}` (and `account:{accountId}` where applicable). Unrelated usernames execute completely in parallel without lock contention.
+When `RegisterAccount` or `CloseAccount` is executed, Filin dynamically locks only the streams tagged with `username:{username}`. For `ChangeUsername`, the input tag `new-username:{newUsername}` is mapped to the target tag `username:{newUsername}` by `[QueryTagParameters(2, "username", From = "new-username")]`, so the decision state includes the history of both the current and the new handle. Unrelated usernames execute completely in parallel without lock contention.
 
 #### 2. Specialized Decision States & Deciders
 Filin projects only the relevant events into lightweight decision states designed specifically for command validation:
@@ -71,7 +73,7 @@ Filin projects only the relevant events into lightweight decision states designe
 sealed class RegisterAccountDecider : IDecider<RegisterAccount, UsernameState>
 {
     public static DecideResult Decide(RegisterAccount command) =>
-        new V1.AccountRegistered(command.AccountId, command.Username).ToDcbEvent(command);
+        new V1.AccountRegistered(command.Username).ToDcbEvent(command);
 
     public static DecideResult Decide(RegisterAccount command, UsernameState state)
     {
@@ -90,30 +92,37 @@ sealed class RegisterAccountDecider : IDecider<RegisterAccount, UsernameState>
             }
         }
 
-        return new V1.AccountRegistered(command.AccountId, command.Username).ToDcbEvent(command);
+        return new V1.AccountRegistered(command.Username).ToDcbEvent(command);
     }
 }
 ```
 
-- **`ChangeUsernameDecider`**: Validates account active state while simultaneously checking availability and retention of the new handle.
+- **`ChangeUsernameDecider`**: Validates that the current handle is present and active, while simultaneously checking availability and retention of the new handle.
+- **`UsernameChangeStateProjector`**: Builds the `Usernames` dictionary keyed by `Username`. It combines events for the current username using `[QueryTagParameters(1, "username")]` with events for the new username using `[QueryTagParameters(2, "username", From = "new-username")]`:
+```csharp
+[ProjectorId("UsernameChangeStateProjector")]
+[QueryEventTypes(1, "AccountRegistered", "AccountClosed", "UsernameClaimed", "UsernameReleased")]
+[QueryTagParameters(1, "username")]
+[QueryEventTypes(2, "AccountRegistered", "AccountClosed", "UsernameClaimed", "UsernameReleased")]
+[QueryTagParameters(2, "username", From = "new-username")]
+sealed partial class UsernameChangeStateProjector : IProjector<UsernameChangeState>
+```
+- **`CloseAccountDecider`**: Emits only a single `AccountClosed` event keyed by the username.
 
 #### 3. Deterministic Username Retention Logic
-The domain enforces a **3-day retention duration** (`TimeSpan.FromDays(3)`) for released handles. The decision logic compares the command timestamp (`command.Now`) against `ReleasedAt` stored in `UsernameState`, ensuring deterministic behavior without side effects.
+The domain enforces a **3-day retention duration** (`TimeSpan.FromDays(3)`) for released handles. The decision logic compares the command timestamp (`command.Now`) against `ReleasedAt` stored in `UsernameState`, ensuring deterministic behavior without side effects. Both `AccountClosed` and `UsernameReleased` events mark a username as released and record the event timestamp as `ReleasedAt`.
 
 #### 4. Atomic Multi-Event Emission
-When an account changes its handle or closes, the deciders emit multiple events in a single atomic transaction:
+When an account changes its handle, `ChangeUsernameDecider` emits two events in a single atomic transaction. Both events are created with `.ToDcbEvent([])` so that command input tags do not pollute the event tags; each event carries only its own `username` tag:
 ```csharp
 // ChangeUsernameDecider emits two events atomically:
 return (
-    new V1.UsernameReleased(command.AccountId, account.Username).ToDcbEvent(command),
-    new V1.UsernameClaimed(command.AccountId, command.NewUsername).ToDcbEvent(command)
+    new V1.UsernameReleased(command.CurrentUsername).ToDcbEvent([]),
+    new V1.UsernameClaimed(command.NewUsername).ToDcbEvent([])
 );
 
-// CloseAccountDecider emits two events atomically:
-return (
-    new V1.AccountClosed(command.AccountId).ToDcbEvent(command),
-    new V1.UsernameReleased(command.AccountId, state.Username).ToDcbEvent(command)
-);
+// CloseAccountDecider emits only AccountClosed:
+return new V1.AccountClosed(command.Username).ToDcbEvent(command);
 ```
 
 #### 5. FailFast Projectors
@@ -130,10 +139,10 @@ Business rule violations return strongly-typed `DecideResult` domain errors mapp
 ## 🌐 REST API Endpoints Overview
 
 - `GET /unique-username/accounts` — List all accounts (`200 OK`)
-- `POST /unique-username/accounts` — Register a new account (`201 Created` with `Location` header)
-- `GET /unique-username/accounts/{id}` — Retrieve account details by ID (`200 OK`)
-- `PATCH /unique-username/accounts/{id}` — Change account username (`204 No Content`)
-- `DELETE /unique-username/accounts/{accountId}` — Close an account (`204 No Content`)
+- `POST /unique-username/accounts` — Register a new account identified by its username (`201 Created` with `Location` header)
+- `GET /unique-username/accounts/{username}` — Retrieve account details by username (`200 OK`)
+- `PATCH /unique-username/accounts/{username}` — Change an account's username (`204 No Content`)
+- `DELETE /unique-username/accounts/{username}` — Close an account (`204 No Content`)
 
 ---
 

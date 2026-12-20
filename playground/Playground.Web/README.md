@@ -186,11 +186,12 @@ Below is the complete catalog of all nine DCB specification examples implemented
   2. Changing a username or closing an account releases the old handle.
   3. **Retention Window**: Released handles remain locked in a **3-day retention period** before becoming available to other users.
 - **Traditional Drawbacks**: Asynchronous read model checks suffer from race conditions under concurrent registrations. Dual-writing to a SQL unique table creates distributed transaction issues (2PC).
-- **Filin DCB Solution**: Commands tag events with `username:{username}`. `RegisterAccountDecider` evaluates handle availability and the 3-day retention window (`ReleasedAt + 3 days >= Now`) deterministically inside the handle stream.
+- **Filin DCB Solution**: Accounts are identified by their normalized username, and events are tagged with `username:{username}`. `ChangeUsername` maps its input tag `new-username:{handle}` to `username:{handle}` via `[QueryTagParameters(..., From = "new-username")]`. `RegisterAccountDecider` evaluates handle availability and the 3-day retention window (`ReleasedAt + 3 days >= Now`) deterministically inside the handle stream.
 - **REST Endpoints**:
-  - `POST /unique-username/accounts` — Register new account (`201 Created`)
-  - `PATCH /unique-username/accounts/{id}` — Change username (`204 No Content`)
-  - `DELETE /unique-username/accounts/{id}` — Close account (`204 No Content`)
+  - `POST /unique-username/accounts` — Register new account identified by username (`201 Created`)
+  - `GET /unique-username/accounts/{username}` — Get account by username (`200 OK`)
+  - `PATCH /unique-username/accounts/{username}` — Change username (`204 No Content`)
+  - `DELETE /unique-username/accounts/{username}` — Close account (`204 No Content`)
 - **Full Documentation**: [`UniqueUsername.md`](../../docs/examples/UniqueUsername.md)
 
 ---
@@ -207,7 +208,7 @@ Below is the complete catalog of all nine DCB specification examples implemented
 | **OptInToken** | Single-use OTP code; 60-min expiration; No duplicates | `emailAddress:{email}` + `otp:{code}` | Zero-infrastructure OTP token stream lifecycle |
 | **PreventRecordDuplication** | API idempotency; Reaction idempotency for background handlers | `idempotencyToken:{token}` / `reaction:{handler}:{seq}` | Derived sequence-based reaction tokens for crash recovery |
 | **ProductReviews** | 1 review per customer/product; Verified purchase; Delisted check | `product:{id}` + `customer:{id}` | Multi-entity relation queries without artificial aggregates |
-| **UniqueUsername** | Global handle uniqueness; Release on close; 3-day retention | `username:{name}` + `account:{id}` | Handle-scoped stream isolation & deterministic retention window |
+| **UniqueUsername** | Global handle uniqueness; Release on close; 3-day retention | `username:{name}` (+ `new-username:{name}` mapped via `From`) | Handle-scoped stream isolation, tag remapping & deterministic retention window |
 
 ---
 

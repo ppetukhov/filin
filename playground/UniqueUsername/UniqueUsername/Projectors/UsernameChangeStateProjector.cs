@@ -9,10 +9,10 @@ namespace UniqueUsername.Projectors;
 
 /// <inheritdoc cref="IProjector{UsernameChangeState}"/>
 [ProjectorId("UsernameChangeStateProjector")]
-[QueryEventTypes(1, "AccountRegistered", "AccountClosed", "UsernameClaimed")]
-[QueryTagParameters(1, "account")]
-[QueryEventTypes(2, "AccountRegistered", "UsernameClaimed", "UsernameReleased")]
-[QueryTagParameters(2, "username")]
+[QueryEventTypes(1, "AccountRegistered", "AccountClosed", "UsernameClaimed", "UsernameReleased")]
+[QueryTagParameters(1, "username")]
+[QueryEventTypes(2, "AccountRegistered", "AccountClosed", "UsernameClaimed", "UsernameReleased")]
+[QueryTagParameters(2, "username", From = "new-username")]
 sealed partial class UsernameChangeStateProjector : IProjector<UsernameChangeState>
 {
     public static UsernameChangeState Project(DcbEventSequenced e) => e.Event.Payload switch
@@ -34,44 +34,23 @@ sealed partial class UsernameChangeStateProjector : IProjector<UsernameChangeSta
             var evt => throw new UnexpectedEventTypeException(evt?.GetType())
         };
 
-    static UsernameChangeState Apply(UsernameChangeState state, V1.AccountRegistered evt)
-    {
-        var accounts = state.Accounts.TryGetValue(evt.AccountId, out var existing)
-            ? state.Accounts.SetItem(evt.AccountId, existing with { IsActive = true, Username = evt.Username })
-            : state.Accounts.Add(evt.AccountId, new AccountState { IsActive = true, Username = evt.Username });
-
-        var usernames = state.Usernames.SetItem(evt.Username, new UsernameState { IsTaken = true });
-
-        return state with { Accounts = accounts, Usernames = usernames };
-    }
-
-    static UsernameChangeState Apply(UsernameChangeState state, V1.AccountClosed evt, DateTimeOffset ts)
-    {
-        if (!state.Accounts.TryGetValue(evt.AccountId, out var existing))
+    static UsernameChangeState Apply(UsernameChangeState state, V1.AccountRegistered evt) =>
+        state with
         {
-            return state;
-        }
-
-        var usernames = state.Usernames.SetItem(existing.Username, new UsernameState { IsTaken = false, ReleasedAt = ts });
-
-        return state with
-        {
-            Accounts = state.Accounts.SetItem(evt.AccountId, existing with { IsActive = false }),
-            Usernames = usernames
+            Usernames = state.Usernames.SetItem(evt.Username, new UsernameState { IsTaken = true })
         };
-    }
 
-    static UsernameChangeState Apply(UsernameChangeState state, V1.UsernameClaimed evt)
-    {
-        var usernames = state.Usernames
-            .SetItem(evt.Username, new UsernameState { IsTaken = true });
+    static UsernameChangeState Apply(UsernameChangeState state, V1.UsernameClaimed evt) =>
+        state with
+        {
+            Usernames = state.Usernames.SetItem(evt.Username, new UsernameState { IsTaken = true })
+        };
 
-        var accounts = state.Accounts.TryGetValue(evt.AccountId, out var existing)
-            ? state.Accounts.SetItem(evt.AccountId, existing with { Username = evt.Username })
-            : state.Accounts.Add(evt.AccountId, new AccountState { IsActive = true, Username = evt.Username });
-
-        return state with { Accounts = accounts, Usernames = usernames };
-    }
+    static UsernameChangeState Apply(UsernameChangeState state, V1.AccountClosed evt, DateTimeOffset ts) =>
+        state with
+        {
+            Usernames = state.Usernames.SetItem(evt.Username, new UsernameState { IsTaken = false, ReleasedAt = ts })
+        };
 
     static UsernameChangeState Apply(UsernameChangeState state, V1.UsernameReleased evt, DateTimeOffset ts) =>
         state with
