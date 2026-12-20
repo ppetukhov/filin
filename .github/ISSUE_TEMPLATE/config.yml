@@ -1,0 +1,11 @@
+blank_issues_enabled: true
+contact_links:
+  - name: Contributing guide
+    url: https://github.com/ppetukhov/filin/blob/main/CONTRIBUTING.md
+    about: Read the development setup, coding standards, and pull request guidelines.
+  - name: Code of Conduct
+    url: https://github.com/ppetukhov/filin/blob/main/CODE_OF_CONDUCT.md
+    about: Review the community standards and how to report unacceptable behavior.
+  - name: Report a security vulnerability
+    url: https://github.com/ppetukhov/filin/security/advisories/new
+    about: Report vulnerabilities privately through GitHub Security Advisories (do not open a public issue).

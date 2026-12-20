@@ -1,0 +1,61 @@
+name: Refactoring / tech debt
+description: Propose an internal improvement without changing intended behavior.
+title: "[Refactor]: "
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for helping keep the codebase maintainable! Please search existing issues first to avoid duplicates.
+  - type: dropdown
+    id: component
+    attributes:
+      label: Component
+      description: Which part of the project should be refactored?
+      options:
+        - Filin.Abstractions
+        - Filin (mediator, pipeline, storage)
+        - Filin.EventStore.AdoNet
+        - Filin.ProjectionStore.AdoNet
+        - Filin.Generators
+        - Playground
+        - Docs / examples
+        - Build / release tooling
+        - Other / not sure
+    validations:
+      required: true
+  - type: textarea
+    id: problem
+    attributes:
+      label: Current problem / motivation
+      description: What is hard to understand, maintain, test, or extend today?
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Proposed refactoring
+      description: Describe the desired structure or approach.
+    validations:
+      required: true
+  - type: textarea
+    id: impact
+    attributes:
+      label: Behavior impact and risks
+      description: Should behavior remain unchanged? Note any public API, performance, or migration risks.
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: Alternatives considered
+      description: Describe any alternative approaches or reasons to leave the code as-is.
+  - type: textarea
+    id: context
+    attributes:
+      label: Additional context
+      description: Add any other context, references, or examples.
+  - type: checkboxes
+    id: checks
+    attributes:
+      label: Checklist
+      options:
+        - label: I have searched existing issues and this is not a duplicate.
+          required: true

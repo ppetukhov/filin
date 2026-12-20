@@ -1,0 +1,47 @@
+name: Question / usage help
+description: Ask a question about using Filin or Dynamic Consistency Boundaries.
+title: "[Question]: "
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for your question! Please search existing issues and the documentation first; your question may already have an answer.
+
+        Do not include security vulnerability details in a public issue.
+  - type: textarea
+    id: question
+    attributes:
+      label: Question
+      description: What would you like to know or clarify?
+    validations:
+      required: true
+  - type: textarea
+    id: context
+    attributes:
+      label: Context and what you have tried
+      description: Describe your use case, relevant code, and any approaches you have already tried.
+  - type: textarea
+    id: code
+    attributes:
+      label: Relevant code or configuration
+      description: Share minimal code, configuration, or SQL that illustrates your question.
+      placeholder: |
+        Paste code, configuration, or SQL here.
+  - type: textarea
+    id: environment
+    attributes:
+      label: Environment
+      description: Share any details that may be relevant to your question.
+      placeholder: |
+        Filin version or commit:
+        .NET SDK:
+        PostgreSQL version:
+        Operating system:
+        Deployment mode (e.g. standalone service, Playground):
+  - type: checkboxes
+    id: checks
+    attributes:
+      label: Checklist
+      options:
+        - label: I have searched existing issues and the documentation and this is not a duplicate.
+          required: true

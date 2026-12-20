@@ -1,0 +1,54 @@
+name: Documentation
+description: Report a typo, gap, or inaccuracy in the documentation.
+title: "[Docs]: "
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for helping improve the documentation! Please search existing issues first to avoid duplicates.
+  - type: input
+    id: location
+    attributes:
+      label: Location
+      description: Where is the documentation issue? Provide a file path, link, or section name.
+      placeholder: e.g. README.md, docs/examples/UniqueUsername.md, or a URL
+    validations:
+      required: true
+  - type: textarea
+    id: problem
+    attributes:
+      label: What is wrong or missing?
+      description: Describe the typo, outdated information, or missing explanation.
+    validations:
+      required: true
+  - type: textarea
+    id: suggested-improvement
+    attributes:
+      label: Suggested improvement
+      description: If you have a specific wording or example in mind, share it here.
+  - type: dropdown
+    id: area
+    attributes:
+      label: Documentation area
+      description: Which documentation surface is affected?
+      options:
+        - README
+        - docs/examples
+        - XML documentation comments
+        - CONTRIBUTING.md / CODE_OF_CONDUCT.md
+        - Playground code or comments
+        - Other / not sure
+    validations:
+      required: true
+  - type: textarea
+    id: context
+    attributes:
+      label: Additional context
+      description: Add any other context, references, or screenshots.
+  - type: checkboxes
+    id: checks
+    attributes:
+      label: Checklist
+      options:
+        - label: I have searched existing issues and this is not a duplicate.
+          required: true

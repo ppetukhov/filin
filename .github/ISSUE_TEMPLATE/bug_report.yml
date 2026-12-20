@@ -1,0 +1,91 @@
+name: Bug report
+description: Report a problem with Filin, its generators, SQL scripts, or playground.
+title: "[Bug]: "
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for taking the time to report a bug. Please search existing issues first to avoid duplicates.
+
+        Do not report security vulnerabilities here; use the private reporting link on the issue selection page instead.
+  - type: textarea
+    id: description
+    attributes:
+      label: Description
+      description: A clear and concise description of the bug.
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      description: Tell us how to reproduce the problem step by step.
+      placeholder: |
+        1. ...
+        2. ...
+        3. ...
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: Expected behavior
+      description: What did you expect to happen?
+    validations:
+      required: true
+  - type: textarea
+    id: actual
+    attributes:
+      label: Actual behavior
+      description: What happened instead?
+    validations:
+      required: true
+  - type: textarea
+    id: minimal-repro
+    attributes:
+      label: Minimal reproduction
+      description: If possible, provide a minimal code sample, repository link, or steps that reproduce the issue.
+      placeholder: |
+        Paste code, a link to a minimal reproduction, or describe the relevant setup.
+  - type: textarea
+    id: environment
+    attributes:
+      label: Environment
+      description: Share any details that may be relevant to the issue.
+      placeholder: |
+        Filin version or commit:
+        .NET SDK:
+        PostgreSQL version:
+        Operating system:
+        Deployment mode (e.g. standalone service, Playground):
+  - type: dropdown
+    id: area
+    attributes:
+      label: Affected area
+      description: Which part of the project does this issue relate to?
+      options:
+        - Filin.Abstractions
+        - Filin (mediator, pipeline, storage)
+        - Filin.EventStore.AdoNet
+        - Filin.ProjectionStore.AdoNet
+        - Filin.Generators
+        - Playground
+        - Documentation
+        - Other / not sure
+    validations:
+      required: true
+  - type: textarea
+    id: logs
+    attributes:
+      label: Logs / stack trace
+      description: Include relevant logs, exceptions, or stack traces. Remove any sensitive information.
+      placeholder: |
+        Paste logs or stack traces here.
+      render: shell
+  - type: checkboxes
+    id: checks
+    attributes:
+      label: Checklist
+      options:
+        - label: I have searched existing issues and this is not a duplicate.
+          required: true
