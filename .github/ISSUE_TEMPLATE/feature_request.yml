@@ -1,0 +1,63 @@
+name: Feature request
+description: Suggest a new feature or improvement to Filin.
+title: "[Feature]: "
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for sharing an idea! Please search existing issues first to avoid duplicates.
+
+        For questions about using Filin, use the Question / usage help template instead.
+  - type: textarea
+    id: problem
+    attributes:
+      label: Problem / motivation
+      description: What problem are you trying to solve? Why is the current behavior insufficient?
+    validations:
+      required: true
+  - type: textarea
+    id: solution
+    attributes:
+      label: Proposed solution
+      description: Describe the feature or behavior you would like to see.
+    validations:
+      required: true
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: Alternatives considered
+      description: Describe any alternative solutions or workarounds you have considered.
+  - type: dropdown
+    id: area
+    attributes:
+      label: Affected area
+      description: Which part of the project would this change affect?
+      options:
+        - Filin.Abstractions
+        - Filin (mediator, pipeline, storage)
+        - Filin.EventStore.AdoNet
+        - Filin.ProjectionStore.AdoNet
+        - Filin.Generators
+        - Playground
+        - Documentation
+        - Other / not sure
+        - Multiple areas
+    validations:
+      required: true
+  - type: textarea
+    id: api-impact
+    attributes:
+      label: API and compatibility impact
+      description: Would this change the public API, persistence format, SQL schema, or existing behavior? Are breaking changes expected?
+  - type: textarea
+    id: context
+    attributes:
+      label: Additional context
+      description: Add any other context, examples, or references.
+  - type: checkboxes
+    id: checks
+    attributes:
+      label: Checklist
+      options:
+        - label: I have searched existing issues and this is not a duplicate.
+          required: true

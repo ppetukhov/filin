@@ -1,0 +1,76 @@
+name: Performance issue
+description: Report slower than expected performance, a regression, or a bottleneck.
+title: "[Performance]: "
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for helping us understand performance problems! Please include as much reproducible detail as possible, including workload size and environment.
+
+        For incorrect results or exceptions, use the Bug report template instead.
+  - type: textarea
+    id: summary
+    attributes:
+      label: Summary
+      description: Briefly describe the performance problem.
+    validations:
+      required: true
+  - type: textarea
+    id: workload
+    attributes:
+      label: Workload and benchmark setup
+      description: Describe the operation, number of events/queries/projections, concurrency, database configuration, and how the measurement was performed.
+    validations:
+      required: true
+  - type: textarea
+    id: observed
+    attributes:
+      label: Observed performance
+      description: Share timings, throughput, latency percentiles, or other relevant measurements.
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: Expected performance
+      description: What performance did you expect, and why? Include a baseline if this is a regression.
+    validations:
+      required: true
+  - type: dropdown
+    id: area
+    attributes:
+      label: Affected area
+      description: Which part of the project is affected?
+      options:
+        - EventStore.AdoNet
+        - ProjectionStore.AdoNet
+        - Mediator / command pipeline
+        - Query pipeline
+        - Serialization / storage
+        - Generators / build
+        - Other / not sure
+    validations:
+      required: true
+  - type: textarea
+    id: environment
+    attributes:
+      label: Environment
+      description: Share any details that may be relevant to performance.
+      placeholder: |
+        Filin version or commit:
+        .NET SDK:
+        PostgreSQL version and settings:
+        Operating system and hardware:
+        Container / VM / deployment mode:
+  - type: textarea
+    id: profiling
+    attributes:
+      label: Profiling data or reproduction
+      description: Share traces, benchmark code, a repository link, or steps to reproduce.
+  - type: checkboxes
+    id: checks
+    attributes:
+      label: Checklist
+      options:
+        - label: I have searched existing issues and this is not a duplicate.
+          required: true
