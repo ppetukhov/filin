@@ -21,11 +21,6 @@ static class MSBuildProperties
     public const string EventTypeToDcbEventExtensionsClass = "FilinEventTypeToDcbEventExtensionsClass";
 
     /// <summary>
-    /// The MSBuild property for <see cref="GenerationOptions.QueryExtensionsClass"/>
-    /// </summary>
-    public const string QueryExtensionsClass = "QueryExtensionsClass";
-
-    /// <summary>
     /// The MSBuild property for <see cref="GenerationOptions.TagExtensionsClass"/>
     /// </summary>
     public const string TagExtensionsClass = "FilinTagExtensionsClass";

@@ -11,7 +11,6 @@
       <CompilerVisibleProperty Include="MSBuildProjectDirectory" />
       <CompilerVisibleProperty Include="FilinEventTypeExtensionsClass" />
       <CompilerVisibleProperty Include="FilinEventTypeToDcbEventExtensionsClass" />
-      <CompilerVisibleProperty Include="QueryExtensionsClass" />
       <CompilerVisibleProperty Include="FilinTagExtensionsClass" />
     </ItemGroup>
   </ProjectExtensions>
