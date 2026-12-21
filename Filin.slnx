@@ -104,6 +104,7 @@
   </Folder>
   <Folder Name="/src/Filin.Abstractions/tests/">
     <Project Path="src/Filin.Abstractions/tests/Filin.Abstractions.Tests.csproj" />
+    <Project Path="src/Filin.Abstractions/tests/Filin.Generators.Tests/Filin.Generators.Tests.csproj" />
   </Folder>
   <Folder Name="/src/Filin.EventStore.AdoNet/" />
   <Folder Name="/src/Filin.EventStore.AdoNet/src/">

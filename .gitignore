@@ -503,3 +503,6 @@ $RECYCLE.BIN/
 *.swp
 
 .nuke
+
+# Snapshot received files
+*.received.*
