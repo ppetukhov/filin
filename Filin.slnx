@@ -4,18 +4,54 @@
     <Platform Name="x64" />
     <Platform Name="x86" />
   </Configurations>
+  <Folder Name="/benchmarks/" />
+  <Folder Name="/benchmarks/Filin.Benchmarks/">
+    <File Path="benchmarks/Directory.Build.props" />
+    <Project Path="benchmarks/Filin.Benchmarks/Filin.Benchmarks.csproj" />
+  </Folder>
   <Folder Name="/docs/" />
-  <Folder Name="/docs/examples/">
-    <File Path="docs/examples/BikeRental.md" />
-    <File Path="docs/examples/DynamicProductPrice.md" />
-    <File Path="docs/examples/Edu.md" />
-    <File Path="docs/examples/InvoiceNumber.md" />
-    <File Path="docs/examples/LibraryLoans.md" />
-    <File Path="docs/examples/OptInToken.md" />
-    <File Path="docs/examples/PreventRecordDuplication.md" />
-    <File Path="docs/examples/ProductReviews.md" />
-    <File Path="docs/examples/README.md" />
-    <File Path="docs/examples/UniqueUsername.md" />
+  <Folder Name="/docs/en/">
+    <File Path="docs/en/README.md" />
+    <File Path="docs/en/architecture.md" />
+    <File Path="docs/en/benchmarks.md" />
+    <File Path="docs/en/getting-started.md" />
+  </Folder>
+  <Folder Name="/docs/en/examples/">
+    <File Path="docs/en/examples/BikeRental.md" />
+    <File Path="docs/en/examples/DynamicProductPrice.md" />
+    <File Path="docs/en/examples/Edu.md" />
+    <File Path="docs/en/examples/InvoiceNumber.md" />
+    <File Path="docs/en/examples/LibraryLoans.md" />
+    <File Path="docs/en/examples/OptInToken.md" />
+    <File Path="docs/en/examples/PreventRecordDuplication.md" />
+    <File Path="docs/en/examples/ProductReviews.md" />
+    <File Path="docs/en/examples/README.md" />
+    <File Path="docs/en/examples/UniqueUsername.md" />
+  </Folder>
+  <Folder Name="/docs/ru/">
+    <File Path="docs/ru/README.md" />
+    <File Path="docs/ru/architecture.md" />
+    <File Path="docs/ru/benchmarks.md" />
+    <File Path="docs/ru/getting-started.md" />
+  </Folder>
+  <Folder Name="/docs/ru/examples/">
+    <File Path="docs/ru/examples/BikeRental.md" />
+    <File Path="docs/ru/examples/DynamicProductPrice.md" />
+    <File Path="docs/ru/examples/Edu.md" />
+    <File Path="docs/ru/examples/InvoiceNumber.md" />
+    <File Path="docs/ru/examples/LibraryLoans.md" />
+    <File Path="docs/ru/examples/OptInToken.md" />
+    <File Path="docs/ru/examples/PreventRecordDuplication.md" />
+    <File Path="docs/ru/examples/ProductReviews.md" />
+    <File Path="docs/ru/examples/README.md" />
+    <File Path="docs/ru/examples/UniqueUsername.md" />
+  </Folder>
+  <Folder Name="/samples/" />
+  <Folder Name="/samples/QuickStart/">
+    <File Path="samples/Directory.Build.props" />
+    <Project Path="samples/QuickStart/QuickStart.Domain/QuickStart.Domain.csproj" />
+    <Project Path="samples/QuickStart/QuickStart.Web/QuickStart.Web.csproj" />
+    <Project Path="samples/QuickStart/tests/QuickStart.Tests/QuickStart.Tests.csproj" />
   </Folder>
   <Folder Name="/eng/" />
   <Folder Name="/eng/Release.Automation/" />
@@ -75,6 +111,7 @@
     <File Path=".env.example" />
 	<File Path=".git-blame-ignore-revs" />
     <File Path=".gitignore" />
+	<File Path=".lychee.toml" />
 	<File Path=".markdownlint.json" />
     <File Path="Directory.Build.props" />
     <File Path="Directory.Build.targets" />
@@ -84,6 +121,7 @@
     <File Path="LICENSE" />
     <File Path="nuget.config" />
     <File Path="README.md" />
+    <File Path="README.ru.md" />
   </Folder>
   <Folder Name="/src/">
     <File Path="src/Directory.Build.props" />

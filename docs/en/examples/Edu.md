@@ -1,5 +1,7 @@
 # Course Subscriptions — Dynamic Consistency Boundaries (DCB) with Filin
 
+[English](Edu.md) | [Русский](../../ru/examples/Edu.md)
+
 This repository contains a complete, production-ready implementation of the **Course Subscriptions** example based on the specification from [dcb.events/examples/course-subscriptions/](https://dcb.events/examples/course-subscriptions/) (inspired by Sara Pellegrini's article "Killing the Aggregate"), implemented using the **Filin** Event Sourcing library and **Dynamic Consistency Boundaries (DCB)**.
 
 ---
@@ -15,6 +17,7 @@ In a course subscription system, business domain rules often span multiple domai
 5. **Global Name Uniqueness**: Course names must remain unique across all active courses in the domain.
 
 ### The Core Problem in Event Sourcing & DDD:
+
 How do you enforce strong consistency across multiple entities (e.g., verifying `Course` capacity AND `Student` active subscription count during `SubscribeStudentToCourse`) without:
 - Creating a single massive aggregate root that causes high database lock contention?
 - Introducing race conditions where a student concurrently subscribes to more than the permitted limit or a course becomes overbooked?
@@ -27,14 +30,17 @@ How do you enforce strong consistency across multiple entities (e.g., verifying 
 Historically, domain-driven architectures handle multi-entity invariants through one of three trade-offs:
 
 ### 1. Monolithic Aggregate Root (e.g., `University` Aggregate)
+
 - **Mechanism**: Group all courses and student subscriptions into a single `UniversityAggregate` or `RegistrationSystemAggregate`.
 - **Drawback**: Every command (`CreateCourse`, `SubscribeStudentToCourse`, `ChangeCourseCapacity`) locks the entire registration system. Under concurrent requests, optimistic concurrency exceptions skyrocket, severely degrading performance and throughput.
 
 ### 2. Sagas / Process Managers with Eventual Consistency
+
 - **Mechanism**: Execute commands against individual `Course` and `Student` aggregates independently. Turn invariants into soft constraints verified against a read model, issuing compensating actions (e.g., revoking enrollment asynchronously) if rules are violated under concurrency.
 - **Drawback**: High operational complexity, poor user experience (a student receives a confirmation message only to have their course subscription revoked later due to overbooking), and potential real-world state conflicts.
 
 ### 3. Database-Level Relational Locks / Out-of-Band Queries
+
 - **Mechanism**: Query relational read tables with SQL pessimistic locks (`SELECT FOR UPDATE`) before emitting events.
 - **Drawback**: Breaks Event Sourcing principles, couples decision logic to database storage implementations, and bypasses aggregate boundary isolation guarantees.
 
@@ -47,6 +53,7 @@ The **Filin** library solves this fundamental challenge using **Dynamic Consiste
 ### Key Concepts in Filin:
 
 #### 1. Dynamic Tag-Based Boundaries
+
 Commands declare affected domain tags via attributes:
 ```csharp
 public sealed partial record SubscribeStudentToCourse(
@@ -56,6 +63,7 @@ public sealed partial record SubscribeStudentToCourse(
 When `SubscribeStudentToCourse` is executed, Filin dynamically forms a consistency boundary containing events tagged with `course:{courseId}` **AND** `student:{studentId}`. This guarantees strong consistency across both entities during command evaluation without locking unrelated courses or students.
 
 #### 2. Specialized Decision States & Deciders
+
 Instead of loading full aggregate state into memory, `SubscribeStudentToCourseProjector` projects only the events matching the dynamic tags into a lightweight decision state (`StudentCourseSubscriptionState`):
 ```csharp
 public sealed record StudentCourseSubscriptionState
@@ -92,6 +100,7 @@ public static DecideResult Decide(SubscribeStudentToCourse command, StudentCours
 ```
 
 #### 3. Course Name Uniqueness Boundaries (`CreateCourse` & `RenameCourse`)
+
 To enforce domain-wide uniqueness for course names, the `CreateCourse` command uses a dedicated `course_name` event tag:
 ```csharp
 public sealed partial record CreateCourse(
@@ -101,12 +110,14 @@ public sealed partial record CreateCourse(
 `CreateCourseStateProjector` queries events tagged with `course_name:{name}`, allowing `CreateCourseDecider` to reject duplicate names cleanly.
 
 #### 4. FailFast Projectors
+
 All projectors enforce the **FailFast** principle by throwing `UnexpectedEventTypeException` when encountering unknown or unexpected event types:
 ```csharp
 var evt => throw new UnexpectedEventTypeException(evt?.GetType())
 ```
 
 #### 5. DomainErrors Factory
+
 Business rule violations return explicit, strongly-typed `DecideResult` instances via `DomainErrors`, mapping directly to HTTP `422 Unprocessable Entity` RFC 7807 `ProblemDetails` responses.
 
 ---

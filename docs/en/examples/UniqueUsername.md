@@ -1,5 +1,7 @@
 # Unique Username — Dynamic Consistency Boundaries (DCB) with Filin
 
+[English](UniqueUsername.md) | [Русский](../../ru/examples/UniqueUsername.md)
+
 This repository contains a complete, production-ready implementation of the **Unique Username** example based on the specification from [dcb.events/examples/unique-username/](https://dcb.events/examples/unique-username/), implemented using the **Filin** Event Sourcing library and **Dynamic Consistency Boundaries (DCB)**.
 
 ---
@@ -16,6 +18,7 @@ The system requires handling the following domain constraints:
 4. **Username Retention Window**: To prevent identity impersonation or instant handle sniping, released usernames must remain locked in a retention window (e.g., a 3-day retention period) before becoming available to other users.
 
 ### The Core Problem in Event Sourcing & DDD:
+
 How do you enforce global uniqueness and time-based retention rules across independent entities (`Account` and `Username`) during command evaluation without:
 - Creating a single, monolithic "Username Index" aggregate root that serializes all account registrations in the entire system?
 - Introducing race conditions under eventual consistency where two users register the same handle simultaneously?
@@ -28,14 +31,17 @@ How do you enforce global uniqueness and time-based retention rules across indep
 Historically, event-driven architectures address global uniqueness through one of three common trade-offs:
 
 ### 1. Eventual Consistency & Post-Facto Correction
+
 - **Mechanism**: Execute command checks against an asynchronously updated Read Model index. If two concurrent requests claim the same handle, record both events and rely on background workers or sagas to detect the collision later and revoke one account.
 - **Drawback**: Poor user experience (a user receives a registration confirmation only to have their handle revoked moments later), administrative overhead, and security risks associated with temporary identity confusion.
 
 ### 2. Dedicated Out-of-Band Storage / Relational Unique Constraints
+
 - **Mechanism**: Maintain a dedicated relational table or key-value cache (e.g., Redis) storing claimed handles. Before writing an event, perform a synchronous check-and-insert into the external store.
 - **Drawback**: Creates a dual-write problem. If the event store append fails after inserting into the unique index (or vice versa), the system enters an inconsistent state with orphan locks. Doing both atomically requires complex distributed transactions (2PC).
 
 ### 3. Reservation Pattern & Sagas
+
 - **Mechanism**: Initiate handle allocation using a two-phase saga: first emit a `UsernameReserved` event, verify global uniqueness asynchronously, and then emit `UsernameConfirmed` or `UsernameReservationFailed`.
 - **Drawback**: High architectural complexity, multiple state transitions for a simple registration request, latency delays, and the need to manage expired or abandoned reservations.
 
@@ -48,6 +54,7 @@ The **Filin** library solves this challenge cleanly using **Dynamic Consistency 
 ### Key Concepts in Filin:
 
 #### 1. Dynamic Tag-Based Boundaries
+
 Accounts are identified by their normalized `Username`; there is no separate account identifier. Commands declare domain tags using declarative attributes:
 ```csharp
 public sealed partial record RegisterAccount(
@@ -65,6 +72,7 @@ public sealed partial record CloseAccount(
 When `RegisterAccount` or `CloseAccount` is executed, Filin dynamically locks only the streams tagged with `username:{username}`. For `ChangeUsername`, the input tag `new-username:{newUsername}` is mapped to the target tag `username:{newUsername}` by `[QueryTagParameters(2, "username", From = "new-username")]`, so the decision state includes the history of both the current and the new handle. Unrelated usernames execute completely in parallel without lock contention.
 
 #### 2. Specialized Decision States & Deciders
+
 Filin projects only the relevant events into lightweight decision states designed specifically for command validation:
 
 - **`RegisterAccountDecider`**: Evaluates whether a handle is taken or within its 3-day retention period.
@@ -110,9 +118,11 @@ sealed partial class UsernameChangeStateProjector : IProjector<UsernameChangeSta
 - **`CloseAccountDecider`**: Emits only a single `AccountClosed` event keyed by the username.
 
 #### 3. Deterministic Username Retention Logic
+
 The domain enforces a **3-day retention duration** (`TimeSpan.FromDays(3)`) for released handles. The decision logic compares the command timestamp (`command.Now`) against `ReleasedAt` stored in `UsernameState`, ensuring deterministic behavior without side effects. Both `AccountClosed` and `UsernameReleased` events mark a username as released and record the event timestamp as `ReleasedAt`.
 
 #### 4. Atomic Multi-Event Emission
+
 When an account changes its handle, `ChangeUsernameDecider` emits two events in a single atomic transaction. Both events are created with `.ToDcbEvent([])` so that command input tags do not pollute the event tags; each event carries only its own `username` tag:
 ```csharp
 // ChangeUsernameDecider emits two events atomically:
@@ -126,12 +136,14 @@ return new V1.AccountClosed(command.Username).ToDcbEvent(command);
 ```
 
 #### 5. FailFast Projectors
+
 All projectors enforce the **FailFast** principle by throwing `UnexpectedEventTypeException` when encountering unhandled event types:
 ```csharp
 var evt => throw UnexpectedEventTypeException(evt)
 ```
 
 #### 6. DomainErrors Factory
+
 Business rule violations return strongly-typed `DecideResult` domain errors mapped directly to HTTP `422 Unprocessable Entity` RFC 7807 responses (`USERNAME_TAKEN`, `ACCOUNT_NOT_FOUND`, `ACCOUNT_CLOSED`).
 
 ---

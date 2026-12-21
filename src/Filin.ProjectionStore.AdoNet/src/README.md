@@ -1,42 +1,44 @@
-## About
+# Filin.ProjectionStore.AdoNet
 
-<!-- A description of the package and where one can find more documentation -->
+## About
 
 `Filin.ProjectionStore.AdoNet` provides an ADO.NET-based `IProjectionStore` implementation for the **Filin Event Sourcing framework**.
 
-> **Note:** Currently, this package supports **PostgreSQL** only. Support for additional ADO.NET database providers is planned for future releases.
+> **Note:** Currently this package supports **PostgreSQL** only (the `Npgsql` invariant). Support for additional ADO.NET providers is planned for future releases.
 
 ## How to Use
 
-<!-- A compelling example on how to use this package with code, as well as any specific guidelines for when to use the package -->
-
 ### 1. Configure PostgreSQL
 
-Initialize the database schema manually by executing the **`PostgreSQL-ProjectionStore.sql`** script included in this NuGet package against your target database (for example, via `psql` or your preferred migration tool):
+Initialize the database schema by executing **`PostgreSQL-ProjectionStore.sql`** (included in this package under `/scripts/`, also available in the repository) against your database:
 
 ```bash
 psql -d your_database -f PostgreSQL-ProjectionStore.sql
 ```
 
+The script creates objects in the current `search_path` (typically `public`).
+
 ### 2. Configure Filin
 
-First, set up your PostgreSQL connection strings and service settings in `appsettings.json`:
+Set up the connection string and service settings in `appsettings.json` (avoid committing real credentials):
 
 ```json
 {
   "ConnectionStrings": {
-    "LocalPostgresDev": "Server=localhost;Port=5432;Database=dev;Search Path=public;Application Name=Awesome App;User Id=***;Password=***"
+    "QuickStart": "Host=localhost;Port=5432;Database=filin;Username=postgres;Password=postgres"
   },
   "Filin": {
     "ProjectionStore": {
-      "ConnectionName": "LocalPostgresDev",
+      "ConnectionName": "QuickStart",
       "Invariant": "Npgsql"
     }
   }
 }
 ```
 
-Register the PostgreSQL event store in your dependency injection container (`Program.cs`):
+`Invariant` defaults to `Npgsql` and can be omitted.
+
+Register the projection store in DI:
 
 ```csharp
 using Filin.DependencyInjection;
@@ -46,34 +48,31 @@ var builder = WebApplication.CreateBuilder(args);
 builder.Services.AddProjectionStoreAdoNet();
 ```
 
+Instead of `ConnectionName`, `Filin:ProjectionStore:ConnectionString` can be set directly. `AddProjectionStoreAdoNet(configure)` also accepts `ProjectionStoreAdoNetOptions` in code.
+
+Projection snapshots are saved in batches in the background (batch size 10 or a 5-second flush) and failures are logged; projection state is always rebuildable from the event log.
+
 ## Main Types
-
-<!-- The main types provided in this library -->
-
-The main types provided by this library are:
 
 * `Filin.Configuration.ProjectionStoreAdoNetOptions`
 * `Filin.DependencyInjection.FilinServiceCollectionExtensions`
+* `Filin.ProjectionStore.AdoNet.ProjectionStore`
 
 ## Additional Documentation
 
-<!-- Links to documentation -->
-
 * [Filin framework](https://github.com/ppetukhov/filin)
-* [DCB Specification](https://dcb.events/specification/) - Dynamic Consistency Boundaries pattern
+* [Getting Started](https://github.com/ppetukhov/filin/blob/main/docs/en/getting-started.md)
+* [Architecture](https://github.com/ppetukhov/filin/blob/main/docs/en/architecture.md)
+* [DCB Specification](https://dcb.events/specification/)
 
 ## Related Packages
 
-<!-- The related packages associated with this package -->
-
 | Package | Description |
-|---------|-------------|
-| [Filin](https://www.nuget.org/packages/Filin) | Core implementation of the Filin `IMediator`. |
-| [Filin.Abstractions](https://www.nuget.org/packages/Filin.Abstractions) | Contains core Filin primitives, annotation attributes, and interfaces. |
+| --------- | ------------- |
+| [Filin](https://www.nuget.org/packages/Filin) | Mediator implementation and JSON storage serializer. |
+| [Filin.Abstractions](https://www.nuget.org/packages/Filin.Abstractions) | Core primitives, attributes, interfaces, and the source generator. |
 | [Filin.EventStore.Postgres](https://www.nuget.org/packages/Filin.EventStore.Postgres) | PostgreSQL-based implementation of the Filin `IEventStore`. |
 
 ## Feedback & Contributing
 
-<!-- How to provide feedback on this package and contribute to it -->
-
-Filin.Abstractions is released as open source under the [MIT license](https://licenses.nuget.org/MIT). Bug reports and contributions are welcome at [the GitHub repository](https://github.com/ppetukhov/filin).
+Filin.ProjectionStore.AdoNet is released as open source under the [MIT license](https://licenses.nuget.org/MIT). Bug reports and contributions are welcome at [the GitHub repository](https://github.com/ppetukhov/filin).

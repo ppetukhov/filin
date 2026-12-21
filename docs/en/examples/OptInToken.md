@@ -1,5 +1,7 @@
 # Opt-In Token — Dynamic Consistency Boundaries (DCB) with Filin
 
+[English](OptInToken.md) | [Русский](../../ru/examples/OptInToken.md)
+
 This repository contains a complete, production-ready implementation of the **Opt-In Token** example based on the specification from [dcb.events/examples/opt-in-token/](https://dcb.events/examples/opt-in-token/), implemented using the **Filin** Event Sourcing library and **Dynamic Consistency Boundaries (DCB)**.
 
 ---
@@ -14,6 +16,7 @@ In modern web applications, double opt-in email verification and passwordless au
 4. **Preventing Duplicate Pending Sign-Ups**: Initiating a sign-up with an active, non-expired OTP code must prevent duplicate pending registration requests.
 
 ### The Core Problem in Event Sourcing & DDD:
+
 How do you validate short-lived verification codes and enforce single-use and expiration constraints without:
 - Storing bloated state inside a monolithic `User` or `Account` aggregate root?
 - Maintaining external token tables in relational databases with background TTL cleanup jobs?
@@ -26,14 +29,17 @@ How do you validate short-lived verification codes and enforce single-use and ex
 Historically, domain-driven architectures handle email verification and OTP tokens through one of three common trade-offs:
 
 ### 1. Stateless Cryptographic Tokens (e.g., Signed JWTs / HMAC URLs)
+
 - **Mechanism**: Encode user claims, expiration timestamps, and cryptographic signatures directly into the token payload or URL sent to the user.
 - **Drawback**: Tokens can become very long and unwieldy for manual code entry (like 6-digit PINs). Crucially, stateless tokens cannot be explicitly revoked or invalidated after a single use without maintaining a server-side revocation blacklist, nullifying their stateless advantage.
 
 ### 2. Database Token Tables / Redis KV Stores with TTL
+
 - **Mechanism**: Persist OTP tokens in a relational database table or Redis cache alongside status flags (`is_used`, `expires_at`).
 - **Drawback**: Bypasses Event Sourcing principles by storing mutable state out-of-band. Requires scheduled background cleanup jobs to prune millions of expired tokens, and introduces concurrency race conditions if a user clicks the confirmation link multiple times simultaneously.
 
 ### 3. Monolithic User Aggregate Root
+
 - **Mechanism**: Append all sign-up attempts, OTP codes, and confirmation timestamps to a single `UserAggregate`.
 - **Drawback**: Causes database contention if the user triggers multiple resend/confirmation events concurrently, bloating the aggregate stream with transient verification attempts that clutter long-term domain event history.
 
@@ -46,6 +52,7 @@ The **Filin** library solves this challenge using **Dynamic Consistency Boundari
 ### Key Concepts in Filin:
 
 #### 1. Dynamic Tag-Based Boundaries
+
 Commands and events declare affected domain tags using attributes:
 ```csharp
 public sealed partial record InitiateSignUp(
@@ -58,6 +65,7 @@ public sealed partial record InitiateSignUp(
 When `InitiateSignUp` or `ConfirmSignUp` is executed, Filin dynamically forms a consistency boundary containing events tagged with `emailAddress:{email}` **AND** `otp:{otp}`. This isolates the lifecycle of each specific OTP code to its own narrow stream without locking unrelated user registrations.
 
 #### 2. Specialized Decision States & Deciders
+
 Instead of loading full user history, `OptInStateProjector` projects only the events matching the dynamic `emailAddress` and `otp` tags into a lightweight decision state (`OptInState`):
 ```csharp
 public sealed record OptInState
@@ -86,15 +94,18 @@ public static DecideResult Decide(ConfirmSignUp command, OptInState state)
 ```
 
 #### 3. Single-Use & Expiration Validation
+
 The boundary ensures that once a `SignUpConfirmed` event is appended, `state.IsUsed` transitions to `true`. Any subsequent `ConfirmSignUp` command within the same boundary immediately evaluates to `DomainErrors.OptIn.AlreadyUsed`.
 
 #### 4. FailFast Projectors
+
 All projectors enforce the **FailFast** principle by throwing `UnexpectedEventTypeException` when encountering unknown or unexpected event types:
 ```csharp
 var evt => throw new UnexpectedEventTypeException(evt?.GetType())
 ```
 
 #### 5. DomainErrors Factory
+
 Business rule violations return explicit, strongly-typed `DecideResult` instances via `DomainErrors`, mapping directly to HTTP `422 Unprocessable Entity` RFC 7807 `ProblemDetails` responses.
 
 ---

@@ -1,5 +1,7 @@
 # Prevent Record Duplication — Dynamic Consistency Boundaries (DCB) with Filin
 
+[English](PreventRecordDuplication.md) | [Русский](../../ru/examples/PreventRecordDuplication.md)
+
 This repository contains a complete, production-ready implementation of the **Prevent Record Duplication** example based on the specification from [dcb.events/examples/prevent-record-duplication/](https://dcb.events/examples/prevent-record-duplication/), implemented using the **Filin** Event Sourcing library and **Dynamic Consistency Boundaries (DCB)**.
 
 ---
@@ -9,12 +11,14 @@ This repository contains a complete, production-ready implementation of the **Pr
 In distributed systems and web APIs handling financial or state-changing operations, guaranteeing **idempotency** is essential. Network timeouts, client retries, or interrupted background processing can easily cause duplicate request submissions. Without backend safeguards, duplicate executions create inconsistent state, duplicate billing, or corrupted records.
 
 ### Key Difficulties in Idempotency Enforcement:
+
 1. **Frontend Resubmissions**: Client-side form disabling prevents accidental double-clicks but is not waterproof and cannot protect raw HTTP APIs or automated retries.
 2. **Entity Identifier Security**: Allowing clients to generate primary domain entity IDs (such as order UUIDs) exposes domain identity creation to external callers, raising security and coupling risks.
 3. **Infrastructure Complexity**: Managing temporary idempotency tokens in external stores (like Redis or relational tables) introduces operational overhead, stale token accumulation, and background TTL cleanup jobs.
 4. **Reaction Idempotency**: Asynchronous event handlers that react to domain events by emitting new events (e.g. initiating payment after an order is placed) must handle process crashes and retries safely without producing duplicate reaction events.
 
 ### The Core Problem in Event Sourcing & DDD:
+
 How do you enforce backend idempotency for both client commands and background event-handler reactions without:
 - Exposing domain entity identifiers to external client callers?
 - Introducing dedicated token databases or Redis caches with background TTL cleanup jobs?
@@ -27,14 +31,17 @@ How do you enforce backend idempotency for both client commands and background e
 Historically, software architectures handle backend idempotency and duplicate prevention through one of three common trade-offs:
 
 ### 1. Client-Generated Entity Identifiers (UUIDs)
+
 - **Mechanism**: The client generates a unique entity ID (such as a UUID for an `Order`) and submits it to the backend. The backend checks if an event stream with that ID already exists.
 - **Drawback**: Gives the client control over internal domain entity identifiers. It couples domain identity generation to external callers and creates security risks if malicious clients probe or guess entity IDs.
 
 ### 2. Pre-Issued Server-Side Tokens / Redis with TTL
+
 - **Mechanism**: The server generates and stores a temporary token before rendering a form or processing a request. Upon request submission, the token is verified and invalidated (or deleted) in a key-value cache (e.g., Redis).
 - **Drawback**: Adds significant infrastructure overhead and operational complexity. Requires maintaining high-availability external cache clusters and scheduled background cleanup jobs to prune millions of unused or expired tokens.
 
 ### 3. Database-Level Unique Constraints & Relational Locks
+
 - **Mechanism**: Create relational tables with SQL unique indexes on idempotency token columns, performing `SELECT FOR UPDATE` or `INSERT` pre-checks before appending domain events.
 - **Drawback**: Breaks Event Sourcing isolation guarantees, couples decision logic to relational database storage engines, and introduces high database lock contention under concurrent traffic.
 
@@ -47,6 +54,7 @@ The **Filin** library resolves this fundamental challenge using **Dynamic Consis
 ### Key Concepts in Filin:
 
 #### 1. Dynamic Tag-Based Boundaries
+
 Commands and events declare affected domain tags via attributes:
 ```csharp
 public sealed partial record PlaceOrder(
@@ -57,6 +65,7 @@ public sealed partial record PlaceOrder(
 When `PlaceOrder` is executed, Filin dynamically forms a consistency boundary containing events tagged with `idempotencyToken:{token}`. This guarantees that token uniqueness is verified deterministically within a lightweight, focused event boundary without locking unrelated orders.
 
 #### 2. Specialized Decision States & Deciders
+
 Instead of loading entire customer order histories, `OrderPlacementStateProjector` projects events matching the `idempotencyToken` tag into a lightweight decision state (`OrderPlacementState`):
 ```csharp
 public sealed record OrderPlacementState
@@ -80,6 +89,7 @@ public sealed class PlaceOrderDecider : IDecider<PlaceOrder, OrderPlacementState
 ```
 
 #### 3. Reaction Idempotency (Events Caused by Other Events)
+
 Idempotency tokens do not have to come from client requests. When an asynchronous event handler reacts to a domain event by appending new events (e.g., a payment handler reacting to `OrderPlaced`), an unexpected crash before saving progress could cause the handler to re-process the same event upon restart.
 
 To prevent duplicate reaction events:
@@ -91,12 +101,14 @@ To prevent duplicate reaction events:
 - **Order of Execution**: Token uniqueness is verified *before* evaluating domain constraints, ensuring that re-processing an event after a crash safely skips duplicate execution without triggering false domain rule violations.
 
 #### 4. FailFast Projectors
+
 All projectors enforce the **FailFast** principle by throwing `UnexpectedEventTypeException` when encountering unknown or unexpected event types:
 ```csharp
 var evt => throw new UnexpectedEventTypeException(evt?.GetType())
 ```
 
 #### 5. DomainErrors Factory
+
 Business rule violations return explicit, strongly-typed `DecideResult` instances via `DomainErrors`, mapping directly to HTTP `422 Unprocessable Entity` RFC 7807 `ProblemDetails` responses:
 ```csharp
 public static class DomainErrors

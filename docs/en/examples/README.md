@@ -1,5 +1,7 @@
 # Filin Event Sourcing & Dynamic Consistency Boundaries (DCB) Examples
 
+[English](README.md) | [Русский](../../ru/examples/README.md)
+
 This repository contains production-ready implementations of the **Dynamic Consistency Boundaries (DCB)** specifications from [dcb.events/examples/](https://dcb.events/examples/), built using the **Filin** Event Sourcing library for .NET.
 
 ---
@@ -14,7 +16,7 @@ Traditional Event Sourcing and Domain-Driven Design (DDD) often force developers
 
 **Filin** eliminates static aggregate root boundaries by dynamically constructing consistency boundaries at command execution time. Commands and events declare domain tags (such as `bike:{id}`, `member:{id}`, `username:{handle}`), allowing Filin to assemble a temporary, strongly-consistent validation boundary strictly around the entities involved in the transaction.
 
-```
+```text
        [Command] ---> Declares Event Tags ([EventTag])
                            │
                            ▼
@@ -39,6 +41,7 @@ Traditional Event Sourcing and Domain-Driven Design (DDD) often force developers
 Below is the complete list of implemented domain examples. Click on any example title to view its full architectural documentation, domain challenges, traditional trade-offs, and REST API specification.
 
 ### 1. 🚲 [Bike Rental](BikeRental.md)
+
 * **Domain Challenge**: Enforce operational bike lifecycles (`Available` → `Rented` → `InRepair`), limit members to a maximum of **2 active rentals**, verify rental ownership upon return, and execute atomic damaged returns.
 * **DCB Solution**: Commands dynamically declare tags for both `bike:{bikeId}` and `member:{memberId}`. `RentBikeDecider` checks availability and member rental limits inside a lightweight decision state, guaranteeing strong consistency without locking unrelated bikes or members.
 * **Key Endpoints**: `POST /bike-rental/bikes`, `POST /bike-rental/bikes/{bikeId}/rent`, `POST /bike-rental/bikes/{bikeId}/return`
@@ -47,6 +50,7 @@ Below is the complete list of implemented domain examples. Click on any example 
 ---
 
 ### 2. 🎓 [Course Subscriptions (Edu)](Edu.md)
+
 * **Domain Challenge**: Enforce maximum student capacity per course ($N$, defaulting to 25), limit students to **10 active course subscriptions**, prevent duplicate enrollments, and guarantee global uniqueness of course names across the domain.
 * **DCB Solution**: Uses dynamic tag boundaries combining `course:{courseId}` and `student:{studentId}` for subscription commands, alongside a dedicated `course_name:{name}` tag boundary for course creation and renaming.
 * **Key Endpoints**: `POST /edu/courses`, `POST /edu/courses/{courseId}/students`, `POST /edu/students`
@@ -55,6 +59,7 @@ Below is the complete list of implemented domain examples. Click on any example 
 ---
 
 ### 3. 🏷️ [Dynamic Product Price](DynamicProductPrice.md)
+
 * **Domain Challenge**: Validate that orders process using the price displayed at checkout, support multi-item shopping carts, handle frequent price updates, and enforce a **10-minute grace period** where superseded prices remain valid for users who added items to their cart right before a price change.
 * **DCB Solution**: `OrderProducts` dynamically constructs tags covering every product in the shopping cart (`product:{id1}`, `product:{id2}`...), establishing an atomic boundary where temporal price histories are evaluated inside `ProductPriceState`.
 * **Key Endpoints**: `GET /dynamic-product-price/products`, `PUT /dynamic-product-price/products/{productId}/price`, `POST /dynamic-product-price/orders`
@@ -63,6 +68,7 @@ Below is the complete list of implemented domain examples. Click on any example 
 ---
 
 ### 4. 🔢 [Invoice Number](InvoiceNumber.md)
+
 * **Domain Challenge**: Issue unique invoice numbers that form an **unbroken, gapless sequence** (1, 2, 3...) per series to satisfy strict accounting and tax compliance rules without global database locks or missing numbers from transaction rollbacks.
 * **DCB Solution**: Dynamically groups events by `series:{seriesId}` and `invoice:{invoiceId}`. Filin projects sequence state to determine the exact next number ($N + 1$) deterministically, allowing independent invoice series to issue numbers concurrently.
 * **Key Endpoints**: `POST /invoicing/invoices`, `GET /invoicing/invoices/{invoiceId}`
@@ -71,6 +77,7 @@ Below is the complete list of implemented domain examples. Click on any example 
 ---
 
 ### 5. 📚 [Library Loans](LibraryLoans.md)
+
 * **Domain Challenge**: Enforce copy lending limits (max **3 active loans** per member, max **2 renewals**), verify member suspension status, check book reservations, and execute **chained lookups** when scanning a copy barcode (resolving `CopyId` → `BorrowerId` + `BookId`).
 * **DCB Solution**: Leverages multi-tag projectors (`copy:{id}`, `member:{id}`, `book:{id}`). `RenewLoan` dynamically resolves the borrower and book title from copy state, joining all three entities into a single atomic consistency boundary.
 * **Key Endpoints**: `POST /library-loans/copies`, `PUT /library-loans/copies/{copyId}/loan`, `PATCH /library-loans/copies/{copyId}/loan`, `PUT /library-loans/books/{bookId}/reservations/{memberId}`
@@ -79,6 +86,7 @@ Below is the complete list of implemented domain examples. Click on any example 
 ---
 
 ### 6. 🔑 [Opt-In Token](OptInToken.md)
+
 * **Domain Challenge**: Manage double opt-in email verification and passwordless authentication using one-time verification tokens (OTP). Enforce strict **single-use confirmation** and **time-based expiration** without external Redis token caches or background cleanup jobs.
 * **DCB Solution**: Constructs a narrow boundary around `emailAddress:{email}` and `otp:{otp}`. Once a confirmation event is appended, `OptInState.IsUsed` transitions to true, rejecting any subsequent verification attempts immediately.
 * **Key Endpoints**: `POST /opt-in-token/sign-ups`, `POST /opt-in-token/sign-ups/confirm`
@@ -87,6 +95,7 @@ Below is the complete list of implemented domain examples. Click on any example 
 ---
 
 ### 7. 🛡️ [Prevent Record Duplication](PreventRecordDuplication.md)
+
 * **Domain Challenge**: Guarantee backend request **idempotency** against accidental resubmissions, network retries, and background event handler restarts without exposing internal domain UUIDs to client callers or maintaining auxiliary token databases.
 * **DCB Solution**: Enforces idempotency via `idempotencyToken:{token}` tag boundaries for client commands, and deterministic sequence-derived reaction tokens (`reaction:{handler}:{sequencePosition}`) for asynchronous background event handlers.
 * **Key Endpoints**: `POST /prevent-record-duplication/orders`, `GET /prevent-record-duplication/orders/{orderId}`
@@ -95,6 +104,7 @@ Below is the complete list of implemented domain examples. Click on any example 
 ---
 
 ### 8. ⭐ [Product Reviews](ProductReviews.md)
+
 * **Domain Challenge**: Enforce complex relation invariants spanning three distinct concepts: **one review per customer per product**, **verified purchase verification** (must have placed an order containing the product), and **delisted product restrictions**.
 * **DCB Solution**: Dynamically combines tags across entity types (`product:{id}`, `customer:{id}`) and multi-tagged order events (`OrderPlaced`). The decider evaluates purchase history, existing reviews, and delisting state within a focused relationship boundary.
 * **Key Endpoints**: `POST /product-reviews/orders`, `POST /product-reviews/products/{productId}/reviews`, `DELETE /product-reviews/products/{productId}`
@@ -103,6 +113,7 @@ Below is the complete list of implemented domain examples. Click on any example 
 ---
 
 ### 9. 👤 [Unique Username](UniqueUsername.md)
+
 * **Domain Challenge**: Enforce global username uniqueness across all active accounts, manage account lifecycles (registration, handle changes, closure), and enforce a **3-day retention period** on released handles to prevent instant identity sniping.
 * **DCB Solution**: Scopes consistency boundaries strictly to `username:{handle}`. `ChangeUsername` maps its input tag `new-username:{handle}` to the target tag `username:{handle}` via `[QueryTagParameters(..., From = "new-username")]`. Deciders validate handle availability and retention timestamps deterministically, emitting multi-event transactions (e.g. `UsernameReleased` + `UsernameClaimed`) atomically, while `CloseAccount` emits `AccountClosed`.
 * **Key Endpoints**: `POST /unique-username/accounts`, `GET /unique-username/accounts/{username}`, `PATCH /unique-username/accounts/{username}`, `DELETE /unique-username/accounts/{username}`
@@ -133,5 +144,5 @@ All examples in this repository leverage the core design patterns of the **Filin
 1. **Declarative Tag Attributes (`[EventTag]`)**: Commands and events declare domain tags via C# attributes, allowing Filin to form dynamic boundaries automatically.
 2. **Pure Deciders (`IDecider<TCommand, TState>`)**: Business decision logic is encapsulated in pure, side-effect-free functions that accept a command and state, returning `DecideResult` (events or domain errors).
 3. **Lightweight Projectors (`IProjector<TState>`)**: Projectors construct targeted decision states by reading only events matching the dynamic boundary tags.
-4. **FailFast Principle**: Projectors throw `UnexpectedEventTypeException` when encountering unhandled events, preventing silent state corruption.
+4. **FailFast Principle**: Projectors throw `UnexpectedEventTypeException` when encountering unhandled events, preventing silent state corruption. This exception is a custom playground exception derived from Filin's `ProjectorException`; define your own equivalent in your application.
 5. **RFC 7807 ProblemDetails Integration**: `DomainErrors` map cleanly to HTTP `422 Unprocessable Entity` problem detail responses.

@@ -1,0 +1,19 @@
+<Project Sdk="Microsoft.NET.Sdk.Web">
+
+  <PropertyGroup>
+    <RootNamespace>QuickStart</RootNamespace>
+    <TargetFramework>$(NetCurrent)</TargetFramework>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\..\src\Filin.Abstractions\gen\Filin.Generators.csproj">
+      <ReferenceOutputAssembly>false</ReferenceOutputAssembly>
+      <OutputItemType>Analyzer</OutputItemType>
+    </ProjectReference>
+    <ProjectReference Include="..\QuickStart.Domain\QuickStart.Domain.csproj" />
+    <ProjectReference Include="..\..\..\src\Filin\src\Filin.csproj" />
+    <ProjectReference Include="..\..\..\src\Filin.EventStore.Postgres\src\Filin.EventStore.Postgres.csproj" />
+    <ProjectReference Include="..\..\..\src\Filin.ProjectionStore.AdoNet\src\Filin.ProjectionStore.AdoNet.csproj" />
+  </ItemGroup>
+
+</Project>

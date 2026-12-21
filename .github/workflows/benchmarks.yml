@@ -1,0 +1,102 @@
+name: Benchmarks
+
+on:
+  workflow_dispatch:
+    inputs:
+      commands:
+        description: Number of commands for the load scenario
+        required: false
+        default: "5000"
+        type: string
+      concurrency:
+        description: Number of concurrent workers
+        required: false
+        default: "64"
+        type: string
+      warmup:
+        description: Number of warmup commands
+        required: false
+        default: "100"
+        type: string
+      run_benchmark_dotnet:
+        description: Also run the BenchmarkDotNet command microbenchmark
+        required: false
+        default: false
+        type: boolean
+
+permissions:
+  contents: read
+
+jobs:
+  benchmark:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+
+    steps:
+    - uses: actions/checkout@v7
+
+    - name: Setup .NET
+      uses: actions/setup-dotnet@v6
+      with:
+        dotnet-version: 10.0.x
+
+    - name: Prepare database
+      run: |
+        cp .env.example .env
+        docker compose -p filin-benchmarks up -d --build db
+        docker compose -p filin-benchmarks ps
+
+    - name: Capture environment
+      run: |
+        mkdir -p artifacts/benchmarks
+        {
+          echo "commit=$(git rev-parse HEAD)"
+          echo "date_utc=$(date -u +%Y-%m-%dT%H:%M:%SZ)"
+          echo "runner_image=$ImageOS $ImageVersion"
+          echo "=== OS ==="
+          uname -a
+          cat /etc/os-release || true
+          echo "=== CPU ==="
+          lscpu || true
+          echo "=== .NET ==="
+          dotnet --info
+          echo "=== Docker ==="
+          docker version
+          echo "=== PostgreSQL ==="
+          docker compose -p filin-benchmarks exec -T db postgres --version
+          echo "=== Parameters ==="
+          echo "commands=${{ inputs.commands }}"
+          echo "concurrency=${{ inputs.concurrency }}"
+          echo "warmup=${{ inputs.warmup }}"
+        } > artifacts/benchmarks/environment.txt
+
+    - name: Run load benchmark
+      run: >
+        dotnet run --project benchmarks/Filin.Benchmarks -c Release --
+        --mode load
+        --commands ${{ inputs.commands }}
+        --concurrency ${{ inputs.concurrency }}
+        --warmup ${{ inputs.warmup }}
+        --output artifacts/benchmarks/load-result.json
+        | tee artifacts/benchmarks/load-benchmark.log
+
+    - name: Run BenchmarkDotNet microbenchmark
+      if: ${{ inputs.run_benchmark_dotnet }}
+      run: |
+        dotnet run --project benchmarks/Filin.Benchmarks -c Release -- \
+          --filter '*CommandBenchmarks*' \
+          --artifacts artifacts/benchmarks/dotnet \
+          --exporters json markdown \
+          | tee artifacts/benchmarks/dotnet-benchmark.log
+
+    - name: Stop database
+      if: always()
+      run: docker compose -p filin-benchmarks down -v
+
+    - name: Upload benchmark artifacts
+      if: always()
+      uses: actions/upload-artifact@v7
+      with:
+        name: benchmark-results
+        path: artifacts/benchmarks
+        if-no-files-found: warn

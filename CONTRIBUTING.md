@@ -10,8 +10,8 @@ You can help by:
 
 * Reporting bugs and suggesting improvements through
   [GitHub Issues](https://github.com/ppetukhov/filin/issues)
-* Improving this documentation or the examples in `docs/examples/` and
-  `playground/`
+* Improving the documentation, the examples in `docs/en/examples/` /
+  `docs/ru/examples/`, the sample in `samples/`, or `playground/`
 * Fixing bugs, adding tests, or implementing features via pull requests
 * Reviewing pull requests and participating in discussions
 
@@ -47,8 +47,8 @@ passes**, because test and playground code references source-generated members
 that the first pass cannot resolve:
 
 ```bash
-dotnet format ci.slnx --verify-no-changes --no-restore --exclude src/Filin/tests/ src/Filin.Abstractions/tests/ playground/
-dotnet format ci.slnx --verify-no-changes --no-restore --include src/Filin/tests/ src/Filin.Abstractions/tests/ playground/ --exclude-diagnostics CS0246 CS0535
+dotnet format ci.slnx --verify-no-changes --no-restore --exclude src/Filin/tests/ src/Filin.Abstractions/tests/ playground/ samples/ benchmarks/
+dotnet format ci.slnx --verify-no-changes --no-restore --include src/Filin/tests/ src/Filin.Abstractions/tests/ playground/ samples/ benchmarks/ --exclude-diagnostics CS0246 CS0535
 ```
 
 To apply formatting fixes locally, run the same commands without
@@ -149,7 +149,15 @@ docker compose --profile develop up -d
   (`postgres/init/*.sql`, split into roles, ownership, partitions, and cron).
   Keep both copies in sync when changing SQL.
 * Add or update tests for behavioral changes, and update examples and
-  documentation when public behavior changes.
+  documentation when public behavior changes. Documentation is maintained in
+  English and Russian under `docs/en/` and `docs/ru/`; both trees must contain
+  the same files. Code snippets marked with `<!-- snippet:name -->` in the docs
+  are verified against `samples/QuickStart` by `QuickStart.Tests`.
+* Documentation checks can be run locally with
+  `npx --yes markdownlint-cli2@0.25.0 "**/*.md" "!CHANGELOG.md" "#node_modules"` and
+  `lychee --config .lychee.toml .`. Compile the sample and benchmark projects
+  with `dotnet build samples/QuickStart/tests/QuickStart.Tests/QuickStart.Tests.csproj -c Release`
+  and `dotnet build benchmarks/Filin.Benchmarks/Filin.Benchmarks.csproj -c Release`.
 
 ## Commits and pull requests
 

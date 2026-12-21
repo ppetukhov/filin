@@ -1,5 +1,7 @@
 # Invoice Number — Dynamic Consistency Boundaries (DCB) with Filin
 
+[English](InvoiceNumber.md) | [Русский](../../ru/examples/InvoiceNumber.md)
+
 This repository contains a complete, production-ready implementation of the **Invoice Number** example based on the specification from [dcb.events/examples/invoice-number/](https://dcb.events/examples/invoice-number/), implemented using the **Filin** Event Sourcing library and **Dynamic Consistency Boundaries (DCB)**.
 
 ---
@@ -15,6 +17,7 @@ Business domain rules require:
 3. **Unique Invoice Identification**: Each invoice must have a unique identifier (`InvoiceId`), and duplicate requests must be rejected atomically.
 
 ### The Core Problem in Event Sourcing & DDD:
+
 How do you generate strict, gapless sequence numbers across concurrent requests without:
 - Creating a single global aggregate root or database lock that serializes all invoice creation and severely degrades throughput?
 - Introducing sequence gaps caused by aborted transactions or optimistic concurrency retries?
@@ -27,14 +30,17 @@ How do you generate strict, gapless sequence numbers across concurrent requests 
 Historically, domain-driven architectures handle gapless sequence generation through one of three trade-offs:
 
 ### 1. Global Sequence Aggregate / Single Stream Locking
+
 - **Mechanism**: Route all invoice generation commands through a single `InvoiceSequenceAggregate` or lock a global database record (`SELECT FOR UPDATE`).
 - **Drawback**: High database lock contention. Every concurrent request to issue an invoice must wait in line. Under high load, optimistic concurrency exceptions skyrocket and system throughput plummets.
 
 ### 2. Relational Auto-Increment Columns / SQL Sequences
+
 - **Mechanism**: Rely on database-level `AUTO_INCREMENT` or PostgreSQL `SEQUENCE` objects before emitting events.
 - **Drawback**: Aborted transactions and rollbacks leave permanent gaps in SQL auto-increment sequences, violating strict gapless tax compliance. Furthermore, it bypasses Event Sourcing principles and couples decision logic to relational storage.
 
 ### 3. Asynchronous Pre-Allocation / Worker Batches
+
 - **Mechanism**: Pre-allocate blocks of sequence numbers to worker processes or issue numbers asynchronously via background workers.
 - **Drawback**: If a worker node crashes after pre-allocating a block of numbers, those numbers are permanently lost, leaving gaps in the financial ledger.
 
@@ -47,6 +53,7 @@ The **Filin** library solves this fundamental challenge using **Dynamic Consiste
 ### Key Concepts in Filin:
 
 #### 1. Dynamic Tag-Based Boundaries
+
 Commands declare affected domain tags via attributes:
 ```csharp
 public sealed partial record CreateInvoice(
@@ -58,6 +65,7 @@ public sealed partial record CreateInvoice(
 When `CreateInvoice` is executed, Filin dynamically forms a consistency boundary containing events tagged with `invoice:{invoiceId}` **AND** `series:{seriesId}`. This guarantees that sequence numbers are calculated atomically within the targeted series while allowing independent series to generate numbers in parallel.
 
 #### 2. Specialized Decision States & Deciders
+
 Instead of loading full aggregate history or unrelated event streams into memory, `CreateInvoiceStateProjector` projects events matching the dynamic tags into a lightweight decision state (`CreateInvoiceState`):
 ```csharp
 public sealed record CreateInvoiceState
@@ -89,15 +97,18 @@ public static DecideResult Decide(CreateInvoice command, CreateInvoiceState stat
 ```
 
 #### 3. Optimized Sequence State Loading (Last Event / Snapshots)
+
 To determine the next sequence number (`CurrentMaxNumber + 1`), Filin projects only the relevant `InvoiceCreated` events. For high-volume series, DCB-compliant event stores optimize loading by querying backwards to fetch only the last matching event or utilizing state snapshots, ensuring $O(1)$ query performance.
 
 #### 4. FailFast Projectors
+
 All projectors enforce the **FailFast** principle by throwing `UnexpectedEventTypeException` when encountering unknown or unexpected event types:
 ```csharp
 var evt => throw new UnexpectedEventTypeException(evt?.GetType())
 ```
 
 #### 5. DomainErrors Factory
+
 Business rule violations return explicit, strongly-typed `DecideResult` instances via `DomainErrors`, mapping directly to HTTP `422 Unprocessable Entity` RFC 7807 `ProblemDetails` responses.
 
 ---

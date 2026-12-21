@@ -1,0 +1,5 @@
+max_retries = 2
+retry_wait_time = 2
+accept = [200, 206, 429]
+exclude = ["127\\.0\\.0\\.1", "localhost"]
+exclude_path = ["node_modules", "artifacts"]
