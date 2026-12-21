@@ -1,5 +1,7 @@
 # Filin.Abstractions
 
+[![NuGet](https://img.shields.io/nuget/v/Filin.Abstractions.svg)](https://www.nuget.org/packages/Filin.Abstractions)
+
 ## About
 
 `Filin.Abstractions` provides core interfaces, primitives, annotation attributes, and the incremental source generator for the **Filin Event Sourcing framework** with native support for **Dynamic Consistency Boundaries (DCB)**. These contracts are implemented by the `Filin` package and its providers.
@@ -55,11 +57,11 @@ The generated `GetTags()` on `CreateCourse` produces the tag set from `[EventTag
 
 ## Related Packages
 
-| Package | Description |
-| --------- | ------------- |
-| [Filin](https://www.nuget.org/packages/Filin) | Mediator implementation and JSON storage serializer. |
-| [Filin.EventStore.Postgres](https://www.nuget.org/packages/Filin.EventStore.Postgres) | PostgreSQL-based implementation of the Filin `IEventStore`. |
-| [Filin.ProjectionStore.AdoNet](https://www.nuget.org/packages/Filin.ProjectionStore.AdoNet) | ADO.NET-based implementation of the Filin `IProjectionStore`. |
+| Package | Version | Description |
+| --------- | ------------- | ------------- |
+| [Filin](https://www.nuget.org/packages/Filin) | [![NuGet](https://img.shields.io/nuget/v/Filin.svg)](https://www.nuget.org/packages/Filin) | Mediator implementation and JSON storage serializer. |
+| [Filin.EventStore.Postgres](https://www.nuget.org/packages/Filin.EventStore.Postgres) | [![NuGet](https://img.shields.io/nuget/v/Filin.EventStore.Postgres.svg)](https://www.nuget.org/packages/Filin.EventStore.Postgres) | PostgreSQL-based implementation of the Filin `IEventStore`. |
+| [Filin.ProjectionStore.AdoNet](https://www.nuget.org/packages/Filin.ProjectionStore.AdoNet) | [![NuGet](https://img.shields.io/nuget/v/Filin.ProjectionStore.AdoNet.svg)](https://www.nuget.org/packages/Filin.ProjectionStore.AdoNet) | ADO.NET-based implementation of the Filin `IProjectionStore`. |
 
 ## Feedback & Contributing
 
