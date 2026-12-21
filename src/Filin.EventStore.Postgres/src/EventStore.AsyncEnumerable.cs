@@ -217,23 +217,27 @@ sealed partial class EventStore
             }
 
             var tgHashes = reader.GetFieldValue<long[]>(ordinals.TagHashes);
+            var count = Math.Min(tgNames.Length, tgHashes.Length);
 
-            Debug.Assert(tgHashes.Length == tgHashes.Length);
+            if (count == 0)
+            {
+                return default;
+            }
 
             Tag[]? rented = null;
 
             try
             {
-                rented = ArrayPool<Tag>.Shared.Rent(tgHashes.Length);
+                rented = ArrayPool<Tag>.Shared.Rent(count);
 
-                for (var i = 0; i < tgNames.Length && i < tgHashes.Length; i++)
+                for (var i = 0; i < count; i++)
                 {
 #pragma warning disable CS0618 // Type or member is obsolete
                     rented[i] = (Tag)IdSpan.UnsafeCreate(tgNames[i], (ulong)tgHashes[i]);
 #pragma warning restore CS0618 // Type or member is obsolete
                 }
 
-                return [.. rented];
+                return [.. rented.AsSpan(0, count)];
             }
             finally
             {

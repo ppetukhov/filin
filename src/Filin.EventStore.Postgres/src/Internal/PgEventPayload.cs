@@ -1,5 +1,4 @@
 using System.Buffers;
-using System.Diagnostics;
 using System.Text.Json.Serialization;
 
 namespace Filin.EventStore.Postgres.Internal;
@@ -37,22 +36,21 @@ sealed record PgEventPayload
 
         if (Tags is { Length: > 0 } tgNames && TagHashes is { Length: > 0 } tgHashes)
         {
-            Debug.Assert(tgHashes.Length == tgHashes.Length);
-
+            var count = Math.Min(tgNames.Length, tgHashes.Length);
             Tag[]? rented = null;
 
             try
             {
-                rented = ArrayPool<Tag>.Shared.Rent(TagHashes.Length);
+                rented = ArrayPool<Tag>.Shared.Rent(count);
 
-                for (var i = 0; i < tgNames.Length && i < tgHashes.Length; i++)
+                for (var i = 0; i < count; i++)
                 {
 #pragma warning disable CS0618 // Type or member is obsolete
                     rented[i] = (Tag)IdSpan.UnsafeCreate(tgNames[i], (ulong)tgHashes[i]);
 #pragma warning restore CS0618 // Type or member is obsolete
                 }
 
-                tags = [.. rented];
+                tags = [.. rented.AsSpan(0, count)];
             }
             finally
             {

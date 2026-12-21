@@ -43,7 +43,7 @@ public sealed class PgCommandFactoryTests : IDisposable
             After: new EventPosition(100)
         );
 
-        const string expectedSql = "SELECT * from dcb_append_event($1,($2,$3,array[$4],array[$5],$6::json)::dcb_event);";
+        const string expectedSql = "SELECT * from dcb_append_event($1,($2,$3,array[$4],array[$5],$6::json)::dcb_event,VARIADIC array[]::dcb_query_item[]);";
 
         // Act
         var command = _factory.CreateAppendEventCommand(@event, condition);
@@ -82,7 +82,7 @@ public sealed class PgCommandFactoryTests : IDisposable
             After: new EventPosition(50)
         );
 
-        const string expectedSql = "SELECT * from dcb_append_event($1,($2,$3,array[$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15,$16,$17,$18,$19,$20,$21,$22,$23],array[$24,$25,$26,$27,$28,$29,$30,$31,$32,$33,$34,$35,$36,$37,$38,$39,$40,$41,$42,$43],$44::json)::dcb_event);";
+        const string expectedSql = "SELECT * from dcb_append_event($1,($2,$3,array[$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15,$16,$17,$18,$19,$20,$21,$22,$23],array[$24,$25,$26,$27,$28,$29,$30,$31,$32,$33,$34,$35,$36,$37,$38,$39,$40,$41,$42,$43],$44::json)::dcb_event,VARIADIC array[]::dcb_query_item[]);";
 
         // Act
         var command = _factory.CreateAppendEventCommand(@event, condition);
@@ -118,7 +118,7 @@ public sealed class PgCommandFactoryTests : IDisposable
 
         var condition = new AppendCondition(default, new EventPosition(10));
 
-        const string expectedSql = "SELECT * from dcb_append_event($1,($2,$3,array[],array[],$4::json)::dcb_event);";
+        const string expectedSql = "SELECT * from dcb_append_event($1,($2,$3,array[]::bigint[],array[]::text[],$4::json)::dcb_event,VARIADIC array[]::dcb_query_item[]);";
 
         // Act
         var command = _factory.CreateAppendEventsCommand(events, condition);
@@ -149,7 +149,7 @@ public sealed class PgCommandFactoryTests : IDisposable
 
         var condition = new AppendCondition(default, new EventPosition(0));
 
-        const string expectedSql = "SELECT * from dcb_append_events($1,array[($2,$3,array[],array[],$4::json)::dcb_event,($5,$6,array[],array[],$7::json)::dcb_event]::dcb_event[]);";
+        const string expectedSql = "SELECT * from dcb_append_events($1,array[($2,$3,array[]::bigint[],array[]::text[],$4::json)::dcb_event,($5,$6,array[]::bigint[],array[]::text[],$7::json)::dcb_event]::dcb_event[],VARIADIC array[]::dcb_query_item[]);";
 
         // Act
         var command = _factory.CreateAppendEventsCommand(events, condition);
@@ -249,7 +249,7 @@ public sealed class PgCommandFactoryTests : IDisposable
         var query = default(DcbQuery);
         var limit = 50;
 
-        const string expectedSql = "SELECT * from dcb_read_events($1,) LIMIT $2;";
+        const string expectedSql = "SELECT * from dcb_read_events($1) LIMIT $2;";
 
         // Act
         var command = _factory.CreateReadEventsCommand(afterPosition, query, limit);
@@ -264,6 +264,89 @@ public sealed class PgCommandFactoryTests : IDisposable
 
         Assert.Equal(0L, parameters[0].Value);
         Assert.Equal(50, parameters[1].Value);
+    }
+
+    [Fact]
+    public void CreateAppendEventsCommand_MultipleEvents_SlowPath_GeneratesDynamicSql()
+    {
+        var events = new List<DcbEvent>
+        {
+            new() { EventType = "Ev1", Tags = Tags.Create([new Tag("t1")]), Payload = "p1" },
+            new() { EventType = "Ev2", Tags = Tags.Create([new Tag("t2")]), Payload = "p2" }
+        };
+        var queryItems = Enumerable.Range(0, 7)
+            .Select(i => new DcbQueryItem(new Tag($"q{i}")))
+            .ToArray();
+        var condition = new AppendCondition(DcbQuery.Create(queryItems), new EventPosition(5));
+
+        var command = _factory.CreateAppendEventsCommand(events, condition);
+
+        Assert.StartsWith("SELECT * from dcb_append_events(", command.CommandText, StringComparison.Ordinal);
+        Assert.Contains("array[(", command.CommandText, StringComparison.Ordinal);
+        Assert.Contains("VARIADIC array[", command.CommandText, StringComparison.Ordinal);
+        var parameters = command.Parameters.Cast<DbParameter>().ToList();
+        Assert.Equal(1 + (5 * 2) + (7 * 2), parameters.Count);
+        Assert.Equal(5L, parameters[0].Value);
+        Assert.Equal(2, _serializer.SerializeCallCount);
+    }
+
+    [Fact]
+    public void CreateReadEventsCommand_SlowPath_WithManyQueryItems_GeneratesDynamicSql()
+    {
+        var queryItems = Enumerable.Range(0, 8)
+            .Select(i => new DcbQueryItem(new Tag($"q{i}")))
+            .ToArray();
+        var query = DcbQuery.Create(queryItems);
+
+        var command = _factory.CreateReadEventsCommand(new EventPosition(9), query, 33);
+
+        Assert.StartsWith("SELECT * from dcb_read_events($1,", command.CommandText, StringComparison.Ordinal);
+        Assert.Contains("VARIADIC array[(array[]::integer[],array[]::text[],array[$2],array[$3])", command.CommandText, StringComparison.Ordinal);
+        Assert.EndsWith(" LIMIT $18;", command.CommandText, StringComparison.Ordinal);
+        var parameters = command.Parameters.Cast<DbParameter>().ToList();
+        Assert.Equal(18, parameters.Count);
+        Assert.Equal(9L, parameters[0].Value);
+        Assert.Equal(33, parameters[^1].Value);
+    }
+
+    [Fact]
+    public void CreateReadEventsCommand_WithWildcardQueryItems_GeneratesEmptyArrayTypes()
+    {
+        DcbQuery query =
+        [
+            new DcbQueryItem(new EventType("OrderPlaced")),
+            new DcbQueryItem(new Tag("tenant:1")),
+            new DcbQueryItem()
+        ];
+
+        var command = _factory.CreateReadEventsCommand(default, query, 10);
+
+        Assert.Contains("array[]::integer[],array[]::text[]", command.CommandText, StringComparison.Ordinal);
+        Assert.Contains("array[]::bigint[],array[]::text[]", command.CommandText, StringComparison.Ordinal);
+        var parameters = command.Parameters.Cast<DbParameter>().ToList();
+        Assert.Equal(6, parameters.Count);
+        Assert.Equal(10, parameters[^1].Value);
+    }
+
+    [Fact]
+    public void CreateAppendEventCommand_SetsExpectedNpgsqlParameterTypes()
+    {
+        var @event = new DcbEvent
+        {
+            EventType = "Event",
+            Tags = Tags.Create([new Tag("tag")]),
+            Payload = new { Id = 1 }
+        };
+
+        var command = _factory.CreateAppendEventCommand(@event, default);
+
+        var parameters = command.Parameters.Cast<NpgsqlParameter>().ToList();
+        Assert.Equal(NpgsqlTypes.NpgsqlDbType.Bigint, parameters[0].NpgsqlDbType);
+        Assert.Equal(NpgsqlTypes.NpgsqlDbType.Integer, parameters[1].NpgsqlDbType);
+        Assert.Equal(NpgsqlTypes.NpgsqlDbType.Text, parameters[2].NpgsqlDbType);
+        Assert.Equal(NpgsqlTypes.NpgsqlDbType.Bigint, parameters[3].NpgsqlDbType);
+        Assert.Equal(NpgsqlTypes.NpgsqlDbType.Text, parameters[4].NpgsqlDbType);
+        Assert.Equal(NpgsqlTypes.NpgsqlDbType.Text, parameters[5].NpgsqlDbType);
     }
 
     #endregion

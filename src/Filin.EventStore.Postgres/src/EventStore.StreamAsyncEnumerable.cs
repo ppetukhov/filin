@@ -10,7 +10,7 @@ namespace Filin.EventStore.Postgres;
 
 sealed partial class EventStore
 {
-    sealed class StreamAsyncEnumerable(
+    internal sealed class StreamAsyncEnumerable(
         ChannelWriter<EventStreamMessage> messageWriter,
         DcbQuery query,
         EventPosition afterPosition,

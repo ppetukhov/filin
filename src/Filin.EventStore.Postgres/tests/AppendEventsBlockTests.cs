@@ -187,6 +187,31 @@ public sealed class AppendEventsBlockTests : IDisposable
     }
 
     [Fact]
+    public async Task ExecuteAsync_WhenTransientExceptionThrown_RetriesAndSucceeds()
+    {
+        // Arrange
+        var now = DateTime.UtcNow;
+        _commandFactory.CommandToReturn.ReaderToReturn = new AppendBlockTestDbDataReader([(401L, now)]);
+        var transient = new NpgsqlException("temporary network error", new IOException("connection reset"));
+        Assert.True(transient.IsTransient);
+        _commandFactory.CommandToReturn.ExceptionsToThrow.Enqueue(transient);
+
+        var @event = new DcbEvent { EventType = new EventType("RetryEvent"), Payload = "test" };
+        var context = new AppendBlockTestContext();
+        var request = new AppendEventRequest(@event, default, context);
+
+        // Act
+        _ = _block.Post(request);
+        var response = await _outputBuffer.ReceiveAsync(TimeSpan.FromSeconds(5));
+
+        // Assert
+        Assert.True(response.Result.IsSuccess);
+        Assert.Equal(401UL, response.Result[0].Position.Value);
+        Assert.Null(context.Exception);
+        Assert.False(context.IsCanceled);
+    }
+
+    [Fact]
     public async Task ExecuteAsync_WhenGenericExceptionThrown_SetsExceptionOnContext()
     {
         // Arrange

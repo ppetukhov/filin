@@ -10,9 +10,15 @@ sealed class AppendBlockTestDbCommand : NpgsqlCommand
 {
     public DbDataReader ReaderToReturn { get; set; }
     public Exception ExceptionToThrow { get; set; }
+    public Queue<Exception> ExceptionsToThrow { get; } = new();
 
     protected override Task<DbDataReader> ExecuteDbDataReaderAsync(CommandBehavior behavior, CancellationToken cancellationToken)
     {
+        if (ExceptionsToThrow.TryDequeue(out var queued))
+        {
+            throw queued;
+        }
+
         return ExceptionToThrow != null
             ? throw ExceptionToThrow
             : Task.FromResult<DbDataReader>(ReaderToReturn ?? new AppendBlockTestDbDataReader());
