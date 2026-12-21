@@ -43,7 +43,7 @@ no conflicting events matching that specific query criteria have been appended s
 |---------|-------------|
 | [Filin.Abstractions](https://www.nuget.org/packages/Filin.Abstractions) | Contains core Filin primitives, annotation attributes, and interfaces. |
 | [Filin](https://www.nuget.org/packages/Filin) | Core implementation of the Filin `IMediator`. |
-| [Filin.EventStore.AdoNet](https://www.nuget.org/packages/Filin.EventStore.AdoNet) | ADO.NET-based implementation of the Filin `IEventStore`. |
+| [Filin.EventStore.Postgres](https://www.nuget.org/packages/Filin.EventStore.Postgres) | PostgreSQL-based implementation of the Filin `IEventStore`. |
 | [Filin.ProjectionStore.AdoNet](https://www.nuget.org/packages/Filin.ProjectionStore.AdoNet) | ADO.NET-based implementation of the Filin `IProjectionStore`. |
 
 ## 🛠️ Getting started
@@ -60,7 +60,7 @@ Run the following commands in your terminal to install the core package along wi
 
 ```
 dotnet add package Filin
-dotnet add package Filin.EventStore.AdoNet
+dotnet add package Filin.EventStore.Postgres
 dotnet add package Filin.ProjectionStore.AdoNet
 dotnet add package Npgsql
 ```
@@ -87,7 +87,7 @@ var builder = WebApplication.CreateBuilder(args);
 
 builder.Services
     .AddFilin()
-    .AddEventStoreAdoNet()
+    .AddEventStorePostgres()
     .AddProjectionStoreAdoNet()
     // Auto-discover events, commands, queries, projectors and projections
     .AddTypeManifestAssembly(typeof(DomainEvents.V1.CourseCreated).Assembly, typeof(SubscribeStudentToCourse).Assembly);
@@ -105,8 +105,7 @@ Then, set up your PostgreSQL connection strings and service settings in `appsett
   },
   "Filin": {
     "EventStore": {
-      "ConnectionName": "LocalPostgresDev",
-      "Invariant": "Npgsql"
+      "ConnectionName": "LocalPostgresDev"
     },
     "ProjectionStore": {
       "ConnectionName": "LocalPostgresDev",

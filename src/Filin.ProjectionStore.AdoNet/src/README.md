@@ -70,7 +70,7 @@ The main types provided by this library are:
 |---------|-------------|
 | [Filin](https://www.nuget.org/packages/Filin) | Core implementation of the Filin `IMediator`. |
 | [Filin.Abstractions](https://www.nuget.org/packages/Filin.Abstractions) | Contains core Filin primitives, annotation attributes, and interfaces. |
-| [Filin.EventStore.AdoNet](https://www.nuget.org/packages/Filin.EventStore.AdoNet) | ADO.NET-based implementation of the Filin `IEventStore`. |
+| [Filin.EventStore.Postgres](https://www.nuget.org/packages/Filin.EventStore.Postgres) | PostgreSQL-based implementation of the Filin `IEventStore`. |
 
 ## Feedback & Contributing
 

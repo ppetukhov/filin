@@ -31,8 +31,8 @@ builder.Services
     // Auto-discover events, commands, queries, projectors and projections
     .AddTypeManifestAssembly(typeof(DomainEvents.V1.CourseCreated).Assembly, typeof(SubscribeStudentToCourse).Assembly);
 
-// Register ADO.NET-based implementation of IEventStore` and IAppendEventsBlock (required Filin.EventStore.AdoNet)
-builder.Services.AddEventStoreAdoNet();
+// Register ADO.NET-based implementation of IEventStore` and IAppendEventsBlock (required Filin.EventStore.Postgres)
+builder.Services.AddEventStorePostgres();
 
 // Register ADO.NET-based implementation of `Filin.Storage.IProjectionStore` (required Filin.ProjectionStore.AdoNet)
 builder.Services.AddProjectionStoreAdoNet()
@@ -93,7 +93,7 @@ public record SubscribeRequest(Guid StudentId);
 ```
 
 *Note. Ensure that implementations of `Filin.Storage.IEventStore`, `Filin.Storage.DataFlow.IAppendEventsBlock`, and `Filin.Storage.IProjectionStore` are registered in your DI container.
-You can use the [Filin.EventStore.AdoNet](https://www.nuget.org/packages/Filin.EventStore.AdoNet) and [Filin.ProjectionStore.AdoNet](https://www.nuget.org/packages/Filin.ProjectionStore.AdoNet) libraries.*
+You can use the [Filin.EventStore.Postgres](https://www.nuget.org/packages/Filin.EventStore.Postgres) and [Filin.ProjectionStore.AdoNet](https://www.nuget.org/packages/Filin.ProjectionStore.AdoNet) libraries.*
 
 #### Domain events annotated by attributes
 
@@ -340,7 +340,7 @@ The main types provided by this library are:
 | Package | Description |
 |---------|-------------|
 | [Filin.Abstractions](https://www.nuget.org/packages/Filin.Abstractions) | Contains core Filin primitives, annotation attributes, and interfaces. |
-| [Filin.EventStore.AdoNet](https://www.nuget.org/packages/Filin.EventStore.AdoNet) | ADO.NET-based implementation of the Filin `IEventStore`. |
+| [Filin.EventStore.Postgres](https://www.nuget.org/packages/Filin.EventStore.Postgres) | PostgreSQL-based implementation of the Filin `IEventStore`. |
 | [Filin.ProjectionStore.AdoNet](https://www.nuget.org/packages/Filin.ProjectionStore.AdoNet) | ADO.NET-based implementation of the Filin `IProjectionStore`. |
 
 ## Feedback & Contributing

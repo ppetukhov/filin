@@ -42,7 +42,7 @@ body:
       label: Affected area
       description: Which part of the project is affected?
       options:
-        - EventStore.AdoNet
+        - EventStore.Postgres
         - ProjectionStore.AdoNet
         - Mediator / command pipeline
         - Query pipeline

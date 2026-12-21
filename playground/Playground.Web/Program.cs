@@ -44,7 +44,7 @@ builder.Services.AddOpenApi(options =>
 });
 
 builder.Services.AddFilin()
-        .AddEventStoreAdoNet()
+        .AddEventStorePostgres()
         .AddProjectionStoreAdoNet()
         .AddPlaygoundTypeManifestAssemblies();
 

@@ -73,7 +73,7 @@ means "no tests matched the filter" and is ignored in CI with
 
 Unit tests do not need PostgreSQL. EventStore unit tests use fake `DbCommand`,
 `DbDataReader`, and data source types under
-`src/Filin.EventStore.AdoNet/tests/Internal`.
+`src/Filin.EventStore.Postgres/tests/Internal`.
 
 ```bash
 dotnet test --solution ci.slnx -c Release --filter-not-trait "Category=Integration" --ignore-exit-code 8

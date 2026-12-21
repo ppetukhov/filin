@@ -6,7 +6,7 @@
 - Shipped packages (`src/`):
   - `Filin.Abstractions` (`src/Filin.Abstractions/src`): primitives, attributes, interfaces.
   - `Filin` (`src/Filin/src`): mediator/command/query pipeline and JSON storage serializer.
-  - `Filin.EventStore.AdoNet` / `Filin.ProjectionStore.AdoNet`: PostgreSQL implementations; packaged schema lives in `src/<project>/src/Scripts/PostgreSQL-*.sql`.
+  - `Filin.EventStore.Postgres` / `Filin.ProjectionStore.AdoNet`: PostgreSQL implementations; packaged schema lives in `src/<project>/src/Scripts/PostgreSQL-*.sql`.
 - `Filin.Generators` is at `src/Filin.Abstractions/gen/Filin.Generators.csproj` (not under `src/Filin.Generators/`).
 - `src/Common` files are `<Compile Include="$(CommonDir)...">`-linked into provider projects, not a standalone project.
 - `eng/Release.Automation` is the Nuke release/pack pipeline (plus its tests).
@@ -33,7 +33,7 @@ dotnet test --solution ci.slnx -c Release --filter-trait "Category=Integration" 
 
 ## Integration tests and playground
 
-- Unit tests need no PostgreSQL; EventStore unit tests use fake `DbCommand`/`DbDataReader`/data source types under `src/Filin.EventStore.AdoNet/tests/Internal`.
+- Unit tests need no PostgreSQL; EventStore unit tests use fake command/data reader types under `src/Filin.EventStore.Postgres/tests/Internal`.
 - Integration tests are the `*IntegrationTests.cs` files in `playground/Playground.Web.Tests`, tagged `[Trait("Category", "Integration")]`. `DockerComposeFixture` (assembly fixture) runs `docker compose -p filin-playground-tests --profile test -f docker-compose.yml -f docker-compose.test.yml up -d --build`, waits for `/health` at `http://localhost:8880`, and tears down with `down -v`.
 - Running integration tests requires Docker and a root `.env` copied from `.env.example`. `postgres/init/00-init.sh` aborts if `PG_CRON_WORKER_PASSWORD`, `EVENT_STORE_APP_PASSWORD`, or `PROJECTION_STORE_APP_PASSWORD` is empty.
 - Set `TEST_BACKEND_URL` to test an already running backend and skip Docker Compose; set `DOCKER_COMPOSE_NO_BUILD=1` to reuse existing images. Run the host locally with `dotnet run --project playground/Playground.Web`; `docker compose --profile develop up -d` adds pgAdmin.
