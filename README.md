@@ -1,5 +1,7 @@
 # <img src="assets/icon.png" alt="Filin logo" height="45" align="top"> Filin
 
+[![codecov](https://codecov.io/gh/ppetukhov/filin/branch/main/graph/badge.svg)](https://codecov.io/gh/ppetukhov/filin)
+
 **Filin** is an Event Sourcing framework featuring **Dynamic Consistency Boundary (DCB)** support.
 It includes a native implementation of an **append-only event store** powered by **PostgreSQL**
 with strict global message ordering, which enables the system to reliably evaluate

@@ -11,6 +11,7 @@ on:
 
 permissions:
   contents: read
+  id-token: write
 
 jobs:
   build:
@@ -43,7 +44,45 @@ jobs:
       run: dotnet build ci.slnx -c Release
  
     - name: Unit Tests
-      run: dotnet test --solution ci.slnx -c Release --filter-not-trait "Category=Integration"  --ignore-exit-code 8
+      run: >
+        dotnet test --solution ci.slnx -c Release --no-build
+        --filter-not-trait "Category=Integration"
+        --ignore-exit-code 8
+        --coverage
+        --coverage-output-format cobertura
+        --coverage-output coverage.cobertura.xml
+        --coverage-settings coverage.runsettings
+        --results-directory artifacts/coverage
+        --results-directory-layout per-module
 
     - name: Integration Tests
       run: dotnet test --solution ci.slnx -c Release --filter-trait "Category=Integration"  --ignore-exit-code 8
+
+    - name: Generate coverage report
+      if: ${{ !cancelled() && hashFiles('artifacts/coverage/**/coverage.cobertura.xml') != '' }}
+      run: |
+        dotnet tool install --tool-path "$RUNNER_TEMP/tools" dotnet-reportgenerator-globaltool --version 5.6.3
+        "$RUNNER_TEMP/tools/reportgenerator" \
+          -reports:"artifacts/coverage/**/coverage.cobertura.xml" \
+          -targetdir:"artifacts/coverage/report" \
+          -reporttypes:"Cobertura;MarkdownSummaryGithub;Html" \
+          -verbosity:Info
+        cat artifacts/coverage/report/SummaryGithub.md >> "$GITHUB_STEP_SUMMARY"
+
+    - name: Upload coverage report
+      if: ${{ !cancelled() && hashFiles('artifacts/coverage/report/Cobertura.xml') != '' }}
+      uses: actions/upload-artifact@v7
+      with:
+        name: coverage-report
+        path: artifacts/coverage/report
+        if-no-files-found: error
+
+    - name: Upload coverage to Codecov
+      if: ${{ !cancelled() && hashFiles('artifacts/coverage/report/Cobertura.xml') != '' }}
+      uses: codecov/codecov-action@v7
+      with:
+        use_oidc: true
+        files: artifacts/coverage/report/Cobertura.xml
+        disable_search: true
+        flags: unit
+        fail_ci_if_error: false
