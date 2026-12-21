@@ -777,7 +777,10 @@ partial class CodeGenerator
             }
 
             var cu = CompilationUnit()
-                .AddUsings(UsingDirective(ParseName("global::System.Collections.Immutable")))
+                .AddUsings(
+                    UsingDirective(ParseName("global::System")),
+                    UsingDirective(ParseName("global::System.Collections.Immutable")),
+                    UsingDirective(ParseName("global::System.Linq")))
                 .AddMembers(QueriesGeneratedSyntax.AddMembers(IsMatchTagParamMethodSyntax, MapTagParamMethodSyntax, WriteTagParamMethodSyntax, CreateQueryCoreMethodSyntax, CreateProjectionIdCoreSyntax))
                 .AddMembers([.. GenerateClassHeirerarhy(ctx, queries)])
                 .WithLeadingTrivia(Emitter.HeaderSyntaxTriviaList)

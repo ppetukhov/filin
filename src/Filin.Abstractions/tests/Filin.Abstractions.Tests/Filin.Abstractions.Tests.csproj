@@ -24,12 +24,7 @@
 
 
   <ItemGroup>
-    <ProjectReference Include="..\gen\Filin.Generators.csproj">
-      <ReferenceOutputAssembly>false</ReferenceOutputAssembly>
-      <OutputItemType>Analyzer</OutputItemType>
-    </ProjectReference>
-
-    <ProjectReference Include="..\src\Filin.Abstractions.csproj" />
+    <ProjectReference Include="..\..\src\Filin.Abstractions.csproj" />
   </ItemGroup>
 
   <ItemGroup>

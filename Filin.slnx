@@ -103,7 +103,8 @@
     <Project Path="src/Filin.Abstractions/src/Filin.Abstractions.csproj" Id="b0a37696-6e5c-4928-8270-439c12d7d5bf" />
   </Folder>
   <Folder Name="/src/Filin.Abstractions/tests/">
-    <Project Path="src/Filin.Abstractions/tests/Filin.Abstractions.Tests.csproj" />
+    <Project Path="src/Filin.Abstractions/tests/Filin.Abstractions.Tests/Filin.Abstractions.Tests.csproj" />
+    <Project Path="src/Filin.Abstractions/tests/Filin.Generators.Tests/Filin.Generators.Tests.csproj" />
   </Folder>
   <Folder Name="/src/Filin.EventStore.AdoNet/" />
   <Folder Name="/src/Filin.EventStore.AdoNet/src/">

@@ -22,11 +22,6 @@ sealed record GenerationOptions
     public string EventTypeToDcbEventExtensionsClass { get; init; } = "EventTypeToDcbEventExtensions";
 
     /// <summary>
-    /// Queries extensions classname.
-    /// </summary>
-    public string QueryExtensionsClass { get; init; } = "QueryExtensions";
-
-    /// <summary>
     /// Tag extensions classname.
     /// </summary>
     public string TagExtensionsClass { get; init; } = "TagExtensions";
@@ -50,11 +45,6 @@ sealed record GenerationOptions
         if (options.TryGetStringValueMSBuildProperty(MSBuildProperties.EventTypeToDcbEventExtensionsClass, out var eventTypeToDcbEventExtensionsClass))
         {
             opt = opt with { EventTypeToDcbEventExtensionsClass = eventTypeToDcbEventExtensionsClass! };
-        }
-
-        if (options.TryGetStringValueMSBuildProperty(MSBuildProperties.QueryExtensionsClass, out var queryExtensionsClass))
-        {
-            opt = opt with { QueryExtensionsClass = queryExtensionsClass! };
         }
 
         if (options.TryGetStringValueMSBuildProperty(MSBuildProperties.TagExtensionsClass, out var tagExtensionsClass))
