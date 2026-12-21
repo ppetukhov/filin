@@ -262,7 +262,7 @@ The main types provided by this library are:
 | Package | Description |
 |---------|-------------|
 | [Filin](https://www.nuget.org/packages/Filin) | Core implementation of the Filin `IMediator`. |
-| [Filin.EventStore.AdoNet](https://www.nuget.org/packages/Filin.EventStore.AdoNet) | ADO.NET-based implementation of the Filin `IEventStore`. |
+| [Filin.EventStore.Postgres](https://www.nuget.org/packages/Filin.EventStore.Postgres) | PostgreSQL-based implementation of the Filin `IEventStore`. |
 | [Filin.ProjectionStore.AdoNet](https://www.nuget.org/packages/Filin.ProjectionStore.AdoNet) | ADO.NET-based implementation of the Filin `IProjectionStore`. |
 
 ## Feedback & Contributing

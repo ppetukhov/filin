@@ -35,7 +35,7 @@ body:
       options:
         - Filin.Abstractions
         - Filin (mediator, pipeline, storage)
-        - Filin.EventStore.AdoNet
+        - Filin.EventStore.Postgres
         - Filin.ProjectionStore.AdoNet
         - Filin.Generators
         - Playground

@@ -13,7 +13,7 @@
   </ItemGroup>
   
   <ItemGroup>
-    <ProjectReference Include="..\..\..\src\Filin.EventStore.AdoNet\src\Filin.EventStore.AdoNet.csproj" />
+    <ProjectReference Include="..\..\..\src\Filin.EventStore.Postgres\src\Filin.EventStore.Postgres.csproj" />
     <ProjectReference Include="..\..\..\src\Filin.ProjectionStore.AdoNet\src\Filin.ProjectionStore.AdoNet.csproj" />
     <ProjectReference Include="..\..\..\src\Filin\src\Filin.csproj" />
     <ProjectReference Include="..\Edu.Contract\Edu.Contract.csproj" />

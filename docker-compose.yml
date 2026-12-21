@@ -43,7 +43,6 @@ services:
       - ConnectionStrings__EventStorePostgresDev=Server=db;Port=${POSTGRES_PORT:-5432};Database=${EVENT_STORE_DB:-filin};Include Error Detail=true;Application Name=Playground.Web App;User Id=${EVENT_STORE_APP_USER:-svc_event_store_app};Password=${EVENT_STORE_APP_PASSWORD:-svc_event_store_app}
       - ConnectionStrings__ProjectionStorePostgresDev=Server=db;Port=${POSTGRES_PORT:-5432};Database=${PROJECTION_STORE_DB:-filin};Include Error Detail=true;Application Name=Playground.Web App;User Id=${PROJECTION_STORE_APP_USER:-svc_projection_store_app};Password=${PROJECTION_STORE_APP_PASSWORD:-svc_projection_store_app}
       - Filin__EventStore__ConnectionName=EventStorePostgresDev
-      - Filin__EventStore__Invariant=Npgsql
       - Filin__ProjectionStore__ConnectionName=ProjectionStorePostgresDev
       - Filin__ProjectionStore__Invariant=Npgsql
     ports:
