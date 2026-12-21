@@ -6,6 +6,26 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+## [Filin 0.3.0] - 2026-12-21
+
+### Security
+- **BREAKING:** rename Filin.EventStore.AdoNet to Filin.EventStore.Postgres (#42)
+
+## [Filin.Abstractions 0.4.0] - 2026-12-21
+
+### Security
+- **BREAKING:** rename Filin.EventStore.AdoNet to Filin.EventStore.Postgres (#42)
+
+## [Filin.EventStore.Postgres 0.1.0] - 2026-12-21
+
+### Security
+- **BREAKING:** rename Filin.EventStore.AdoNet to Filin.EventStore.Postgres (#42)
+
+## [Filin.ProjectionStore.AdoNet 0.2.0] - 2026-12-21
+
+### Security
+- **BREAKING:** rename Filin.EventStore.AdoNet to Filin.EventStore.Postgres (#42)
+
 ## [Filin 0.2.0] - 2026-12-20
 
 ### Changed

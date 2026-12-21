@@ -1,9 +1,10 @@
 ﻿<?xml version="1.0" encoding="utf-8"?>
 <Project>
   <PropertyGroup>
-    <FilinAbstractionsVersion>0.3.0</FilinAbstractionsVersion>
-    <FilinProjectionStoreAdoNetVersion>0.1.2</FilinProjectionStoreAdoNetVersion>
-    <FilinVersion>0.2.0</FilinVersion>
+    <FilinAbstractionsVersion>0.4.0</FilinAbstractionsVersion>
+    <FilinProjectionStoreAdoNetVersion>0.2.0</FilinProjectionStoreAdoNetVersion>
+    <FilinVersion>0.3.0</FilinVersion>
     <FilinEventStoreAdoNetVersion>0.1.2</FilinEventStoreAdoNetVersion>
+    <FilinEventStorePostgresVersion>0.1.0</FilinEventStorePostgresVersion>
   </PropertyGroup>
 </Project>

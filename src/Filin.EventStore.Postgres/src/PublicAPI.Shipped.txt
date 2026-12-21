@@ -1,1 +1,40 @@
 #nullable enable
+Filin.Configuration.EventStorePostgresBackoff
+Filin.Configuration.EventStorePostgresBackoff.EventStorePostgresBackoff() -> void
+Filin.Configuration.EventStorePostgresBackoff.InitalDelay.get -> System.TimeSpan
+Filin.Configuration.EventStorePostgresBackoff.InitalDelay.set -> void
+Filin.Configuration.EventStorePostgresBackoff.MaxDelay.get -> System.TimeSpan
+Filin.Configuration.EventStorePostgresBackoff.MaxDelay.set -> void
+Filin.Configuration.EventStorePostgresBackoff.UseJitter.get -> bool
+Filin.Configuration.EventStorePostgresBackoff.UseJitter.set -> void
+Filin.Configuration.EventStorePostgresOptions
+Filin.Configuration.EventStorePostgresOptions.AppendBoundedCapacity.get -> int
+Filin.Configuration.EventStorePostgresOptions.AppendBoundedCapacity.set -> void
+Filin.Configuration.EventStorePostgresOptions.Backoff.get -> Filin.Configuration.EventStorePostgresBackoff!
+Filin.Configuration.EventStorePostgresOptions.Backoff.set -> void
+Filin.Configuration.EventStorePostgresOptions.BatchSize.get -> int
+Filin.Configuration.EventStorePostgresOptions.BatchSize.set -> void
+Filin.Configuration.EventStorePostgresOptions.ConnectionName.get -> string?
+Filin.Configuration.EventStorePostgresOptions.ConnectionName.set -> void
+Filin.Configuration.EventStorePostgresOptions.ConnectionString.get -> string?
+Filin.Configuration.EventStorePostgresOptions.ConnectionString.set -> void
+Filin.Configuration.EventStorePostgresOptions.DataSource.get -> Npgsql.NpgsqlDataSource!
+Filin.Configuration.EventStorePostgresOptions.DataSource.set -> void
+Filin.Configuration.EventStorePostgresOptions.EventStorePostgresOptions() -> void
+Filin.Configuration.EventStorePostgresOptions.EventTypes.get -> System.Collections.Generic.Dictionary<Filin.EventType, System.Type!>!
+Filin.Configuration.EventStorePostgresOptions.MaxConcurrentAppendRequests.get -> int
+Filin.Configuration.EventStorePostgresOptions.MaxConcurrentAppendRequests.set -> void
+Filin.Configuration.EventStorePostgresOptions.SerializerKey.get -> string?
+Filin.Configuration.EventStorePostgresOptions.SerializerKey.set -> void
+Filin.Configuration.EventStorePostgresOptions.StorageSerializer.get -> Filin.Storage.IStorageSerializer!
+Filin.Configuration.EventStorePostgresOptions.StorageSerializer.set -> void
+Filin.Configuration.EventStorePostgresOptions.SubscriptionEventBuffer.get -> int
+Filin.Configuration.EventStorePostgresOptions.SubscriptionEventBuffer.set -> void
+Filin.Configuration.EventStorePostgresOptions.Validate(System.ComponentModel.DataAnnotations.ValidationContext! validationContext) -> System.Collections.Generic.IEnumerable<System.ComponentModel.DataAnnotations.ValidationResult!>!
+Filin.DependencyInjection.FilinServiceCollectionExtensions
+Filin.DependencyInjection.FilinServiceCollectionExtensions.extension(Microsoft.Extensions.DependencyInjection.IServiceCollection!)
+Filin.DependencyInjection.FilinServiceCollectionExtensions.extension(Microsoft.Extensions.DependencyInjection.IServiceCollection!).AddEventStorePostgres() -> Microsoft.Extensions.DependencyInjection.IServiceCollection!
+Filin.DependencyInjection.FilinServiceCollectionExtensions.extension(Microsoft.Extensions.DependencyInjection.IServiceCollection!).AddEventStorePostgres(System.Action<Filin.Configuration.EventStorePostgresOptions!>! configure) -> Microsoft.Extensions.DependencyInjection.IServiceCollection!
+const Filin.Configuration.EventStorePostgresOptions.SectionName = "Filin:EventStore" -> string!
+static Filin.DependencyInjection.FilinServiceCollectionExtensions.AddEventStorePostgres(this Microsoft.Extensions.DependencyInjection.IServiceCollection! collection) -> Microsoft.Extensions.DependencyInjection.IServiceCollection!
+static Filin.DependencyInjection.FilinServiceCollectionExtensions.AddEventStorePostgres(this Microsoft.Extensions.DependencyInjection.IServiceCollection! collection, System.Action<Filin.Configuration.EventStorePostgresOptions!>! configure) -> Microsoft.Extensions.DependencyInjection.IServiceCollection!
