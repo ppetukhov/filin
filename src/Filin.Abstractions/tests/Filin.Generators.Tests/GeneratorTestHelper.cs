@@ -1,3 +1,4 @@
+using System.Reflection;
 using System.Runtime.CompilerServices;
 using System.Text;
 using System.Text.RegularExpressions;
@@ -8,6 +9,9 @@ static partial class GeneratorTestHelper
 {
     const string SnapshotSuffix = ".verified.cs";
     const string SnapshotUpdateEnvironmentVariable = "UPDATE_SNAPSHOTS";
+    const string SnapshotProjectDirectoryMetadataKey = "SnapshotProjectDirectory";
+
+    static readonly string SnapshotProjectDirectory = ResolveSnapshotProjectDirectory();
 
     [GeneratedRegex("""(GeneratedCodeAttribute\("Filin\.Generators", ")[^"]+("\))""")]
     private static partial Regex GeneratedCodeVersionRegex();
@@ -33,10 +37,8 @@ static partial class GeneratorTestHelper
         [CallerMemberName] string testName = "")
     {
         var actual = Normalize(FormatSources(result));
-        var sourceDirectory = Path.GetDirectoryName(sourceFile)
-            ?? throw new InvalidOperationException($"Cannot resolve source directory for '{sourceFile}'.");
         var snapshotPath = Path.Combine(
-            sourceDirectory,
+            SnapshotProjectDirectory,
             $"{Path.GetFileNameWithoutExtension(sourceFile)}.{testName}{SnapshotSuffix}");
         var receivedPath = snapshotPath[..^SnapshotSuffix.Length] + ".received.cs";
 
@@ -65,6 +67,16 @@ static partial class GeneratorTestHelper
             $"Expected: {snapshotPath}{Environment.NewLine}" +
             $"Received: {receivedPath}{Environment.NewLine}" +
             CreateDifferenceMessage(expected, actual));
+    }
+
+    static string ResolveSnapshotProjectDirectory()
+    {
+        var metadata = typeof(GeneratorTestHelper).Assembly
+            .GetCustomAttributes<AssemblyMetadataAttribute>()
+            .SingleOrDefault(static attribute => string.Equals(attribute.Key, SnapshotProjectDirectoryMetadataKey, StringComparison.Ordinal));
+
+        return metadata?.Value
+            ?? throw new InvalidOperationException($"Assembly metadata '{SnapshotProjectDirectoryMetadataKey}' is missing.");
     }
 
     static string FormatSources(GeneratorRunResult result)
