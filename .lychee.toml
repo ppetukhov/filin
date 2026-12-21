@@ -1,5 +1,12 @@
 max_retries = 2
 retry_wait_time = 2
 accept = [200, 206, 429]
-exclude = ["127\\.0\\.0\\.1", "localhost"]
+# Package READMEs use absolute GitHub links (required for NuGet rendering).
+# Files introduced in a pull request do not exist on `main` until the PR is merged,
+# so checking same-repository blob/tree links against `main` would fail in PR CI.
+exclude = [
+    "127\\.0\\.0\\.1",
+    "localhost",
+    "^https://github\\.com/ppetukhov/filin/(blob|tree)/main/",
+]
 exclude_path = ["node_modules", "artifacts"]
