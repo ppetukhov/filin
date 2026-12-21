@@ -2,6 +2,8 @@
 
 [![NuGet](https://img.shields.io/nuget/v/Filin.ProjectionStore.AdoNet.svg)](https://www.nuget.org/packages/Filin.ProjectionStore.AdoNet)
 
+[English](https://github.com/ppetukhov/filin/blob/main/src/Filin.ProjectionStore.AdoNet/src/README.md) | [Русский](https://github.com/ppetukhov/filin/blob/main/src/Filin.ProjectionStore.AdoNet/src/README.ru.md)
+
 ## About
 
 `Filin.ProjectionStore.AdoNet` provides an ADO.NET-based `IProjectionStore` implementation for the **Filin Event Sourcing framework**.

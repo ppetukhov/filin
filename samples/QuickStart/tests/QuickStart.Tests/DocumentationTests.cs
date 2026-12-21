@@ -25,6 +25,36 @@ public sealed partial class DocumentationTests
     }
 
     [Fact]
+    public void PackageReadmesHaveRussianTranslationsAndLanguageSwitchers()
+    {
+        var packages = new[]
+        {
+            "Filin",
+            "Filin.Abstractions",
+            "Filin.EventStore.Postgres",
+            "Filin.ProjectionStore.AdoNet"
+        };
+
+        foreach (var package in packages)
+        {
+            var directory = Path.Combine(RepositoryRoot, "src", package, "src");
+            var english = Path.Combine(directory, "README.md");
+            var russian = Path.Combine(directory, "README.ru.md");
+
+            Assert.True(File.Exists(english), $"Missing '{english}'.");
+            Assert.True(File.Exists(russian), $"Missing '{russian}'.");
+
+            var englishContent = File.ReadAllText(english);
+            var russianContent = File.ReadAllText(russian);
+
+            Assert.Contains("/README.md)", englishContent, StringComparison.Ordinal);
+            Assert.Contains("/README.ru.md)", englishContent, StringComparison.Ordinal);
+            Assert.Contains("/README.md)", russianContent, StringComparison.Ordinal);
+            Assert.Contains("/README.ru.md)", russianContent, StringComparison.Ordinal);
+        }
+    }
+
+    [Fact]
     public void DocumentationSnippetsMatchSampleSources()
     {
         var snippets = LoadSampleSnippets();

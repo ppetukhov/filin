@@ -2,6 +2,8 @@
 
 [![NuGet](https://img.shields.io/nuget/v/Filin.svg)](https://www.nuget.org/packages/Filin)
 
+[English](https://github.com/ppetukhov/filin/blob/main/src/Filin/src/README.md) | [Русский](https://github.com/ppetukhov/filin/blob/main/src/Filin/src/README.ru.md)
+
 ## About
 
 `Filin` provides the `IMediator` implementation for the **Filin Event Sourcing framework** with native support for **Dynamic Consistency Boundaries (DCB)**. It coordinates command execution and read-only queries and includes the default JSON storage serializer.

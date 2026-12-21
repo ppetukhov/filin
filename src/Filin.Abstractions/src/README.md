@@ -2,6 +2,8 @@
 
 [![NuGet](https://img.shields.io/nuget/v/Filin.Abstractions.svg)](https://www.nuget.org/packages/Filin.Abstractions)
 
+[English](https://github.com/ppetukhov/filin/blob/main/src/Filin.Abstractions/src/README.md) | [Русский](https://github.com/ppetukhov/filin/blob/main/src/Filin.Abstractions/src/README.ru.md)
+
 ## About
 
 `Filin.Abstractions` provides core interfaces, primitives, annotation attributes, and the incremental source generator for the **Filin Event Sourcing framework** with native support for **Dynamic Consistency Boundaries (DCB)**. These contracts are implemented by the `Filin` package and its providers.

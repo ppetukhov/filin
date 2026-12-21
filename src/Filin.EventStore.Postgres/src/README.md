@@ -2,6 +2,8 @@
 
 [![NuGet](https://img.shields.io/nuget/v/Filin.EventStore.Postgres.svg)](https://www.nuget.org/packages/Filin.EventStore.Postgres)
 
+[English](https://github.com/ppetukhov/filin/blob/main/src/Filin.EventStore.Postgres/src/README.md) | [Русский](https://github.com/ppetukhov/filin/blob/main/src/Filin.EventStore.Postgres/src/README.ru.md)
+
 ## About
 
 `Filin.EventStore.Postgres` provides a PostgreSQL-based `IEventStore` implementation for the **Filin Event Sourcing framework** with native support for **Dynamic Consistency Boundaries (DCB)**. It provides a strictly ordered append-only event log with tag-based queries and optimistic concurrency checks.
