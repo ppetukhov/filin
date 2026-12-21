@@ -27,7 +27,7 @@ class PgCommandFactory(NpgsqlDataSource dataSource, IStorageSerializer serialize
 
         var position = 0;
         sb.Append("SELECT * from dcb_read_events(");
-        AppendPlaceHolder(ref sb, ref position); // AppendAfterPosition
+        sb.Append(GetPlaceHolder(position++)); // AppendAfterPosition
         AppendQuery(ref sb, ref position, ref querykey);
         sb.Append($") LIMIT ");
         sb.Append(GetPlaceHolder(position++)); // LIMIT
@@ -107,7 +107,8 @@ class PgCommandFactory(NpgsqlDataSource dataSource, IStorageSerializer serialize
         sb.Append("SELECT * from dcb_read_events(");
 
         var position = 0;
-        AppendAfterPosition(ref sb, ref position, afterPosition, command);
+        sb.Append(GetPlaceHolder(position++)); // AppendAfterPosition
+        AppendAfterPosition(afterPosition, command);
         AppendQuery(ref sb, ref position, query, command);
         sb.Append($") LIMIT ");
         sb.Append(GetPlaceHolder(position++)); // LIMIT
@@ -166,6 +167,10 @@ class PgCommandFactory(NpgsqlDataSource dataSource, IStorageSerializer serialize
 
         sb.Append("]::dcb_event[]");
         AppendQuery(ref sb, ref position, appendCondition.FailIfEventsMatch, command);
+        if (appendCondition.FailIfEventsMatch.IsEmpty)
+        {
+            sb.Append(",VARIADIC array[]::dcb_query_item[]");
+        }
         sb.Append(");");
 #pragma warning disable CA2100 // Review SQL queries for security vulnerabilities
         command.CommandText = sb.ToString();
@@ -207,6 +212,10 @@ class PgCommandFactory(NpgsqlDataSource dataSource, IStorageSerializer serialize
         }
 
         AppendQuery(ref sb, ref position, ref querykey);
+        if (CacheKey.FailIfMatch(ref querykey).IsEmpty)
+        {
+            sb.Append(",VARIADIC array[]::dcb_query_item[]");
+        }
         sb.Append(");");
 
         return sb.ToString();
@@ -218,15 +227,18 @@ class PgCommandFactory(NpgsqlDataSource dataSource, IStorageSerializer serialize
         AppendPlaceHolder(ref sb, ref position);
         AppendPlaceHolder(ref sb, ref position);
 
-        Span<char> buf = stackalloc char[64];
-
-        var sbNames = new ValueStringBuilder(buf);
-
-        // tagsCount
-        sb.Append("array[");
-
-        if (eventTagsCount != 0)
+        if (eventTagsCount == 0)
         {
+            sb.Append("array[]::bigint[],array[]::text[],");
+        }
+        else
+        {
+            Span<char> buf = stackalloc char[64];
+
+            var sbNames = new ValueStringBuilder(buf);
+
+            sb.Append("array[");
+
             // hashes
             for (var idx = 1; idx <= eventTagsCount; idx++)
             {
@@ -240,16 +252,16 @@ class PgCommandFactory(NpgsqlDataSource dataSource, IStorageSerializer serialize
                 AppendPlaceHolder(ref sbNames, ref position);
             }
             sbNames.Length -= 1; // drop last symbol ','
-        }
 
-        sb.Append("],array[");
-        sb.Append(sbNames.AsSpan());
-        sb.Append("],");
+            sb.Append("],array[");
+            sb.Append(sbNames.AsSpan());
+            sb.Append("],");
+
+            sbNames.Dispose();
+        }
 
         sb.Append(GetPlaceHolder(position++));
         sb.Append("::json)::dcb_event");
-
-        sbNames.Dispose();
     }
 
     static void AppendEvent(
@@ -294,15 +306,14 @@ class PgCommandFactory(NpgsqlDataSource dataSource, IStorageSerializer serialize
         command.AddParameter((int)@event.EventType.Hash);
         command.AddParameter(@event.EventType.Value);
 
-        Span<char> buf = stackalloc char[64];
-
-        var sbNames = new ValueStringBuilder(buf);
-
-        // tags
-        sb.Append("array[");
-
         if (@event.Tags is { IsEmpty: false } tags)
         {
+            Span<char> buf = stackalloc char[64];
+
+            var sbNames = new ValueStringBuilder(buf);
+
+            sb.Append("array[");
+
             foreach (var tag in tags)
             {
                 // hashes
@@ -318,18 +329,22 @@ class PgCommandFactory(NpgsqlDataSource dataSource, IStorageSerializer serialize
                 command.AddParameter(tag.Value);
             }
             sbNames.Length -= 1; // drop last symbol ','
-        }
 
-        var span = sbNames.AsSpan();
-        sb.Append("],array[");
-        sb.Append(span);
-        sb.Append("],");
+            var span = sbNames.AsSpan();
+            sb.Append("],array[");
+            sb.Append(span);
+            sb.Append("],");
+
+            sbNames.Dispose();
+        }
+        else
+        {
+            sb.Append("array[]::bigint[],array[]::text[],");
+        }
 
         sb.Append(GetPlaceHolder(position++));
         sb.Append("::json)::dcb_event");
         command.AddParameter(Encoding.UTF8.GetString(serializer.Serialize(@event.Payload)));
-
-        sbNames.Dispose();
     }
 
     [MethodImpl(MethodImplOptions.AggressiveInlining)]

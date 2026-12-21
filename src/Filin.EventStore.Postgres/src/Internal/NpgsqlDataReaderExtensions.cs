@@ -1,15 +1,14 @@
 using System.Buffers;
+using System.Data.Common;
 using System.Diagnostics.CodeAnalysis;
 
 using Filin.Storage;
-
-using Npgsql;
 
 namespace Filin.EventStore.Postgres.Internal;
 
 static class NpgsqlDataReaderExtensions
 {
-    extension(NpgsqlDataReader record)
+    extension(DbDataReader record)
     {
         internal bool TryGetPayload(int ordinal, Type payloadType, IStorageSerializer serializer, [NotNullWhen(true)] out object? payload)
         {
