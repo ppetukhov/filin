@@ -15,12 +15,12 @@
 
 ## Packages
 
-| Package | Description |
-| --------- | ------------- |
-| [Filin.Abstractions](https://www.nuget.org/packages/Filin.Abstractions) | Core primitives, attributes, interfaces, and the bundled source generator. |
-| [Filin](https://www.nuget.org/packages/Filin) | `IMediator` implementation and JSON storage serializer. |
-| [Filin.EventStore.Postgres](https://www.nuget.org/packages/Filin.EventStore.Postgres) | PostgreSQL `IEventStore` implementation. |
-| [Filin.ProjectionStore.AdoNet](https://www.nuget.org/packages/Filin.ProjectionStore.AdoNet) | ADO.NET `IProjectionStore` implementation (PostgreSQL). |
+| Package | Version | Description |
+| --------- | ------------- | ------------- |
+| [Filin.Abstractions](https://www.nuget.org/packages/Filin.Abstractions) | [![NuGet](https://img.shields.io/nuget/v/Filin.Abstractions.svg)](https://www.nuget.org/packages/Filin.Abstractions) | Core primitives, attributes, interfaces, and the bundled source generator. |
+| [Filin](https://www.nuget.org/packages/Filin) | [![NuGet](https://img.shields.io/nuget/v/Filin.svg)](https://www.nuget.org/packages/Filin) | `IMediator` implementation and JSON storage serializer. |
+| [Filin.EventStore.Postgres](https://www.nuget.org/packages/Filin.EventStore.Postgres) | [![NuGet](https://img.shields.io/nuget/v/Filin.EventStore.Postgres.svg)](https://www.nuget.org/packages/Filin.EventStore.Postgres) | PostgreSQL `IEventStore` implementation. |
+| [Filin.ProjectionStore.AdoNet](https://www.nuget.org/packages/Filin.ProjectionStore.AdoNet) | [![NuGet](https://img.shields.io/nuget/v/Filin.ProjectionStore.AdoNet.svg)](https://www.nuget.org/packages/Filin.ProjectionStore.AdoNet) | ADO.NET `IProjectionStore` implementation (PostgreSQL). |
 
 ## Requirements
 
