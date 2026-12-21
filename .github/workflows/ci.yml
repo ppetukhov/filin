@@ -55,6 +55,9 @@ jobs:
         --results-directory artifacts/coverage
         --results-directory-layout per-module
 
+    - name: Integration Tests
+      run: dotnet test --solution ci.slnx -c Release --filter-trait "Category=Integration"  --ignore-exit-code 8
+
     - name: Generate coverage report
       if: ${{ !cancelled() && hashFiles('artifacts/coverage/**/coverage.cobertura.xml') != '' }}
       run: |
@@ -83,6 +86,3 @@ jobs:
         disable_search: true
         flags: unit
         fail_ci_if_error: false
-
-    - name: Integration Tests
-      run: dotnet test --solution ci.slnx -c Release --filter-trait "Category=Integration"  --ignore-exit-code 8
