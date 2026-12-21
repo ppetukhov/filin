@@ -278,6 +278,60 @@ public sealed class EventStorePostgresIntegrationTests(EventStorePostgresFixture
     }
 
     [Fact]
+    public async Task Read_WithDebugLogger_LogsReadLifecycleAndCancellation()
+    {
+        using var loggerFactory = new RecordingLoggerFactory();
+        await using var host = await EventStorePostgresTestHost.StartAsync(fixture, loggerFactory: loggerFactory);
+        _ = await host.Store.AppendAsync(
+            CreateEvent(IntegrationTestEvents.TestEventType, new EventStoreTestPayload("log", 1)),
+            default,
+            CancellationToken);
+
+        var events = await ReadAllAsync(host.Store.ReadAsync(default, default), CancellationToken);
+        Assert.Single(events);
+
+        using var cts = new CancellationTokenSource();
+        await using var enumerator = host.Store.ReadAsync(default, default).GetAsyncEnumerator(cts.Token);
+        await cts.CancelAsync();
+        Assert.False(await enumerator.MoveNextAsync());
+
+        Assert.Contains(loggerFactory.Messages, static m => m.Contains("Reading events from EventStore", StringComparison.Ordinal));
+        Assert.Contains(loggerFactory.Messages, static m => m.Contains("Events were read from EventStore", StringComparison.Ordinal));
+        Assert.Contains(loggerFactory.Messages, static m => m.Contains("Reading events from EventStore was canceled", StringComparison.Ordinal));
+    }
+
+    [Fact]
+    public async Task Read_WhenCanceledWhileWaitingOnDatabaseLock_ReturnsFalse()
+    {
+        using var loggerFactory = new RecordingLoggerFactory();
+        await using var host = await EventStorePostgresTestHost.StartAsync(fixture, loggerFactory: loggerFactory);
+        _ = await host.Store.AppendAsync(
+            CreateEvent(IntegrationTestEvents.TestEventType, new EventStoreTestPayload("locked", 1)),
+            default,
+            CancellationToken);
+
+        await using var connection = await fixture.AdminDataSource.OpenConnectionAsync(CancellationToken);
+        await using var transaction = await connection.BeginTransactionAsync(CancellationToken);
+        await using (var lockCommand = connection.CreateCommand())
+        {
+            lockCommand.Transaction = transaction;
+            lockCommand.CommandText = "LOCK TABLE event_store.dcb_events IN ACCESS EXCLUSIVE MODE";
+            _ = await lockCommand.ExecuteNonQueryAsync(CancellationToken);
+        }
+
+        using var cts = CancellationTokenSource.CreateLinkedTokenSource(CancellationToken);
+        await using var enumerator = host.Store.ReadAsync(default, default).GetAsyncEnumerator(cts.Token);
+        var moveNextTask = enumerator.MoveNextAsync().AsTask();
+        await Task.Delay(200, CancellationToken);
+
+        await cts.CancelAsync();
+
+        Assert.False(await moveNextTask.WaitAsync(TimeSpan.FromSeconds(10), CancellationToken));
+        await transaction.RollbackAsync(CancellationToken);
+        Assert.Contains(loggerFactory.Messages, static m => m.Contains("Reading events from EventStore was canceled", StringComparison.Ordinal));
+    }
+
+    [Fact]
     public async Task Subscribe_ReceivesHistoricalAndLiveMatchingEvents_AndSkipsNonMatching()
     {
         await using var host = await EventStorePostgresTestHost.StartAsync(fixture);

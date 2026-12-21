@@ -45,14 +45,15 @@ sealed class EventStorePostgresTestHost : IAsyncDisposable
 
     public static async Task<EventStorePostgresTestHost> StartAsync(
         EventStorePostgresFixture fixture,
-        Action<EventStorePostgresOptions>? configure = null)
+        Action<EventStorePostgresOptions>? configure = null,
+        ILoggerFactory? loggerFactory = null)
     {
         await fixture.ResetAsync();
 
         var serializer = new JsonTestStorageSerializer();
         var services = new ServiceCollection();
         services.AddOptions();
-        services.AddSingleton<ILoggerFactory>(NullLoggerFactory.Instance);
+        services.AddSingleton(loggerFactory ?? NullLoggerFactory.Instance);
         services.AddSingleton<IConfiguration>(new ConfigurationBuilder().Build());
         services.AddSingleton<IStorageSerializer>(serializer);
 

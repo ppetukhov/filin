@@ -1,4 +1,5 @@
 using System.Buffers;
+using System.Data.Common;
 using System.Diagnostics;
 
 using Filin.Configuration;
@@ -71,8 +72,6 @@ sealed partial class EventStore
                 }
 
                 var reader = await GetReaderAsync().ConfigureAwait(false);
-
-                EventPosition position;
                 Ordinals ordinals;
 
                 while (true)
@@ -114,43 +113,12 @@ sealed partial class EventStore
 
                     ordinals = _ordinals ??= Ordinals.CreateOrdinals(reader);
 
-                    position = new EventPosition((ulong)reader.GetInt64(ordinals.Position));
-
-                    Debug.Assert(position > Current.Position);
-
                     break;
                 }
 
-                var timestamp = new DateTime(reader.GetDateTime(ordinals.CreatedAt).Ticks, DateTimeKind.Utc);
-                var eventType = GetEventType(ordinalHash: ordinals.EventTypeHash, ordinalValue: ordinals.EventType, reader: reader);
-                var tags = GetTags(reader, ordinals);
-
-                if (!options.EventTypes.TryGetValue(eventType, out var payloadType))
-                {
-                    var ex = new EventStoreException("Unknown runtime type for EventType.");
-                    ex.Data[nameof(DcbEvent.EventType)] = eventType;
-
-                    logger.ErrorReadingEvents(exception: ex);
-
-                    throw ex;
-                }
-
-                if (!reader.TryGetPayload(ordinal: ordinals.Payload, payloadType: payloadType, serializer: options.StorageSerializer, payload: out var data))
-                {
-                    var ex = new EventStoreException("Corrupted event. Event data is null.");
-                    ex.Data[nameof(DcbEvent.EventType)] = eventType;
-                    ex.Data[nameof(DcbEvent.Payload)] = null;
-                    ex.Data[nameof(DcbEventSequenced.Timestamp)] = timestamp;
-                    ex.Data[nameof(DcbEventSequenced.Position)] = position;
-
-                    logger.ErrorReadingEvents(exception: ex);
-
-                    throw ex;
-                }
-
-                var dcbEvent = new DcbEvent { EventType = eventType, Tags = tags, Payload = data };
-
-                Current = new DcbEventSequenced(position, timestamp, dcbEvent);
+                var current = EventRowMapper.ReadEvent(reader, ordinals, options, logger);
+                Debug.Assert(current.Position > Current.Position);
+                Current = current;
             }
             catch (OperationCanceledException)
             {
@@ -179,25 +147,90 @@ sealed partial class EventStore
             _disposed = true;
             GC.SuppressFinalize(this);
 
-            if (_reader is not null)
-            {
-#pragma warning disable CA1031 // Do not catch general exception types
-                try
-                {
-                    await _reader.DisposeAsync().ConfigureAwait(false);
-                }
-                catch
-                {
-                }
-#pragma warning restore CA1031 // Do not catch general exception types
+            var reader = _reader;
 
+            if (reader is not null)
+            {
                 _reader = null;
+                await DisposeQuietlyAsync(reader.DisposeAsync).ConfigureAwait(false);
             }
 
             await command.DisposeAsync().ConfigureAwait(false);
         }
 
-        static EventType GetEventType(int ordinalHash, int ordinalValue, NpgsqlDataReader reader)
+        async ValueTask<NpgsqlDataReader> GetReaderAsync()
+        {
+            var reader = _reader;
+
+            if (reader is null)
+            {
+                if (logger.IsEnabled(LogLevel.Debug))
+                {
+                    logger.ReadingEvents();
+                }
+
+                reader = _reader = await command.ExecuteReaderAsync(cancellationToken).ConfigureAwait(false);
+            }
+
+            return reader;
+        }
+    }
+
+    internal static async ValueTask DisposeQuietlyAsync(Func<ValueTask> disposeAsync)
+    {
+#pragma warning disable CA1031 // Do not catch general exception types
+        try
+        {
+            await disposeAsync().ConfigureAwait(false);
+        }
+        catch
+        {
+        }
+#pragma warning restore CA1031 // Do not catch general exception types
+    }
+
+    internal static class EventRowMapper
+    {
+        internal static DcbEventSequenced ReadEvent(
+            DbDataReader reader,
+            Ordinals ordinals,
+            EventStorePostgresOptions options,
+            ILogger logger)
+        {
+            var position = new EventPosition((ulong)reader.GetInt64(ordinals.Position));
+            var timestamp = new DateTime(reader.GetDateTime(ordinals.CreatedAt).Ticks, DateTimeKind.Utc);
+            var eventType = GetEventType(ordinalHash: ordinals.EventTypeHash, ordinalValue: ordinals.EventType, reader: reader);
+            var tags = GetTags(reader, ordinals);
+
+            if (!options.EventTypes.TryGetValue(eventType, out var payloadType))
+            {
+                var ex = new EventStoreException("Unknown runtime type for EventType.");
+                ex.Data[nameof(DcbEvent.EventType)] = eventType;
+
+                logger.ErrorReadingEvents(exception: ex);
+
+                throw ex;
+            }
+
+            if (!reader.TryGetPayload(ordinal: ordinals.Payload, payloadType: payloadType, serializer: options.StorageSerializer, payload: out var data))
+            {
+                var ex = new EventStoreException("Corrupted event. Event data is null.");
+                ex.Data[nameof(DcbEvent.EventType)] = eventType;
+                ex.Data[nameof(DcbEvent.Payload)] = null;
+                ex.Data[nameof(DcbEventSequenced.Timestamp)] = timestamp;
+                ex.Data[nameof(DcbEventSequenced.Position)] = position;
+
+                logger.ErrorReadingEvents(exception: ex);
+
+                throw ex;
+            }
+
+            var dcbEvent = new DcbEvent { EventType = eventType, Tags = tags, Payload = data };
+
+            return new DcbEventSequenced(position, timestamp, dcbEvent);
+        }
+
+        static EventType GetEventType(int ordinalHash, int ordinalValue, DbDataReader reader)
         {
             var name = reader.GetString(ordinalValue);
             var hash = (uint)reader.GetInt32(ordinalHash);
@@ -207,7 +240,7 @@ sealed partial class EventStore
 #pragma warning restore CS0618 // Type or member is obsolete
         }
 
-        static Tags GetTags(NpgsqlDataReader reader, Ordinals ordinals)
+        static Tags GetTags(DbDataReader reader, Ordinals ordinals)
         {
             var tgNames = reader.GetFieldValue<string[]>(ordinals.Tags);
 
@@ -247,26 +280,9 @@ sealed partial class EventStore
                 }
             }
         }
-
-        async ValueTask<NpgsqlDataReader> GetReaderAsync()
-        {
-            var reader = _reader;
-
-            if (reader is null)
-            {
-                if (logger.IsEnabled(LogLevel.Debug))
-                {
-                    logger.ReadingEvents();
-                }
-
-                reader = _reader = await command.ExecuteReaderAsync(cancellationToken).ConfigureAwait(false);
-            }
-
-            return reader;
-        }
     }
 
-    sealed record Ordinals
+    internal sealed record Ordinals
     {
         internal int Position { get; init; }
         internal int CreatedAt { get; init; }
@@ -276,7 +292,7 @@ sealed partial class EventStore
         internal int Tags { get; init; }
         internal int Payload { get; init; }
 
-        internal static Ordinals CreateOrdinals(NpgsqlDataReader reader) => new()
+        internal static Ordinals CreateOrdinals(DbDataReader reader) => new()
         {
             Position = reader.GetOrdinal(ColumnNames.Position),
             CreatedAt = reader.GetOrdinal(ColumnNames.CreatedAt),

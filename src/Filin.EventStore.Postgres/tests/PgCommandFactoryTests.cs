@@ -100,6 +100,42 @@ public sealed class PgCommandFactoryTests : IDisposable
 
     #endregion
 
+    [Fact]
+    public void CreateAppendEventCommand_SlowPath_WithManyQueryItemsAndNoTags_GeneratesDynamicSql()
+    {
+        var @event = new DcbEvent
+        {
+            EventType = "SlowSingle",
+            Payload = new { Id = 1 }
+        };
+        DcbQuery query =
+        [
+            new DcbQueryItem(new EventType("QType")),
+            new DcbQueryItem(new Tag("q1")),
+            new DcbQueryItem(new Tag("q2")),
+            new DcbQueryItem(new Tag("q3")),
+            new DcbQueryItem(new EventType("QType2")).And(new Tag("q4")),
+            new DcbQueryItem(new Tag("q5")),
+            new DcbQueryItem(new Tag("q6"))
+        ];
+        var condition = new AppendCondition(query, new EventPosition(12));
+
+        var command = _factory.CreateAppendEventCommand(@event, condition);
+
+        Assert.StartsWith(
+            "SELECT * from dcb_append_event($1,($2,$3,array[]::bigint[],array[]::text[],$4::json)::dcb_event,VARIADIC array[",
+            command.CommandText,
+            StringComparison.Ordinal);
+        Assert.Contains("(array[$", command.CommandText, StringComparison.Ordinal);
+        Assert.Contains("array[]::integer[],array[]::text[]", command.CommandText, StringComparison.Ordinal);
+        Assert.Contains("array[]::bigint[],array[]::text[]", command.CommandText, StringComparison.Ordinal);
+        var parameters = command.Parameters.Cast<DbParameter>().ToList();
+        Assert.Equal(20, parameters.Count);
+        Assert.Equal(12L, parameters[0].Value);
+        Assert.Equal("SlowSingle", parameters[2].Value);
+        Assert.Equal("{}", parameters[3].Value);
+    }
+
     #region CreateAppendEventsCommand Tests
 
     [Fact]
@@ -293,20 +329,52 @@ public sealed class PgCommandFactoryTests : IDisposable
     [Fact]
     public void CreateReadEventsCommand_SlowPath_WithManyQueryItems_GeneratesDynamicSql()
     {
-        var queryItems = Enumerable.Range(0, 8)
-            .Select(i => new DcbQueryItem(new Tag($"q{i}")))
-            .ToArray();
-        var query = DcbQuery.Create(queryItems);
+        DcbQuery query =
+        [
+            new DcbQueryItem(new EventType("Type0")),
+            new DcbQueryItem(new Tag("q1")),
+            new DcbQueryItem(new Tag("q2")),
+            new DcbQueryItem(new Tag("q3")),
+            new DcbQueryItem(new Tag("q4")),
+            new DcbQueryItem(new Tag("q5")),
+            new DcbQueryItem(new Tag("q6")),
+            new DcbQueryItem(new Tag("q7"))
+        ];
 
         var command = _factory.CreateReadEventsCommand(new EventPosition(9), query, 33);
 
-        Assert.StartsWith("SELECT * from dcb_read_events($1,", command.CommandText, StringComparison.Ordinal);
-        Assert.Contains("VARIADIC array[(array[]::integer[],array[]::text[],array[$2],array[$3])", command.CommandText, StringComparison.Ordinal);
+        Assert.StartsWith("SELECT * from dcb_read_events($1,VARIADIC array[", command.CommandText, StringComparison.Ordinal);
+        Assert.Contains("array[]::bigint[],array[]::text[]", command.CommandText, StringComparison.Ordinal);
+        Assert.Contains("(array[$", command.CommandText, StringComparison.Ordinal);
+        Assert.Contains("(array[]::integer[],array[]::text[]", command.CommandText, StringComparison.Ordinal);
         Assert.EndsWith(" LIMIT $18;", command.CommandText, StringComparison.Ordinal);
         var parameters = command.Parameters.Cast<DbParameter>().ToList();
         Assert.Equal(18, parameters.Count);
         Assert.Equal(9L, parameters[0].Value);
+        Assert.Contains(parameters, static p => Equals(p.Value, "Type0"));
         Assert.Equal(33, parameters[^1].Value);
+    }
+
+    [Fact]
+    public void CreateAppendEventsCommand_EmptyQuerySlowPath_WithNoTags_GeneratesEmptyVariadic()
+    {
+        var events = Enumerable.Range(0, 15)
+            .Select(i => new DcbEvent
+            {
+                EventType = new EventType("SlowBatch"),
+                Payload = new { Index = i }
+            })
+            .ToList();
+
+        var command = _factory.CreateAppendEventsCommand(events, default);
+
+        Assert.StartsWith("SELECT * from dcb_append_events(", command.CommandText, StringComparison.Ordinal);
+        Assert.Contains("array[]::bigint[],array[]::text[]", command.CommandText, StringComparison.Ordinal);
+        Assert.EndsWith(",VARIADIC array[]::dcb_query_item[]);", command.CommandText, StringComparison.Ordinal);
+        var parameters = command.Parameters.Cast<DbParameter>().ToList();
+        Assert.Equal(1 + (15 * 3), parameters.Count);
+        Assert.Equal(0L, parameters[0].Value);
+        Assert.Equal(15, _serializer.SerializeCallCount);
     }
 
     [Fact]

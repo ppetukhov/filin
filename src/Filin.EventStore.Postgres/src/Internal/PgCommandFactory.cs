@@ -135,10 +135,6 @@ class PgCommandFactory(NpgsqlDataSource dataSource, IStorageSerializer serialize
         AppendAfterPosition(ref sb, ref position, appendCondition.After, command); // -- p_cond_after
         AppendEvent(ref sb, @event, ref position, command, serializer); // -- dcb_event: hash -> name -> tag_hashes -> tagsCount -> payload
         AppendQuery(ref sb, ref position, appendCondition.FailIfEventsMatch, command); // -- VARIADIC p_cond_fail_if_match
-        if (appendCondition.FailIfEventsMatch.IsEmpty)
-        {
-            sb.Append(",VARIADIC array[]::dcb_query_item[]");
-        }
         sb.Append(");");
 #pragma warning disable CA2100 // Review SQL queries for security vulnerabilities
         command.CommandText = sb.ToString();
