@@ -28,7 +28,7 @@ The **Filin** library eliminates these trade-offs through **Dynamic Consistency 
 
 When a command is executed, Filin queries only the event streams matching the declared tags, building a lightweight **Decision State** tailored specifically for that command. Unrelated entities execute completely in parallel without stream lock contention, while multi-entity invariants are guaranteed strongly consistent within their dynamic boundary.
 
-```
+```text
        [Command] ---> Declares Event Tags ([EventTag])
                            │
                            ▼
@@ -79,7 +79,7 @@ Below is the complete catalog of all nine DCB specification examples implemented
   - `POST /bike-rental/bikes/{bikeId}/return` — Return a bike (`200 OK`)
   - `POST /bike-rental/bikes/{bikeId}/send-to-repair` — Send bike to repair (`200 OK`)
   - `POST /bike-rental/bikes/{bikeId}/repair` — Complete bike repair (`200 OK`)
-- **Full Documentation**: [`BikeRental.md`](../../docs/examples/BikeRental.md)
+- **Full Documentation**: [`BikeRental.md`](../../docs/en/examples/BikeRental.md)
 
 ### 2. 🎓 Course Subscriptions (`Edu`)
 
@@ -96,7 +96,7 @@ Below is the complete catalog of all nine DCB specification examples implemented
   - `POST /edu/courses` — Create a course with unique name (`201 Created`)
   - `POST /edu/courses/{courseId}/students` — Subscribe student (`200 OK`)
   - `POST /edu/students` — Register a student account (`201 Created`)
-- **Full Documentation**: [`Edu.md`](../../docs/examples/Edu.md)
+- **Full Documentation**: [`Edu.md`](../../docs/en/examples/Edu.md)
 
 ### 3. 🏷️ Dynamic Product Price (`DynamicProductPrice`)
 
@@ -111,7 +111,7 @@ Below is the complete catalog of all nine DCB specification examples implemented
   - `POST /dynamic-product-price/products` — Register a product with initial price (`201 Created`)
   - `PUT /dynamic-product-price/products/{productId}/price` — Update price (`204 No Content`)
   - `POST /dynamic-product-price/orders` — Place shopping cart order (`201 Created`)
-- **Full Documentation**: [`DynamicProductPrice.md`](../../docs/examples/DynamicProductPrice.md)
+- **Full Documentation**: [`DynamicProductPrice.md`](../../docs/en/examples/DynamicProductPrice.md)
 
 ### 4. 🔢 Invoice Number (`InvoiceNumber`)
 
@@ -121,7 +121,7 @@ Below is the complete catalog of all nine DCB specification examples implemented
 - **REST Endpoints**:
   - `POST /invoicing/invoices` — Issue a new invoice with gapless sequence number (`201 Created`)
   - `GET /invoicing/invoices/{invoiceId}` — Retrieve invoice details (`200 OK`)
-- **Full Documentation**: [`InvoiceNumber.md`](../../docs/examples/InvoiceNumber.md)
+- **Full Documentation**: [`InvoiceNumber.md`](../../docs/en/examples/InvoiceNumber.md)
 
 ### 5. 📚 Library Loans (`LibraryLoans`)
 
@@ -137,7 +137,7 @@ Below is the complete catalog of all nine DCB specification examples implemented
   - `PATCH /library-loans/copies/{copyId}/loan` — Renew loan (`200 OK`)
   - `PUT /library-loans/books/{bookId}/reservations/{memberId}` — Reserve book work (`201 Created`)
   - `PUT /library-loans/members/{memberId}/suspension` — Set member suspension (`200 OK`)
-- **Full Documentation**: [`LibraryLoans.md`](../../docs/examples/LibraryLoans.md)
+- **Full Documentation**: [`LibraryLoans.md`](../../docs/en/examples/LibraryLoans.md)
 
 ### 6. 🔑 Opt-In Token (`OptInToken`)
 
@@ -150,7 +150,7 @@ Below is the complete catalog of all nine DCB specification examples implemented
 - **REST Endpoints**:
   - `POST /opt-in-token/sign-ups` — Initiate double opt-in (`201 CreatedAtRoute`)
   - `POST /opt-in-token/sign-ups/confirm` — Confirm sign-up with OTP code (`200 OK`)
-- **Full Documentation**: [`OptInToken.md`](../../docs/examples/OptInToken.md)
+- **Full Documentation**: [`OptInToken.md`](../../docs/en/examples/OptInToken.md)
 
 ### 7. 🛡️ Prevent Record Duplication (`PreventRecordDuplication`)
 
@@ -163,7 +163,7 @@ Below is the complete catalog of all nine DCB specification examples implemented
 - **REST Endpoints**:
   - `POST /prevent-record-duplication/orders` — Place order with idempotency token (`201 CreatedAtRoute`)
   - `GET /prevent-record-duplication/orders/{orderId}` — Get order details (`200 OK`)
-- **Full Documentation**: [`PreventRecordDuplication.md`](../../docs/examples/PreventRecordDuplication.md)
+- **Full Documentation**: [`PreventRecordDuplication.md`](../../docs/en/examples/PreventRecordDuplication.md)
 
 ### 8. ⭐ Product Reviews (`ProductReviews`)
 
@@ -177,7 +177,7 @@ Below is the complete catalog of all nine DCB specification examples implemented
   - `POST /product-reviews/orders` — Place an order (`201 Created`)
   - `POST /product-reviews/products/{productId}/reviews` — Create a product review (`201 Created`)
   - `DELETE /product-reviews/products/{productId}` — Delist a product (`204 No Content`)
-- **Full Documentation**: [`ProductReviews.md`](../../docs/examples/ProductReviews.md)
+- **Full Documentation**: [`ProductReviews.md`](../../docs/en/examples/ProductReviews.md)
 
 ### 9. 👤 Unique Username (`UniqueUsername`)
 
@@ -192,7 +192,7 @@ Below is the complete catalog of all nine DCB specification examples implemented
   - `GET /unique-username/accounts/{username}` — Get account by username (`200 OK`)
   - `PATCH /unique-username/accounts/{username}` — Change username (`204 No Content`)
   - `DELETE /unique-username/accounts/{username}` — Close account (`204 No Content`)
-- **Full Documentation**: [`UniqueUsername.md`](../../docs/examples/UniqueUsername.md)
+- **Full Documentation**: [`UniqueUsername.md`](../../docs/en/examples/UniqueUsername.md)
 
 ---
 

@@ -10,7 +10,9 @@
 - `Filin.Generators` is at `src/Filin.Abstractions/gen/Filin.Generators.csproj` (not under `src/Filin.Generators/`).
 - `src/Common` files are `<Compile Include="$(CommonDir)...">`-linked into provider projects, not a standalone project.
 - `eng/Release.Automation` is the Nuke release/pack pipeline (plus its tests).
-- `playground/` contains nine DCB example domains (`*.Contract` + domain project each), the `Playground.Web` host, and `Playground.Web.Tests`; `docs/examples/` documents the same examples.
+- `playground/` contains nine DCB example domains (`*.Contract` + domain project each), the `Playground.Web` host, and `Playground.Web.Tests`; `docs/en/examples/` and `docs/ru/examples/` document the same examples.
+- `samples/QuickStart/` is a compilable Quick Start application (domain + Web host + tests). `benchmarks/Filin.Benchmarks/` is the benchmark console app. `docs/en/` and `docs/ru/` are mirrored English/Russian documentation trees; `QuickStart.Tests` verifies file parity and snippet synchronization against the sample.
+- CI runs `markdownlint-cli2` and `lychee` in a separate `docs` job; the manual `.github/workflows/benchmarks.yml` workflow runs the load benchmark and uploads artifacts. `PackageReadmeFile` is wired automatically by root `Directory.Build.targets` for packable projects containing `README.md`.
 - Database schema/procedures are duplicated between the packaged scripts (`src/*/src/Scripts/`) and the Docker/test DB init scripts (`postgres/init/*.sql`, split into roles/ownership/partitions/cron). Keep both in sync when changing SQL.
 
 ## Build, format, test
@@ -19,8 +21,8 @@ CI (`.github/workflows/ci.yml`) is the source of truth. It copies `Filin.slnx` t
 
 ```bash
 dotnet restore ci.slnx
-dotnet format ci.slnx --verify-no-changes --no-restore --exclude src/Filin/tests/ src/Filin.Abstractions/tests/ playground/
-dotnet format ci.slnx --verify-no-changes --no-restore --include src/Filin/tests/ src/Filin.Abstractions/tests/ playground/ --exclude-diagnostics CS0246 CS0535
+dotnet format ci.slnx --verify-no-changes --no-restore --exclude src/Filin/tests/ src/Filin.Abstractions/tests/ playground/ samples/ benchmarks/
+dotnet format ci.slnx --verify-no-changes --no-restore --include src/Filin/tests/ src/Filin.Abstractions/tests/ playground/ samples/ benchmarks/ --exclude-diagnostics CS0246 CS0535
 dotnet build ci.slnx -c Release
 dotnet test --solution ci.slnx -c Release --filter-not-trait "Category=Integration" --ignore-exit-code 8
 dotnet test --solution ci.slnx -c Release --filter-trait "Category=Integration" --ignore-exit-code 8

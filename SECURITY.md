@@ -15,7 +15,7 @@ Please ensure you can reproduce the issue on the latest published NuGet versions
 
 **Please do not report security vulnerabilities through public GitHub issues, discussions, or pull requests.**
 
-Report all vulnerabilities privately using [GitHub Private Vulnerability Reporting](../../security/advisories/new):
+Report all vulnerabilities privately using [GitHub Private Vulnerability Reporting](https://github.com/ppetukhov/filin/security/advisories/new):
 
 1. Open the **Security** tab in this repository.
 2. Select **Advisories** -> **Report a vulnerability**.

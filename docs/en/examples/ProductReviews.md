@@ -1,5 +1,7 @@
 # Product Reviews — Dynamic Consistency Boundaries (DCB) with Filin
 
+[English](ProductReviews.md) | [Русский](../../ru/examples/ProductReviews.md)
+
 This repository contains a complete, production-ready implementation of the **Product Reviews** example based on the specification from [dcb.events/examples/product-reviews/](https://dcb.events/examples/product-reviews/), implemented using the **Filin** Event Sourcing library and **Dynamic Consistency Boundaries (DCB)**.
 
 ---
@@ -13,6 +15,7 @@ In a product review system, business domain rules often span relations between m
 3. **Delisted Products**: Products that have been delisted can no longer accept new reviews.
 
 ### The Core Problem in Event Sourcing & DDD:
+
 Many business constraints are not about a single entity, but about the *relation* between two or more entities (Customer, Product, Order). In traditional Event Sourcing:
 - How do you verify `OrderPlaced` events (Customer + Product) AND existing `ProductReviewed` events AND `ProductDelisted` events during a `ReviewProduct` command?
 - How do you avoid creating artificial "Relation Aggregates" or bloated aggregate roots that cause severe database lock contention?
@@ -25,14 +28,17 @@ Many business constraints are not about a single entity, but about the *relation
 Historically, domain-driven architectures handle multi-entity relation invariants through one of three trade-offs:
 
 ### 1. Monolithic Product Aggregate Root
+
 - **Mechanism**: Store reviews directly inside the `Product` aggregate stream and check for prior reviews by the customer within that stream.
 - **Drawback**: Every customer reviewing a popular product competes for write access to the same event stream, leading to high optimistic concurrency failures. Furthermore, the `Product` aggregate must somehow stay informed about customer orders happening in separate order streams.
 
 ### 2. Review Aggregate per (Product, Customer) Pair
+
 - **Mechanism**: Create a dedicated aggregate per product and customer combination with a stream identifier like `review-p1-c1`.
 - **Drawback**: While this isolates individual review streams and enforces the "one review per customer" rule, order history (`OrderPlaced`) and product status (`ProductDelisted`) reside in separate streams. Consequently, checking purchase verification and product delisting status requires querying out-of-band Read Models, losing strong consistency guarantees.
 
 ### 3. Eventual Consistency with Compensation (Sagas / Process Managers)
+
 - **Mechanism**: Allow commands to execute asynchronously against individual aggregates, then validate rules via Read Models after the fact. If a customer reviews an unbought or delisted product, issue a compensating event to delete or hide the review.
 - **Drawback**: High operational overhead, race conditions under concurrent requests, and poor user experience (a user receives a "review published" confirmation only to have it revoked later).
 
@@ -45,6 +51,7 @@ The **Filin** library solves this fundamental challenge using **Dynamic Consiste
 ### Key Concepts in Filin:
 
 #### 1. Dynamic Multi-Tag Consistency Boundaries
+
 Events declare domain tags representing the entities they affect:
 - `ProductReviewed` is tagged with `product:{productId}` **AND** `customer:{customerId}`.
 - `OrderPlaced` is tagged with `customer:{customerId}` and, using multi-tagging (`tag each`), with every `product:{productId}` included in the order lines.
@@ -58,6 +65,7 @@ When `ReviewProduct` is executed, Filin dynamically forms a consistency boundary
 This guarantees strong consistency across all three invariants during command evaluation, while reviews of other products by the same customer or reviews of the same product by other customers execute completely in parallel!
 
 #### 2. Specialized Decision States & Deciders
+
 Instead of loading full aggregate state into memory, `ProductReviewStateProjector` projects only the events matching the dynamic tags into a lightweight decision state (`ProductReviewState`):
 
 ```csharp
@@ -93,6 +101,7 @@ public static DecideResult Decide(ReviewProduct command, ProductReviewState stat
 ```
 
 #### 3. Multi-Tagged Event Emission on Orders
+
 When an order is placed, `OrderPlaced` dynamically tags all products in the order alongside the customer:
 
 ```csharp
@@ -114,6 +123,7 @@ public sealed record OrderPlaced(CustomerId CustomerId, ImmutableArray<OrderLine
 ```
 
 #### 4. FailFast Projectors
+
 All projectors enforce the **FailFast** principle by throwing `UnexpectedEventTypeException` when encountering unexpected event types:
 
 ```csharp
@@ -121,6 +131,7 @@ var evt => throw new UnexpectedEventTypeException(evt?.GetType())
 ```
 
 #### 5. DomainErrors Factory
+
 Business rule violations return explicit, strongly-typed `DecideResult` instances via `DomainErrors`, mapping directly to HTTP `422 Unprocessable Entity` RFC 7807 `ProblemDetails` responses.
 
 ---

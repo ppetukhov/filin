@@ -11,7 +11,7 @@ body:
     attributes:
       label: Location
       description: Where is the documentation issue? Provide a file path, link, or section name.
-      placeholder: e.g. README.md, docs/examples/UniqueUsername.md, or a URL
+      placeholder: e.g. README.md, docs/en/examples/UniqueUsername.md, or a URL
     validations:
       required: true
   - type: textarea
@@ -33,7 +33,7 @@ body:
       description: Which documentation surface is affected?
       options:
         - README
-        - docs/examples
+        - docs/en/examples
         - XML documentation comments
         - CONTRIBUTING.md / CODE_OF_CONDUCT.md
         - Playground code or comments

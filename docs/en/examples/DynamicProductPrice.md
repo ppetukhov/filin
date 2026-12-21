@@ -1,5 +1,7 @@
 # Dynamic Product Price — Dynamic Consistency Boundaries (DCB) with Filin
 
+[English](DynamicProductPrice.md) | [Русский](../../ru/examples/DynamicProductPrice.md)
+
 This repository contains a complete, production-ready implementation of the **Dynamic Product Price** example based on the specification from [dcb.events/examples/dynamic-product-price/](https://dcb.events/examples/dynamic-product-price/), implemented using the **Filin** Event Sourcing library and **Dynamic Consistency Boundaries (DCB)**.
 
 ---
@@ -15,6 +17,7 @@ In a dynamic e-commerce system, product prices change frequently due to promotio
 5. **Multi-Item Shopping Carts**: Customers can purchase multiple products simultaneously in a single order, requiring atomic validation of dynamic prices across all items in the cart.
 
 ### The Core Problem in Event Sourcing & DDD:
+
 How do you enforce dynamic price validation and grace periods across single or multiple products during checkout without:
 - Storing product definition, price change, and customer order events in a single massive event stream or monolithic aggregate root?
 - Overcomplicating Read Models by forcing them to maintain complex, temporal historical state solely for command validation?
@@ -27,14 +30,17 @@ How do you enforce dynamic price validation and grace periods across single or m
 Historically, domain-driven architectures handle dynamic price validation through one of three trade-offs:
 
 ### 1. Monolithic Aggregate Pattern (Single Event Stream)
+
 - **Mechanism**: Store product definitions, price adjustments, and customer orders within a single `ProductAggregate` or `CatalogAggregate` event stream.
 - **Drawback**: Only works if all price changes and order placements for a product share the same stream. High-volume order activity creates severe concurrency contention on the product stream, causing optimistic concurrency exceptions and bottlenecking checkout throughput.
 
 ### 2. Eventual Consistency with Read Model Queries
+
 - **Mechanism**: The command handler queries a Read Model to verify whether the displayed price is currently active before accepting the order.
 - **Drawback**: Forces the Read Model to maintain detailed temporal price history for grace period evaluation, introducing unnecessary complexity into read-side projections. Furthermore, eventual consistency lag can cause race conditions during price updates.
 
 ### 3. Separate Dedicated Verification Models / Out-of-Band Validation Services
+
 - **Mechanism**: Maintain a dedicated microservice or relational database table to log price changes and handle pre-checkout price verification.
 - **Drawback**: Increases operational overhead, duplicates domain logic outside the event-sourced core, and breaks aggregate boundary isolation guarantees.
 
@@ -47,6 +53,7 @@ The **Filin** library solves this fundamental challenge using **Dynamic Consiste
 ### Key Concepts in Filin:
 
 #### 1. Dynamic Multi-Product Tag-Based Boundaries
+
 Commands declare affected domain tags. For shopping carts containing multiple items, `OrderProducts` dynamically constructs tags for each product in the cart:
 ```csharp
 public sealed record OrderProducts(
@@ -68,6 +75,7 @@ public sealed record OrderProducts(
 When `OrderProducts` is executed, Filin dynamically forms a single atomic consistency boundary covering all product tags involved in the cart (`product:{productId1}`, `product:{productId2}`, etc.).
 
 #### 2. Specialized Decision States & Grace Period Evaluation
+
 Instead of loading full aggregate or catalog state into memory, `ProductPriceStateProjector` projects price history events into a lightweight decision state (`ProductPriceState`):
 ```csharp
 public sealed record ProductPriceState
@@ -102,6 +110,7 @@ public sealed record ProductPriceState
 ```
 
 #### 3. Atomic Multi-Item Order Validation
+
 The decider validates all items in the shopping cart deterministically. If any single product price is invalid or its grace period has expired, the entire order is atomically rejected:
 ```csharp
 public static DecideResult Decide(OrderProducts command, ProductPriceState state)
@@ -124,12 +133,14 @@ public static DecideResult Decide(OrderProducts command, ProductPriceState state
 ```
 
 #### 4. FailFast Projectors
+
 All projectors enforce the **FailFast** principle by throwing `UnexpectedEventTypeException` when encountering unknown or unexpected event types:
 ```csharp
 var evt => throw new UnexpectedEventTypeException(evt?.GetType())
 ```
 
 #### 5. DomainErrors Factory
+
 Business rule violations return explicit, strongly-typed `DecideResult` instances via `DomainErrors`, mapping directly to HTTP `422 Unprocessable Entity` RFC 7807 `ProblemDetails` responses (e.g. `PRICE_NO_LONGER_VALID`, `INVALID_PRODUCT_PRICE`).
 
 ---

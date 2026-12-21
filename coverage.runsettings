@@ -9,6 +9,8 @@
       <Exclude>
         <ModulePath>.*Tests\.dll$</ModulePath>
         <ModulePath>.*Playground.*</ModulePath>
+        <ModulePath>.*QuickStart.*\.dll$</ModulePath>
+        <ModulePath>.*Benchmarks.*\.dll$</ModulePath>
         <ModulePath>.*Release\.Automation\.dll$</ModulePath>
       </Exclude>
     </ModulePaths>
@@ -20,6 +22,8 @@
     <Sources>
       <Exclude>
         <Source>.*[\\/]obj[\\/].*</Source>
+        <Source>.*[\\/]samples[\\/].*</Source>
+        <Source>.*[\\/]benchmarks[\\/].*</Source>
       </Exclude>
     </Sources>
   </CodeCoverage>

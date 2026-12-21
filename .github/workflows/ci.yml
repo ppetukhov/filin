@@ -35,10 +35,10 @@ jobs:
       run: dotnet restore ci.slnx
     
     - name: Verify Code Formatting
-      run: dotnet format ci.slnx --verify-no-changes --no-restore --exclude src/Filin/tests/ src/Filin.Abstractions/tests/ playground/
+      run: dotnet format ci.slnx --verify-no-changes --no-restore --exclude src/Filin/tests/ src/Filin.Abstractions/tests/ playground/ samples/ benchmarks/
     
     - name: Verify Code Formatting - codegen
-      run: dotnet format ci.slnx --verify-no-changes --no-restore --include src/Filin/tests/ src/Filin.Abstractions/tests/ playground/ --exclude-diagnostics CS0246 CS0535
+      run: dotnet format ci.slnx --verify-no-changes --no-restore --include src/Filin/tests/ src/Filin.Abstractions/tests/ playground/ samples/ benchmarks/ --exclude-diagnostics CS0246 CS0535
     
     - name: Build
       run: dotnet build ci.slnx -c Release
@@ -86,3 +86,22 @@ jobs:
         disable_search: true
         flags: unit
         fail_ci_if_error: false
+
+  docs:
+    runs-on: ubuntu-latest
+
+    steps:
+    - uses: actions/checkout@v7
+    - name: Setup Node
+      uses: actions/setup-node@v7
+      with:
+        node-version: '22'
+
+    - name: Lint Markdown
+      run: npx --yes markdownlint-cli2@0.25.0 "**/*.md" "!CHANGELOG.md" "#node_modules"
+
+    - name: Check links
+      uses: lycheeverse/lychee-action@v2
+      with:
+        args: --no-progress --config .lychee.toml .
+        fail: true
