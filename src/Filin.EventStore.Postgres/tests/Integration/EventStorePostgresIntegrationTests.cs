@@ -256,9 +256,7 @@ public sealed class EventStorePostgresIntegrationTests(EventStorePostgresFixture
 
         await using var enumerator = host.Store.ReadAsync(default, default).GetAsyncEnumerator(CancellationToken);
         var exception = await Assert.ThrowsAsync<EventStoreException>(async () =>
-        {
-            _ = await enumerator.MoveNextAsync();
-        });
+            _ = await enumerator.MoveNextAsync());
 
         Assert.Contains("Unknown runtime type", exception.Message, StringComparison.Ordinal);
     }
