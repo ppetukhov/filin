@@ -11,7 +11,8 @@ sealed record GeneratedSource(string HintName, string Text);
 
 sealed record GeneratorRunResult(
     ImmutableArray<GeneratedSource> Sources,
-    Compilation OutputCompilation)
+    Compilation OutputCompilation,
+    ImmutableArray<Diagnostic> Diagnostics)
 {
     public IEnumerable<Diagnostic> CompilationErrors =>
         OutputCompilation.GetDiagnostics().Where(static d => d.Severity == DiagnosticSeverity.Error);
@@ -65,14 +66,21 @@ static class GeneratorHarness
 
         driver = driver.RunGeneratorsAndUpdateCompilation(compilation, out var outputCompilation, out _);
 
-        var generatedSources = driver.GetRunResult()
+        var runResult = driver.GetRunResult();
+
+        var generatedSources = runResult
             .Results
             .SelectMany(static result => result.GeneratedSources)
             .Select(static source => new GeneratedSource(source.HintName, source.SourceText.ToString()))
             .OrderBy(static source => source.HintName, StringComparer.Ordinal)
             .ToImmutableArray();
 
-        return new GeneratorRunResult(generatedSources, outputCompilation);
+        var diagnostics = runResult
+            .Results
+            .SelectMany(static result => result.Diagnostics)
+            .ToImmutableArray();
+
+        return new GeneratorRunResult(generatedSources, outputCompilation, diagnostics);
     }
 
     static ImmutableArray<MetadataReference> CreateMetadataReferences()

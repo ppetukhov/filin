@@ -30,9 +30,13 @@ sealed partial class CodeGenerator : IIncrementalGenerator
 
         var eventTags = EventTagsParser.ParseEventTags(context.SyntaxProvider).Collect();
 
-        context.RegisterImplementationSourceOutput(eventTags.Combine(typeDefsAndOptions), EmitEventTags);
+        var tagTargets = TagTargetsParser.ParseTagTargets(context.SyntaxProvider);
 
-        context.RegisterImplementationSourceOutput(eventTypes.Combine(eventTags).Combine(typeDefsAndOptions), EmitDcbEvents);
+        var tagsData = eventTags.Combine(tagTargets);
+
+        context.RegisterImplementationSourceOutput(tagsData.Combine(typeDefsAndOptions), EmitEventTags);
+
+        context.RegisterImplementationSourceOutput(eventTypes.Combine(tagsData).Combine(typeDefsAndOptions), EmitDcbEvents);
 
         var queries = QueryParser.ParseQueries(context.SyntaxProvider);
 
@@ -47,14 +51,14 @@ sealed partial class CodeGenerator : IIncrementalGenerator
         context.RegisterImplementationSourceOutput(deciders.Collect().Combine(typeDefsAndOptions), EmitDeciders);
     }
 
-    void EmitEventTags(SourceProductionContext context, (ImmutableArray<EventTag>, (TypeDefinitions, GenerationOptions)) input)
+    void EmitEventTags(SourceProductionContext context, ((ImmutableArray<EventTag>, ImmutableArray<TagTarget>), (TypeDefinitions, GenerationOptions)) input)
     {
-        var (items, (typeDefinitions, options)) = input;
+        var ((items, tagTargets), (typeDefinitions, options)) = input;
 
-        if (!items.IsDefaultOrEmpty)
+        if (!items.IsDefaultOrEmpty || !tagTargets.IsDefaultOrEmpty)
         {
             var emitter = new EventTagsEmitter(typeDefinitions, options);
-            emitter.EmitEventTags(context, items);
+            emitter.EmitEventTags(context, items, tagTargets);
         }
     }
 
@@ -70,15 +74,15 @@ sealed partial class CodeGenerator : IIncrementalGenerator
         }
     }
 
-    void EmitDcbEvents(SourceProductionContext context, ((ImmutableArray<EventType>, ImmutableArray<EventTag>), (TypeDefinitions, GenerationOptions)) input)
+    void EmitDcbEvents(SourceProductionContext context, ((ImmutableArray<EventType>, (ImmutableArray<EventTag>, ImmutableArray<TagTarget>)), (TypeDefinitions, GenerationOptions)) input)
     {
-        var ((items, eventTags), (_, options)) = input;
+        var ((items, (eventTags, tagTargets)), (_, options)) = input;
 
         if (!items.IsDefaultOrEmpty)
         {
             var emitter = new DcbEventEmitter(options);
 
-            emitter.Emit(context, items, eventTags);
+            emitter.Emit(context, items, eventTags, tagTargets);
         }
     }
 

@@ -29,14 +29,31 @@ partial class CodeGenerator
             constraintClauses: default,
             members: default);
 
-        internal void Emit(SourceProductionContext ctx, ImmutableArray<EventType> eventTypes, ImmutableArray<EventTag> eventTags)
+        internal void Emit(SourceProductionContext ctx, ImmutableArray<EventType> eventTypes, ImmutableArray<EventTag> eventTags, ImmutableArray<TagTarget> tagTargets)
         {
             if (eventTypes is { IsDefaultOrEmpty: true })
             {
                 return;
             }
 
-            var evtTagsCount = eventTags.Select(x => x.TargetType.FullName).GroupBy(x => x).ToDictionary(x => x.Key, x => x.Count());
+            var eventTypesWithAttributeTags = new HashSet<string>(
+                eventTags.Select(static x => x.TargetType.FullName),
+                StringComparer.Ordinal);
+
+            var eventTypesWithOwnGetTags = new HashSet<string>(StringComparer.Ordinal);
+
+            if (!tagTargets.IsDefaultOrEmpty)
+            {
+                foreach (var target in tagTargets)
+                {
+                    ctx.CancellationToken.ThrowIfCancellationRequested();
+
+                    if (target.HasUserGetTagsMethod)
+                    {
+                        _ = eventTypesWithOwnGetTags.Add(target.TargetType.FullName);
+                    }
+                }
+            }
 
             var toDcbEventExtentions = new List<MemberDeclarationSyntax>(capacity: eventTypes.Length);
 
@@ -46,9 +63,10 @@ partial class CodeGenerator
 
                 toDcbEventExtentions.Add(CreateToDcbEvent_IWithQueryTags(targetType));
 
-                _ = evtTagsCount.TryGetValue(targetType.FullName, out var tagsCount);
+                var hasEventTags = eventTypesWithAttributeTags.Contains(targetType.FullName) ||
+                    eventTypesWithOwnGetTags.Contains(targetType.FullName);
 
-                toDcbEventExtentions.Add(CreateToDcbEvent_Tags(targetType, tagsCount));
+                toDcbEventExtentions.Add(CreateToDcbEvent_Tags(targetType, hasEventTags));
             }
 
             if (toDcbEventExtentions is { Count: 0 })
@@ -115,13 +133,12 @@ partial class CodeGenerator
                 semicolonToken: Token(SyntaxKind.SemicolonToken));
 
         // static DcbEvent ToDcbEvent(this {targetType} evt, Tags tags)
-        static MethodDeclarationSyntax CreateToDcbEvent_Tags(ObjectSpec targetType, int tagsCount)
+        static MethodDeclarationSyntax CreateToDcbEvent_Tags(ObjectSpec targetType, bool hasEventTags)
         {
             // Tags = {tagsExpr}
-            ExpressionSyntax tagsExpr = tagsCount switch
-            {
-                0 => IdentifierName(Identifier("tags")), // tags
-                _ => ConditionalExpression(
+            ExpressionSyntax tagsExpr = !hasEventTags
+                ? IdentifierName(Identifier("tags")) // tags
+                : ConditionalExpression(
                                 IsPatternExpression(
                                     IdentifierName(Identifier("tags")),
                                     RecursivePattern()
@@ -138,8 +155,7 @@ partial class CodeGenerator
                                         SpreadElement(IdentifierName(Identifier("tags"))),
                                         SpreadElement(InvocationExpression(IdentifierName(Identifier("evt")).Member(Constants.GetTagsMethod)))
                                     )
-                            ) // tags is { IsEmpty: true } ? evt.GetTags() : [.. tags, .. evt.GetTags()]
-            };
+                            ); // tags is { IsEmpty: true } ? evt.GetTags() : [.. tags, .. evt.GetTags()]
 
             return MethodDeclaration(
                 attributeLists: SingletonList(Emitter.AggressiveInliningAttributeSyntax),

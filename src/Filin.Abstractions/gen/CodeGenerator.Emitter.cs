@@ -161,10 +161,13 @@ partial class CodeGenerator
                     }
                     else if (clItem.Kind is SymbolDisplayPartKind.RecordClassName or SymbolDisplayPartKind.RecordStructName)
                     {
-                        decl = RecordDeclaration(
+                        decl = clItem.Kind is SymbolDisplayPartKind.RecordClassName
+                            ? RecordDeclaration(
+                                SyntaxKind.RecordDeclaration,
                                 attributeLists: default,
                                 modifiers: modifiers,
-                                keyword: Token(clItem.Kind is SymbolDisplayPartKind.RecordClassName ? SyntaxKind.RecordKeyword : SyntaxKind.ClassKeyword),
+                                keyword: Token(SyntaxKind.RecordKeyword),
+                                classOrStructKeyword: Token(SyntaxKind.None),
                                 identifier: identifier,
                                 typeParameterList: null,
                                 parameterList: null,
@@ -173,8 +176,38 @@ partial class CodeGenerator
                                 openBraceToken: Token(SyntaxKind.OpenBraceToken),
                                 members: default,
                                 closeBraceToken: Token(SyntaxKind.CloseBraceToken),
-                                semicolonToken: Token(SyntaxKind.None)
-                                );
+                                semicolonToken: Token(SyntaxKind.None))
+                            : RecordDeclaration(
+                                SyntaxKind.RecordDeclaration,
+                                attributeLists: default,
+                                modifiers: modifiers,
+                                keyword: Token(SyntaxKind.RecordKeyword),
+                                classOrStructKeyword: Token(SyntaxKind.StructKeyword),
+                                identifier: identifier,
+                                typeParameterList: null,
+                                parameterList: null,
+                                baseList: null,
+                                constraintClauses: default,
+                                openBraceToken: Token(SyntaxKind.OpenBraceToken),
+                                members: default,
+                                closeBraceToken: Token(SyntaxKind.CloseBraceToken),
+                                semicolonToken: Token(SyntaxKind.None));
+                    }
+                    else if (clItem.Kind == SymbolDisplayPartKind.StructName)
+                    {
+                        decl = StructDeclaration(
+                                attributeLists: default,
+                                modifiers: modifiers,
+                                keyword: Token(SyntaxKind.StructKeyword),
+                                identifier: identifier,
+                                typeParameterList: null,
+                                parameterList: null,
+                                baseList: null,
+                                constraintClauses: default,
+                                openBraceToken: Token(SyntaxKind.OpenBraceToken),
+                                members: default,
+                                closeBraceToken: Token(SyntaxKind.CloseBraceToken),
+                                semicolonToken: Token(SyntaxKind.None));
                     }
                     else
                     {

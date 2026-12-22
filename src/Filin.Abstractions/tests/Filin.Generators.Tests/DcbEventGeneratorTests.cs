@@ -40,4 +40,44 @@ public sealed class DcbEventGeneratorTests
 
         GeneratorTestHelper.VerifySources(result);
     }
+
+    [Fact]
+    public void DcbEvent_EventWithManualGetTagsAndNoEventTag_GeneratesMergedTags()
+    {
+        const string source = """
+            using Filin;
+
+            namespace Sample.Dcb;
+
+            [EventType("OrderPlaced")]
+            public sealed record OrderPlaced
+            {
+                public global::Filin.Tags GetTags() => ["order:1"];
+            }
+            """;
+
+        var result = GeneratorTestHelper.RunAndAssertCompiles(source);
+
+        GeneratorTestHelper.VerifySources(result);
+    }
+
+    [Fact]
+    public void DcbEvent_EventWithEventTagAndManualGetTags_SkipsTagExtensions()
+    {
+        const string source = """
+            using Filin;
+
+            namespace Sample.Dcb;
+
+            [EventType("BikeRented")]
+            public sealed record BikeRented([EventTag("bike")] Guid BikeId)
+            {
+                public global::Filin.Tags GetTags() => ["custom"];
+            }
+            """;
+
+        var result = GeneratorTestHelper.RunAndAssertCompiles(source);
+
+        GeneratorTestHelper.VerifySources(result);
+    }
 }

@@ -32,8 +32,8 @@ partial class CodeGenerator
 #pragma warning disable IDE0072 // Add missing cases
             return node.Kind() switch
             {
-                SyntaxKind.Parameter when node.Parent?.Parent is SyntaxNode pNode && pNode.IsKind(SyntaxKind.RecordDeclaration) => true,
-                SyntaxKind.RecordDeclaration or SyntaxKind.ClassDeclaration or SyntaxKind.StructDeclaration or SyntaxKind.PropertyDeclaration or SyntaxKind.GetAccessorDeclaration => true,
+                SyntaxKind.Parameter when node.Parent?.Parent is SyntaxNode pNode && (pNode.IsKind(SyntaxKind.RecordDeclaration) || pNode.IsKind(SyntaxKind.RecordStructDeclaration)) => true,
+                SyntaxKind.RecordDeclaration or SyntaxKind.RecordStructDeclaration or SyntaxKind.ClassDeclaration or SyntaxKind.StructDeclaration or SyntaxKind.PropertyDeclaration or SyntaxKind.GetAccessorDeclaration => true,
                 _ => false
             };
 #pragma warning restore IDE0072 // Add missing cases
