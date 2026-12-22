@@ -140,6 +140,24 @@ public sealed class ProjectionStorePostgresIntegrationTests(ProjectionStorePostg
     }
 
     [Fact]
+    public async Task SaveBatch_WhenProjectionAppearsMultipleTimes_KeepsHighestPositionAndSingleRow()
+    {
+        await using var host = await ProjectionStoreTestHost.StartAsync(fixture);
+        var id = NewId("duplicate-in-batch");
+
+        await host.Store.SaveAsync(
+            [
+                NewProjection(id, 4, new ProjectionTestPayload("position-4", 4)),
+                NewProjection(id, 10, new ProjectionTestPayload("position-10", 10)),
+                NewProjection(id, 7, new ProjectionTestPayload("position-7", 7))
+            ],
+            Token);
+
+        await AssertProjectionAsync(host, id, 10, "position-10");
+        Assert.Equal(1L, await CountRowsAsync(id, Token));
+    }
+
+    [Fact]
     public async Task SaveAndLoad_IsolatesProjectionByProjectorAndKey()
     {
         await using var host = await ProjectionStoreTestHost.StartAsync(fixture);
@@ -184,6 +202,29 @@ public sealed class ProjectionStorePostgresIntegrationTests(ProjectionStorePostg
         Assert.NotNull(loaded);
         Assert.Equal(new EventPosition(20), loaded.Position);
         Assert.Equal("value-20", Assert.IsType<ProjectionTestPayload>(loaded.Payload).Name);
+        Assert.Equal(1L, await CountRowsAsync(id, Token));
+    }
+
+    [Fact]
+    public async Task SaveBatch_ConcurrentUpdates_KeepSingleRowWithHighestPosition()
+    {
+        await using var host = await ProjectionStoreTestHost.StartAsync(fixture);
+        var id = NewId("concurrent-batch");
+
+        var tasks = Enumerable.Range(1, 16)
+            .Select(position => host.Store.SaveAsync(
+                [
+                    NewProjection(
+                        id,
+                        (ulong)position,
+                        new ProjectionTestPayload($"batch-value-{position}", position))
+                ],
+                Token))
+            .ToArray();
+
+        await Task.WhenAll(tasks);
+
+        await AssertProjectionAsync(host, id, 16, "batch-value-16");
         Assert.Equal(1L, await CountRowsAsync(id, Token));
     }
 
