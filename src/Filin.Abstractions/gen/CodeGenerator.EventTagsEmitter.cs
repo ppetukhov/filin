@@ -31,37 +31,110 @@ partial class CodeGenerator
             constraintClauses: default,
             members: default);
 
-        internal void EmitEventTags(SourceProductionContext context, ImmutableArray<EventTag> eventTags)
+        internal void EmitEventTags(SourceProductionContext context, ImmutableArray<EventTag> eventTags, ImmutableArray<TagTarget> tagTargets)
         {
-            if (eventTags is { IsDefaultOrEmpty: true })
+            var targetLookup = new Dictionary<string, TagTarget>(StringComparer.Ordinal);
+
+            if (!tagTargets.IsDefaultOrEmpty)
             {
-                return;
+                foreach (var target in tagTargets)
+                {
+                    context.CancellationToken.ThrowIfCancellationRequested();
+
+                    targetLookup[target.TargetType.IdentifierCompatibleSubstring] = target;
+
+                    if (target.ShouldReportMissingPartial)
+                    {
+                        var location = target.TargetType.Type.Locations.FirstOrDefault(static x => x.IsInSource) ?? Location.None;
+
+                        context.ReportDiagnostic(Diagnostic.Create(
+                            DiagnosticDescriptors.MissingPartialForGetTags,
+                            location,
+                            target.TargetType.FullName));
+                    }
+                }
             }
 
-            var targetTypeGroupedCollection = eventTags.GroupBy(static x => x.TargetType, ObjectSpecComparer.Instance).ToList();
+            var tagsByTarget = new Dictionary<string, List<EventTag>>(StringComparer.Ordinal);
 
-            var extensionsMethods = new List<MemberDeclarationSyntax>(capacity: eventTags.Length);
-
-            foreach (var targetTypeGrouped in targetTypeGroupedCollection)
+            if (!eventTags.IsDefaultOrEmpty)
             {
-                if (targetTypeGrouped.Key.Type.Interfaces.Any(IWithQueryTags))
+                foreach (var eventTag in eventTags)
                 {
-                    continue;
+                    context.CancellationToken.ThrowIfCancellationRequested();
+
+                    var key = eventTag.TargetType.IdentifierCompatibleSubstring;
+
+                    if (!tagsByTarget.TryGetValue(key, out var list))
+                    {
+                        list = [];
+                        tagsByTarget.Add(key, list);
+                    }
+
+                    list.Add(eventTag);
                 }
-
-                context.CancellationToken.ThrowIfCancellationRequested();
-
-                var groupedList = targetTypeGrouped.OrderBy(x => x.Tag).ToList();
-
-                if (groupedList.Count == 1)
-                {
-                    extensionsMethods.Add(CreateGetEventTagMethod(targetType: targetTypeGrouped.Key, eventTag: groupedList[0]));
-                }
-
-                extensionsMethods.Add(CreateGetEventTagsMethod(targetType: targetTypeGrouped.Key, eventTags: groupedList));
             }
 
-            var instanceMethods = GenerateClassHeirerarhy(context, targetTypeGroupedCollection.Where(x => x.Key.Type.Interfaces.Any(IWithQueryTags)).Select(static x => (x.Key, (IEnumerable<EventTag>)x))).ToList();
+            var extensionsMethods = new List<MemberDeclarationSyntax>(capacity: eventTags.IsDefaultOrEmpty ? 0 : eventTags.Length);
+
+            if (!eventTags.IsDefaultOrEmpty)
+            {
+                var targetTypeGroupedCollection = eventTags.GroupBy(static x => x.TargetType, ObjectSpecComparer.Instance).ToList();
+
+                foreach (var targetTypeGrouped in targetTypeGroupedCollection)
+                {
+                    context.CancellationToken.ThrowIfCancellationRequested();
+
+                    var targetKey = targetTypeGrouped.Key.IdentifierCompatibleSubstring;
+
+                    if (targetTypeGrouped.Key.Type.Interfaces.Any(IWithQueryTags))
+                    {
+                        continue;
+                    }
+
+                    if (targetLookup.TryGetValue(targetKey, out var targetInfo) &&
+                        (targetInfo.ImplementsIWithQueryTags || targetInfo.HasUserGetTagsMethod))
+                    {
+                        continue;
+                    }
+
+                    var groupedList = targetTypeGrouped.OrderBy(x => x.Tag).ToList();
+
+                    if (groupedList.Count == 1)
+                    {
+                        extensionsMethods.Add(CreateGetEventTagMethod(targetType: targetTypeGrouped.Key, eventTag: groupedList[0]));
+                    }
+
+                    extensionsMethods.Add(CreateGetEventTagsMethod(targetType: targetTypeGrouped.Key, eventTags: groupedList));
+                }
+            }
+
+            var instanceTargets = new List<(ObjectSpec TargetType, IEnumerable<EventTag> EventTags)>();
+
+            if (!tagTargets.IsDefaultOrEmpty)
+            {
+                foreach (var target in tagTargets)
+                {
+                    context.CancellationToken.ThrowIfCancellationRequested();
+
+                    if (!target.ShouldGenerateGetTags)
+                    {
+                        continue;
+                    }
+
+                    var key = target.TargetType.IdentifierCompatibleSubstring;
+
+                    IEnumerable<EventTag> tags = tagsByTarget.TryGetValue(key, out var list)
+                        ? list.OrderBy(static x => x.Tag).ToList()
+                        : [];
+
+                    instanceTargets.Add((target.TargetType, tags));
+                }
+            }
+
+            var instanceMethods = instanceTargets.Count > 0
+                ? GenerateClassHeirerarhy(context, instanceTargets).ToList()
+                : [];
 
             context.CancellationToken.ThrowIfCancellationRequested();
 

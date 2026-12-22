@@ -290,10 +290,7 @@ Queries use the same pipeline through `IMediator.QueryAsync<TQuery, TProjection>
 
 <!-- snippet:query -->
 ```csharp
-public sealed record GetActiveCourses : IQuery<ActiveCourses>
-{
-    public Tags GetTags() => [];
-}
+public sealed partial record GetActiveCourses : IQuery<ActiveCourses>;
 ```
 <!-- endsnippet -->
 

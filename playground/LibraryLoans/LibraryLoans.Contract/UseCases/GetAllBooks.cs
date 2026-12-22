@@ -7,8 +7,4 @@ namespace LibraryLoans.UseCases;
 /// <summary>
 /// Query to retrieve all registered book titles/works.
 /// </summary>
-public sealed record GetAllBooks : IQuery<BooksView>
-{
-    /// <inheritdoc/>
-    public Tags GetTags() => [];
-}
+public sealed partial record GetAllBooks : IQuery<BooksView>;

@@ -21,5 +21,10 @@
     <!-- Include the custom .targets file to check the source generator -->
     <None Include="Filin.Generators.targets" Pack="true" PackagePath="build\;buildMultiTargeting\;buildTransitive\" />
   </ItemGroup>
+
+  <ItemGroup>
+    <AdditionalFiles Include="AnalyzerReleases.Shipped.md" />
+    <AdditionalFiles Include="AnalyzerReleases.Unshipped.md" />
+  </ItemGroup>
   
 </Project>

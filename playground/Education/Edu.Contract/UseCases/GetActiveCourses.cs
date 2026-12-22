@@ -7,8 +7,4 @@ namespace Edu.UseCases;
 /// <summary>
 /// Represents a query request to retrieve all active courses.
 /// </summary>
-public sealed record GetActiveCourses : IQuery<ActiveCourses>
-{
-    /// <inheritdoc/>
-    public Tags GetTags() => [];
-}
+public sealed partial record GetActiveCourses : IQuery<ActiveCourses>;

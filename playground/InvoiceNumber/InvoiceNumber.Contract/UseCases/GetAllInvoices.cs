@@ -7,8 +7,4 @@ namespace InvoiceNumber.UseCases;
 /// <summary>
 /// Query to retrieve all issued invoices.
 /// </summary>
-public sealed record GetAllInvoices : IQuery<InvoicesView>
-{
-    /// <inheritdoc/>
-    public Tags GetTags() => [];
-}
+public sealed partial record GetAllInvoices : IQuery<InvoicesView>;

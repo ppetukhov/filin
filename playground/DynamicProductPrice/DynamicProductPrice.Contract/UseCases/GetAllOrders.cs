@@ -7,8 +7,4 @@ namespace DynamicProductPrice.UseCases;
 /// <summary>
 /// Query to retrieve all placed orders across all products.
 /// </summary>
-public sealed record GetAllOrders : IQuery<OrdersView>
-{
-    /// <inheritdoc/>
-    public Tags GetTags() => [];
-}
+public sealed partial record GetAllOrders : IQuery<OrdersView>;
