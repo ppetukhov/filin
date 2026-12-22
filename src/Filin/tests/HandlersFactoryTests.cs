@@ -124,6 +124,54 @@ public class HandlersFactoryTests
         factory.Dispose();
     }
 
+    [Fact]
+    public void CreateQueryHandler_AfterDispose_ShouldThrowObjectDisposedException()
+    {
+        var factory = CreateFactory();
+        factory.Dispose();
+
+        _ = Assert.Throws<ObjectDisposedException>(() =>
+            factory.CreateQueryHandler<GetActiveCourses, ActiveCourses>());
+    }
+
+    [Fact]
+    public void CreateCommandHandler_WhenProjectorNotRegistered_ShouldThrowInvalidOperationException()
+    {
+        var options = new FilinOptions();
+        options.DeciderProxyTypes[(typeof(SubscribeStudentToCourse), typeof(StudentCourseSubscriptionState))] =
+            typeof(DeciderProxy<SubscribeStudentToCourseDecider, SubscribeStudentToCourse, StudentCourseSubscriptionState>);
+        using var saveProjectionBlock = new SaveProjectionBlock(NullLoggerFactory.Instance, projectionStore: null, timeProvider: null);
+        using var factory = new HandlersFactory(
+            new StubEventStore(),
+            new StubAppendEventsBlock(),
+            Options.Create(options),
+            new LRUCache<ProjectionId, Task<Projection?>>(capacity: 10, ttl: TimeSpan.FromMinutes(1)),
+            saveProjectionBlock);
+
+        var exception = Assert.Throws<InvalidOperationException>(() =>
+            factory.CreateCommandHandler<SubscribeStudentToCourse, StudentCourseSubscriptionState>());
+
+        Assert.Contains(typeof(StudentCourseSubscriptionState).FullName!, exception.Message, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void CreateCommandHandler_WhenDeciderNotRegistered_ShouldIncludeTypesInMessage()
+    {
+        using var saveProjectionBlock = new SaveProjectionBlock(NullLoggerFactory.Instance, projectionStore: null, timeProvider: null);
+        using var factory = new HandlersFactory(
+            new StubEventStore(),
+            new StubAppendEventsBlock(),
+            Options.Create(new FilinOptions()),
+            new LRUCache<ProjectionId, Task<Projection?>>(capacity: 10, ttl: TimeSpan.FromMinutes(1)),
+            saveProjectionBlock);
+
+        var exception = Assert.Throws<InvalidOperationException>(() =>
+            factory.CreateCommandHandler<SubscribeStudentToCourse, StudentCourseSubscriptionState>());
+
+        Assert.Contains(typeof(SubscribeStudentToCourse).FullName!, exception.Message, StringComparison.Ordinal);
+        Assert.Contains(typeof(StudentCourseSubscriptionState).FullName!, exception.Message, StringComparison.Ordinal);
+    }
+
     // Helper method to setup HandlersFactory with pre-configured FilinOptions and pure stubs
     static HandlersFactory CreateFactory()
     {

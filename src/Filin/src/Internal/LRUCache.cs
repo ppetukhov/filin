@@ -24,6 +24,7 @@ sealed class LRUCache<TKey, TValue>(int capacity, TimeSpan ttl)
                 if ((DateTime.Now - entry.DateAdded).Ticks <= ttl.Ticks)
                 {
                     entry.Value = updateValue(key, entry.Value);
+                    _cacheMap[key] = entry;
 
                     Touch(entry.Node);
                     return entry.Value;
