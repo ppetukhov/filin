@@ -49,15 +49,7 @@ partial class CodeGenerator
         {
             token.ThrowIfCancellationRequested();
 
-            if (ctx.SemanticModel.GetDeclaredSymbol((TypeDeclarationSyntax)ctx.Node, token) is not INamedTypeSymbol type)
-            {
-                return null;
-            }
-
-            if (type.TypeKind is TypeKind.Interface or TypeKind.Delegate or TypeKind.Enum or not (TypeKind.Class or TypeKind.Struct))
-            {
-                return null;
-            }
+            var type = ctx.SemanticModel.GetDeclaredSymbol((TypeDeclarationSyntax)ctx.Node, token)!;
 
             if (IsGeneric(type))
             {
@@ -98,16 +90,6 @@ partial class CodeGenerator
         static bool ImplementsIWithQueryTags(INamedTypeSymbol type, Compilation compilation)
         {
             var interfaceSymbol = compilation.GetTypeByMetadataName(Constants.IWithQueryTagsMetadataName);
-
-            if (interfaceSymbol is null)
-            {
-                return false;
-            }
-
-            if (SymbolEqualityComparer.Default.Equals(type, interfaceSymbol))
-            {
-                return true;
-            }
 
             foreach (var implementedInterface in type.AllInterfaces)
             {
