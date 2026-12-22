@@ -43,4 +43,33 @@ Trigger inputs:
 
 ## Recorded results
 
-No results have been recorded yet. Run the manual **Benchmarks** workflow and record the environment and metrics here; avoid publishing numbers without the commit SHA, hardware/runner description, and command parameters.
+### Run 50930338526 — 2026-12-21
+
+- **Workflow run**: [Benchmarks #50930338526](https://github.com/ppetukhov/filin/actions/runs/50930338526)
+- **Commit**: `fa66e42332aae488470f615bc29d78424dd57c9f`
+- **Artifact**: `benchmark-results` (`load-result.json`, `environment.txt`, logs)
+- **Runner**: GitHub Actions `ubuntu-latest` (`ubuntu26` image `20261214.36.1`), Ubuntu 26.04.1 LTS, Linux 7.0.0-1024-azure x86_64
+- **CPU**: AMD EPYC 9V74 3.69 GHz, 4 logical / 2 physical cores
+- **Runtime**: .NET SDK 10.0.405, .NET runtime 10.0.16
+- **Database**: PostgreSQL 19.0 (Debian) in Docker 29.4.2, initialized from `postgres/init/*.sql`
+
+Load scenario (`--commands 5000 --concurrency 64 --warmup 100`):
+
+| Metric | Value |
+| --- | --- |
+| Failures | 0 |
+| Total duration | 11.894 s |
+| Throughput | 420.4 commands/s |
+| Average latency | 151.157 ms |
+| p50 latency | 151.66 ms |
+| p95 latency | 189.01 ms |
+| p99 latency | 200.276 ms |
+| Max latency | 220.681 ms |
+
+BenchmarkDotNet v0.15.8, `CommandBenchmarks.ExecuteCommand` (`DefaultJob`, N = 99, 1 outlier removed at 13.52 ms):
+
+| Method | Mean | Error | StdDev | Allocated |
+| --- | ---: | ---: | ---: | ---: |
+| ExecuteCommand | 8.558 ms | 0.5713 ms | 1.675 ms | 18.57 KB |
+
+These numbers were produced on a GitHub-hosted runner and vary between runs; the commit SHA, parameters, and environment above are recorded for reproducibility. Re-run the manual **Benchmarks** workflow to add newer results rather than overwriting the history without a reference.
