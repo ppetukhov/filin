@@ -21,8 +21,5 @@ public sealed partial record SubscribeStudentToCourse(
 // </snippet:subscribe-command>
 
 // <snippet:query>
-public sealed record GetActiveCourses : IQuery<ActiveCourses>
-{
-    public Tags GetTags() => [];
-}
+public sealed partial record GetActiveCourses : IQuery<ActiveCourses>;
 // </snippet:query>

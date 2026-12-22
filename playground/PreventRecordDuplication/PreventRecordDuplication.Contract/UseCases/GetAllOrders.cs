@@ -7,8 +7,4 @@ namespace PreventRecordDuplication.UseCases;
 /// <summary>
 /// Query to retrieve all placed orders.
 /// </summary>
-public sealed record GetAllOrders : IQuery<OrdersView>
-{
-    /// <inheritdoc/>
-    public Tags GetTags() => [];
-}
+public sealed partial record GetAllOrders : IQuery<OrdersView>;

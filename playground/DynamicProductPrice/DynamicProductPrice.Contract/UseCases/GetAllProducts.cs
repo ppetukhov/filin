@@ -7,8 +7,4 @@ namespace DynamicProductPrice.UseCases;
 /// <summary>
 /// Query to retrieve all products in the catalog.
 /// </summary>
-public sealed record GetAllProducts : IQuery<ProductsView>
-{
-    /// <inheritdoc/>
-    public Tags GetTags() => [];
-}
+public sealed partial record GetAllProducts : IQuery<ProductsView>;

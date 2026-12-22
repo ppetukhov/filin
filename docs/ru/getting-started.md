@@ -290,10 +290,7 @@ app.MapPost("/api/courses/{courseId:guid}/subscriptions", async (
 
 <!-- snippet:query -->
 ```csharp
-public sealed record GetActiveCourses : IQuery<ActiveCourses>
-{
-    public Tags GetTags() => [];
-}
+public sealed partial record GetActiveCourses : IQuery<ActiveCourses>;
 ```
 <!-- endsnippet -->
 

@@ -7,8 +7,4 @@ namespace BikeRental.UseCases;
 /// <summary>
 /// Represents a query to retrieve all bikes in the fleet.
 /// </summary>
-public sealed record GetAllBikes : IQuery<BikesView>
-{
-    /// <inheritdoc/>
-    public Tags GetTags() => [];
-}
+public sealed partial record GetAllBikes : IQuery<BikesView>;
