@@ -32,7 +32,7 @@ static class GeneratorHarness
         global using System.Threading.Tasks;
         """;
 
-    static readonly ImmutableArray<MetadataReference> MetadataReferences = CreateMetadataReferences();
+    internal static readonly ImmutableArray<MetadataReference> MetadataReferences = CreateMetadataReferences();
 
     public static GeneratorRunResult Run(
         string source,
@@ -41,22 +41,7 @@ static class GeneratorHarness
         bool includeImplicitUsings = true)
     {
         var parseOptions = new CSharpParseOptions(LanguageVersion.Preview);
-        var syntaxTrees = new List<SyntaxTree>(capacity: 2);
-
-        if (includeImplicitUsings)
-        {
-            syntaxTrees.Add(CSharpSyntaxTree.ParseText(ImplicitUsingsSource, parseOptions, path: "ImplicitUsings.cs"));
-        }
-
-        syntaxTrees.Add(CSharpSyntaxTree.ParseText(source, parseOptions, path: "TestSource.cs"));
-
-        var compilation = CSharpCompilation.Create(
-            assemblyName,
-            syntaxTrees,
-            MetadataReferences,
-            new CSharpCompilationOptions(
-                OutputKind.DynamicallyLinkedLibrary,
-                nullableContextOptions: NullableContextOptions.Enable));
+        var compilation = CreateCompilation(source, assemblyName, includeImplicitUsings);
 
         GeneratorDriver driver = CSharpGeneratorDriver.Create(
             generators: [new CodeGenerator().AsSourceGenerator()],
@@ -81,6 +66,30 @@ static class GeneratorHarness
             .ToImmutableArray();
 
         return new GeneratorRunResult(generatedSources, outputCompilation, diagnostics);
+    }
+
+    internal static CSharpCompilation CreateCompilation(
+        string source,
+        string assemblyName = DefaultAssemblyName,
+        bool includeImplicitUsings = true)
+    {
+        var parseOptions = new CSharpParseOptions(LanguageVersion.Preview);
+        var syntaxTrees = new List<SyntaxTree>(capacity: 2);
+
+        if (includeImplicitUsings)
+        {
+            syntaxTrees.Add(CSharpSyntaxTree.ParseText(ImplicitUsingsSource, parseOptions, path: "ImplicitUsings.cs"));
+        }
+
+        syntaxTrees.Add(CSharpSyntaxTree.ParseText(source, parseOptions, path: "TestSource.cs"));
+
+        return CSharpCompilation.Create(
+            assemblyName,
+            syntaxTrees,
+            MetadataReferences,
+            new CSharpCompilationOptions(
+                OutputKind.DynamicallyLinkedLibrary,
+                nullableContextOptions: NullableContextOptions.Enable));
     }
 
     static ImmutableArray<MetadataReference> CreateMetadataReferences()

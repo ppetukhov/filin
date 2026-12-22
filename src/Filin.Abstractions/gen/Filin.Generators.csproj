@@ -7,6 +7,7 @@
     <EnforceExtendedAnalyzerRules>true</EnforceExtendedAnalyzerRules>
     <AnalyzerLanguage>cs</AnalyzerLanguage>
     <LangVersion>preview</LangVersion>
+    <NeutralLanguage>en</NeutralLanguage>
     <IsPackable>false</IsPackable>
     <DefineConstants Condition="'$(LaunchDebugger)' == 'true'">$(DefineConstants);LAUNCH_DEBUGGER</DefineConstants>
 
@@ -25,6 +26,15 @@
   <ItemGroup>
     <AdditionalFiles Include="AnalyzerReleases.Shipped.md" />
     <AdditionalFiles Include="AnalyzerReleases.Unshipped.md" />
+    <Compile Remove="Filin.CodeFixes\**" />
+    <EmbeddedResource Remove="Filin.CodeFixes\**" />
+    <None Remove="Filin.CodeFixes\**" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <AssemblyAttribute Include="System.Runtime.CompilerServices.InternalsVisibleToAttribute">
+      <_Parameter1>Filin.CodeFixes</_Parameter1>
+    </AssemblyAttribute>
   </ItemGroup>
   
 </Project>

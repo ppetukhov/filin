@@ -6,3 +6,4 @@
 Rule ID | Category | Severity | Notes
 --------|----------|----------|-------
 FILIN001 | Filin.Generators | Warning | MissingPartialForGetTags
+FILIN002 | Filin.Generators | Warning | MissingDeciderAttribute
