@@ -24,8 +24,6 @@ partial class CodeGenerator
 
     static class TagTargetsParser
     {
-        const string IWithQueryTagsMetadataName = "Filin.IWithQueryTags";
-
         internal static IncrementalValueProvider<ImmutableArray<TagTarget>> ParseTagTargets(SyntaxValueProvider syntaxValueProvider)
             => syntaxValueProvider.CreateSyntaxProvider(
                     predicate: static (node, ct) =>
@@ -99,7 +97,7 @@ partial class CodeGenerator
 
         static bool ImplementsIWithQueryTags(INamedTypeSymbol type, Compilation compilation)
         {
-            var interfaceSymbol = compilation.GetTypeByMetadataName(IWithQueryTagsMetadataName);
+            var interfaceSymbol = compilation.GetTypeByMetadataName(Constants.IWithQueryTagsMetadataName);
 
             if (interfaceSymbol is null)
             {

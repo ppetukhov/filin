@@ -83,6 +83,11 @@ static class Constants
     public const string IdSpanTypeFullName = "global::Filin.IdSpan";
 
     /// <summary>
+    /// Value is <c>Filin.IWithQueryTags</c>.
+    /// </summary>
+    public const string IWithQueryTagsMetadataName = "Filin.IWithQueryTags";
+
+    /// <summary>
     /// Value is <c>global::Filin.IWithQueryTags</c>.
     /// </summary>
     public const string IWithQueryTagsFullName = "global::Filin.IWithQueryTags";
