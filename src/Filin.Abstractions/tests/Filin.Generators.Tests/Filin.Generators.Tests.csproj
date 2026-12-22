@@ -21,6 +21,7 @@
 
   <ItemGroup>
     <ProjectReference Include="..\..\gen\Filin.Generators.csproj" />
+    <ProjectReference Include="..\..\gen\Filin.CodeFixes\Filin.CodeFixes.csproj" />
     <ProjectReference Include="..\..\src\Filin.Abstractions.csproj" />
   </ItemGroup>
 

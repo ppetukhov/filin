@@ -37,15 +37,25 @@ Filin.EventPosition</PackageDescription>
   </ItemGroup>
   
   <Target Name="PackInternalAnalyzers">
-    <MSBuild Projects="..\gen\Filin.Generators.csproj" Targets="Build" Properties="Configuration=$(Configuration);TargetFramework=netstandard2.0" />
+    <MSBuild Projects="..\gen\Filin.Generators.csproj;..\gen\Filin.CodeFixes\Filin.CodeFixes.csproj" Targets="Build" Properties="Configuration=$(Configuration);TargetFramework=netstandard2.0" />
     
     <MSBuild Projects="..\gen\Filin.Generators.csproj" Targets="GetTargetPath" Properties="Configuration=$(Configuration);TargetFramework=netstandard2.0">
       <Output TaskParameter="TargetOutputs" ItemName="GeneratorAssemblyFile" />
     </MSBuild>
 
+    <MSBuild Projects="..\gen\Filin.CodeFixes\Filin.CodeFixes.csproj" Targets="GetTargetPath" Properties="Configuration=$(Configuration);TargetFramework=netstandard2.0">
+      <Output TaskParameter="TargetOutputs" ItemName="CodeFixAssemblyFile" />
+    </MSBuild>
+
     <ItemGroup>
-      <TfmSpecificPackageFile Include="@(GeneratorAssemblyFile)">
+      <TfmSpecificPackageFile Include="@(GeneratorAssemblyFile);@(CodeFixAssemblyFile)">
         <PackagePath>analyzers/dotnet/cs</PackagePath>
+      </TfmSpecificPackageFile>
+      <TfmSpecificPackageFile Include="@(GeneratorAssemblyFile->'%(RootDir)%(Directory)ru\%(Filename).resources.dll')">
+        <PackagePath>analyzers/dotnet/cs/ru</PackagePath>
+      </TfmSpecificPackageFile>
+      <TfmSpecificPackageFile Include="@(CodeFixAssemblyFile->'%(RootDir)%(Directory)ru\%(Filename).resources.dll')">
+        <PackagePath>analyzers/dotnet/cs/ru</PackagePath>
       </TfmSpecificPackageFile>
     </ItemGroup>
   </Target>
