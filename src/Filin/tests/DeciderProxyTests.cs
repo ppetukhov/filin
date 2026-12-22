@@ -22,4 +22,23 @@ public class DeciderProxyTests
         Assert.True(result.IsFailure);
         Assert.Equal("COURSE_NOT_FOUND", result.Error.Code);
     }
+
+    [Fact]
+    public void Proxy_Decide_WithState_ShouldInvokeStaticDeciderMethod()
+    {
+        var proxy = new DeciderProxy<SubscribeStudentToCourseDecider, SubscribeStudentToCourse, StudentCourseSubscriptionState>();
+        var courseId = Guid.NewGuid();
+        var studentId = Guid.NewGuid();
+        var command = new SubscribeStudentToCourse(courseId, studentId);
+        var state = new StudentCourseSubscriptionState
+        {
+            CourseId = courseId,
+            StudentId = studentId
+        };
+
+        var result = proxy.Decide(command, state);
+
+        Assert.True(result.IsSuccess);
+        Assert.Equal(1, result.Count);
+    }
 }

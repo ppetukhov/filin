@@ -23,7 +23,7 @@ public class StubEventStore(IEnumerable<DcbEventSequenced>? events = null) : IEv
 
         foreach (var @event in snapshot)
         {
-            if (@event.Position >= after && query.MatchesEvent(@event.Event))
+            if (@event.Position > after && query.MatchesEvent(@event.Event))
             {
                 yield return @event;
             }

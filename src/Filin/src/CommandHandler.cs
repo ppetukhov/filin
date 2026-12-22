@@ -242,8 +242,8 @@ sealed class CommandHandler<TCommand, TState> : IDisposable
         public LoadStateRequest LoadStateRequest => loadStateRequest;
         public CancellationToken CancellationToken => loadStateRequest.CancellationToken;
 
-        public bool TrySetCanceled(CancellationToken cancellationToken) => throw new NotImplementedException();
-        public bool TrySetException(Exception exception) => throw new NotImplementedException();
+        public bool TrySetCanceled(CancellationToken cancellationToken) => loadStateRequest.TrySetCanceled(cancellationToken);
+        public bool TrySetException(Exception exception) => loadStateRequest.TrySetException(exception);
         internal void Deconstruct(out TState? state, out StateMetadata metadata, out LoadStateRequest loadStateRequest)
         {
             state = State;

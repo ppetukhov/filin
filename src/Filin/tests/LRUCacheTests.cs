@@ -182,4 +182,82 @@ public class LRUCacheTests
         // Assert - Ensure no race conditions or corrupted internal lists occurred
         Assert.Empty(exceptions);
     }
+
+    [Fact]
+    public void GetOrUpdate_WhenUpdateReturnsNewValue_ShouldStoreUpdatedValue()
+    {
+        var cache = new LRUCache<string, string>(capacity: 3, ttl: TimeSpan.FromMinutes(1));
+        cache.Set("key", "initial");
+
+        var updated = cache.GetOrUpdate("key", _ => "added", (_, old) => old + "-updated");
+        var subsequent = cache.GetOrUpdate("key", _ => "added-again", (_, old) => old);
+
+        Assert.Equal("initial-updated", updated);
+        Assert.Equal("initial-updated", subsequent);
+    }
+
+    [Fact]
+    public void Set_ExistingKey_ShouldMarkItRecentlyUsed()
+    {
+        var cache = new LRUCache<int, string>(capacity: 2, ttl: TimeSpan.FromMinutes(1));
+        cache.Set(1, "one");
+        cache.Set(2, "two");
+
+        cache.Set(1, "one-updated");
+        cache.Set(3, "three");
+
+        var key1 = cache.GetOrUpdate(1, _ => "missing", (_, old) => old);
+        var key2Readded = false;
+        var key2 = cache.GetOrUpdate(2, _ =>
+        {
+            key2Readded = true;
+            return "two-again";
+        }, (_, old) => old);
+
+        Assert.Equal("one-updated", key1);
+        Assert.True(key2Readded);
+        Assert.Equal("two-again", key2);
+    }
+
+    [Fact]
+    public void CapacityOne_WhenNewKeyAdded_ShouldEvictPreviousKey()
+    {
+        var cache = new LRUCache<int, string>(capacity: 1, ttl: TimeSpan.FromMinutes(1));
+        cache.Set(1, "one");
+
+        cache.Set(2, "two");
+
+        var key2 = cache.GetOrUpdate(2, _ => "missing", (_, old) => old);
+        var key1Readded = false;
+        var key1 = cache.GetOrUpdate(1, _ =>
+        {
+            key1Readded = true;
+            return "one-again";
+        }, (_, old) => old);
+
+        Assert.Equal("two", key2);
+        Assert.True(key1Readded);
+        Assert.Equal("one-again", key1);
+    }
+
+    [Fact]
+    public void Set_ExistingKey_ShouldRefreshTtl()
+    {
+        var cache = new LRUCache<string, string>(capacity: 2, ttl: TimeSpan.FromMilliseconds(500));
+        cache.Set("key", "initial");
+
+        Thread.Sleep(300);
+        cache.Set("key", "refreshed");
+        Thread.Sleep(300);
+
+        var addInvoked = false;
+        var value = cache.GetOrUpdate("key", _ =>
+        {
+            addInvoked = true;
+            return "recreated";
+        }, (_, old) => old);
+
+        Assert.False(addInvoked);
+        Assert.Equal("refreshed", value);
+    }
 }
