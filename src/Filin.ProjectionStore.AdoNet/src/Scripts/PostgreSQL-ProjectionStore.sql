@@ -28,6 +28,13 @@ CREATE INDEX IF NOT EXISTS ix_projections
     (id_hash ASC NULLS LAST, type_hash ASC NULLS LAST)
     WITH (fillfactor=50, deduplicate_items=True);
 
+-- Index: ux_projections_identity
+
+CREATE UNIQUE INDEX IF NOT EXISTS ux_projections_identity
+    ON projections USING btree
+    (id_hash ASC NULLS LAST, type_hash ASC NULLS LAST, id_name ASC NULLS LAST, type_name ASC NULLS LAST)
+    NULLS NOT DISTINCT;
+
 CREATE OR REPLACE FUNCTION upsert_projection(
     p_id_hash bigint,
     p_id_name text,
@@ -39,33 +46,16 @@ CREATE OR REPLACE FUNCTION upsert_projection(
 )
 RETURNS VOID AS $$
 BEGIN
-    UPDATE projections
+    INSERT INTO projections (id_hash, id_name, type_hash, type_name, position, timestamp_utc, payload)
+    VALUES (p_id_hash, p_id_name, p_type_hash, p_type_name, p_position, p_timestamp_utc, p_payload)
+    ON CONFLICT (id_hash, type_hash, id_name, type_name) DO UPDATE
     SET
-        position = p_position,
-        timestamp_utc = p_timestamp_utc,
-        payload = p_payload
+        position = EXCLUDED.position,
+        timestamp_utc = EXCLUDED.timestamp_utc,
+        payload = EXCLUDED.payload
     WHERE
-        id_hash = p_id_hash
-        AND type_hash = p_type_hash
-        AND id_name IS NOT DISTINCT FROM p_id_name
-        AND type_name = p_type_name
-        AND (position < p_position OR (position <= p_position AND payload IS NULL));
-
-    IF FOUND THEN
-        RETURN;
-    END IF;
-
-    IF NOT EXISTS (
-        SELECT 1
-        FROM projections
-        WHERE id_hash = p_id_hash
-          AND type_hash = p_type_hash
-          AND id_name IS NOT DISTINCT FROM p_id_name
-          AND type_name = p_type_name
-    ) THEN
-        INSERT INTO projections (id_hash, id_name, type_hash, type_name, position, timestamp_utc, payload)
-        VALUES (p_id_hash, p_id_name, p_type_hash, p_type_name, p_position, p_timestamp_utc, p_payload);
-    END IF;
+        projections.position < EXCLUDED.position
+        OR (projections.position <= EXCLUDED.position AND projections.payload IS NULL);
 END;
 $$ LANGUAGE plpgsql;
 
@@ -80,48 +70,39 @@ CREATE OR REPLACE FUNCTION upsert_projections_batch(
 )
 RETURNS VOID AS $$
 BEGIN
-    UPDATE projections p
-    SET
-        position = d.new_position,
-        timestamp_utc = d.new_timestamp_utc,
-        payload = d.new_payload
-    FROM (
-        SELECT
-            unnest(p_id_hashes) as id_hash,
-            unnest(p_id_names) as id_name,
-            unnest(p_type_hashes) as type_hash,
-            unnest(p_type_names) as type_name,
-            unnest(p_positions) as new_position,
-            unnest(p_timestamps_utc) as new_timestamp_utc,
-            unnest(p_payloads) as new_payload
-    ) d
-    WHERE p.id_hash = d.id_hash
-      AND p.type_hash = d.type_hash
-      AND p.id_name IS NOT DISTINCT FROM d.id_name
-      AND p.type_name = d.type_name
-      AND (p.position < d.new_position OR (p.position <= d.new_position AND p.payload IS NULL));
-
     INSERT INTO projections (id_hash, id_name, type_hash, type_name, position, timestamp_utc, payload)
     SELECT
         d.id_hash, d.id_name, d.type_hash, d.type_name, d.new_position, d.new_timestamp_utc, d.new_payload
     FROM (
-        SELECT
-            unnest(p_id_hashes) as id_hash,
-            unnest(p_id_names) as id_name,
-            unnest(p_type_hashes) as type_hash,
-            unnest(p_type_names) as type_name,
-            unnest(p_positions) as new_position,
-            unnest(p_timestamps_utc) as new_timestamp_utc,
-            unnest(p_payloads) as new_payload
+        SELECT DISTINCT ON (id_hash, type_hash, id_name, type_name)
+            id_hash, id_name, type_hash, type_name, new_position, new_timestamp_utc, new_payload
+        FROM (
+            SELECT
+                unnest(p_id_hashes) as id_hash,
+                unnest(p_id_names) as id_name,
+                unnest(p_type_hashes) as type_hash,
+                unnest(p_type_names) as type_name,
+                unnest(p_positions) as new_position,
+                unnest(p_timestamps_utc) as new_timestamp_utc,
+                unnest(p_payloads) as new_payload
+        ) incoming
+        ORDER BY
+            id_hash,
+            type_hash,
+            id_name NULLS LAST,
+            type_name,
+            new_position DESC,
+            (new_payload IS NULL),
+            new_timestamp_utc DESC
     ) d
-    WHERE NOT EXISTS (
-        SELECT 1
-        FROM projections p
-        WHERE p.id_hash = d.id_hash
-          AND p.type_hash = d.type_hash
-          AND p.id_name IS NOT DISTINCT FROM d.id_name
-          AND p.type_name = d.type_name
-    );
+    ON CONFLICT (id_hash, type_hash, id_name, type_name) DO UPDATE
+    SET
+        position = EXCLUDED.position,
+        timestamp_utc = EXCLUDED.timestamp_utc,
+        payload = EXCLUDED.payload
+    WHERE
+        projections.position < EXCLUDED.position
+        OR (projections.position <= EXCLUDED.position AND projections.payload IS NULL);
 END;
 $$ LANGUAGE plpgsql;
 
