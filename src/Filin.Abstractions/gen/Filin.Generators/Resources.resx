@@ -157,4 +157,13 @@
   <data name="UnmatchedQueryTagDescription" xml:space="preserve">
     <value>Filin compares [QueryTags] with full event tags. A literal tag must match a fixed [EventTag] on an event type or a possible 'tag:value' tag produced by an [EventTag] on a property or parameter.</value>
   </data>
+  <data name="MissingQueryEventTypesTitle" xml:space="preserve">
+    <value>Query attribute has no matching event types</value>
+  </data>
+  <data name="MissingQueryEventTypesMessageFormat" xml:space="preserve">
+    <value>'{0}' uses query identifier {1}, but type '{2}' has no [QueryEventTypes] attribute with that identifier. Remove the attribute, change the query identifier, or add an empty [QueryEventTypes] attribute to allow any event type.</value>
+  </data>
+  <data name="MissingQueryEventTypesDescription" xml:space="preserve">
+    <value>[QueryTags] and [QueryTagParameters] belong to a query declaration identified by a query identifier. Without a matching [QueryEventTypes] attribute, the query has no declared event type selection; an empty [QueryEventTypes] list declares that any event type is allowed.</value>
+  </data>
 </root>

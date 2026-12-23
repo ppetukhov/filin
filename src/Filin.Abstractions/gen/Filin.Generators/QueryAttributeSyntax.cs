@@ -8,15 +8,28 @@ namespace Filin.Generators;
 /// </summary>
 static class QueryAttributeSyntax
 {
-    internal static int GetQueryId(
+    internal static bool TryGetQueryId(
         AttributeSyntax attribute,
         IMethodSymbol constructor,
         SemanticModel semanticModel,
-        CancellationToken cancellationToken)
+        CancellationToken cancellationToken,
+        out int queryId) =>
+        TryGetQueryIdArgument(attribute, constructor, semanticModel, cancellationToken, out _, out queryId);
+
+    internal static bool TryGetQueryIdArgument(
+        AttributeSyntax attribute,
+        IMethodSymbol constructor,
+        SemanticModel semanticModel,
+        CancellationToken cancellationToken,
+        out AttributeArgumentSyntax? queryIdArgument,
+        out int queryId)
     {
+        queryIdArgument = null;
+        queryId = 0;
+
         if (attribute.ArgumentList is null)
         {
-            return 0;
+            return true;
         }
 
         var arguments = attribute.ArgumentList.Arguments;
@@ -39,13 +52,18 @@ static class QueryAttributeSyntax
 
             var constantValue = semanticModel.GetConstantValue(argument.Expression, cancellationToken);
 
-            if (constantValue.HasValue && constantValue.Value is int queryId)
+            if (!constantValue.HasValue || constantValue.Value is not int value)
             {
-                return queryId;
+                return false;
             }
+
+            queryIdArgument = argument;
+            queryId = value;
+
+            return true;
         }
 
-        return 0;
+        return true;
     }
 
     internal static IEnumerable<ExpressionSyntax> GetValueExpressions(

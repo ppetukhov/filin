@@ -81,10 +81,21 @@ public sealed class QueryTagsAnalyzer : DiagnosticAnalyzer
             return;
         }
 
-        var queryId = QueryAttributeSyntax.GetQueryId(attribute, constructor, semanticModel, context.CancellationToken);
+        if (!QueryAttributeSyntax.TryGetQueryId(
+                attribute,
+                constructor,
+                semanticModel,
+                context.CancellationToken,
+                out var queryId))
+        {
+            return;
+        }
+
         var selection = QueryEventTypeSelection.Get(targetType, queryEventTypesAttribute, queryId);
 
-        if (selection.HasInvalidNames)
+        if (!selection.HasDeclaration ||
+            selection.HasInvalidNames ||
+            selection.AllowsAnyEventType)
         {
             return;
         }

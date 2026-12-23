@@ -276,6 +276,7 @@ public sealed class QueryTagsCodeFixTests
 
             namespace Sample;
 
+            [QueryEventTypes("CourseRenamed")]
             [System.Obsolete, QueryTags("missing")]
             public sealed class Projector;
 

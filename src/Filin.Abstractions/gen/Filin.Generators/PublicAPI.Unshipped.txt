@@ -31,3 +31,7 @@ Filin.Generators.QueryTagsAnalyzer
 Filin.Generators.QueryTagsAnalyzer.QueryTagsAnalyzer() -> void
 override Filin.Generators.QueryTagsAnalyzer.Initialize(Microsoft.CodeAnalysis.Diagnostics.AnalysisContext! context) -> void
 override Filin.Generators.QueryTagsAnalyzer.SupportedDiagnostics.get -> System.Collections.Immutable.ImmutableArray<Microsoft.CodeAnalysis.DiagnosticDescriptor!>
+Filin.Generators.MissingQueryEventTypesAnalyzer
+Filin.Generators.MissingQueryEventTypesAnalyzer.MissingQueryEventTypesAnalyzer() -> void
+override Filin.Generators.MissingQueryEventTypesAnalyzer.Initialize(Microsoft.CodeAnalysis.Diagnostics.AnalysisContext! context) -> void
+override Filin.Generators.MissingQueryEventTypesAnalyzer.SupportedDiagnostics.get -> System.Collections.Immutable.ImmutableArray<Microsoft.CodeAnalysis.DiagnosticDescriptor!>

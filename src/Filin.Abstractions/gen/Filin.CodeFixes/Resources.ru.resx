@@ -100,4 +100,22 @@
   <data name="RemoveQueryTagTitle" xml:space="preserve">
     <value>Удалить несоответствующий тег из [QueryTags]</value>
   </data>
+  <data name="AddQueryEventTypesTitleFormat" xml:space="preserve">
+    <value>Добавить [QueryEventTypes({0})], чтобы разрешить любой тип события</value>
+  </data>
+  <data name="ChangeQueryIdTitleFormat" xml:space="preserve">
+    <value>Изменить queryId на {0}</value>
+  </data>
+  <data name="RemoveQueryAttributeTitleFormat" xml:space="preserve">
+    <value>Удалить [{0}]</value>
+  </data>
+  <data name="AddQueryEventTypesFixAllTitle" xml:space="preserve">
+    <value>Добавить атрибуты [QueryEventTypes], чтобы разрешить любой тип события</value>
+  </data>
+  <data name="ChangeQueryIdFixAllTitleFormat" xml:space="preserve">
+    <value>Изменить queryId на {0}</value>
+  </data>
+  <data name="RemoveQueryAttributeFixAllTitle" xml:space="preserve">
+    <value>Удалить атрибуты запросов без [QueryEventTypes]</value>
+  </data>
 </root>

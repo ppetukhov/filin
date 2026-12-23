@@ -73,6 +73,48 @@ static class Localization
         return string.Format(culture, format, eventTypeName);
     }
 
+    internal static string GetAddQueryEventTypesTitle(int queryId)
+    {
+        var culture = CurrentCulture;
+        var format = ResourceManager.GetString("AddQueryEventTypesTitleFormat", culture) ??
+            "Add [QueryEventTypes({0})] to allow any event type";
+
+        return string.Format(culture, format, queryId);
+    }
+
+    internal static string GetChangeQueryIdTitle(int queryId)
+    {
+        var culture = CurrentCulture;
+        var format = ResourceManager.GetString("ChangeQueryIdTitleFormat", culture) ??
+            "Change queryId to {0}";
+
+        return string.Format(culture, format, queryId);
+    }
+
+    internal static string GetRemoveQueryAttributeTitle(string attributeName)
+    {
+        var culture = CurrentCulture;
+        var format = ResourceManager.GetString("RemoveQueryAttributeTitleFormat", culture) ??
+            "Remove [{0}]";
+
+        return string.Format(culture, format, attributeName);
+    }
+
+    internal static string AddQueryEventTypesFixAllTitle =>
+        GetString("AddQueryEventTypesFixAllTitle", "Add [QueryEventTypes] attributes to allow any event type");
+
+    internal static string GetChangeQueryIdFixAllTitle(int queryId)
+    {
+        var culture = CurrentCulture;
+        var format = ResourceManager.GetString("ChangeQueryIdFixAllTitleFormat", culture) ??
+            "Change queryId to {0}";
+
+        return string.Format(culture, format, queryId);
+    }
+
+    internal static string RemoveQueryAttributeFixAllTitle =>
+        GetString("RemoveQueryAttributeFixAllTitle", "Remove query attributes without [QueryEventTypes]");
+
     static string GetString(string resourceName, string fallback) =>
         ResourceManager.GetString(resourceName, CurrentCulture) ?? fallback;
 

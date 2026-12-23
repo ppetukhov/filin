@@ -157,4 +157,13 @@
   <data name="UnmatchedQueryTagDescription" xml:space="preserve">
     <value>Filin сравнивает [QueryTags] с полными тегами событий. Литеральный тег должен совпадать с фиксированным [EventTag] типа события или с возможным тегом вида 'tag:value', создаваемым [EventTag] на свойстве или параметре.</value>
   </data>
+  <data name="MissingQueryEventTypesTitle" xml:space="preserve">
+    <value>У атрибута запроса нет соответствующих типов событий</value>
+  </data>
+  <data name="MissingQueryEventTypesMessageFormat" xml:space="preserve">
+    <value>'{0}' использует идентификатор запроса {1}, но у типа '{2}' нет атрибута [QueryEventTypes] с таким идентификатором. Удалите атрибут, измените идентификатор запроса или добавьте пустой атрибут [QueryEventTypes], чтобы разрешить любой тип события.</value>
+  </data>
+  <data name="MissingQueryEventTypesDescription" xml:space="preserve">
+    <value>[QueryTags] и [QueryTagParameters] относятся к объявлению запроса, которое определяется идентификатором запроса. Без соответствующего атрибута [QueryEventTypes] у запроса нет объявленного набора типов событий; пустой список в [QueryEventTypes] означает, что разрешён любой тип события.</value>
+  </data>
 </root>

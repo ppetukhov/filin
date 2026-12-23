@@ -100,4 +100,22 @@
   <data name="RemoveQueryTagTitle" xml:space="preserve">
     <value>Remove unmatched tag from [QueryTags]</value>
   </data>
+  <data name="AddQueryEventTypesTitleFormat" xml:space="preserve">
+    <value>Add [QueryEventTypes({0})] to allow any event type</value>
+  </data>
+  <data name="ChangeQueryIdTitleFormat" xml:space="preserve">
+    <value>Change queryId to {0}</value>
+  </data>
+  <data name="RemoveQueryAttributeTitleFormat" xml:space="preserve">
+    <value>Remove [{0}]</value>
+  </data>
+  <data name="AddQueryEventTypesFixAllTitle" xml:space="preserve">
+    <value>Add [QueryEventTypes] attributes to allow any event type</value>
+  </data>
+  <data name="ChangeQueryIdFixAllTitleFormat" xml:space="preserve">
+    <value>Change queryId to {0}</value>
+  </data>
+  <data name="RemoveQueryAttributeFixAllTitle" xml:space="preserve">
+    <value>Remove query attributes without [QueryEventTypes]</value>
+  </data>
 </root>

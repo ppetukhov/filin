@@ -5,6 +5,7 @@ namespace Filin;
 /// </summary>
 /// <remarks>
 /// The query is identified by the <see cref="QueryId"/> property value.
+/// An empty <paramref name="eventTypes"/> list means that any event type is allowed.
 /// </remarks>
 /// <param name="queryId"><inheritdoc cref="QueryId" path="/summary"/></param>
 /// <param name="eventTypes"><inheritdoc cref="EventTypes" path="/summary"/></param>
@@ -25,6 +26,7 @@ public sealed class QueryEventTypesAttribute(int queryId, params string[] eventT
 
     /// <summary>
     /// Gets the collection of event types associated with the query.
+    /// An empty collection means that any event type is allowed.
     /// </summary>
     public IEnumerable<string> EventTypes => eventTypes;
 }

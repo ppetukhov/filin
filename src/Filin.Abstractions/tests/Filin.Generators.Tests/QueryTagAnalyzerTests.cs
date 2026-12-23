@@ -148,6 +148,39 @@ public sealed class QueryTagParametersAnalyzerTests
     }
 
     [Fact]
+    public async Task MissingQueryEventTypes_SuppressesUnmatchedDiagnostic()
+    {
+        const string source = """
+            using Filin;
+
+            namespace Sample;
+
+            [QueryTagParameters(1, "missing")]
+            public sealed class Projector;
+
+            """ + Events;
+
+        Assert.Empty(await AnalyzeAsync(source));
+    }
+
+    [Fact]
+    public async Task EmptyQueryEventTypes_AllowsAnyEventType()
+    {
+        const string source = """
+            using Filin;
+
+            namespace Sample;
+
+            [QueryEventTypes(1)]
+            [QueryTagParameters(1, "missing")]
+            public sealed class Projector;
+
+            """ + Events;
+
+        Assert.Empty(await AnalyzeAsync(source));
+    }
+
+    [Fact]
     public async Task DiagnosticLocation_PointsToStringExpression()
     {
         const string source = """
@@ -349,6 +382,39 @@ public sealed class QueryTagsAnalyzerTests
             [QueryTags(1, "manual")]
             [QueryEventTypes(2, "Missing")]
             [QueryTags(2, "missing")]
+            public sealed class Projector;
+
+            """ + Events;
+
+        Assert.Empty(await AnalyzeAsync(source));
+    }
+
+    [Fact]
+    public async Task MissingQueryEventTypes_SuppressesUnmatchedDiagnostic()
+    {
+        const string source = """
+            using Filin;
+
+            namespace Sample;
+
+            [QueryTags(1, "missing")]
+            public sealed class Projector;
+
+            """ + Events;
+
+        Assert.Empty(await AnalyzeAsync(source));
+    }
+
+    [Fact]
+    public async Task EmptyQueryEventTypes_AllowsAnyEventType()
+    {
+        const string source = """
+            using Filin;
+
+            namespace Sample;
+
+            [QueryEventTypes(1)]
+            [QueryTags(1, "missing")]
             public sealed class Projector;
 
             """ + Events;

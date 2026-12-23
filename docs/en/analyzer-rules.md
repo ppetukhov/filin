@@ -332,7 +332,7 @@ public sealed class SecondCourseCreated;
 
 ### Cause
 
-A `[QueryTagParameters]` value does not match any tag that an event type selected by `[QueryEventTypes]` with the same query identifier can produce. Query tag parameters are matched as tag prefixes: `course` matches tags starting with `course:`. A fixed `[EventTag]` on an event type matches when its value starts with that prefix, while an `[EventTag]` on a property or record parameter produces `tag:value` tags. The `From` property is the source prefix for an incoming tag and is not checked against event tags. Queries whose selected event types use hand-written `GetTags()` implementations or contain unresolved event type names are not reported.
+A `[QueryTagParameters]` value does not match any tag that an event type selected by `[QueryEventTypes]` with the same query identifier can produce. Query tag parameters are matched as tag prefixes: `course` matches tags starting with `course:`. A fixed `[EventTag]` on an event type matches when its value starts with that prefix, while an `[EventTag]` on a property or record parameter produces `tag:value` tags. The `From` property is the source prefix for an incoming tag and is not checked against event tags. Queries whose selected event types use hand-written `GetTags()` implementations or contain unresolved event type names are not reported. Queries without a matching `[QueryEventTypes]` attribute, or with an empty `[QueryEventTypes]` event list that allows any event type, are also not reported.
 
 ### How to fix
 
@@ -370,7 +370,7 @@ public sealed class Projector;
 
 ### Cause
 
-A `[QueryTags]` value cannot be produced by any event type selected by `[QueryEventTypes]` with the same query identifier. Query tags are full literals: a fixed `[EventTag]` on an event type must equal the literal exactly, while an `[EventTag]` on a property or record parameter produces `tag:value` tags, so any literal starting with `tag:` is considered a possible match. Queries whose selected event types use hand-written `GetTags()` implementations or contain unresolved event type names are not reported.
+A `[QueryTags]` value cannot be produced by any event type selected by `[QueryEventTypes]` with the same query identifier. Query tags are full literals: a fixed `[EventTag]` on an event type must equal the literal exactly, while an `[EventTag]` on a property or record parameter produces `tag:value` tags, so any literal starting with `tag:` is considered a possible match. Queries whose selected event types use hand-written `GetTags()` implementations or contain unresolved event type names are not reported. Queries without a matching `[QueryEventTypes]` attribute, or with an empty `[QueryEventTypes]` event list that allows any event type, are also not reported.
 
 ### How to fix
 
@@ -395,5 +395,36 @@ public sealed class CourseCreated([EventTag("course")] Guid CourseId);
 
 [QueryEventTypes("CourseCreated")]
 [QueryTags("course:42")]
+public sealed class Projector;
+```
+
+## FILIN012
+
+**Title:** Query attribute has no matching event types
+
+**Category:** `Usage`
+
+**Severity:** `Warning`
+
+### Cause
+
+A `[QueryTags]` or `[QueryTagParameters]` attribute uses a query identifier that no `[QueryEventTypes]` attribute on the same type uses. An omitted query identifier is treated as `0`. An empty `[QueryEventTypes]` event list is a valid declaration that allows any event type.
+
+### How to fix
+
+Add `[QueryEventTypes(queryId)]` with an empty event list to allow any event type, change the query identifier to an identifier used by an existing `[QueryEventTypes]` attribute on the same type, or remove the `[QueryTags]` or `[QueryTagParameters]` attribute. The code fix offers all three options, with a separate change action for each existing identifier. Fix All supports document, project, and solution scopes.
+
+Incorrect:
+
+```csharp
+[QueryTags(1, "course")]
+public sealed class Projector;
+```
+
+Correct:
+
+```csharp
+[QueryEventTypes(1)]
+[QueryTags(1, "course")]
 public sealed class Projector;
 ```
