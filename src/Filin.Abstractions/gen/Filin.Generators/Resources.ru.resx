@@ -112,4 +112,13 @@
   <data name="UnknownQueryEventTypeDescription" xml:space="preserve">
     <value>Filin сопоставляет значения [QueryEventTypes] с каноническими именами типов событий. Событие версии 0 использует имя без суффикса, а ненулевая версия — форму 'Name@Version'; необъявленное имя или версия создают запрос, который не сможет сопоставить событие.</value>
   </data>
+  <data name="InvalidEventTypeNameTitle" xml:space="preserve">
+    <value>Некорректное имя типа события</value>
+  </data>
+  <data name="InvalidEventTypeNameMessageFormat" xml:space="preserve">
+    <value>Имя типа события '{0}' некорректно. Имя типа события должно быть непустым и не должно содержать пробельные символы; используйте имя без пробельных символов.</value>
+  </data>
+  <data name="InvalidEventTypeNameDescription" xml:space="preserve">
+    <value>Filin использует имена типов событий как канонические идентификаторы в [EventType] и [QueryEventTypes]. Имя типа события не может быть пустым или содержать пробельные символы, включая пробелы в начале, конце и внутри имени.</value>
+  </data>
 </root>

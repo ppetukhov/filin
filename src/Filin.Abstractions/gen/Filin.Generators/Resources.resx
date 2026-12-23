@@ -112,4 +112,13 @@
   <data name="UnknownQueryEventTypeDescription" xml:space="preserve">
     <value>Filin matches [QueryEventTypes] entries against canonical event type names. A version 0 event uses its name without a suffix, while a non-zero version uses the 'Name@Version' form; an undeclared name or version produces a query that cannot match the event.</value>
   </data>
+  <data name="InvalidEventTypeNameTitle" xml:space="preserve">
+    <value>Invalid event type name</value>
+  </data>
+  <data name="InvalidEventTypeNameMessageFormat" xml:space="preserve">
+    <value>Event type name '{0}' is invalid. Event type names must be non-empty and must not contain whitespace characters; use a name without whitespace.</value>
+  </data>
+  <data name="InvalidEventTypeNameDescription" xml:space="preserve">
+    <value>Filin uses event type names as canonical identifiers in [EventType] and [QueryEventTypes]. An event type name cannot be empty or contain any whitespace character, including leading, trailing, or internal whitespace.</value>
+  </data>
 </root>

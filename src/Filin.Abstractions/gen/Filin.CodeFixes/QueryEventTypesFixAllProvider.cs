@@ -12,8 +12,8 @@ using Microsoft.CodeAnalysis.Formatting;
 namespace Filin.CodeFixes;
 
 /// <summary>
-/// Applies <c>FILIN006</c> fixes in descending source order so multiple values in the same
-/// <c>[QueryEventTypes]</c> attribute can be fixed in one pass.
+/// Applies event type contract fixes in descending source order so multiple values in the same
+/// attribute can be fixed in one pass.
 /// </summary>
 internal sealed class QueryEventTypesFixAllProvider : FixAllProvider
 {
@@ -32,10 +32,15 @@ internal sealed class QueryEventTypesFixAllProvider : FixAllProvider
         }
 
         var equivalenceKey = fixAllContext.CodeActionEquivalenceKey;
-        var removeAction = string.Equals(
+        var removeQueryEventTypeAction = string.Equals(
             equivalenceKey,
             QueryEventTypesCodeFixProvider.RemoveQueryEventTypeEquivalenceKey,
             StringComparison.Ordinal);
+        var removeEventTypeAttributeAction = string.Equals(
+            equivalenceKey,
+            InvalidEventTypeNameCodeFixProvider.RemoveEventTypeAttributeEquivalenceKey,
+            StringComparison.Ordinal);
+        var removeAction = removeQueryEventTypeAction || removeEventTypeAttributeAction;
         string? replacement = null;
 
         if (!removeAction)
@@ -59,8 +64,8 @@ internal sealed class QueryEventTypesFixAllProvider : FixAllProvider
 
             var diagnostics = (await fixAllContext.GetDocumentDiagnosticsAsync(document).ConfigureAwait(false))
                 .Where(diagnostic =>
-                    diagnostic.Id == DiagnosticDescriptors.UnknownQueryEventTypeId &&
-                    fixAllContext.DiagnosticIds.Contains(diagnostic.Id))
+                    fixAllContext.DiagnosticIds.Contains(diagnostic.Id) &&
+                    diagnostic.Id is DiagnosticDescriptors.UnknownQueryEventTypeId or DiagnosticDescriptors.InvalidEventTypeNameId)
                 .OrderByDescending(static diagnostic => diagnostic.Location.SourceSpan.Start)
                 .ToImmutableArray();
 
@@ -76,7 +81,7 @@ internal sealed class QueryEventTypesFixAllProvider : FixAllProvider
                 continue;
             }
 
-            var semanticModel = removeAction
+            var semanticModel = removeQueryEventTypeAction
                 ? await document.GetSemanticModelAsync(fixAllContext.CancellationToken).ConfigureAwait(false)
                 : null;
             var removals = new List<(Diagnostic Diagnostic, IMethodSymbol? Constructor)>();
@@ -85,7 +90,7 @@ internal sealed class QueryEventTypesFixAllProvider : FixAllProvider
             {
                 IMethodSymbol? constructor = null;
 
-                if (removeAction)
+                if (removeQueryEventTypeAction)
                 {
                     var originalTarget = QueryEventTypesCodeFixProvider.FindTargetExpression(
                         root,
@@ -117,7 +122,19 @@ internal sealed class QueryEventTypesFixAllProvider : FixAllProvider
                     continue;
                 }
 
-                if (removeAction)
+                if (removeEventTypeAttributeAction)
+                {
+                    if (targetExpression.FirstAncestorOrSelf<AttributeSyntax>() is { } attribute &&
+                        QueryEventTypesCodeFixProvider.TryRemoveAttributeFromRoot(
+                            currentRoot,
+                            attribute,
+                            out var updatedRoot) &&
+                        updatedRoot is not null)
+                    {
+                        currentRoot = updatedRoot;
+                    }
+                }
+                else if (removeQueryEventTypeAction)
                 {
                     if (constructor is null)
                     {
@@ -156,9 +173,11 @@ internal sealed class QueryEventTypesFixAllProvider : FixAllProvider
             return null;
         }
 
-        var title = removeAction
+        var title = removeQueryEventTypeAction
             ? Localization.RemoveQueryEventTypeTitle
-            : Localization.GetReplaceQueryEventTypeTitle(replacement!);
+            : removeEventTypeAttributeAction
+                ? Localization.RemoveEventTypeAttributeTitle
+                : Localization.GetReplaceQueryEventTypeTitle(replacement!);
 
         return CodeAction.Create(
             title,

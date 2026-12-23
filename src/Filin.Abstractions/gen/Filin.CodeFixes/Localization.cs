@@ -43,6 +43,9 @@ static class Localization
     internal static string RemoveQueryEventTypeTitle =>
         GetString("RemoveQueryEventTypeTitle", "Remove invalid event type from [QueryEventTypes]");
 
+    internal static string RemoveEventTypeAttributeTitle =>
+        GetString("RemoveEventTypeAttributeTitle", "Remove [EventType] attribute");
+
     internal static string GetReplaceQueryEventTypeTitle(string eventTypeName)
     {
         var culture = CurrentCulture;

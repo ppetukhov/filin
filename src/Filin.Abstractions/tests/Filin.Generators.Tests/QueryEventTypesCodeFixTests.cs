@@ -640,13 +640,13 @@ public sealed class QueryEventTypesCodeFixTests
     }
 
     [Fact]
-    public void FixableDiagnosticIds_MatchesAnalyzerSupportedDiagnostics()
+    public void FixableDiagnosticIds_MatchesQueryEventTypeDiagnostics()
     {
         var provider = new QueryEventTypesCodeFixProvider();
         var analyzer = new QueryEventTypesAnalyzer();
-        ImmutableArray<string> analyzerDiagnosticIds = [.. analyzer.SupportedDiagnostics.Select(static diagnostic => diagnostic.Id)];
 
-        Assert.Equal(provider.FixableDiagnosticIds, analyzerDiagnosticIds);
+        Assert.Equal([DiagnosticDescriptors.UnknownQueryEventTypeId], provider.FixableDiagnosticIds);
+        Assert.Contains(analyzer.SupportedDiagnostics, static diagnostic => diagnostic.Id == DiagnosticDescriptors.UnknownQueryEventTypeId);
     }
 
     [Theory]

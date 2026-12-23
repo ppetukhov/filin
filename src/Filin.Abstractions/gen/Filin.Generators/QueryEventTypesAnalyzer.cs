@@ -18,7 +18,7 @@ public sealed class QueryEventTypesAnalyzer : DiagnosticAnalyzer
 {
     /// <inheritdoc/>
     public override ImmutableArray<DiagnosticDescriptor> SupportedDiagnostics =>
-        [DiagnosticDescriptors.UnknownQueryEventType];
+        [DiagnosticDescriptors.UnknownQueryEventType, DiagnosticDescriptors.InvalidEventTypeName];
 
     /// <inheritdoc/>
     public override void Initialize(AnalysisContext context)
@@ -84,14 +84,37 @@ public sealed class QueryEventTypesAnalyzer : DiagnosticAnalyzer
 
                 var constantValue = semanticModel.GetConstantValue(expression, context.CancellationToken);
 
-                if (!constantValue.HasValue || constantValue.Value is not string rawValue)
+                if (!constantValue.HasValue)
                 {
                     continue;
                 }
 
-                var eventType = rawValue.Trim();
+                if (constantValue.Value is null)
+                {
+                    context.ReportDiagnostic(Diagnostic.Create(
+                        DiagnosticDescriptors.InvalidEventTypeName,
+                        expression.GetLocation(),
+                        string.Empty));
 
-                if (eventType.Length == 0 || eventTypeCatalog.Contains(eventType))
+                    continue;
+                }
+
+                if (constantValue.Value is not string rawValue)
+                {
+                    continue;
+                }
+
+                if (!EventTypeNameValidation.IsValid(rawValue))
+                {
+                    context.ReportDiagnostic(Diagnostic.Create(
+                        DiagnosticDescriptors.InvalidEventTypeName,
+                        expression.GetLocation(),
+                        rawValue));
+
+                    continue;
+                }
+
+                if (eventTypeCatalog.Contains(rawValue))
                 {
                     continue;
                 }
@@ -99,7 +122,7 @@ public sealed class QueryEventTypesAnalyzer : DiagnosticAnalyzer
                 context.ReportDiagnostic(Diagnostic.Create(
                     DiagnosticDescriptors.UnknownQueryEventType,
                     expression.GetLocation(),
-                    eventType));
+                    rawValue));
             }
         }
     }

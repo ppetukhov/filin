@@ -19,3 +19,8 @@ Filin.CodeFixes.QueryEventTypesCodeFixProvider.QueryEventTypesCodeFixProvider() 
 override Filin.CodeFixes.QueryEventTypesCodeFixProvider.FixableDiagnosticIds.get -> System.Collections.Immutable.ImmutableArray<string!>
 override Filin.CodeFixes.QueryEventTypesCodeFixProvider.GetFixAllProvider() -> Microsoft.CodeAnalysis.CodeFixes.FixAllProvider!
 override Filin.CodeFixes.QueryEventTypesCodeFixProvider.RegisterCodeFixesAsync(Microsoft.CodeAnalysis.CodeFixes.CodeFixContext context) -> System.Threading.Tasks.Task!
+Filin.CodeFixes.InvalidEventTypeNameCodeFixProvider
+Filin.CodeFixes.InvalidEventTypeNameCodeFixProvider.InvalidEventTypeNameCodeFixProvider() -> void
+override Filin.CodeFixes.InvalidEventTypeNameCodeFixProvider.FixableDiagnosticIds.get -> System.Collections.Immutable.ImmutableArray<string!>
+override Filin.CodeFixes.InvalidEventTypeNameCodeFixProvider.GetFixAllProvider() -> Microsoft.CodeAnalysis.CodeFixes.FixAllProvider!
+override Filin.CodeFixes.InvalidEventTypeNameCodeFixProvider.RegisterCodeFixesAsync(Microsoft.CodeAnalysis.CodeFixes.CodeFixContext context) -> System.Threading.Tasks.Task!

@@ -85,4 +85,7 @@
   <data name="ReplaceQueryEventTypeTitleFormat" xml:space="preserve">
     <value>Replace with '{0}'</value>
   </data>
+  <data name="RemoveEventTypeAttributeTitle" xml:space="preserve">
+    <value>Remove [EventType] attribute</value>
+  </data>
 </root>

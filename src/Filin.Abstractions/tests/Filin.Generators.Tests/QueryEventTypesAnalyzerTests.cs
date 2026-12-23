@@ -29,7 +29,7 @@ public sealed class QueryEventTypesAnalyzerTests
             namespace Sample;
 
             [QueryEventTypes("CourseCreated", "CourseRenamed@1", "CourseScheduled@202602")]
-            [QueryEventTypes(1, " CourseCreated ")]
+            [QueryEventTypes(1, "CourseCreated")]
             public sealed class Projector;
 
             """ + Events;
@@ -130,7 +130,7 @@ public sealed class QueryEventTypesAnalyzerTests
     }
 
     [Fact]
-    public async Task EmptyAndWhitespaceValues_AreIgnoredLikeGenerator()
+    public async Task EmptyAndWhitespaceOnlyValues_ReportInvalidNameDiagnostics()
     {
         const string source = """
             using Filin;
@@ -141,7 +141,73 @@ public sealed class QueryEventTypesAnalyzerTests
             public sealed class Projector;
             """;
 
-        Assert.Empty(await AnalyzeAsync(source));
+        var diagnostics = await AnalyzeAsync(source);
+
+        Assert.Equal(2, diagnostics.Length);
+        Assert.All(diagnostics, static diagnostic =>
+            Assert.Equal(DiagnosticDescriptors.InvalidEventTypeNameId, diagnostic.Id));
+    }
+
+    [Fact]
+    public async Task WhitespaceAnywhereInQueryEventValues_ReportsInvalidNameDiagnostics()
+    {
+        const string source = """
+            using Filin;
+
+            namespace Sample;
+
+            [QueryEventTypes(" Known", "Known ", "Known Event", "Known\tEvent")]
+            public sealed class Projector;
+
+            [EventType("Known")]
+            public sealed class Known;
+            """;
+
+        var diagnostics = await AnalyzeAsync(source);
+
+        Assert.Equal(4, diagnostics.Length);
+        Assert.All(diagnostics, static diagnostic =>
+            Assert.Equal(DiagnosticDescriptors.InvalidEventTypeNameId, diagnostic.Id));
+    }
+
+    [Fact]
+    public async Task WhitespaceInsideArrayValues_ReportsInvalidNameDiagnostics()
+    {
+        const string source = """
+            using Filin;
+
+            namespace Sample;
+
+            [QueryEventTypes(1, new string[] { " Known" })]
+            [QueryEventTypes(2, new[] { "Known " })]
+            public sealed class Projector;
+
+            [EventType("Known")]
+            public sealed class Known;
+            """;
+
+        var diagnostics = await AnalyzeAsync(source);
+
+        Assert.Equal(2, diagnostics.Length);
+        Assert.All(diagnostics, static diagnostic =>
+            Assert.Equal(DiagnosticDescriptors.InvalidEventTypeNameId, diagnostic.Id));
+    }
+
+    [Fact]
+    public async Task NullQueryEventValue_ReportsInvalidNameDiagnostic()
+    {
+        const string source = """
+            using Filin;
+
+            namespace Sample;
+
+            [QueryEventTypes(new string[] { null })]
+            public sealed class Projector;
+            """;
+
+        var diagnostic = Assert.Single(await AnalyzeAsync(source));
+
+        Assert.Equal(DiagnosticDescriptors.InvalidEventTypeNameId, diagnostic.Id);
     }
 
     [Fact]
@@ -348,7 +414,8 @@ public sealed class QueryEventTypesAnalyzerTests
         return
         [
             .. diagnostics
-                .Where(static diagnostic => diagnostic.Id == DiagnosticDescriptors.UnknownQueryEventTypeId)
+                .Where(static diagnostic =>
+                    diagnostic.Id is DiagnosticDescriptors.UnknownQueryEventTypeId or DiagnosticDescriptors.InvalidEventTypeNameId)
                 .OrderBy(static diagnostic => diagnostic.Location.SourceSpan.Start)
         ];
     }

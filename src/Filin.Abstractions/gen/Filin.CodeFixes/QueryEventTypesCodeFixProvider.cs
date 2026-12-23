@@ -132,7 +132,7 @@ public sealed class QueryEventTypesCodeFixProvider : CodeFixProvider
         }
     }
 
-    static async Task<Document> ReplaceEventTypeAsync(
+    internal static async Task<Document> ReplaceEventTypeAsync(
         Document document,
         ExpressionSyntax targetExpression,
         string replacement,
@@ -179,8 +179,6 @@ public sealed class QueryEventTypesCodeFixProvider : CodeFixProvider
         newRoot = null;
 
         if (targetExpression.FirstAncestorOrSelf<AttributeSyntax>() is not { } attribute ||
-            attribute.Parent is not AttributeListSyntax attributeList ||
-            attributeList.Parent is not TypeDeclarationSyntax declaration ||
             !TryRemoveEventType(attribute, targetExpression, constructor, out var updatedAttribute))
         {
             return false;
@@ -188,29 +186,45 @@ public sealed class QueryEventTypesCodeFixProvider : CodeFixProvider
 
         if (updatedAttribute is null)
         {
-            if (attributeList.Attributes.Count == 1)
-            {
-                var updatedDeclaration = declaration.WithAttributeLists(declaration.AttributeLists.Remove(attributeList));
+            return TryRemoveAttributeFromRoot(root, attribute, out newRoot);
+        }
 
-                if (declaration.AttributeLists.Count > 0 && declaration.AttributeLists[0] == attributeList)
-                {
-                    updatedDeclaration = updatedDeclaration.WithLeadingTrivia(attributeList.GetLeadingTrivia());
-                }
+        newRoot = root.ReplaceNode(attribute, updatedAttribute);
 
-                updatedDeclaration = updatedDeclaration.WithAdditionalAnnotations(Formatter.Annotation);
-                newRoot = root.ReplaceNode(declaration, updatedDeclaration);
-            }
-            else
+        return true;
+    }
+
+    internal static bool TryRemoveAttributeFromRoot(
+        SyntaxNode root,
+        AttributeSyntax attribute,
+        out SyntaxNode? newRoot)
+    {
+        newRoot = null;
+
+        if (attribute.Parent is not AttributeListSyntax attributeList ||
+            attributeList.Parent is not TypeDeclarationSyntax declaration)
+        {
+            return false;
+        }
+
+        if (attributeList.Attributes.Count == 1)
+        {
+            var updatedDeclaration = declaration.WithAttributeLists(declaration.AttributeLists.Remove(attributeList));
+
+            if (declaration.AttributeLists.Count > 0 && declaration.AttributeLists[0] == attributeList)
             {
-                var updatedList = attributeList
-                    .WithAttributes(attributeList.Attributes.Remove(attribute))
-                    .WithAdditionalAnnotations(Formatter.Annotation);
-                newRoot = root.ReplaceNode(attributeList, updatedList);
+                updatedDeclaration = updatedDeclaration.WithLeadingTrivia(attributeList.GetLeadingTrivia());
             }
+
+            updatedDeclaration = updatedDeclaration.WithAdditionalAnnotations(Formatter.Annotation);
+            newRoot = root.ReplaceNode(declaration, updatedDeclaration);
         }
         else
         {
-            newRoot = root.ReplaceNode(attribute, updatedAttribute);
+            var updatedList = attributeList
+                .WithAttributes(attributeList.Attributes.Remove(attribute))
+                .WithAdditionalAnnotations(Formatter.Annotation);
+            newRoot = root.ReplaceNode(attributeList, updatedList);
         }
 
         return true;

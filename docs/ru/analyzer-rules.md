@@ -207,3 +207,39 @@ public sealed class CourseRenamedV1;
 [QueryEventTypes("CourseRenamed@1")]
 public sealed partial class CourseProjector : IProjector<CourseState>;
 ```
+
+## FILIN007
+
+**Название:** Некорректное имя типа события
+
+**Категория:** `Usage`
+
+**Уровень:** `Warning`
+
+### Причина
+
+Имя типа события в `[EventType]` или `[QueryEventTypes]` пустое, равно `null` или содержит хотя бы один пробельный символ, включая пробелы в начале, конце и внутри имени. Filin использует имена типов событий как канонические идентификаторы, поэтому пробельные символы не могут входить в имя.
+
+### Как исправить
+
+Укажите объявленное имя типа события без пробельных символов или удалите неверное значение из `[QueryEventTypes]`. Code fix умеет заменить неверное значение запроса на существующее объявленное имя после удаления пробельных символов или удалить значение (а при отсутствии оставшихся значений — весь атрибут). Для `[EventType]` code fix умеет заменить имя на имя без пробельных символов или удалить атрибут `[EventType]`, если имя после удаления пробелов остаётся пустым.
+
+Неправильно:
+
+```csharp
+[EventType("Course Created")]
+public sealed class CourseCreated;
+
+[QueryEventTypes("Course Created ")]
+public sealed partial class CourseProjector : IProjector<CourseState>;
+```
+
+Правильно:
+
+```csharp
+[EventType("CourseCreated")]
+public sealed class CourseCreated;
+
+[QueryEventTypes("CourseCreated")]
+public sealed partial class CourseProjector : IProjector<CourseState>;
+```

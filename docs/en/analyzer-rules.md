@@ -207,3 +207,39 @@ public sealed class CourseRenamedV1;
 [QueryEventTypes("CourseRenamed@1")]
 public sealed partial class CourseProjector : IProjector<CourseState>;
 ```
+
+## FILIN007
+
+**Title:** Invalid event type name
+
+**Category:** `Usage`
+
+**Severity:** `Warning`
+
+### Cause
+
+An event type name in `[EventType]` or `[QueryEventTypes]` is empty, `null`, or contains at least one whitespace character, including leading, trailing, or internal whitespace. Filin uses event type names as canonical identifiers, so whitespace cannot be part of a name.
+
+### How to fix
+
+Remove the invalid value from `[QueryEventTypes]` and provide a declared event type name without whitespace. The code fix can replace an invalid query value with an existing declared event name after removing whitespace, or remove the value (and the whole attribute when no values remain). For `[EventType]`, the code fix can replace the name with the name without whitespace, or remove the `[EventType]` attribute when no name remains.
+
+Incorrect:
+
+```csharp
+[EventType("Course Created")]
+public sealed class CourseCreated;
+
+[QueryEventTypes("Course Created ")]
+public sealed partial class CourseProjector : IProjector<CourseState>;
+```
+
+Correct:
+
+```csharp
+[EventType("CourseCreated")]
+public sealed class CourseCreated;
+
+[QueryEventTypes("CourseCreated")]
+public sealed partial class CourseProjector : IProjector<CourseState>;
+```
