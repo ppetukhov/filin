@@ -206,11 +206,107 @@ public sealed class DeciderAttributeAnalyzerTests
         Assert.Single(diagnostics);
     }
 
+    [Fact]
+    public async Task ClassWithAttributeWithoutInterface_ReportsDiagnosticOnAttribute()
+    {
+        const string source = """
+            using Filin;
+
+            namespace Sample;
+
+            [Decider]
+            public sealed class NotADecider;
+            """;
+
+        var diagnostics = await AnalyzeAsync(source);
+
+        var diagnostic = Assert.Single(diagnostics);
+        Assert.Equal(DiagnosticDescriptors.MissingDeciderInterfaceId, diagnostic.Id);
+        Assert.Equal(DiagnosticSeverity.Warning, diagnostic.Severity);
+        Assert.Contains("Sample.NotADecider", diagnostic.GetMessage(CultureInfo.InvariantCulture), StringComparison.Ordinal);
+        Assert.Equal(4, diagnostic.Location.GetLineSpan().StartLinePosition.Line);
+    }
+
+    [Fact]
+    public async Task StructAndRecordWithAttributeWithoutInterface_ReportDiagnostics()
+    {
+        const string source = """
+            using Filin;
+
+            namespace Sample;
+
+            [Decider]
+            public readonly struct StructDecider;
+
+            [Decider]
+            public sealed record RecordDecider;
+            """;
+
+        var diagnostics = await AnalyzeAsync(source);
+
+        Assert.Equal(2, diagnostics.Length);
+        Assert.All(diagnostics, diagnostic => Assert.Equal(DiagnosticDescriptors.MissingDeciderInterfaceId, diagnostic.Id));
+    }
+
+    [Fact]
+    public async Task ClassWithAttributeAndDerivedInterface_ReportsNoDiagnostic()
+    {
+        const string source = """
+            using Filin;
+
+            namespace Sample;
+
+            public interface ICustomDecider : IDecider<CreateCourse, ActiveCourses>;
+
+            [Decider]
+            public sealed class CreateCourseDecider : ICustomDecider
+            {
+                public static DecideResult Decide(CreateCourse command) => throw new NotImplementedException();
+                public static DecideResult Decide(CreateCourse command, ActiveCourses state) => throw new NotImplementedException();
+            }
+
+            """ + DomainTypes;
+
+        Assert.Empty(await AnalyzeAsync(source));
+    }
+
     [Theory]
-    [InlineData("ru", "Тип, реализующий IDecider, должен быть помечен атрибутом [Decider]", "Тип 'Sample.CreateCourseDecider' реализует Filin.IDecider<TCommand, TState>, но не помечен атрибутом [Decider]. Добавьте атрибут, чтобы генератор кода мог обнаружить этот тип.")]
-    [InlineData("en", "Type implementing IDecider must be marked with [Decider]", "Type 'Sample.CreateCourseDecider' implements Filin.IDecider<TCommand, TState> but is not marked with [Decider]. Add the attribute so the source generator can discover it.")]
-    [InlineData("de", "Type implementing IDecider must be marked with [Decider]", "Type 'Sample.CreateCourseDecider' implements Filin.IDecider<TCommand, TState> but is not marked with [Decider]. Add the attribute so the source generator can discover it.")]
-    public async Task Diagnostic_IsLocalizedWithEnglishFallback(string cultureName, string expectedTitle, string expectedMessage)
+    [InlineData("ru", "[Decider] требует реализации IDecider", "Тип 'Sample.NotADecider' помечен атрибутом [Decider], но не реализует Filin.IDecider<TCommand, TState>. Реализуйте интерфейс или удалите атрибут.", "Filin.DeciderAttribute помечает тип как decider; такой тип должен реализовывать Filin.IDecider<TCommand, TState>.")]
+    [InlineData("en", "[Decider] requires IDecider implementation", "Type 'Sample.NotADecider' is marked with [Decider] but does not implement Filin.IDecider<TCommand, TState>. Implement the interface or remove the attribute.", "Filin.DeciderAttribute marks a type as a decider; the annotated type must implement Filin.IDecider<TCommand, TState>.")]
+    [InlineData("de", "[Decider] requires IDecider implementation", "Type 'Sample.NotADecider' is marked with [Decider] but does not implement Filin.IDecider<TCommand, TState>. Implement the interface or remove the attribute.", "Filin.DeciderAttribute marks a type as a decider; the annotated type must implement Filin.IDecider<TCommand, TState>.")]
+    public async Task MissingInterfaceDiagnostic_IsLocalizedWithEnglishFallback(
+        string cultureName,
+        string expectedTitle,
+        string expectedMessage,
+        string expectedDescription)
+    {
+        const string source = """
+            using Filin;
+
+            namespace Sample;
+
+            [Decider]
+            public sealed class NotADecider;
+            """;
+
+        var culture = CultureInfo.GetCultureInfo(cultureName);
+        var descriptor = DiagnosticDescriptors.MissingDeciderInterface;
+        var diagnostics = await AnalyzeAsync(source);
+
+        Assert.Equal(expectedTitle, descriptor.Title.ToString(culture));
+        Assert.Equal(expectedMessage, diagnostics.Single().GetMessage(culture));
+        Assert.Equal(expectedDescription, descriptor.Description.ToString(culture));
+    }
+
+    [Theory]
+    [InlineData("ru", "Реализация IDecider требует [Decider]", "Тип 'Sample.CreateCourseDecider' реализует Filin.IDecider<TCommand, TState>, но не помечен атрибутом [Decider]. Добавьте атрибут, чтобы генератор кода мог обнаружить этот тип.", "Генератор кода обнаруживает decider-типы только через Filin.DeciderAttribute; добавьте атрибут, чтобы реализация попала в сгенерированный манифест decider-типов.")]
+    [InlineData("en", "IDecider implementations require [Decider]", "Type 'Sample.CreateCourseDecider' implements Filin.IDecider<TCommand, TState> but is not marked with [Decider]. Add the attribute so the source generator can discover it.", "The source generator discovers deciders only through Filin.DeciderAttribute; add the attribute so the implementation is included in the generated decider manifest.")]
+    [InlineData("de", "IDecider implementations require [Decider]", "Type 'Sample.CreateCourseDecider' implements Filin.IDecider<TCommand, TState> but is not marked with [Decider]. Add the attribute so the source generator can discover it.", "The source generator discovers deciders only through Filin.DeciderAttribute; add the attribute so the implementation is included in the generated decider manifest.")]
+    public async Task Diagnostic_IsLocalizedWithEnglishFallback(
+        string cultureName,
+        string expectedTitle,
+        string expectedMessage,
+        string expectedDescription)
     {
         const string source = """
             using Filin;
@@ -231,6 +327,7 @@ public sealed class DeciderAttributeAnalyzerTests
 
         Assert.Equal(expectedTitle, descriptor.Title.ToString(culture));
         Assert.Equal(expectedMessage, diagnostics.Single().GetMessage(culture));
+        Assert.Equal(expectedDescription, descriptor.Description.ToString(culture));
     }
 
     [Fact]
@@ -239,10 +336,43 @@ public sealed class DeciderAttributeAnalyzerTests
         var descriptor = DiagnosticDescriptors.MissingPartialForGetTags;
         var culture = CultureInfo.GetCultureInfo("ru");
 
-        Assert.Equal("Тип, реализующий IWithQueryTags, должен быть partial", descriptor.Title.ToString(culture));
+        Assert.Equal("Реализация IWithQueryTags должна быть partial", descriptor.Title.ToString(culture));
         Assert.Equal(
             "Тип 'Sample.CreateCourse' реализует IWithQueryTags и не имеет реализации GetTags(). Отметьте его как partial, чтобы генератор мог создать метод GetTags().",
             string.Format(culture, descriptor.MessageFormat.ToString(culture) ?? string.Empty, "Sample.CreateCourse"));
+        Assert.Equal(
+            "Генератор кода добавляет GetTags() типам, реализующим IWithQueryTags; отметьте тип как partial, чтобы генератор мог добавить этот метод.",
+            descriptor.Description.ToString(culture));
+    }
+
+    [Fact]
+    public void DiagnosticDescriptors_HaveMetadataAndHelpLinks()
+    {
+        var descriptors = new (DiagnosticDescriptor Descriptor, string HelpLinkUri)[]
+        {
+            (DiagnosticDescriptors.MissingPartialForGetTags, "https://github.com/ppetukhov/filin/blob/main/docs/en/analyzer-rules.md#filin001"),
+            (DiagnosticDescriptors.MissingDeciderAttribute, "https://github.com/ppetukhov/filin/blob/main/docs/en/analyzer-rules.md#filin002"),
+            (DiagnosticDescriptors.MissingDeciderInterface, "https://github.com/ppetukhov/filin/blob/main/docs/en/analyzer-rules.md#filin003")
+        };
+        var invariantCulture = CultureInfo.InvariantCulture;
+
+        Assert.Equal(
+            [DiagnosticDescriptors.MissingPartialForGetTagsId, DiagnosticDescriptors.MissingDeciderAttributeId, DiagnosticDescriptors.MissingDeciderInterfaceId],
+            descriptors.Select(static item => item.Descriptor.Id).ToArray());
+
+        foreach (var (descriptor, helpLinkUri) in descriptors)
+        {
+            Assert.Equal("Usage", descriptor.Category);
+            Assert.Equal(DiagnosticSeverity.Warning, descriptor.DefaultSeverity);
+            Assert.False(string.IsNullOrWhiteSpace(descriptor.Description.ToString(invariantCulture)));
+            Assert.Equal(helpLinkUri, descriptor.HelpLinkUri);
+
+            var title = descriptor.Title.ToString(invariantCulture);
+            Assert.False(string.IsNullOrWhiteSpace(title));
+            Assert.DoesNotContain("{", title, StringComparison.Ordinal);
+            Assert.DoesNotContain(".", title, StringComparison.Ordinal);
+            Assert.EndsWith(".", descriptor.MessageFormat.ToString(invariantCulture), StringComparison.Ordinal);
+        }
     }
 
     static async Task<ImmutableArray<Diagnostic>> AnalyzeAsync(string source)
@@ -252,9 +382,13 @@ public sealed class DeciderAttributeAnalyzerTests
         Assert.Empty(compilation.GetDiagnostics().Where(static diagnostic => diagnostic.Severity == DiagnosticSeverity.Error));
 
         var diagnostics = await compilation
-            .WithAnalyzers(ImmutableArray.Create<DiagnosticAnalyzer>(new DeciderAttributeAnalyzer()))
+            .WithAnalyzers([new DeciderAttributeAnalyzer()])
             .GetAnalyzerDiagnosticsAsync();
 
-        return [.. diagnostics.Where(static diagnostic => diagnostic.Id == DiagnosticDescriptors.MissingDeciderAttributeId)];
+        return
+        [
+            .. diagnostics.Where(static diagnostic =>
+                diagnostic.Id is DiagnosticDescriptors.MissingDeciderAttributeId or DiagnosticDescriptors.MissingDeciderInterfaceId)
+        ];
     }
 }

@@ -61,4 +61,10 @@
   <data name="AddDeciderAttributeTitle" xml:space="preserve">
     <value>Добавить атрибут [Decider]</value>
   </data>
+  <data name="RemoveDeciderAttributeTitle" xml:space="preserve">
+    <value>Удалить атрибут [Decider]</value>
+  </data>
+  <data name="ImplementDeciderInterfaceTitleFormat" xml:space="preserve">
+    <value>Реализовать IDecider&lt;{0}, {1}&gt;</value>
+  </data>
 </root>

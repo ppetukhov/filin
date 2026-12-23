@@ -6,7 +6,8 @@ using Microsoft.CodeAnalysis.Diagnostics;
 namespace Filin.Generators;
 
 /// <summary>
-/// Reports types that implement <c>Filin.IDecider&lt;TCommand, TState&gt;</c> without the <c>[Decider]</c> attribute.
+/// Reports mismatches between types implementing <c>Filin.IDecider&lt;TCommand, TState&gt;</c>
+/// and the presence of the <c>[Decider]</c> attribute.
 /// </summary>
 #pragma warning disable RS1038
 [DiagnosticAnalyzer(LanguageNames.CSharp)]
@@ -17,7 +18,8 @@ public sealed class DeciderAttributeAnalyzer : DiagnosticAnalyzer
     const string DeciderAttributeMetadataName = "Filin.DeciderAttribute";
 
     /// <inheritdoc/>
-    public override ImmutableArray<DiagnosticDescriptor> SupportedDiagnostics => [DiagnosticDescriptors.MissingDeciderAttribute];
+    public override ImmutableArray<DiagnosticDescriptor> SupportedDiagnostics =>
+        [DiagnosticDescriptors.MissingDeciderAttribute, DiagnosticDescriptors.MissingDeciderInterface];
 
     /// <inheritdoc/>
     public override void Initialize(AnalysisContext context)
@@ -48,24 +50,45 @@ public sealed class DeciderAttributeAnalyzer : DiagnosticAnalyzer
     static void AnalyzeSymbol(SymbolAnalysisContext context, INamedTypeSymbol deciderType, INamedTypeSymbol deciderAttribute)
     {
         if (context.Symbol is not INamedTypeSymbol symbol ||
-            symbol.TypeKind is not (TypeKind.Class or TypeKind.Struct) ||
-            !ImplementsDecider(symbol, deciderType) ||
-            HasDeciderAttribute(symbol, deciderAttribute))
+            symbol.TypeKind is not (TypeKind.Class or TypeKind.Struct))
         {
             return;
         }
 
-        var location = symbol.Locations.FirstOrDefault(static x => x.IsInSource);
+        var implementsDecider = ImplementsDecider(symbol, deciderType);
+        var deciderAttributeData = FindDeciderAttribute(symbol, deciderAttribute);
 
-        if (location is null)
+        if (implementsDecider && deciderAttributeData is null)
         {
+            var location = symbol.Locations.FirstOrDefault(static x => x.IsInSource);
+
+            if (location is not null)
+            {
+                context.ReportDiagnostic(Diagnostic.Create(
+                    DiagnosticDescriptors.MissingDeciderAttribute,
+                    location,
+                    symbol.ToDisplayString()));
+            }
+
             return;
         }
 
-        context.ReportDiagnostic(Diagnostic.Create(
-            DiagnosticDescriptors.MissingDeciderAttribute,
-            location,
-            symbol.ToDisplayString()));
+        if (!implementsDecider && deciderAttributeData is not null)
+        {
+            var location = deciderAttributeData.ApplicationSyntaxReference?
+                .GetSyntax(context.CancellationToken)
+                .GetLocation();
+
+            if (location is null)
+            {
+                return;
+            }
+
+            context.ReportDiagnostic(Diagnostic.Create(
+                DiagnosticDescriptors.MissingDeciderInterface,
+                location,
+                symbol.ToDisplayString()));
+        }
     }
 
     static bool ImplementsDecider(INamedTypeSymbol symbol, INamedTypeSymbol deciderType)
@@ -86,16 +109,16 @@ public sealed class DeciderAttributeAnalyzer : DiagnosticAnalyzer
         return false;
     }
 
-    static bool HasDeciderAttribute(INamedTypeSymbol symbol, INamedTypeSymbol deciderAttribute)
+    static AttributeData? FindDeciderAttribute(INamedTypeSymbol symbol, INamedTypeSymbol deciderAttribute)
     {
         foreach (var attribute in symbol.GetAttributes())
         {
             if (SymbolEqualityComparer.Default.Equals(attribute.AttributeClass, deciderAttribute))
             {
-                return true;
+                return attribute;
             }
         }
 
-        return false;
+        return null;
     }
 }

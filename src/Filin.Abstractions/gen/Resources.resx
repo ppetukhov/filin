@@ -59,15 +59,30 @@
     <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
   </resheader>
   <data name="MissingPartialForGetTagsTitle" xml:space="preserve">
-    <value>Type implementing IWithQueryTags must be partial</value>
+    <value>IWithQueryTags implementations must be partial</value>
   </data>
   <data name="MissingPartialForGetTagsMessageFormat" xml:space="preserve">
     <value>Type '{0}' implements IWithQueryTags and has no GetTags() implementation. Mark it as partial so the generator can generate GetTags().</value>
   </data>
+  <data name="MissingPartialForGetTagsDescription" xml:space="preserve">
+    <value>The source generator adds GetTags() to types implementing IWithQueryTags; mark the type as partial so the generator can add the method.</value>
+  </data>
   <data name="MissingDeciderAttributeTitle" xml:space="preserve">
-    <value>Type implementing IDecider must be marked with [Decider]</value>
+    <value>IDecider implementations require [Decider]</value>
   </data>
   <data name="MissingDeciderAttributeMessageFormat" xml:space="preserve">
     <value>Type '{0}' implements Filin.IDecider&lt;TCommand, TState&gt; but is not marked with [Decider]. Add the attribute so the source generator can discover it.</value>
+  </data>
+  <data name="MissingDeciderAttributeDescription" xml:space="preserve">
+    <value>The source generator discovers deciders only through Filin.DeciderAttribute; add the attribute so the implementation is included in the generated decider manifest.</value>
+  </data>
+  <data name="MissingDeciderInterfaceTitle" xml:space="preserve">
+    <value>[Decider] requires IDecider implementation</value>
+  </data>
+  <data name="MissingDeciderInterfaceMessageFormat" xml:space="preserve">
+    <value>Type '{0}' is marked with [Decider] but does not implement Filin.IDecider&lt;TCommand, TState&gt;. Implement the interface or remove the attribute.</value>
+  </data>
+  <data name="MissingDeciderInterfaceDescription" xml:space="preserve">
+    <value>Filin.DeciderAttribute marks a type as a decider; the annotated type must implement Filin.IDecider&lt;TCommand, TState&gt;.</value>
   </data>
 </root>
