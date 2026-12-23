@@ -12,6 +12,7 @@
   <Folder Name="/docs/" />
   <Folder Name="/docs/en/">
     <File Path="docs/en/README.md" />
+    <File Path="docs/en/analyzer-rules.md" />
     <File Path="docs/en/architecture.md" />
     <File Path="docs/en/benchmarks.md" />
     <File Path="docs/en/getting-started.md" />
@@ -30,6 +31,7 @@
   </Folder>
   <Folder Name="/docs/ru/">
     <File Path="docs/ru/README.md" />
+    <File Path="docs/ru/analyzer-rules.md" />
     <File Path="docs/ru/architecture.md" />
     <File Path="docs/ru/benchmarks.md" />
     <File Path="docs/ru/getting-started.md" />

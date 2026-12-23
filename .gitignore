@@ -7,7 +7,12 @@
 .env
 
 # AI Agents & Assistants (project-local state/overrides)
-.opencode/
+.opencode/*
+!.opencode/skills/
+.opencode/skills/*
+!.opencode/skills/filin-analyzer/
+.opencode/skills/filin-analyzer/*
+!.opencode/skills/filin-analyzer/SKILL.md
 .claude/
 !.claude/settings.json
 .cursor/

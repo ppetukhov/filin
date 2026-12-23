@@ -1,0 +1,113 @@
+---
+name: Filin Analyzer Rules
+description: Use when adding or changing Roslyn diagnostic analyzers, DiagnosticDescriptors, analyzer localization resources, analyzer docs, or code fixes in Filin
+---
+
+# Filin Analyzer Rules
+
+Use this skill whenever you add a diagnostic rule, change an existing `DiagnosticDescriptor`, update analyzer resources or documentation, or add a code fix in `Filin.CodeFixes`.
+
+## 1. Separate title and messageFormat
+
+`DiagnosticDescriptor` has two different text fields with different responsibilities:
+
+- `title` is the short rule name shown in the error list, rule settings, and documentation. Keep it to roughly 3-6 words. Do not end it with a period and do not put placeholders such as `{0}` in it.
+- `messageFormat` describes the concrete problem at the diagnostic location. It may contain placeholders such as `{0}`, `{1}` for type, member, or parameter names. End it with a period. If the message has multiple sentences, follow Roslyn rule RS1032 and keep each sentence complete.
+
+| Field | Bad | Good |
+| --- | --- | --- |
+| `title` | `Type implementing IDecider must be marked with [Decider]` | `IDecider implementations require [Decider]` |
+| `messageFormat` | `Incorrect type` | `Type '{0}' implements Filin.IDecider<TCommand, TState> but is not marked with [Decider]. Add the attribute so the source generator can discover it.` |
+
+## 2. Make messages actionable
+
+A good message answers both questions: what is wrong and what should be done.
+
+- Quote concrete identifiers with straight single quotes: `Type '{0}'`, `Method '{0}'`, `Parameter '{0}'`.
+- Avoid vague phrases such as `Invalid call`. State the violated contract and the expected action.
+- Use imperative wording or a clear contract statement, for example:
+  - `Remove the unused parameter '{0}'.`
+  - `Type '{0}' must implement IDisposable.`
+  - `Mark type '{0}' as partial so the generator can add GetTags().`
+
+## 3. Provide description and helpLinkUri
+
+Every public diagnostic descriptor must set:
+
+- `description` — a localized explanation of why the rule exists and what problem it prevents.
+- `helpLinkUri` — an absolute link to the rule documentation page. In Filin, link to `https://github.com/ppetukhov/filin/blob/main/docs/en/analyzer-rules.md#<lowercase-rule-id>`, for example `#filin002`.
+
+The link makes the diagnostic ID clickable in Visual Studio and Rider. When adding a rule, add its section to both `docs/en/analyzer-rules.md` and `docs/ru/analyzer-rules.md`.
+
+## 4. Choose category and severity
+
+- `category`: use a standard developer-facing Roslyn category: `Design`, `Usage`, `Performance`, `Security`, `Reliability`, `Maintainability`, `Style`, or `Naming`. Do not invent a unique category for each rule. Filin contract rules currently use `Usage`.
+- `defaultSeverity`:
+  - `Error` only when the code is guaranteed to fail at runtime or cause a security leak.
+  - `Warning` for potential bugs, performance problems, or broken API/source-generation contracts.
+  - `Info` (Suggestion) for style recommendations and refactoring. `Info` diagnostics do not break builds with `TreatWarningsAsErrors` and appear as non-blocking IDE suggestions.
+
+When changing a rule's category, update `AnalyzerReleases.Unshipped.md` in `src/Filin.Abstractions/gen/` to match the descriptor.
+
+## 5. Localize diagnostics and code fix titles
+
+Pass `LocalizableResourceString` instances to `title`, `messageFormat`, and `description`; do not hardcode strings in descriptors.
+
+In Filin:
+
+- Analyzer resources live in `src/Filin.Abstractions/gen/Resources.resx` (English neutral fallback) and `Resources.ru.resx` (Russian).
+- Use a static `ResourceManager` bound to `Filin.Generators.Resources` and create `LocalizableResourceString` with the resource key and `typeof(DiagnosticDescriptors)`.
+- Keep placeholders identical across languages.
+- Translate `title`, `messageFormat`, and `description` in both files.
+- Code fix action titles are localized in `src/Filin.Abstractions/gen/Filin.CodeFixes/Resources.resx` and `Resources.ru.resx` using the `Filin.CodeFixes.Resources` manager.
+- Satellite resource assemblies are packed under `analyzers/dotnet/cs/ru`.
+
+Example descriptor:
+
+```csharp
+internal static readonly DiagnosticDescriptor UseVarRule = new(
+    id: UseVarId,
+    title: Localize("UseVarTitle"),
+    messageFormat: Localize("UseVarMessageFormat"),
+    category: "Style",
+    defaultSeverity: DiagnosticSeverity.Info,
+    isEnabledByDefault: true,
+    description: Localize("UseVarDescription"),
+    helpLinkUri: "https://github.com/ppetukhov/filin/blob/main/docs/en/analyzer-rules.md#filin004");
+```
+
+## Filin workflow for analyzer and code fix changes
+
+1. Add or reuse the diagnostic ID constant in `src/Filin.Abstractions/gen/DiagnosticDescriptors.cs`. IDs are defined once there and shared with `Filin.CodeFixes` and tests; do not duplicate string literals.
+2. Define the descriptor in `DiagnosticDescriptors` with localized title, messageFormat, and description, a standard category, severity, and helpLinkUri.
+3. Add all localized strings to both `Resources.resx` and `Resources.ru.resx`; keep placeholders consistent.
+4. Register the rule in `src/Filin.Abstractions/gen/AnalyzerReleases.Unshipped.md`.
+5. Add a section for the rule to `docs/en/analyzer-rules.md` and `docs/ru/analyzer-rules.md`, and link the page from `docs/en/README.md` and `docs/ru/README.md` when adding a new docs page.
+6. Keep analyzers stateless and efficient: configure generated-code analysis with `GeneratedCodeAnalysisFlags.None`, enable concurrent execution, compare symbols with `SymbolEqualityComparer.Default`, and compare by `OriginalDefinition` for generic interfaces.
+7. Put code fixes in `src/Filin.Abstractions/gen/Filin.CodeFixes/`:
+   - the project references `Filin.Generators` and accesses internals through `InternalsVisibleTo`;
+   - use `[ExportCodeFixProvider(..., Name = nameof(...)), Shared]`;
+   - return `WellKnownFixAllProviders.BatchFixer` from `GetFixAllProvider()`;
+   - use localized action titles;
+   - give distinct code actions stable equivalence keys;
+   - preserve trivia, existing attributes, XML documentation, and formatting.
+8. Add tests in `src/Filin.Abstractions/tests/Filin.Generators.Tests/`:
+   - diagnostic location, ID, severity, category, description, and helpLinkUri;
+   - English, Russian, and unsupported-culture English fallback for title, message, description, and code fix titles;
+   - code fix result, non-applicable cases, and Fix All behavior.
+9. Verify with a `Release` build, targeted tests, `dotnet format --verify-no-changes`, and `dotnet pack` (confirm analyzer, code fix, and `ru` resource assemblies are in the package).
+
+## Review checklist
+
+- [ ] `title` is a short rule name (3-6 words), has no trailing period, and has no placeholders.
+- [ ] `messageFormat` describes the problem and the fix, quotes identifiers, and ends with a period.
+- [ ] `description` explains the rule and is localized.
+- [ ] `helpLinkUri` points to an existing docs anchor.
+- [ ] `category` is a standard Roslyn category.
+- [ ] `defaultSeverity` matches the impact of the rule.
+- [ ] `LocalizableResourceString` is used for title, messageFormat, and description.
+- [ ] English and Russian resources are both updated and placeholders match.
+- [ ] Diagnostic ID is defined once in `DiagnosticDescriptors` and reused by code fixes and tests.
+- [ ] Release tracking and documentation are updated.
+- [ ] Code fix titles are localized, equivalence keys are stable, and Fix All is supported.
+- [ ] Tests cover localization, metadata, and the code fix.
