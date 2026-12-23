@@ -33,13 +33,13 @@ Filin.EventPosition</PackageDescription>
   </ItemGroup>
   
   <ItemGroup>
-    <None Include="..\gen\Filin.Generators.targets" Pack="true" Visible="false" PackagePath="build\$(PackageId).targets;buildMultiTargeting\$(PackageId).targets;buildTransitive\$(PackageId).targets" />
+    <None Include="..\gen\Filin.Generators\Filin.Generators.targets" Pack="true" Visible="false" PackagePath="build\$(PackageId).targets;buildMultiTargeting\$(PackageId).targets;buildTransitive\$(PackageId).targets" />
   </ItemGroup>
   
   <Target Name="PackInternalAnalyzers">
-    <MSBuild Projects="..\gen\Filin.Generators.csproj;..\gen\Filin.CodeFixes\Filin.CodeFixes.csproj" Targets="Build" Properties="Configuration=$(Configuration);TargetFramework=netstandard2.0" />
+    <MSBuild Projects="..\gen\Filin.Generators\Filin.Generators.csproj;..\gen\Filin.CodeFixes\Filin.CodeFixes.csproj" Targets="Build" Properties="Configuration=$(Configuration);TargetFramework=netstandard2.0" />
     
-    <MSBuild Projects="..\gen\Filin.Generators.csproj" Targets="GetTargetPath" Properties="Configuration=$(Configuration);TargetFramework=netstandard2.0">
+    <MSBuild Projects="..\gen\Filin.Generators\Filin.Generators.csproj" Targets="GetTargetPath" Properties="Configuration=$(Configuration);TargetFramework=netstandard2.0">
       <Output TaskParameter="TargetOutputs" ItemName="GeneratorAssemblyFile" />
     </MSBuild>
 

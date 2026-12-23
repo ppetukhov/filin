@@ -7,7 +7,7 @@
   - `Filin.Abstractions` (`src/Filin.Abstractions/src`): primitives, attributes, interfaces.
   - `Filin` (`src/Filin/src`): mediator/command/query pipeline and JSON storage serializer.
   - `Filin.EventStore.Postgres` / `Filin.ProjectionStore.AdoNet`: PostgreSQL implementations; packaged schema lives in `src/<project>/src/Scripts/PostgreSQL-*.sql`.
-- `Filin.Generators` is at `src/Filin.Abstractions/gen/Filin.Generators.csproj` (not under `src/Filin.Generators/`).
+- `Filin.Generators` is at `src/Filin.Abstractions/gen/Filin.Generators/Filin.Generators.csproj` (not under `src/Filin.Generators/`).
 - `src/Common` files are `<Compile Include="$(CommonDir)...">`-linked into provider projects, not a standalone project.
 - `eng/Release.Automation` is the Nuke release/pack pipeline (plus its tests).
 - `playground/` contains nine DCB example domains (`*.Contract` + domain project each), the `Playground.Web` host, and `Playground.Web.Tests`; `docs/en/examples/` and `docs/ru/examples/` document the same examples.

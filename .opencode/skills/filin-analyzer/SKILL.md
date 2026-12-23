@@ -47,7 +47,7 @@ The link makes the diagnostic ID clickable in Visual Studio and Rider. When addi
   - `Warning` for potential bugs, performance problems, or broken API/source-generation contracts.
   - `Info` (Suggestion) for style recommendations and refactoring. `Info` diagnostics do not break builds with `TreatWarningsAsErrors` and appear as non-blocking IDE suggestions.
 
-When changing a rule's category, update `AnalyzerReleases.Unshipped.md` in `src/Filin.Abstractions/gen/` to match the descriptor.
+When changing a rule's category, update `AnalyzerReleases.Unshipped.md` in `src/Filin.Abstractions/gen/Filin.Generators/` to match the descriptor.
 
 ## 5. Localize diagnostics and code fix titles
 
@@ -55,7 +55,7 @@ Pass `LocalizableResourceString` instances to `title`, `messageFormat`, and `des
 
 In Filin:
 
-- Analyzer resources live in `src/Filin.Abstractions/gen/Resources.resx` (English neutral fallback) and `Resources.ru.resx` (Russian).
+- Analyzer resources live in `src/Filin.Abstractions/gen/Filin.Generators/Resources.resx` (English neutral fallback) and `Resources.ru.resx` (Russian).
 - Use a static `ResourceManager` bound to `Filin.Generators.Resources` and create `LocalizableResourceString` with the resource key and `typeof(DiagnosticDescriptors)`.
 - Keep placeholders identical across languages.
 - Translate `title`, `messageFormat`, and `description` in both files.
@@ -78,10 +78,10 @@ internal static readonly DiagnosticDescriptor UseVarRule = new(
 
 ## Filin workflow for analyzer and code fix changes
 
-1. Add or reuse the diagnostic ID constant in `src/Filin.Abstractions/gen/DiagnosticDescriptors.cs`. IDs are defined once there and shared with `Filin.CodeFixes` and tests; do not duplicate string literals.
+1. Add or reuse the diagnostic ID constant in `src/Filin.Abstractions/gen/Filin.Generators/DiagnosticDescriptors.cs`. IDs are defined once there and shared with `Filin.CodeFixes` and tests; do not duplicate string literals.
 2. Define the descriptor in `DiagnosticDescriptors` with localized title, messageFormat, and description, a standard category, severity, and helpLinkUri.
 3. Add all localized strings to both `Resources.resx` and `Resources.ru.resx`; keep placeholders consistent.
-4. Register the rule in `src/Filin.Abstractions/gen/AnalyzerReleases.Unshipped.md`.
+4. Register the rule in `src/Filin.Abstractions/gen/Filin.Generators/AnalyzerReleases.Unshipped.md`.
 5. Add a section for the rule to `docs/en/analyzer-rules.md` and `docs/ru/analyzer-rules.md`, and link the page from `docs/en/README.md` and `docs/ru/README.md` when adding a new docs page.
 6. Keep analyzers stateless and efficient: configure generated-code analysis with `GeneratedCodeAnalysisFlags.None`, enable concurrent execution, compare symbols with `SymbolEqualityComparer.Default`, and compare by `OriginalDefinition` for generic interfaces.
 7. Put code fixes in `src/Filin.Abstractions/gen/Filin.CodeFixes/`:

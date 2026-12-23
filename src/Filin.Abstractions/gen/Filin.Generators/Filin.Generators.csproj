@@ -26,9 +26,6 @@
   <ItemGroup>
     <AdditionalFiles Include="AnalyzerReleases.Shipped.md" />
     <AdditionalFiles Include="AnalyzerReleases.Unshipped.md" />
-    <Compile Remove="Filin.CodeFixes\**" />
-    <EmbeddedResource Remove="Filin.CodeFixes\**" />
-    <None Remove="Filin.CodeFixes\**" />
   </ItemGroup>
 
   <ItemGroup>

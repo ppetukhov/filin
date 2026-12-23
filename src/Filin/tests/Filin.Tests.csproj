@@ -29,7 +29,7 @@
       <ReferenceOutputAssembly>false</ReferenceOutputAssembly>
       <OutputItemType>Analyzer</OutputItemType>
     </ProjectReference>
-    <ProjectReference Include="..\..\Filin.Abstractions\gen\Filin.Generators.csproj">
+    <ProjectReference Include="..\..\Filin.Abstractions\gen\Filin.Generators\Filin.Generators.csproj">
       <ReferenceOutputAssembly>false</ReferenceOutputAssembly>
       <OutputItemType>Analyzer</OutputItemType>
     </ProjectReference>

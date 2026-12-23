@@ -155,7 +155,7 @@
   </Folder>
   <Folder Name="/src/Filin.Generators/" />
   <Folder Name="/src/Filin.Generators/src/">
-    <Project Path="src/Filin.Abstractions/gen/Filin.Generators.csproj" Id="b5cb9853-24b6-4813-99f9-f38489eafb7c" />
+    <Project Path="src/Filin.Abstractions/gen/Filin.Generators/Filin.Generators.csproj" Id="b5cb9853-24b6-4813-99f9-f38489eafb7c" />
     <Project Path="src/Filin.Abstractions/gen/Filin.CodeFixes/Filin.CodeFixes.csproj" />
   </Folder>
   <Folder Name="/src/Filin.ProjectionStore.AdoNet/" />
