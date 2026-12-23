@@ -58,14 +58,14 @@
   <resheader name="writer">
     <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
   </resheader>
-  <data name="MissingPartialForGetTagsTitle" xml:space="preserve">
-    <value>Реализация IWithQueryTags должна быть partial</value>
+  <data name="MissingPartialModifierTitle" xml:space="preserve">
+    <value>Типы с генерируемыми членами должны быть partial</value>
   </data>
-  <data name="MissingPartialForGetTagsMessageFormat" xml:space="preserve">
-    <value>Тип '{0}' реализует IWithQueryTags и не имеет реализации GetTags(). Отметьте его как partial, чтобы генератор мог создать метод GetTags().</value>
+  <data name="MissingPartialModifierMessageFormat" xml:space="preserve">
+    <value>Тип '{0}' или один из объемлющих его типов не объявлен partial, поэтому генератор не может добавить члены, требуемые для {1}. Отметьте тип и объемлющие его типы как partial.</value>
   </data>
-  <data name="MissingPartialForGetTagsDescription" xml:space="preserve">
-    <value>Генератор кода добавляет GetTags() типам, реализующим IWithQueryTags; отметьте тип как partial, чтобы генератор мог добавить этот метод.</value>
+  <data name="MissingPartialModifierDescription" xml:space="preserve">
+    <value>Генератор кода добавляет члены типам, реализующим IWithQueryTags, и типам с атрибутами проекторов и запросов Filin. Отметьте такие типы и объемлющие их типы как partial, чтобы генератор мог добавить эти члены.</value>
   </data>
   <data name="MissingDeciderAttributeTitle" xml:space="preserve">
     <value>Реализация IDecider требует [Decider]</value>

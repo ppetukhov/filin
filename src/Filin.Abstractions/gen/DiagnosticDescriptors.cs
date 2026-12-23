@@ -6,7 +6,7 @@ namespace Filin.Generators;
 
 static class DiagnosticDescriptors
 {
-    internal const string MissingPartialForGetTagsId = "FILIN001";
+    internal const string MissingPartialModifierId = "FILIN001";
     internal const string MissingDeciderAttributeId = "FILIN002";
     internal const string MissingDeciderInterfaceId = "FILIN003";
 
@@ -14,14 +14,14 @@ static class DiagnosticDescriptors
 
     static readonly ResourceManager ResourceManager = new("Filin.Generators.Resources", typeof(DiagnosticDescriptors).Assembly);
 
-    internal static readonly DiagnosticDescriptor MissingPartialForGetTags = new(
-        id: MissingPartialForGetTagsId,
-        title: Localize("MissingPartialForGetTagsTitle"),
-        messageFormat: Localize("MissingPartialForGetTagsMessageFormat"),
+    internal static readonly DiagnosticDescriptor MissingPartialModifier = new(
+        id: MissingPartialModifierId,
+        title: Localize("MissingPartialModifierTitle"),
+        messageFormat: Localize("MissingPartialModifierMessageFormat"),
         category: "Usage",
         defaultSeverity: DiagnosticSeverity.Warning,
         isEnabledByDefault: true,
-        description: Localize("MissingPartialForGetTagsDescription"),
+        description: Localize("MissingPartialModifierDescription"),
         helpLinkUri: AnalyzerRulesHelpUri + "#filin001");
 
     internal static readonly DiagnosticDescriptor MissingDeciderAttribute = new(

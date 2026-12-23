@@ -87,6 +87,7 @@ public sealed class ProjectorIdGeneratorTests
 
         var result = GeneratorTestHelper.RunAndAssertCompiles(source);
 
+        Assert.Empty(result.Diagnostics);
         Assert.Empty(result.Sources);
     }
 

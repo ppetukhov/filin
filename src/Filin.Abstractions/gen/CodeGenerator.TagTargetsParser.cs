@@ -13,7 +13,7 @@ partial class CodeGenerator
     sealed record TagTarget(
         ObjectSpec TargetType,
         bool ImplementsIWithQueryTags,
-        bool IsPartial,
+        bool IsPartialChain,
         bool HasOwnGetTagsMethod,
         bool HasInheritedGetTagsMethod,
         bool ShouldGenerateGetTags,
@@ -67,7 +67,7 @@ partial class CodeGenerator
             return new TagTarget(
                 TargetType: new ObjectSpec(type),
                 ImplementsIWithQueryTags: implementsIWithQueryTags,
-                IsPartial: IsPartial(type, token),
+                IsPartialChain: PartialTypeHelper.IsPartialChain(type, token),
                 HasOwnGetTagsMethod: hasOwnGetTagsMethod,
                 HasInheritedGetTagsMethod: implementsIWithQueryTags && HasInheritedGetTagsMethod(type),
                 ShouldGenerateGetTags: false,
@@ -167,22 +167,6 @@ partial class CodeGenerator
             return false;
         }
 
-        static bool IsPartial(INamedTypeSymbol type, CancellationToken token)
-        {
-            foreach (var syntaxReference in type.DeclaringSyntaxReferences)
-            {
-                token.ThrowIfCancellationRequested();
-
-                if (syntaxReference.GetSyntax(token) is TypeDeclarationSyntax declaration &&
-                    declaration.Modifiers.Any(SyntaxKind.PartialKeyword))
-                {
-                    return true;
-                }
-            }
-
-            return false;
-        }
-
         static ImmutableArray<TagTarget> Normalize(ImmutableArray<TagTarget> targets, CancellationToken token)
         {
             token.ThrowIfCancellationRequested();
@@ -200,7 +184,7 @@ partial class CodeGenerator
                     unique[key] = existing with
                     {
                         ImplementsIWithQueryTags = existing.ImplementsIWithQueryTags || target.ImplementsIWithQueryTags,
-                        IsPartial = existing.IsPartial || target.IsPartial,
+                        IsPartialChain = existing.IsPartialChain || target.IsPartialChain,
                         HasOwnGetTagsMethod = existing.HasOwnGetTagsMethod || target.HasOwnGetTagsMethod,
                         HasInheritedGetTagsMethod = existing.HasInheritedGetTagsMethod || target.HasInheritedGetTagsMethod,
                     };
@@ -244,7 +228,7 @@ partial class CodeGenerator
                 generatedCache[key] = false;
 
                 var result = target.ImplementsIWithQueryTags &&
-                    target.IsPartial &&
+                    target.IsPartialChain &&
                     !target.HasOwnGetTagsMethod &&
                     !target.HasInheritedGetTagsMethod &&
                     !HasGeneratingBase(target);
@@ -266,7 +250,7 @@ partial class CodeGenerator
                 {
                     ShouldGenerateGetTags = WillGenerate(target),
                     ShouldReportMissingPartial = target.ImplementsIWithQueryTags &&
-                        !target.IsPartial &&
+                        !target.IsPartialChain &&
                         !target.HasOwnGetTagsMethod &&
                         !target.HasInheritedGetTagsMethod &&
                         !hasGeneratingBase,

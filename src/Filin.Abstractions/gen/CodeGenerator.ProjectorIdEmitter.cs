@@ -29,13 +29,24 @@ partial class CodeGenerator
                 return;
             }
 
-            var props = GenerateClassHeirerarhy(context, projectorIds.Where(x => x.TargetType.Type.Interfaces.Any(typeDefinitions.IsProjector)).Select(static x => (x.TargetType, x))).ToList();
+            var eligibleProjectorIds = projectorIds
+                .Where(x =>
+                    x.TargetType.Type.Interfaces.Any(typeDefinitions.IsProjector) &&
+                    PartialTypeHelper.IsPartialChain(x.TargetType.Type, context.CancellationToken))
+                .ToImmutableArray();
+
+            if (eligibleProjectorIds is { IsDefaultOrEmpty: true })
+            {
+                return;
+            }
+
+            var props = GenerateClassHeirerarhy(context, eligibleProjectorIds.Select(static x => (x.TargetType, x))).ToList();
 
             context.CancellationToken.ThrowIfCancellationRequested();
 
             if (props is { Count: > 0 })
             {
-                var metadataClass = _metadataEmitter.CreateTypeManifestProvider(projectorIds);
+                var metadataClass = _metadataEmitter.CreateTypeManifestProvider(eligibleProjectorIds);
                 var metadataAttribute = AttributeList()
                     .WithTarget(AttributeTargetSpecifier(Token(SyntaxKind.AssemblyKeyword)))
                     .WithAttributes(

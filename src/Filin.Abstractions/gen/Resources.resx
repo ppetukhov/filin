@@ -58,14 +58,14 @@
   <resheader name="writer">
     <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
   </resheader>
-  <data name="MissingPartialForGetTagsTitle" xml:space="preserve">
-    <value>IWithQueryTags implementations must be partial</value>
+  <data name="MissingPartialModifierTitle" xml:space="preserve">
+    <value>Source-generated types must be partial</value>
   </data>
-  <data name="MissingPartialForGetTagsMessageFormat" xml:space="preserve">
-    <value>Type '{0}' implements IWithQueryTags and has no GetTags() implementation. Mark it as partial so the generator can generate GetTags().</value>
+  <data name="MissingPartialModifierMessageFormat" xml:space="preserve">
+    <value>Type '{0}' or one of its containing types is not declared partial, so the generator cannot add members required by {1}. Mark the type and its containing types as partial.</value>
   </data>
-  <data name="MissingPartialForGetTagsDescription" xml:space="preserve">
-    <value>The source generator adds GetTags() to types implementing IWithQueryTags; mark the type as partial so the generator can add the method.</value>
+  <data name="MissingPartialModifierDescription" xml:space="preserve">
+    <value>The source generator adds members to types implementing IWithQueryTags and to types marked with Filin projector and query attributes. Mark such types and their containing types as partial so the generator can add the members.</value>
   </data>
   <data name="MissingDeciderAttributeTitle" xml:space="preserve">
     <value>IDecider implementations require [Decider]</value>

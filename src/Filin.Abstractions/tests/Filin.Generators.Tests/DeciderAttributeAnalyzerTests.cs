@@ -333,15 +333,15 @@ public sealed class DeciderAttributeAnalyzerTests
     [Fact]
     public void MissingPartialDiagnostic_IsLocalized()
     {
-        var descriptor = DiagnosticDescriptors.MissingPartialForGetTags;
+        var descriptor = DiagnosticDescriptors.MissingPartialModifier;
         var culture = CultureInfo.GetCultureInfo("ru");
 
-        Assert.Equal("Реализация IWithQueryTags должна быть partial", descriptor.Title.ToString(culture));
+        Assert.Equal("Типы с генерируемыми членами должны быть partial", descriptor.Title.ToString(culture));
         Assert.Equal(
-            "Тип 'Sample.CreateCourse' реализует IWithQueryTags и не имеет реализации GetTags(). Отметьте его как partial, чтобы генератор мог создать метод GetTags().",
-            string.Format(culture, descriptor.MessageFormat.ToString(culture) ?? string.Empty, "Sample.CreateCourse"));
+            "Тип 'Sample.CreateCourse' или один из объемлющих его типов не объявлен partial, поэтому генератор не может добавить члены, требуемые для IWithQueryTags. Отметьте тип и объемлющие его типы как partial.",
+            string.Format(culture, descriptor.MessageFormat.ToString(culture) ?? string.Empty, "Sample.CreateCourse", "IWithQueryTags"));
         Assert.Equal(
-            "Генератор кода добавляет GetTags() типам, реализующим IWithQueryTags; отметьте тип как partial, чтобы генератор мог добавить этот метод.",
+            "Генератор кода добавляет члены типам, реализующим IWithQueryTags, и типам с атрибутами проекторов и запросов Filin. Отметьте такие типы и объемлющие их типы как partial, чтобы генератор мог добавить эти члены.",
             descriptor.Description.ToString(culture));
     }
 
@@ -350,14 +350,14 @@ public sealed class DeciderAttributeAnalyzerTests
     {
         var descriptors = new (DiagnosticDescriptor Descriptor, string HelpLinkUri)[]
         {
-            (DiagnosticDescriptors.MissingPartialForGetTags, "https://github.com/ppetukhov/filin/blob/main/docs/en/analyzer-rules.md#filin001"),
+            (DiagnosticDescriptors.MissingPartialModifier, "https://github.com/ppetukhov/filin/blob/main/docs/en/analyzer-rules.md#filin001"),
             (DiagnosticDescriptors.MissingDeciderAttribute, "https://github.com/ppetukhov/filin/blob/main/docs/en/analyzer-rules.md#filin002"),
             (DiagnosticDescriptors.MissingDeciderInterface, "https://github.com/ppetukhov/filin/blob/main/docs/en/analyzer-rules.md#filin003")
         };
         var invariantCulture = CultureInfo.InvariantCulture;
 
         Assert.Equal(
-            [DiagnosticDescriptors.MissingPartialForGetTagsId, DiagnosticDescriptors.MissingDeciderAttributeId, DiagnosticDescriptors.MissingDeciderInterfaceId],
+            [DiagnosticDescriptors.MissingPartialModifierId, DiagnosticDescriptors.MissingDeciderAttributeId, DiagnosticDescriptors.MissingDeciderInterfaceId],
             descriptors.Select(static item => item.Descriptor.Id).ToArray());
 
         foreach (var (descriptor, helpLinkUri) in descriptors)
