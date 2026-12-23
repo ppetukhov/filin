@@ -285,3 +285,39 @@ public sealed class CourseRenamedV1;
 [QueryEventTypes("CourseCreated", "CourseRenamed@1")]
 public sealed class Projector;
 ```
+
+## FILIN009
+
+**Title:** Duplicate event type
+
+**Category:** `Usage`
+
+**Severity:** `Warning`
+
+### Cause
+
+An `[EventType]` declaration uses a canonical event type name that is also declared by another type in the current compilation or a referenced assembly. Names are compared exactly, including their version: `Name` and `Name@0` are the same event type, while `Name` and `Name@1` are different versions. Invalid names handled by FILIN007 are ignored.
+
+### How to fix
+
+Increase the version of one declaration so each event type has a unique name and version. The code fix sets the version to the next unused version for the same base name, adds a missing version argument, and preserves the existing argument style, comments, and formatting. Fix All assigns distinct versions to all fixed duplicate declarations. Query references may need to be updated to the new canonical name.
+
+Incorrect:
+
+```csharp
+[EventType("CourseCreated")]
+public sealed class FirstCourseCreated;
+
+[EventType("CourseCreated")]
+public sealed class SecondCourseCreated;
+```
+
+Correct:
+
+```csharp
+[EventType("CourseCreated")]
+public sealed class FirstCourseCreated;
+
+[EventType("CourseCreated", 1)]
+public sealed class SecondCourseCreated;
+```

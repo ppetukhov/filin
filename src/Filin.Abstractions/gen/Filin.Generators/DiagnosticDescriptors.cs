@@ -14,6 +14,7 @@ static class DiagnosticDescriptors
     internal const string UnknownQueryEventTypeId = "FILIN006";
     internal const string InvalidEventTypeNameId = "FILIN007";
     internal const string UnusedEventTypeId = "FILIN008";
+    internal const string DuplicateEventTypeId = "FILIN009";
 
     const string AnalyzerRulesHelpUri = "https://github.com/ppetukhov/filin/blob/main/docs/en/analyzer-rules.md";
 
@@ -98,6 +99,16 @@ static class DiagnosticDescriptors
         isEnabledByDefault: true,
         description: Localize("UnusedEventTypeDescription"),
         helpLinkUri: AnalyzerRulesHelpUri + "#filin008");
+
+    internal static readonly DiagnosticDescriptor DuplicateEventType = new(
+        id: DuplicateEventTypeId,
+        title: Localize("DuplicateEventTypeTitle"),
+        messageFormat: Localize("DuplicateEventTypeMessageFormat"),
+        category: "Usage",
+        defaultSeverity: DiagnosticSeverity.Warning,
+        isEnabledByDefault: true,
+        description: Localize("DuplicateEventTypeDescription"),
+        helpLinkUri: AnalyzerRulesHelpUri + "#filin009");
 
     static LocalizableResourceString Localize(string resourceName) =>
         new(resourceName, ResourceManager, typeof(DiagnosticDescriptors));

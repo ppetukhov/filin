@@ -130,4 +130,13 @@
   <data name="UnusedEventTypeDescription" xml:space="preserve">
     <value>Filin matches [QueryEventTypes] entries against canonical event type names, including their version. An event type that no query references is never selected by generated queries; reference its canonical name in [QueryEventTypes] or remove the [EventType] attribute.</value>
   </data>
+  <data name="DuplicateEventTypeTitle" xml:space="preserve">
+    <value>Duplicate event type</value>
+  </data>
+  <data name="DuplicateEventTypeMessageFormat" xml:space="preserve">
+    <value>Event type '{0}' is declared more than once. Increase the version of this declaration to make the event type unique.</value>
+  </data>
+  <data name="DuplicateEventTypeDescription" xml:space="preserve">
+    <value>EventTypeAttribute identifies events by their name and version, and the combination must be unique within the domain. Duplicate declarations with the same canonical name make event payloads ambiguous; increase the version of one declaration so each event type is unique.</value>
+  </data>
 </root>

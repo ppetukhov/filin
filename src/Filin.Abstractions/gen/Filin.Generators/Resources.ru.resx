@@ -130,4 +130,13 @@
   <data name="UnusedEventTypeDescription" xml:space="preserve">
     <value>Filin сопоставляет значения [QueryEventTypes] с каноническими именами типов событий с учётом их версии. Тип события, на который не ссылается ни один запрос, никогда не будет выбран сгенерированными запросами; укажите его каноническое имя в [QueryEventTypes] или удалите атрибут [EventType].</value>
   </data>
+  <data name="DuplicateEventTypeTitle" xml:space="preserve">
+    <value>Дублирующийся тип события</value>
+  </data>
+  <data name="DuplicateEventTypeMessageFormat" xml:space="preserve">
+    <value>Тип события '{0}' объявлен более одного раза. Увеличьте версию этого объявления, чтобы сделать тип события уникальным.</value>
+  </data>
+  <data name="DuplicateEventTypeDescription" xml:space="preserve">
+    <value>EventTypeAttribute определяет события по имени и версии, и их сочетание должно быть уникальным в пределах домена. Повторные объявления с одним каноническим именем делают полезную нагрузку событий неоднозначной; увеличьте версию одного объявления, чтобы каждый тип события был уникальным.</value>
+  </data>
 </root>

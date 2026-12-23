@@ -285,3 +285,39 @@ public sealed class CourseRenamedV1;
 [QueryEventTypes("CourseCreated", "CourseRenamed@1")]
 public sealed class Projector;
 ```
+
+## FILIN009
+
+**Название:** Дублирующийся тип события
+
+**Категория:** `Usage`
+
+**Уровень:** `Warning`
+
+### Причина
+
+Объявление `[EventType]` использует каноническое имя типа события, которое уже объявлено другим типом в текущей компиляции или в подключённой сборке. Имена сравниваются точно, включая версию: `Name` и `Name@0` — один тип события, а `Name` и `Name@1` — разные версии. Некорректные имена, обрабатываемые FILIN007, игнорируются.
+
+### Как исправить
+
+Увеличьте версию одного объявления, чтобы у каждого типа события были уникальные имя и версия. Code fix устанавливает следующую свободную версию для того же базового имени, добавляет отсутствующий аргумент версии и сохраняет стиль аргументов, комментарии и форматирование. Fix All назначает разные версии всем исправляемым дублирующимся объявлениям. Ссылки в запросах может потребоваться обновить на новое каноническое имя.
+
+Неправильно:
+
+```csharp
+[EventType("CourseCreated")]
+public sealed class FirstCourseCreated;
+
+[EventType("CourseCreated")]
+public sealed class SecondCourseCreated;
+```
+
+Правильно:
+
+```csharp
+[EventType("CourseCreated")]
+public sealed class FirstCourseCreated;
+
+[EventType("CourseCreated", 1)]
+public sealed class SecondCourseCreated;
+```

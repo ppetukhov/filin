@@ -46,6 +46,18 @@ static class Localization
     internal static string RemoveEventTypeAttributeTitle =>
         GetString("RemoveEventTypeAttributeTitle", "Remove [EventType] attribute");
 
+    internal static string GetIncreaseEventTypeVersionTitle(uint version)
+    {
+        var culture = CurrentCulture;
+        var format = ResourceManager.GetString("IncreaseEventTypeVersionTitleFormat", culture) ??
+            "Increase version to {0}";
+
+        return string.Format(culture, format, version);
+    }
+
+    internal static string IncreaseEventTypeVersionsFixAllTitle =>
+        GetString("IncreaseEventTypeVersionsFixAllTitle", "Increase event type versions");
+
     internal static string GetReplaceQueryEventTypeTitle(string eventTypeName)
     {
         var culture = CurrentCulture;

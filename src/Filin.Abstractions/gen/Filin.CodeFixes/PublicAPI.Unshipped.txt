@@ -29,3 +29,8 @@ Filin.CodeFixes.UnusedEventTypeCodeFixProvider.UnusedEventTypeCodeFixProvider() 
 override Filin.CodeFixes.UnusedEventTypeCodeFixProvider.FixableDiagnosticIds.get -> System.Collections.Immutable.ImmutableArray<string!>
 override Filin.CodeFixes.UnusedEventTypeCodeFixProvider.GetFixAllProvider() -> Microsoft.CodeAnalysis.CodeFixes.FixAllProvider!
 override Filin.CodeFixes.UnusedEventTypeCodeFixProvider.RegisterCodeFixesAsync(Microsoft.CodeAnalysis.CodeFixes.CodeFixContext context) -> System.Threading.Tasks.Task!
+Filin.CodeFixes.DuplicateEventTypeCodeFixProvider
+Filin.CodeFixes.DuplicateEventTypeCodeFixProvider.DuplicateEventTypeCodeFixProvider() -> void
+override Filin.CodeFixes.DuplicateEventTypeCodeFixProvider.FixableDiagnosticIds.get -> System.Collections.Immutable.ImmutableArray<string!>
+override Filin.CodeFixes.DuplicateEventTypeCodeFixProvider.GetFixAllProvider() -> Microsoft.CodeAnalysis.CodeFixes.FixAllProvider!
+override Filin.CodeFixes.DuplicateEventTypeCodeFixProvider.RegisterCodeFixesAsync(Microsoft.CodeAnalysis.CodeFixes.CodeFixContext context) -> System.Threading.Tasks.Task!

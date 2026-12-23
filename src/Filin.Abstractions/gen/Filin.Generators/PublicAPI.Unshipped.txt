@@ -19,3 +19,7 @@ Filin.Generators.UnusedEventTypeAnalyzer
 Filin.Generators.UnusedEventTypeAnalyzer.UnusedEventTypeAnalyzer() -> void
 override Filin.Generators.UnusedEventTypeAnalyzer.Initialize(Microsoft.CodeAnalysis.Diagnostics.AnalysisContext! context) -> void
 override Filin.Generators.UnusedEventTypeAnalyzer.SupportedDiagnostics.get -> System.Collections.Immutable.ImmutableArray<Microsoft.CodeAnalysis.DiagnosticDescriptor!>
+Filin.Generators.DuplicateEventTypeAnalyzer
+Filin.Generators.DuplicateEventTypeAnalyzer.DuplicateEventTypeAnalyzer() -> void
+override Filin.Generators.DuplicateEventTypeAnalyzer.Initialize(Microsoft.CodeAnalysis.Diagnostics.AnalysisContext! context) -> void
+override Filin.Generators.DuplicateEventTypeAnalyzer.SupportedDiagnostics.get -> System.Collections.Immutable.ImmutableArray<Microsoft.CodeAnalysis.DiagnosticDescriptor!>
