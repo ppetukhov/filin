@@ -25,6 +25,21 @@ static class Localization
         return string.Format(culture, format, commandTypeName, stateTypeName);
     }
 
+    internal static string AddProjectorIdAttributeTitle =>
+        GetString("AddProjectorIdAttributeTitle", "Add [ProjectorId] attribute");
+
+    internal static string RemoveProjectorIdAttributeTitle =>
+        GetString("RemoveProjectorIdAttributeTitle", "Remove [ProjectorId] attribute");
+
+    internal static string GetImplementProjectorInterfaceTitle(string stateTypeName)
+    {
+        var culture = CurrentCulture;
+        var format = ResourceManager.GetString("ImplementProjectorInterfaceTitleFormat", culture) ??
+            "Implement IProjector<{0}>";
+
+        return string.Format(culture, format, stateTypeName);
+    }
+
     static string GetString(string resourceName, string fallback) =>
         ResourceManager.GetString(resourceName, CurrentCulture) ?? fallback;
 

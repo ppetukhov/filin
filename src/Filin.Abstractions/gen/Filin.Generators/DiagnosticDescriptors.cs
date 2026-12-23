@@ -9,6 +9,8 @@ static class DiagnosticDescriptors
     internal const string MissingPartialModifierId = "FILIN001";
     internal const string MissingDeciderAttributeId = "FILIN002";
     internal const string MissingDeciderInterfaceId = "FILIN003";
+    internal const string MissingProjectorIdAttributeId = "FILIN004";
+    internal const string MissingProjectorInterfaceId = "FILIN005";
 
     const string AnalyzerRulesHelpUri = "https://github.com/ppetukhov/filin/blob/main/docs/en/analyzer-rules.md";
 
@@ -43,6 +45,26 @@ static class DiagnosticDescriptors
         isEnabledByDefault: true,
         description: Localize("MissingDeciderInterfaceDescription"),
         helpLinkUri: AnalyzerRulesHelpUri + "#filin003");
+
+    internal static readonly DiagnosticDescriptor MissingProjectorIdAttribute = new(
+        id: MissingProjectorIdAttributeId,
+        title: Localize("MissingProjectorIdAttributeTitle"),
+        messageFormat: Localize("MissingProjectorIdAttributeMessageFormat"),
+        category: "Usage",
+        defaultSeverity: DiagnosticSeverity.Warning,
+        isEnabledByDefault: true,
+        description: Localize("MissingProjectorIdAttributeDescription"),
+        helpLinkUri: AnalyzerRulesHelpUri + "#filin004");
+
+    internal static readonly DiagnosticDescriptor MissingProjectorInterface = new(
+        id: MissingProjectorInterfaceId,
+        title: Localize("MissingProjectorInterfaceTitle"),
+        messageFormat: Localize("MissingProjectorInterfaceMessageFormat"),
+        category: "Usage",
+        defaultSeverity: DiagnosticSeverity.Warning,
+        isEnabledByDefault: true,
+        description: Localize("MissingProjectorInterfaceDescription"),
+        helpLinkUri: AnalyzerRulesHelpUri + "#filin005");
 
     static LocalizableResourceString Localize(string resourceName) =>
         new(resourceName, ResourceManager, typeof(DiagnosticDescriptors));

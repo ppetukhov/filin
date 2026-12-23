@@ -70,4 +70,13 @@
   <data name="ImplementDeciderInterfaceTitleFormat" xml:space="preserve">
     <value>Реализовать IDecider&lt;{0}, {1}&gt;</value>
   </data>
+  <data name="AddProjectorIdAttributeTitle" xml:space="preserve">
+    <value>Добавить атрибут [ProjectorId]</value>
+  </data>
+  <data name="RemoveProjectorIdAttributeTitle" xml:space="preserve">
+    <value>Удалить атрибут [ProjectorId]</value>
+  </data>
+  <data name="ImplementProjectorInterfaceTitleFormat" xml:space="preserve">
+    <value>Реализовать IProjector&lt;{0}&gt;</value>
+  </data>
 </root>

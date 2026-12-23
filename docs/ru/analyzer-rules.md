@@ -2,7 +2,7 @@
 
 [English](../en/analyzer-rules.md) | [Русский](analyzer-rules.md)
 
-Filin поставляет анализаторы Roslyn для source generation и контрактов decider-типов. У каждого правила есть стабильный ID, стандартная категория `Usage` и уровень `Warning`. Диагностики и их описания локализованы для английской и русской локалей IDE.
+Filin поставляет анализаторы Roslyn для source generation, контрактов decider-типов и контрактов проекторов. У каждого правила есть стабильный ID, стандартная категория `Usage` и уровень `Warning`. Диагностики и их описания локализованы для английской и русской локалей IDE.
 
 ## FILIN001
 
@@ -101,5 +101,73 @@ public sealed class CreateCourseDecider : IDecider<CreateCourse, ActiveCourses>
     public static DecideResult Decide(CreateCourse command) => ...;
 
     public static DecideResult Decide(CreateCourse command, ActiveCourses state) => ...;
+}
+```
+
+## FILIN004
+
+**Название:** Реализация IProjector требует [ProjectorId]
+
+**Категория:** `Usage`
+
+**Уровень:** `Warning`
+
+### Причина
+
+Класс или структура реализует `Filin.IProjector<TState>`, но не помечен `Filin.ProjectorIdAttribute`. Генератор кода обнаруживает проекторы через этот атрибут, поэтому без него реализация не получит сгенерированное свойство `ProjectorId`.
+
+### Как исправить
+
+Добавьте `[ProjectorId("...")]` к типу проектора, заменив placeholder на уникальное имя проектора. Code fix добавляет атрибут и выводит имя по умолчанию из имени типа, удаляя завершающий `Projector`, а затем завершающий `State`; например, `CreateCourseProjector` превращается в `[ProjectorId("CreateCourse")]`. Существующие атрибуты и документация сохраняются.
+
+Неправильно:
+
+```csharp
+public sealed partial class CreateCourseProjector : IProjector<CreateCourseState>
+{
+}
+```
+
+Правильно:
+
+```csharp
+[ProjectorId("CreateCourse")]
+public sealed partial class CreateCourseProjector : IProjector<CreateCourseState>
+{
+}
+```
+
+## FILIN005
+
+**Название:** [ProjectorId] требует реализации IProjector
+
+**Категория:** `Usage`
+
+**Уровень:** `Warning`
+
+### Причина
+
+Класс или структура помечены `[ProjectorId]`, но не реализуют `Filin.IProjector<TState>`. Атрибут без реализации интерфейса создаёт вводящее в заблуждение объявление проектора.
+
+### Как исправить
+
+Удалите `[ProjectorId]`, если тип не является проектором, или реализуйте `IProjector<TState>` с требуемыми статическими методами проекции. Code fix умеет удалить атрибут или, когда корректный статический метод `Project` однозначно задаёт тип состояния, добавить интерфейс: однопараметрический `Project(DcbEventSequenced)` выводит состояние из возвращаемого типа, а двухпараметрический `Project(DcbEventSequenced, TState)` требует совпадения параметра состояния и возвращаемого типа.
+
+Неправильно:
+
+```csharp
+[ProjectorId("CreateCourse")]
+public sealed class CreateCourseProjector;
+```
+
+Правильно:
+
+```csharp
+[ProjectorId("CreateCourse")]
+public sealed partial class CreateCourseProjector : IProjector<CreateCourseState>
+{
+    public static CreateCourseState Project(DcbEventSequenced domainEvent) => ...;
+
+    public static CreateCourseState Project(DcbEventSequenced domainEvent, CreateCourseState state) => ...;
 }
 ```

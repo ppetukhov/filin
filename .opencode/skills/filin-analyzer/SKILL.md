@@ -82,7 +82,7 @@ internal static readonly DiagnosticDescriptor UseVarRule = new(
 2. Define the descriptor in `DiagnosticDescriptors` with localized title, messageFormat, and description, a standard category, severity, and helpLinkUri.
 3. Add all localized strings to both `Resources.resx` and `Resources.ru.resx`; keep placeholders consistent.
 4. Register the rule in `src/Filin.Abstractions/gen/Filin.Generators/AnalyzerReleases.Unshipped.md`.
-5. Add a section for the rule to `docs/en/analyzer-rules.md` and `docs/ru/analyzer-rules.md`, and link the page from `docs/en/README.md` and `docs/ru/README.md` when adding a new docs page.
+5. Add a section for the rule to `docs/en/analyzer-rules.md` and `docs/ru/analyzer-rules.md`, and link the page from `docs/en/README.md` and `docs/ru/README.md` when adding a new docs page. When adding or changing a contract rule, also update the analyzer contract notes in root `AGENTS.md`.
 6. Keep analyzers stateless and efficient: configure generated-code analysis with `GeneratedCodeAnalysisFlags.None`, enable concurrent execution, compare symbols with `SymbolEqualityComparer.Default`, and compare by `OriginalDefinition` for generic interfaces.
 7. Put code fixes in `src/Filin.Abstractions/gen/Filin.CodeFixes/`:
    - the project references `Filin.Generators` and accesses internals through `InternalsVisibleTo`;

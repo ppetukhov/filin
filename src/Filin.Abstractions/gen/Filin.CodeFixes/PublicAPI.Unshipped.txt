@@ -9,3 +9,8 @@ Filin.CodeFixes.DeciderAttributeCodeFixProvider.DeciderAttributeCodeFixProvider(
 override Filin.CodeFixes.DeciderAttributeCodeFixProvider.FixableDiagnosticIds.get -> System.Collections.Immutable.ImmutableArray<string!>
 override Filin.CodeFixes.DeciderAttributeCodeFixProvider.GetFixAllProvider() -> Microsoft.CodeAnalysis.CodeFixes.FixAllProvider!
 override Filin.CodeFixes.DeciderAttributeCodeFixProvider.RegisterCodeFixesAsync(Microsoft.CodeAnalysis.CodeFixes.CodeFixContext context) -> System.Threading.Tasks.Task!
+Filin.CodeFixes.ProjectorIdCodeFixProvider
+Filin.CodeFixes.ProjectorIdCodeFixProvider.ProjectorIdCodeFixProvider() -> void
+override Filin.CodeFixes.ProjectorIdCodeFixProvider.FixableDiagnosticIds.get -> System.Collections.Immutable.ImmutableArray<string!>
+override Filin.CodeFixes.ProjectorIdCodeFixProvider.GetFixAllProvider() -> Microsoft.CodeAnalysis.CodeFixes.FixAllProvider!
+override Filin.CodeFixes.ProjectorIdCodeFixProvider.RegisterCodeFixesAsync(Microsoft.CodeAnalysis.CodeFixes.CodeFixContext context) -> System.Threading.Tasks.Task!

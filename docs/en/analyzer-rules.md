@@ -2,7 +2,7 @@
 
 [English](analyzer-rules.md) | [Русский](../ru/analyzer-rules.md)
 
-Filin ships Roslyn analyzers for source generation and decider contracts. Each rule has a stable ID, the standard `Usage` category, and `Warning` severity. Diagnostics and their descriptions are localized for English and Russian IDE locales.
+Filin ships Roslyn analyzers for source generation, decider contracts, and projector contracts. Each rule has a stable ID, the standard `Usage` category, and `Warning` severity. Diagnostics and their descriptions are localized for English and Russian IDE locales.
 
 ## FILIN001
 
@@ -101,5 +101,73 @@ public sealed class CreateCourseDecider : IDecider<CreateCourse, ActiveCourses>
     public static DecideResult Decide(CreateCourse command) => ...;
 
     public static DecideResult Decide(CreateCourse command, ActiveCourses state) => ...;
+}
+```
+
+## FILIN004
+
+**Title:** IProjector implementations require [ProjectorId]
+
+**Category:** `Usage`
+
+**Severity:** `Warning`
+
+### Cause
+
+A class or struct implements `Filin.IProjector<TState>` but is not marked with `Filin.ProjectorIdAttribute`. The source generator discovers projectors through this attribute, so the implementation would otherwise not receive its generated `ProjectorId`.
+
+### How to fix
+
+Add `[ProjectorId("...")]` to the projector type, replacing the placeholder with a unique projector name. The code fix adds the attribute and derives the default name from the type name by trimming a trailing `Projector` and then a trailing `State`, for example `CreateCourseProjector` becomes `[ProjectorId("CreateCourse")]`. Existing attributes and documentation are preserved.
+
+Incorrect:
+
+```csharp
+public sealed partial class CreateCourseProjector : IProjector<CreateCourseState>
+{
+}
+```
+
+Correct:
+
+```csharp
+[ProjectorId("CreateCourse")]
+public sealed partial class CreateCourseProjector : IProjector<CreateCourseState>
+{
+}
+```
+
+## FILIN005
+
+**Title:** [ProjectorId] requires IProjector implementation
+
+**Category:** `Usage`
+
+**Severity:** `Warning`
+
+### Cause
+
+A class or struct is marked with `[ProjectorId]` but does not implement `Filin.IProjector<TState>`. Declaring the attribute without implementing the interface creates a misleading projector declaration.
+
+### How to fix
+
+Remove `[ProjectorId]` from the type if it is not a projector, or implement `IProjector<TState>` with the required static projection methods. The code fix can remove the attribute or, when a valid static `Project` method determines the state type, add the interface: a single-parameter `Project(DcbEventSequenced)` infers the state from its return type, and a two-parameter `Project(DcbEventSequenced, TState)` requires the state parameter and return type to match.
+
+Incorrect:
+
+```csharp
+[ProjectorId("CreateCourse")]
+public sealed class CreateCourseProjector;
+```
+
+Correct:
+
+```csharp
+[ProjectorId("CreateCourse")]
+public sealed partial class CreateCourseProjector : IProjector<CreateCourseState>
+{
+    public static CreateCourseState Project(DcbEventSequenced domainEvent) => ...;
+
+    public static CreateCourseState Project(DcbEventSequenced domainEvent, CreateCourseState state) => ...;
 }
 ```

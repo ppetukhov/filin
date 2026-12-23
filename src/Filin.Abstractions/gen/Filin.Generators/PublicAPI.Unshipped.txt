@@ -3,3 +3,7 @@ Filin.Generators.DeciderAttributeAnalyzer
 Filin.Generators.DeciderAttributeAnalyzer.DeciderAttributeAnalyzer() -> void
 override Filin.Generators.DeciderAttributeAnalyzer.Initialize(Microsoft.CodeAnalysis.Diagnostics.AnalysisContext! context) -> void
 override Filin.Generators.DeciderAttributeAnalyzer.SupportedDiagnostics.get -> System.Collections.Immutable.ImmutableArray<Microsoft.CodeAnalysis.DiagnosticDescriptor!>
+Filin.Generators.ProjectorIdAttributeAnalyzer
+Filin.Generators.ProjectorIdAttributeAnalyzer.ProjectorIdAttributeAnalyzer() -> void
+override Filin.Generators.ProjectorIdAttributeAnalyzer.Initialize(Microsoft.CodeAnalysis.Diagnostics.AnalysisContext! context) -> void
+override Filin.Generators.ProjectorIdAttributeAnalyzer.SupportedDiagnostics.get -> System.Collections.Immutable.ImmutableArray<Microsoft.CodeAnalysis.DiagnosticDescriptor!>
