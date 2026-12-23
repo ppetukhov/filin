@@ -243,3 +243,45 @@ public sealed class CourseCreated;
 [QueryEventTypes("CourseCreated")]
 public sealed partial class CourseProjector : IProjector<CourseState>;
 ```
+
+## FILIN008
+
+**Название:** Неиспользуемый тип события
+
+**Категория:** `Usage`
+
+**Уровень:** `Warning`
+
+### Причина
+
+Тип события, объявленный через `[EventType]`, не упоминается ни в одном атрибуте `[QueryEventTypes]` в текущей компиляции или в её ссылках. Имена типов событий сравниваются точно, включая версию: событие версии `0` указывается как `Name`, а ненулевая версия — как `Name@Version`. Ссылка на `Name` не использует `Name@1`, и наоборот.
+
+### Как исправить
+
+Укажите каноническое имя типа события в атрибуте `[QueryEventTypes]` запроса или удалите неиспользуемый атрибут `[EventType]`. Code fix удаляет атрибут `[EventType]`, сохраняя объявление типа, остальные атрибуты, комментарии и документацию.
+
+Неправильно:
+
+```csharp
+[EventType("CourseCreated")]
+public sealed class CourseCreated;
+
+[EventType("CourseRenamed", 1)]
+public sealed class CourseRenamedV1;
+
+[QueryEventTypes("CourseCreated")]
+public sealed class Projector;
+```
+
+Правильно:
+
+```csharp
+[EventType("CourseCreated")]
+public sealed class CourseCreated;
+
+[EventType("CourseRenamed", 1)]
+public sealed class CourseRenamedV1;
+
+[QueryEventTypes("CourseCreated", "CourseRenamed@1")]
+public sealed class Projector;
+```

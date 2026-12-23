@@ -1,3 +1,4 @@
+using System.Globalization;
 using System.Text;
 
 namespace Filin.Generators;
@@ -24,6 +25,11 @@ static class EventTypeNameValidation
 
         return true;
     }
+
+    internal static string GetCanonicalName(string eventTypeName, uint version) =>
+        version == 0
+            ? eventTypeName
+            : eventTypeName + Constants.EventTypeVersionSeparator + version.ToString(CultureInfo.InvariantCulture);
 
     internal static string RemoveWhitespace(string? eventTypeName)
     {

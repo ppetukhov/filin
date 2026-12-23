@@ -15,3 +15,7 @@ Filin.Generators.QueryEventTypesAnalyzer
 Filin.Generators.QueryEventTypesAnalyzer.QueryEventTypesAnalyzer() -> void
 override Filin.Generators.QueryEventTypesAnalyzer.Initialize(Microsoft.CodeAnalysis.Diagnostics.AnalysisContext! context) -> void
 override Filin.Generators.QueryEventTypesAnalyzer.SupportedDiagnostics.get -> System.Collections.Immutable.ImmutableArray<Microsoft.CodeAnalysis.DiagnosticDescriptor!>
+Filin.Generators.UnusedEventTypeAnalyzer
+Filin.Generators.UnusedEventTypeAnalyzer.UnusedEventTypeAnalyzer() -> void
+override Filin.Generators.UnusedEventTypeAnalyzer.Initialize(Microsoft.CodeAnalysis.Diagnostics.AnalysisContext! context) -> void
+override Filin.Generators.UnusedEventTypeAnalyzer.SupportedDiagnostics.get -> System.Collections.Immutable.ImmutableArray<Microsoft.CodeAnalysis.DiagnosticDescriptor!>

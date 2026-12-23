@@ -243,3 +243,45 @@ public sealed class CourseCreated;
 [QueryEventTypes("CourseCreated")]
 public sealed partial class CourseProjector : IProjector<CourseState>;
 ```
+
+## FILIN008
+
+**Title:** Unused event type
+
+**Category:** `Usage`
+
+**Severity:** `Warning`
+
+### Cause
+
+An event type declared with `[EventType]` is not referenced by any `[QueryEventTypes]` attribute in the current compilation or its referenced assemblies. Event type names are matched exactly, including their version: a version `0` event is referenced by `Name`, while a non-zero version is referenced by `Name@Version`. A reference to `Name` does not use `Name@1`, and vice versa.
+
+### How to fix
+
+Reference the event type's canonical name in a query's `[QueryEventTypes]` attribute, or remove the unused `[EventType]` attribute. The code fix removes the `[EventType]` attribute while preserving the type declaration, other attributes, comments, and documentation.
+
+Incorrect:
+
+```csharp
+[EventType("CourseCreated")]
+public sealed class CourseCreated;
+
+[EventType("CourseRenamed", 1)]
+public sealed class CourseRenamedV1;
+
+[QueryEventTypes("CourseCreated")]
+public sealed class Projector;
+```
+
+Correct:
+
+```csharp
+[EventType("CourseCreated")]
+public sealed class CourseCreated;
+
+[EventType("CourseRenamed", 1)]
+public sealed class CourseRenamedV1;
+
+[QueryEventTypes("CourseCreated", "CourseRenamed@1")]
+public sealed class Projector;
+```

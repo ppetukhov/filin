@@ -180,9 +180,7 @@ sealed class EventTypeCatalog
                 version = declaredVersion;
             }
 
-            var canonicalName = version == 0
-                ? baseName
-                : baseName + Constants.EventTypeVersionSeparator + version.ToString(CultureInfo.InvariantCulture);
+            var canonicalName = EventTypeNameValidation.GetCanonicalName(baseName, version);
 
             if (canonicalNames.Add(canonicalName))
             {

@@ -121,4 +121,13 @@
   <data name="InvalidEventTypeNameDescription" xml:space="preserve">
     <value>Filin использует имена типов событий как канонические идентификаторы в [EventType] и [QueryEventTypes]. Имя типа события не может быть пустым или содержать пробельные символы, включая пробелы в начале, конце и внутри имени.</value>
   </data>
+  <data name="UnusedEventTypeTitle" xml:space="preserve">
+    <value>Неиспользуемый тип события</value>
+  </data>
+  <data name="UnusedEventTypeMessageFormat" xml:space="preserve">
+    <value>Тип события '{0}' не используется ни в одном [QueryEventTypes]. Укажите его в запросе или удалите атрибут [EventType].</value>
+  </data>
+  <data name="UnusedEventTypeDescription" xml:space="preserve">
+    <value>Filin сопоставляет значения [QueryEventTypes] с каноническими именами типов событий с учётом их версии. Тип события, на который не ссылается ни один запрос, никогда не будет выбран сгенерированными запросами; укажите его каноническое имя в [QueryEventTypes] или удалите атрибут [EventType].</value>
+  </data>
 </root>

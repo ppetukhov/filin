@@ -121,4 +121,13 @@
   <data name="InvalidEventTypeNameDescription" xml:space="preserve">
     <value>Filin uses event type names as canonical identifiers in [EventType] and [QueryEventTypes]. An event type name cannot be empty or contain any whitespace character, including leading, trailing, or internal whitespace.</value>
   </data>
+  <data name="UnusedEventTypeTitle" xml:space="preserve">
+    <value>Unused event type</value>
+  </data>
+  <data name="UnusedEventTypeMessageFormat" xml:space="preserve">
+    <value>Event type '{0}' is not used in any [QueryEventTypes]. Reference it in a query or remove the [EventType] attribute.</value>
+  </data>
+  <data name="UnusedEventTypeDescription" xml:space="preserve">
+    <value>Filin matches [QueryEventTypes] entries against canonical event type names, including their version. An event type that no query references is never selected by generated queries; reference its canonical name in [QueryEventTypes] or remove the [EventType] attribute.</value>
+  </data>
 </root>

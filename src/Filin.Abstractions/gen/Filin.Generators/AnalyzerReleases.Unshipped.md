@@ -12,3 +12,4 @@ FILIN004 | Usage | Warning | MissingProjectorIdAttribute
 FILIN005 | Usage | Warning | MissingProjectorInterface
 FILIN006 | Usage | Warning | UnknownQueryEventType
 FILIN007 | Usage | Warning | InvalidEventTypeName
+FILIN008 | Usage | Warning | UnusedEventType
