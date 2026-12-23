@@ -7,6 +7,9 @@ static class Localization
 {
     static readonly ResourceManager ResourceManager = new("Filin.CodeFixes.Resources", typeof(Localization).Assembly);
 
+    internal static string AddPartialModifierTitle =>
+        GetString("AddPartialModifierTitle", "Add 'partial' modifier");
+
     internal static string AddDeciderAttributeTitle =>
         GetString("AddDeciderAttributeTitle", "Add [Decider] attribute");
 

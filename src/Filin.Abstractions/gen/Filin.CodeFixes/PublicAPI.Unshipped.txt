@@ -1,4 +1,9 @@
 #nullable enable
+Filin.CodeFixes.MissingPartialModifierCodeFixProvider
+Filin.CodeFixes.MissingPartialModifierCodeFixProvider.MissingPartialModifierCodeFixProvider() -> void
+override Filin.CodeFixes.MissingPartialModifierCodeFixProvider.FixableDiagnosticIds.get -> System.Collections.Immutable.ImmutableArray<string!>
+override Filin.CodeFixes.MissingPartialModifierCodeFixProvider.GetFixAllProvider() -> Microsoft.CodeAnalysis.CodeFixes.FixAllProvider!
+override Filin.CodeFixes.MissingPartialModifierCodeFixProvider.RegisterCodeFixesAsync(Microsoft.CodeAnalysis.CodeFixes.CodeFixContext context) -> System.Threading.Tasks.Task!
 Filin.CodeFixes.DeciderAttributeCodeFixProvider
 Filin.CodeFixes.DeciderAttributeCodeFixProvider.DeciderAttributeCodeFixProvider() -> void
 override Filin.CodeFixes.DeciderAttributeCodeFixProvider.FixableDiagnosticIds.get -> System.Collections.Immutable.ImmutableArray<string!>

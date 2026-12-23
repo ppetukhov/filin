@@ -6,7 +6,7 @@ Filin ships Roslyn analyzers for source generation and decider contracts. Each r
 
 ## FILIN001
 
-**Title:** IWithQueryTags implementations must be partial
+**Title:** Source-generated types must be partial
 
 **Category:** `Usage`
 
@@ -14,11 +14,15 @@ Filin ships Roslyn analyzers for source generation and decider contracts. Each r
 
 ### Cause
 
-A type implements `Filin.IWithQueryTags` or a derived interface such as `ICommand<TState>` but is not declared `partial`, and the generator needs to add a `GetTags()` method to it.
+The source generator needs to add members to a type or its containing types, but one of them is not declared `partial`. This applies when a type:
+
+- implements `Filin.IWithQueryTags` or a derived interface such as `ICommand<TState>` and has no `GetTags()` implementation;
+- uses `[QueryEventTypes]`, `[QueryTags]`, or `[QueryTagParameters]` with values that produce generated query members;
+- implements `IProjector` and uses `[ProjectorId]` with a non-empty projector name.
 
 ### How to fix
 
-Mark the type as `partial` or provide the `GetTags()` implementation manually.
+Mark the type and its containing types as `partial`, or provide the generated members manually where applicable. The code fix adds `partial` to the type and all non-partial containing types.
 
 Incorrect:
 
