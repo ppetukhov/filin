@@ -400,6 +400,222 @@ public sealed class ProjectorIdCodeFixTests
         Assert.Empty(result.RemainingDiagnostics);
     }
 
+    [Fact]
+    public async Task ImplementFix_AppendsInterfaceToExistingBaseList()
+    {
+        const string source = """
+            using System;
+            using Filin;
+
+            namespace Sample;
+
+            public interface IMarker;
+
+            [ProjectorId("CreateCourse")]
+            public sealed class CreateCourseProjector : IMarker
+            {
+                public static ProjectorId ProjectorId => new("CreateCourse");
+
+                public static ProjectionId GetProjectionId(Tags tags) => throw new NotImplementedException();
+
+                public static DcbQuery GetQuery(Tags tags) => throw new NotImplementedException();
+
+                public static CourseState Project(DcbEventSequenced domainEvent) => throw new NotImplementedException();
+
+                public static CourseState Project(DcbEventSequenced domainEvent, CourseState state) => throw new NotImplementedException();
+            }
+
+            public sealed record CourseState;
+            """;
+
+        var result = await ApplyImplementFixAsync(source, "IProjector<CourseState>");
+
+        Assert.Contains(": IMarker, IProjector<CourseState>", NormalizeNewLines(result.Text), StringComparison.Ordinal);
+        Assert.Empty(result.RemainingDiagnostics);
+    }
+
+    [Fact]
+    public async Task AddFix_UsesGlobalQualifiedAttributeName_WhenAmbiguous()
+    {
+        const string source = """
+            using System;
+
+            namespace Sample;
+
+            public sealed class ProjectorIdAttribute(string name) : Attribute
+            {
+                public string Name => name;
+            }
+
+            public sealed class Filin;
+
+            public sealed partial class CreateCourseProjector : global::Filin.IProjector<CourseState>
+            {
+                public static global::Filin.ProjectorId ProjectorId => new("CreateCourse");
+
+                public static global::Filin.ProjectionId GetProjectionId(global::Filin.Tags tags) => throw new NotImplementedException();
+
+                public static global::Filin.DcbQuery GetQuery(global::Filin.Tags tags) => throw new NotImplementedException();
+
+                public static CourseState Project(global::Filin.DcbEventSequenced domainEvent) => throw new NotImplementedException();
+
+                public static CourseState Project(global::Filin.DcbEventSequenced domainEvent, CourseState state) => throw new NotImplementedException();
+            }
+
+            public sealed record CourseState;
+            """;
+
+        var result = await ApplyFixAsync(source);
+
+        Assert.Contains("[global::Filin.ProjectorId(\"CreateCourse\")]\npublic sealed partial class CreateCourseProjector", NormalizeNewLines(result.Text), StringComparison.Ordinal);
+        Assert.Empty(result.RemainingDiagnostics);
+    }
+
+    [Fact]
+    public async Task ImplementFix_UsesGlobalQualifiedInterfaceName_WhenNamespaceIsAmbiguous()
+    {
+        const string source = """
+            using System;
+
+            namespace Sample;
+
+            public interface IProjector<T>;
+
+            public sealed class Filin;
+
+            [global::Filin.ProjectorId("CreateCourse")]
+            public sealed class CreateCourseProjector
+            {
+                public static global::Filin.ProjectorId ProjectorId => new("CreateCourse");
+
+                public static global::Filin.ProjectionId GetProjectionId(global::Filin.Tags tags) => throw new NotImplementedException();
+
+                public static global::Filin.DcbQuery GetQuery(global::Filin.Tags tags) => throw new NotImplementedException();
+
+                public static CourseState Project(global::Filin.DcbEventSequenced domainEvent) => throw new NotImplementedException();
+
+                public static CourseState Project(global::Filin.DcbEventSequenced domainEvent, CourseState state) => throw new NotImplementedException();
+            }
+
+            public sealed record CourseState;
+            """;
+
+        var result = await ApplyImplementFixAsync(source, "IProjector<CourseState>");
+
+        Assert.Contains(": global::Filin.IProjector<CourseState>", NormalizeNewLines(result.Text), StringComparison.Ordinal);
+        Assert.Empty(result.RemainingDiagnostics);
+    }
+
+    [Fact]
+    public async Task ImplementFix_QualifiesStateType_WhenMinimalNameIsAmbiguous()
+    {
+        const string source = """
+            using System;
+            using Filin;
+            using Other;
+
+            namespace Other
+            {
+                public sealed record CourseState;
+            }
+
+            namespace Sample
+            {
+                public sealed record CourseState;
+
+                [ProjectorId("CreateCourse")]
+                public sealed class CreateCourseProjector
+                {
+                    public static ProjectorId ProjectorId => new("CreateCourse");
+
+                    public static ProjectionId GetProjectionId(Tags tags) => throw new NotImplementedException();
+
+                    public static DcbQuery GetQuery(Tags tags) => throw new NotImplementedException();
+
+                    public static Other.CourseState Project(DcbEventSequenced domainEvent) => throw new NotImplementedException();
+
+                    public static Other.CourseState Project(DcbEventSequenced domainEvent, Other.CourseState state) => throw new NotImplementedException();
+                }
+            }
+            """;
+
+        var result = await ApplyImplementFixAsync(source, "IProjector<");
+
+        Assert.Contains(": IProjector<global::Other.CourseState>", NormalizeNewLines(result.Text), StringComparison.Ordinal);
+        Assert.Empty(result.RemainingDiagnostics);
+    }
+
+    [Theory]
+    [InlineData("public CourseState Project(DcbEventSequenced domainEvent) => throw new NotImplementedException();")]
+    [InlineData("internal static CourseState Project(DcbEventSequenced domainEvent) => throw new NotImplementedException();")]
+    [InlineData("public static CourseState Project<TState>(DcbEventSequenced domainEvent) => throw new NotImplementedException();")]
+    [InlineData("public static ref CourseState Project(DcbEventSequenced domainEvent) => ref _state;")]
+    [InlineData("public static CourseState Project(DcbEventSequenced domainEvent, params object[] rest) => throw new NotImplementedException();")]
+    [InlineData("public static CourseState Project(ref DcbEventSequenced domainEvent) => throw new NotImplementedException();")]
+    [InlineData("public static CourseState Project(Tags tags) => throw new NotImplementedException();")]
+    [InlineData("public static OtherState Project(DcbEventSequenced domainEvent, CourseState state) => throw new NotImplementedException();")]
+    public async Task ImplementFix_DoesNotOfferAction_ForInvalidProjectMethod(string projectMethod)
+    {
+        var source = """
+            using System;
+            using Filin;
+
+            namespace Sample;
+
+            [ProjectorId("CreateCourse")]
+            public sealed class CreateCourseProjector
+            {
+                private static CourseState _state = null!;
+
+                //__PROJECT_METHOD__
+            }
+
+            public sealed record CourseState;
+
+            public sealed record OtherState;
+            """.Replace("//__PROJECT_METHOD__", projectMethod, StringComparison.Ordinal);
+
+        using var workspace = new AdhocWorkspace();
+        var document = CreateDocument(workspace, source);
+        var diagnostic = Assert.Single(await GetDiagnosticsAsync(document));
+        var actions = await GetActionsAsync(document, diagnostic);
+
+        Assert.Single(actions);
+        Assert.Equal(ProjectorIdCodeFixProvider.RemoveProjectorIdAttributeEquivalenceKey, actions[0].EquivalenceKey);
+    }
+
+    [Fact]
+    public async Task ImplementFix_OffersOnlyValidCandidate_WhenSomeProjectMethodsAreInvalid()
+    {
+        const string source = """
+            using System;
+            using Filin;
+
+            namespace Sample;
+
+            [ProjectorId("CreateCourse")]
+            public sealed class CreateCourseProjector
+            {
+                public static CourseState Project(DcbEventSequenced domainEvent) => throw new NotImplementedException();
+
+                public static OtherState Project(DcbEventSequenced domainEvent, CourseState state) => throw new NotImplementedException();
+            }
+
+            public sealed record CourseState;
+
+            public sealed record OtherState;
+            """;
+
+        using var workspace = new AdhocWorkspace();
+        var document = CreateDocument(workspace, source);
+        var diagnostic = Assert.Single(await GetDiagnosticsAsync(document));
+        var actions = await GetActionsAsync(document, diagnostic);
+
+        Assert.Equal(2, actions.Count);
+        Assert.Contains(actions, action => action.Title == "Implement IProjector<CourseState>");
+        Assert.DoesNotContain(actions, action => action.Title == "Implement IProjector<OtherState>");
+    }
+
     [Theory]
     [InlineData("ru", "Добавить атрибут [ProjectorId]", "Удалить атрибут [ProjectorId]", "Реализовать IProjector<CourseState>")]
     [InlineData("en", "Add [ProjectorId] attribute", "Remove [ProjectorId] attribute", "Implement IProjector<CourseState>")]

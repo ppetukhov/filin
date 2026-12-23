@@ -2,6 +2,7 @@ using System.Collections.Immutable;
 using System.Globalization;
 
 using Microsoft.CodeAnalysis;
+using Microsoft.CodeAnalysis.CSharp;
 using Microsoft.CodeAnalysis.Diagnostics;
 
 namespace Filin.Generators.Tests;
@@ -338,6 +339,22 @@ public sealed class ProjectorIdAttributeAnalyzerTests
         Assert.Equal(expectedTitle, descriptor.Title.ToString(culture));
         Assert.Equal(expectedMessage, diagnostics.Single().GetMessage(culture));
         Assert.Equal(expectedDescription, descriptor.Description.ToString(culture));
+    }
+
+    [Fact]
+    public async Task CompilationWithoutFilinReferences_ReportsNoDiagnostic()
+    {
+        var compilation = CSharpCompilation.Create(
+            "Test",
+            [CSharpSyntaxTree.ParseText("public sealed class Sample;", cancellationToken: TestContext.Current.CancellationToken)],
+            [],
+            new CSharpCompilationOptions(OutputKind.DynamicallyLinkedLibrary));
+
+        var diagnostics = await compilation
+            .WithAnalyzers([new ProjectorIdAttributeAnalyzer()])
+            .GetAnalyzerDiagnosticsAsync(TestContext.Current.CancellationToken);
+
+        Assert.Empty(diagnostics);
     }
 
     [Fact]
