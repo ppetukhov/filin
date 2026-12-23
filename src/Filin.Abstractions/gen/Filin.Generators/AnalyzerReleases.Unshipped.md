@@ -5,4 +5,6 @@
 
 Rule ID | Category | Severity | Notes
 --------|----------|----------|-------
-FILIN001 | Filin.Generators | Warning | MissingPartialForGetTags
+FILIN001 | Usage | Warning | MissingPartialModifier
+FILIN002 | Usage | Warning | MissingDeciderAttribute
+FILIN003 | Usage | Warning | MissingDeciderInterface

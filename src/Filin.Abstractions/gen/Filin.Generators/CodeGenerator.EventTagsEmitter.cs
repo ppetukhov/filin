@@ -42,16 +42,6 @@ partial class CodeGenerator
                     context.CancellationToken.ThrowIfCancellationRequested();
 
                     targetLookup[target.TargetType.IdentifierCompatibleSubstring] = target;
-
-                    if (target.ShouldReportMissingPartial)
-                    {
-                        var location = target.TargetType.Type.Locations.FirstOrDefault(static x => x.IsInSource) ?? Location.None;
-
-                        context.ReportDiagnostic(Diagnostic.Create(
-                            DiagnosticDescriptors.MissingPartialForGetTags,
-                            location,
-                            target.TargetType.FullName));
-                    }
                 }
             }
 

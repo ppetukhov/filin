@@ -46,6 +46,13 @@ sealed partial class CodeGenerator : IIncrementalGenerator
 
         context.RegisterImplementationSourceOutput(projectorIds.Collect().Combine(typeDefsAndOptions), EmitProjectorIds);
 
+        var missingPartialData = tagTargets
+            .Combine(queries)
+            .Combine(projectorIds.Collect())
+            .Combine(typeDefsAndOptions.Select(static (x, _) => x.Item1));
+
+        context.RegisterSourceOutput(missingPartialData, ReportMissingPartials);
+
         var deciders = DeciderParser.ParseDeciders(context.SyntaxProvider);
 
         context.RegisterImplementationSourceOutput(deciders.Collect().Combine(typeDefsAndOptions), EmitDeciders);
@@ -114,6 +121,15 @@ sealed partial class CodeGenerator : IIncrementalGenerator
             var emitter = new DeciderEmitter(typeDefinitions, options);
             emitter.EmitDeciders(context, items);
         }
+    }
+
+    static void ReportMissingPartials(
+        SourceProductionContext context,
+        (((ImmutableArray<TagTarget>, ImmutableArray<Query>), ImmutableArray<ProjectorId>), TypeDefinitions) input)
+    {
+        var (((tagTargets, queries), projectorIds), typeDefinitions) = input;
+
+        MissingPartialReporter.Report(context, tagTargets, queries, projectorIds, typeDefinitions);
     }
 
     sealed record EventTagMember(string FieldName, ObjectSpec TargetType, string Tag, MemberSpec Member) : EventTag(FieldName: FieldName, TargetType: TargetType, Tag: Tag);

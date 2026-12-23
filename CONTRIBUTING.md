@@ -132,7 +132,7 @@ docker compose --profile develop up -d
 * Central package management is enabled in `Directory.Packages.props` with
   transitive pinning. Add package references without a `Version` attribute.
 * `Filin.Generators` lives at
-  `src/Filin.Abstractions/gen/Filin.Generators.csproj` and must target
+  `src/Filin.Abstractions/gen/Filin.Generators/Filin.Generators.csproj` and must target
   `netstandard2.0`. It is packed into the `Filin.Abstractions` NuGet package as
   an analyzer, not shipped as a separate package. Generator tests live in
   `src/Filin.Abstractions/tests/Filin.Generators.Tests`.

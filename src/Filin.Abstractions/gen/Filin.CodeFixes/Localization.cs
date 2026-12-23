@@ -1,0 +1,40 @@
+using System.Globalization;
+using System.Resources;
+
+namespace Filin.CodeFixes;
+
+static class Localization
+{
+    static readonly ResourceManager ResourceManager = new("Filin.CodeFixes.Resources", typeof(Localization).Assembly);
+
+    internal static string AddPartialModifierTitle =>
+        GetString("AddPartialModifierTitle", "Add 'partial' modifier");
+
+    internal static string AddDeciderAttributeTitle =>
+        GetString("AddDeciderAttributeTitle", "Add [Decider] attribute");
+
+    internal static string RemoveDeciderAttributeTitle =>
+        GetString("RemoveDeciderAttributeTitle", "Remove [Decider] attribute");
+
+    internal static string GetImplementDeciderInterfaceTitle(string commandTypeName, string stateTypeName)
+    {
+        var culture = CurrentCulture;
+        var format = ResourceManager.GetString("ImplementDeciderInterfaceTitleFormat", culture) ??
+            "Implement IDecider<{0}, {1}>";
+
+        return string.Format(culture, format, commandTypeName, stateTypeName);
+    }
+
+    static string GetString(string resourceName, string fallback) =>
+        ResourceManager.GetString(resourceName, CurrentCulture) ?? fallback;
+
+    static CultureInfo CurrentCulture
+    {
+        get
+        {
+#pragma warning disable RS1035
+            return CultureInfo.CurrentUICulture;
+#pragma warning restore RS1035
+        }
+    }
+}

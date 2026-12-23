@@ -1,5 +1,5 @@
 {
   "ignores": [
-    "src/Filin.Abstractions/gen/AnalyzerReleases.*.md"
+    "src/Filin.Abstractions/gen/Filin.Generators/AnalyzerReleases.*.md"
   ]
 }

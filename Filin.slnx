@@ -12,6 +12,7 @@
   <Folder Name="/docs/" />
   <Folder Name="/docs/en/">
     <File Path="docs/en/README.md" />
+    <File Path="docs/en/analyzer-rules.md" />
     <File Path="docs/en/architecture.md" />
     <File Path="docs/en/benchmarks.md" />
     <File Path="docs/en/getting-started.md" />
@@ -30,6 +31,7 @@
   </Folder>
   <Folder Name="/docs/ru/">
     <File Path="docs/ru/README.md" />
+    <File Path="docs/ru/analyzer-rules.md" />
     <File Path="docs/ru/architecture.md" />
     <File Path="docs/ru/benchmarks.md" />
     <File Path="docs/ru/getting-started.md" />
@@ -153,7 +155,8 @@
   </Folder>
   <Folder Name="/src/Filin.Generators/" />
   <Folder Name="/src/Filin.Generators/src/">
-    <Project Path="src/Filin.Abstractions/gen/Filin.Generators.csproj" Id="b5cb9853-24b6-4813-99f9-f38489eafb7c" />
+    <Project Path="src/Filin.Abstractions/gen/Filin.Generators/Filin.Generators.csproj" Id="b5cb9853-24b6-4813-99f9-f38489eafb7c" />
+    <Project Path="src/Filin.Abstractions/gen/Filin.CodeFixes/Filin.CodeFixes.csproj" />
   </Folder>
   <Folder Name="/src/Filin.ProjectionStore.AdoNet/" />
   <Folder Name="/src/Filin.ProjectionStore.AdoNet/src/">

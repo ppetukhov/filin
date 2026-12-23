@@ -8,7 +8,11 @@
   </PropertyGroup>
   
   <ItemGroup>
-    <ProjectReference Include="..\..\..\src\Filin.Abstractions\gen\Filin.Generators.csproj">
+    <ProjectReference Include="..\..\..\src\Filin.Abstractions\gen\Filin.CodeFixes\Filin.CodeFixes.csproj">
+      <ReferenceOutputAssembly>false</ReferenceOutputAssembly>
+      <OutputItemType>Analyzer</OutputItemType>
+    </ProjectReference>
+    <ProjectReference Include="..\..\..\src\Filin.Abstractions\gen\Filin.Generators\Filin.Generators.csproj">
       <ReferenceOutputAssembly>false</ReferenceOutputAssembly>
       <OutputItemType>Analyzer</OutputItemType>
     </ProjectReference>

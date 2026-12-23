@@ -776,13 +776,22 @@ partial class CodeGenerator
                 return;
             }
 
+            var eligibleQueries = queries
+                .Where(query => PartialTypeHelper.IsPartialChain(query.TargetType.Type, ctx.CancellationToken))
+                .ToImmutableArray();
+
+            if (eligibleQueries is { IsDefaultOrEmpty: true })
+            {
+                return;
+            }
+
             var cu = CompilationUnit()
                 .AddUsings(
                     UsingDirective(ParseName("global::System")),
                     UsingDirective(ParseName("global::System.Collections.Immutable")),
                     UsingDirective(ParseName("global::System.Linq")))
                 .AddMembers(QueriesGeneratedSyntax.AddMembers(IsMatchTagParamMethodSyntax, MapTagParamMethodSyntax, WriteTagParamMethodSyntax, CreateQueryCoreMethodSyntax, CreateProjectionIdCoreSyntax))
-                .AddMembers([.. GenerateClassHeirerarhy(ctx, queries)])
+                .AddMembers([.. GenerateClassHeirerarhy(ctx, eligibleQueries)])
                 .WithLeadingTrivia(Emitter.HeaderSyntaxTriviaList)
                 .NormalizeWhitespace();
 
