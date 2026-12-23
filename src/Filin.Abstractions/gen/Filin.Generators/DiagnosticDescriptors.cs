@@ -11,6 +11,7 @@ static class DiagnosticDescriptors
     internal const string MissingDeciderInterfaceId = "FILIN003";
     internal const string MissingProjectorIdAttributeId = "FILIN004";
     internal const string MissingProjectorInterfaceId = "FILIN005";
+    internal const string UnknownQueryEventTypeId = "FILIN006";
 
     const string AnalyzerRulesHelpUri = "https://github.com/ppetukhov/filin/blob/main/docs/en/analyzer-rules.md";
 
@@ -65,6 +66,16 @@ static class DiagnosticDescriptors
         isEnabledByDefault: true,
         description: Localize("MissingProjectorInterfaceDescription"),
         helpLinkUri: AnalyzerRulesHelpUri + "#filin005");
+
+    internal static readonly DiagnosticDescriptor UnknownQueryEventType = new(
+        id: UnknownQueryEventTypeId,
+        title: Localize("UnknownQueryEventTypeTitle"),
+        messageFormat: Localize("UnknownQueryEventTypeMessageFormat"),
+        category: "Usage",
+        defaultSeverity: DiagnosticSeverity.Warning,
+        isEnabledByDefault: true,
+        description: Localize("UnknownQueryEventTypeDescription"),
+        helpLinkUri: AnalyzerRulesHelpUri + "#filin006");
 
     static LocalizableResourceString Localize(string resourceName) =>
         new(resourceName, ResourceManager, typeof(DiagnosticDescriptors));

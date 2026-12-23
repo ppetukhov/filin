@@ -14,3 +14,8 @@ Filin.CodeFixes.ProjectorIdCodeFixProvider.ProjectorIdCodeFixProvider() -> void
 override Filin.CodeFixes.ProjectorIdCodeFixProvider.FixableDiagnosticIds.get -> System.Collections.Immutable.ImmutableArray<string!>
 override Filin.CodeFixes.ProjectorIdCodeFixProvider.GetFixAllProvider() -> Microsoft.CodeAnalysis.CodeFixes.FixAllProvider!
 override Filin.CodeFixes.ProjectorIdCodeFixProvider.RegisterCodeFixesAsync(Microsoft.CodeAnalysis.CodeFixes.CodeFixContext context) -> System.Threading.Tasks.Task!
+Filin.CodeFixes.QueryEventTypesCodeFixProvider
+Filin.CodeFixes.QueryEventTypesCodeFixProvider.QueryEventTypesCodeFixProvider() -> void
+override Filin.CodeFixes.QueryEventTypesCodeFixProvider.FixableDiagnosticIds.get -> System.Collections.Immutable.ImmutableArray<string!>
+override Filin.CodeFixes.QueryEventTypesCodeFixProvider.GetFixAllProvider() -> Microsoft.CodeAnalysis.CodeFixes.FixAllProvider!
+override Filin.CodeFixes.QueryEventTypesCodeFixProvider.RegisterCodeFixesAsync(Microsoft.CodeAnalysis.CodeFixes.CodeFixContext context) -> System.Threading.Tasks.Task!

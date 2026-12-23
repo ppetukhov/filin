@@ -171,3 +171,39 @@ public sealed partial class CreateCourseProjector : IProjector<CreateCourseState
     public static CreateCourseState Project(DcbEventSequenced domainEvent, CreateCourseState state) => ...;
 }
 ```
+
+## FILIN006
+
+**Название:** Типы событий запроса должны быть объявлены
+
+**Категория:** `Usage`
+
+**Уровень:** `Warning`
+
+### Причина
+
+Значение `[QueryEventTypes]` не соответствует ни одному типу события, объявленному через `[EventType]` в текущей компиляции или её ссылках. Имена типов событий сравниваются точно, включая версию. Событие версии `0` использует имя без суффикса, а ненулевая версия — форму `Name@Version`.
+
+### Как исправить
+
+Укажите объявленное каноническое имя типа события или удалите неверное значение из `[QueryEventTypes]`. Code fix умеет удалить значение (а при отсутствии оставшихся типов событий — весь атрибут), заменить его на существующую версию того же имени события или заменить на похожее объявленное имя типа события.
+
+Неправильно:
+
+```csharp
+[EventType("CourseRenamed", 1)]
+public sealed class CourseRenamedV1;
+
+[QueryEventTypes("CourseRenamed")]
+public sealed partial class CourseProjector : IProjector<CourseState>;
+```
+
+Правильно:
+
+```csharp
+[EventType("CourseRenamed", 1)]
+public sealed class CourseRenamedV1;
+
+[QueryEventTypes("CourseRenamed@1")]
+public sealed partial class CourseProjector : IProjector<CourseState>;
+```

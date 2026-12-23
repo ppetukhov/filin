@@ -10,3 +10,4 @@ FILIN002 | Usage | Warning | MissingDeciderAttribute
 FILIN003 | Usage | Warning | MissingDeciderInterface
 FILIN004 | Usage | Warning | MissingProjectorIdAttribute
 FILIN005 | Usage | Warning | MissingProjectorInterface
+FILIN006 | Usage | Warning | UnknownQueryEventType

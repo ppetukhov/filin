@@ -7,3 +7,7 @@ Filin.Generators.ProjectorIdAttributeAnalyzer
 Filin.Generators.ProjectorIdAttributeAnalyzer.ProjectorIdAttributeAnalyzer() -> void
 override Filin.Generators.ProjectorIdAttributeAnalyzer.Initialize(Microsoft.CodeAnalysis.Diagnostics.AnalysisContext! context) -> void
 override Filin.Generators.ProjectorIdAttributeAnalyzer.SupportedDiagnostics.get -> System.Collections.Immutable.ImmutableArray<Microsoft.CodeAnalysis.DiagnosticDescriptor!>
+Filin.Generators.QueryEventTypesAnalyzer
+Filin.Generators.QueryEventTypesAnalyzer.QueryEventTypesAnalyzer() -> void
+override Filin.Generators.QueryEventTypesAnalyzer.Initialize(Microsoft.CodeAnalysis.Diagnostics.AnalysisContext! context) -> void
+override Filin.Generators.QueryEventTypesAnalyzer.SupportedDiagnostics.get -> System.Collections.Immutable.ImmutableArray<Microsoft.CodeAnalysis.DiagnosticDescriptor!>

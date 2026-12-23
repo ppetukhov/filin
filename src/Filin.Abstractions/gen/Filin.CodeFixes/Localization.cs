@@ -40,6 +40,18 @@ static class Localization
         return string.Format(culture, format, stateTypeName);
     }
 
+    internal static string RemoveQueryEventTypeTitle =>
+        GetString("RemoveQueryEventTypeTitle", "Remove invalid event type from [QueryEventTypes]");
+
+    internal static string GetReplaceQueryEventTypeTitle(string eventTypeName)
+    {
+        var culture = CurrentCulture;
+        var format = ResourceManager.GetString("ReplaceQueryEventTypeTitleFormat", culture) ??
+            "Replace with '{0}'";
+
+        return string.Format(culture, format, eventTypeName);
+    }
+
     static string GetString(string resourceName, string fallback) =>
         ResourceManager.GetString(resourceName, CurrentCulture) ?? fallback;
 

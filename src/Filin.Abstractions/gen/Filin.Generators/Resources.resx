@@ -103,4 +103,13 @@
   <data name="MissingProjectorInterfaceDescription" xml:space="preserve">
     <value>Filin.ProjectorIdAttribute marks a type as a projector; the annotated type must implement Filin.IProjector&lt;TState&gt;.</value>
   </data>
+  <data name="UnknownQueryEventTypeTitle" xml:space="preserve">
+    <value>Query event types must be declared</value>
+  </data>
+  <data name="UnknownQueryEventTypeMessageFormat" xml:space="preserve">
+    <value>Event type '{0}' is not declared by [EventType] in the current compilation or its references. Use a declared event type name with its version, or remove the value from [QueryEventTypes].</value>
+  </data>
+  <data name="UnknownQueryEventTypeDescription" xml:space="preserve">
+    <value>Filin matches [QueryEventTypes] entries against canonical event type names. A version 0 event uses its name without a suffix, while a non-zero version uses the 'Name@Version' form; an undeclared name or version produces a query that cannot match the event.</value>
+  </data>
 </root>

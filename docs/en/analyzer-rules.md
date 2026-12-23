@@ -171,3 +171,39 @@ public sealed partial class CreateCourseProjector : IProjector<CreateCourseState
     public static CreateCourseState Project(DcbEventSequenced domainEvent, CreateCourseState state) => ...;
 }
 ```
+
+## FILIN006
+
+**Title:** Query event types must be declared
+
+**Category:** `Usage`
+
+**Severity:** `Warning`
+
+### Cause
+
+A `[QueryEventTypes]` entry does not match any event type declared with `[EventType]` in the current compilation or its references. Event type names are matched exactly, including their version. A version `0` event uses its name without a suffix, while a non-zero version uses the `Name@Version` form.
+
+### How to fix
+
+Use a declared canonical event type name, or remove the invalid value from `[QueryEventTypes]`. The code fix can remove the value (removing the whole attribute when no event types remain), replace it with an existing version of the same event name, or replace it with a similar declared event type name.
+
+Incorrect:
+
+```csharp
+[EventType("CourseRenamed", 1)]
+public sealed class CourseRenamedV1;
+
+[QueryEventTypes("CourseRenamed")]
+public sealed partial class CourseProjector : IProjector<CourseState>;
+```
+
+Correct:
+
+```csharp
+[EventType("CourseRenamed", 1)]
+public sealed class CourseRenamedV1;
+
+[QueryEventTypes("CourseRenamed@1")]
+public sealed partial class CourseProjector : IProjector<CourseState>;
+```

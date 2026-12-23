@@ -79,4 +79,10 @@
   <data name="ImplementProjectorInterfaceTitleFormat" xml:space="preserve">
     <value>Реализовать IProjector&lt;{0}&gt;</value>
   </data>
+  <data name="RemoveQueryEventTypeTitle" xml:space="preserve">
+    <value>Удалить неверный тип события из [QueryEventTypes]</value>
+  </data>
+  <data name="ReplaceQueryEventTypeTitleFormat" xml:space="preserve">
+    <value>Заменить на '{0}'</value>
+  </data>
 </root>

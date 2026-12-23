@@ -103,4 +103,13 @@
   <data name="MissingProjectorInterfaceDescription" xml:space="preserve">
     <value>Filin.ProjectorIdAttribute помечает тип как проектор; такой тип должен реализовывать Filin.IProjector&lt;TState&gt;.</value>
   </data>
+  <data name="UnknownQueryEventTypeTitle" xml:space="preserve">
+    <value>Типы событий запроса должны быть объявлены</value>
+  </data>
+  <data name="UnknownQueryEventTypeMessageFormat" xml:space="preserve">
+    <value>Тип события '{0}' не объявлен атрибутом [EventType] в текущей компиляции или её ссылках. Укажите объявленное имя типа события с версией или удалите значение из [QueryEventTypes].</value>
+  </data>
+  <data name="UnknownQueryEventTypeDescription" xml:space="preserve">
+    <value>Filin сопоставляет значения [QueryEventTypes] с каноническими именами типов событий. Событие версии 0 использует имя без суффикса, а ненулевая версия — форму 'Name@Version'; необъявленное имя или версия создают запрос, который не сможет сопоставить событие.</value>
+  </data>
 </root>
