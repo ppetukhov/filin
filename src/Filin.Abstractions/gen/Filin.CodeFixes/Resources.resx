@@ -94,4 +94,10 @@
   <data name="IncreaseEventTypeVersionsFixAllTitle" xml:space="preserve">
     <value>Increase event type versions</value>
   </data>
+  <data name="RemoveQueryTagParameterTitle" xml:space="preserve">
+    <value>Remove unmatched tag parameter from [QueryTagParameters]</value>
+  </data>
+  <data name="RemoveQueryTagTitle" xml:space="preserve">
+    <value>Remove unmatched tag from [QueryTags]</value>
+  </data>
 </root>

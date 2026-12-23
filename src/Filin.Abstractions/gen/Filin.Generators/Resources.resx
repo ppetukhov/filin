@@ -139,4 +139,22 @@
   <data name="DuplicateEventTypeDescription" xml:space="preserve">
     <value>EventTypeAttribute identifies events by their name and version, and the combination must be unique within the domain. Duplicate declarations with the same canonical name make event payloads ambiguous; increase the version of one declaration so each event type is unique.</value>
   </data>
+  <data name="UnmatchedQueryTagParameterTitle" xml:space="preserve">
+    <value>Query tag parameter has no event tag</value>
+  </data>
+  <data name="UnmatchedQueryTagParameterMessageFormat" xml:space="preserve">
+    <value>Tag parameter '{0}' does not match any [EventTag] on the event types selected by [QueryEventTypes] for query {1}. Remove the parameter or add a matching [EventTag] to an event type.</value>
+  </data>
+  <data name="UnmatchedQueryTagParameterDescription" xml:space="preserve">
+    <value>Filin matches [QueryTagParameters] against tags that the selected event types can produce. A parameter that matches no tag cannot select those events and makes the query boundary ineffective.</value>
+  </data>
+  <data name="UnmatchedQueryTagTitle" xml:space="preserve">
+    <value>Query tag has no matching event tag</value>
+  </data>
+  <data name="UnmatchedQueryTagMessageFormat" xml:space="preserve">
+    <value>Query tag '{0}' cannot be produced by any [EventTag] on the event types selected by [QueryEventTypes] for query {1}. Remove the tag or add a matching [EventTag] to an event type.</value>
+  </data>
+  <data name="UnmatchedQueryTagDescription" xml:space="preserve">
+    <value>Filin compares [QueryTags] with full event tags. A literal tag must match a fixed [EventTag] on an event type or a possible 'tag:value' tag produced by an [EventTag] on a property or parameter.</value>
+  </data>
 </root>

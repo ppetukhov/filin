@@ -321,3 +321,79 @@ public sealed class FirstCourseCreated;
 [EventType("CourseCreated", 1)]
 public sealed class SecondCourseCreated;
 ```
+
+## FILIN010
+
+**Title:** Query tag parameter has no event tag
+
+**Category:** `Usage`
+
+**Severity:** `Warning`
+
+### Cause
+
+A `[QueryTagParameters]` value does not match any tag that an event type selected by `[QueryEventTypes]` with the same query identifier can produce. Query tag parameters are matched as tag prefixes: `course` matches tags starting with `course:`. A fixed `[EventTag]` on an event type matches when its value starts with that prefix, while an `[EventTag]` on a property or record parameter produces `tag:value` tags. The `From` property is the source prefix for an incoming tag and is not checked against event tags. Queries whose selected event types use hand-written `GetTags()` implementations or contain unresolved event type names are not reported.
+
+### How to fix
+
+Remove the unmatched value from `[QueryTagParameters]`, or add a matching `[EventTag]` to one of the selected event types. The code fix removes only the unmatched value and removes the whole attribute when no values remain. Fix All supports document, project, and solution scopes.
+
+Incorrect:
+
+```csharp
+[EventType("CourseRenamed")]
+public sealed class CourseRenamed([EventTag("course")] Guid CourseId);
+
+[QueryEventTypes("CourseRenamed")]
+[QueryTagParameters("student")]
+public sealed class Projector;
+```
+
+Correct:
+
+```csharp
+[EventType("CourseRenamed")]
+public sealed class CourseRenamed([EventTag("course")] Guid CourseId);
+
+[QueryEventTypes("CourseRenamed")]
+[QueryTagParameters("course")]
+public sealed class Projector;
+```
+
+## FILIN011
+
+**Title:** Query tag has no matching event tag
+
+**Category:** `Usage`
+
+**Severity:** `Warning`
+
+### Cause
+
+A `[QueryTags]` value cannot be produced by any event type selected by `[QueryEventTypes]` with the same query identifier. Query tags are full literals: a fixed `[EventTag]` on an event type must equal the literal exactly, while an `[EventTag]` on a property or record parameter produces `tag:value` tags, so any literal starting with `tag:` is considered a possible match. Queries whose selected event types use hand-written `GetTags()` implementations or contain unresolved event type names are not reported.
+
+### How to fix
+
+Remove the unmatched literal from `[QueryTags]`, or add a matching `[EventTag]` to one of the selected event types. The code fix removes only the unmatched value and removes the whole attribute when no values remain. Fix All supports document, project, and solution scopes.
+
+Incorrect:
+
+```csharp
+[EventType("CourseCreated")]
+public sealed class CourseCreated([EventTag("course")] Guid CourseId);
+
+[QueryEventTypes("CourseCreated")]
+[QueryTags("course")]
+public sealed class Projector;
+```
+
+Correct:
+
+```csharp
+[EventType("CourseCreated")]
+public sealed class CourseCreated([EventTag("course")] Guid CourseId);
+
+[QueryEventTypes("CourseCreated")]
+[QueryTags("course:42")]
+public sealed class Projector;
+```

@@ -43,6 +43,12 @@ static class Localization
     internal static string RemoveQueryEventTypeTitle =>
         GetString("RemoveQueryEventTypeTitle", "Remove invalid event type from [QueryEventTypes]");
 
+    internal static string RemoveQueryTagParameterTitle =>
+        GetString("RemoveQueryTagParameterTitle", "Remove unmatched tag parameter from [QueryTagParameters]");
+
+    internal static string RemoveQueryTagTitle =>
+        GetString("RemoveQueryTagTitle", "Remove unmatched tag from [QueryTags]");
+
     internal static string RemoveEventTypeAttributeTitle =>
         GetString("RemoveEventTypeAttributeTitle", "Remove [EventType] attribute");
 

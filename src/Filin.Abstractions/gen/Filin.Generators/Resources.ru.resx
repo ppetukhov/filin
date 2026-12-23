@@ -139,4 +139,22 @@
   <data name="DuplicateEventTypeDescription" xml:space="preserve">
     <value>EventTypeAttribute определяет события по имени и версии, и их сочетание должно быть уникальным в пределах домена. Повторные объявления с одним каноническим именем делают полезную нагрузку событий неоднозначной; увеличьте версию одного объявления, чтобы каждый тип события был уникальным.</value>
   </data>
+  <data name="UnmatchedQueryTagParameterTitle" xml:space="preserve">
+    <value>Параметр тега запроса не соответствует тегам событий</value>
+  </data>
+  <data name="UnmatchedQueryTagParameterMessageFormat" xml:space="preserve">
+    <value>Параметр тега '{0}' не соответствует ни одному атрибуту [EventTag] у типов событий, выбранных через [QueryEventTypes] для запроса {1}. Удалите параметр или добавьте подходящий [EventTag] типу события.</value>
+  </data>
+  <data name="UnmatchedQueryTagParameterDescription" xml:space="preserve">
+    <value>Filin сопоставляет [QueryTagParameters] с тегами, которые могут создавать выбранные типы событий. Параметр, не соответствующий ни одному тегу, не сможет выбрать эти события и сделает границу запроса неэффективной.</value>
+  </data>
+  <data name="UnmatchedQueryTagTitle" xml:space="preserve">
+    <value>Тег запроса не соответствует тегам событий</value>
+  </data>
+  <data name="UnmatchedQueryTagMessageFormat" xml:space="preserve">
+    <value>Тег запроса '{0}' не может быть создан ни одним атрибутом [EventTag] у типов событий, выбранных через [QueryEventTypes] для запроса {1}. Удалите тег или добавьте подходящий [EventTag] типу события.</value>
+  </data>
+  <data name="UnmatchedQueryTagDescription" xml:space="preserve">
+    <value>Filin сравнивает [QueryTags] с полными тегами событий. Литеральный тег должен совпадать с фиксированным [EventTag] типа события или с возможным тегом вида 'tag:value', создаваемым [EventTag] на свойстве или параметре.</value>
+  </data>
 </root>

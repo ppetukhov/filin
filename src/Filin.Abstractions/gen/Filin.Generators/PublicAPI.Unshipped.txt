@@ -23,3 +23,11 @@ Filin.Generators.DuplicateEventTypeAnalyzer
 Filin.Generators.DuplicateEventTypeAnalyzer.DuplicateEventTypeAnalyzer() -> void
 override Filin.Generators.DuplicateEventTypeAnalyzer.Initialize(Microsoft.CodeAnalysis.Diagnostics.AnalysisContext! context) -> void
 override Filin.Generators.DuplicateEventTypeAnalyzer.SupportedDiagnostics.get -> System.Collections.Immutable.ImmutableArray<Microsoft.CodeAnalysis.DiagnosticDescriptor!>
+Filin.Generators.QueryTagParametersAnalyzer
+Filin.Generators.QueryTagParametersAnalyzer.QueryTagParametersAnalyzer() -> void
+override Filin.Generators.QueryTagParametersAnalyzer.Initialize(Microsoft.CodeAnalysis.Diagnostics.AnalysisContext! context) -> void
+override Filin.Generators.QueryTagParametersAnalyzer.SupportedDiagnostics.get -> System.Collections.Immutable.ImmutableArray<Microsoft.CodeAnalysis.DiagnosticDescriptor!>
+Filin.Generators.QueryTagsAnalyzer
+Filin.Generators.QueryTagsAnalyzer.QueryTagsAnalyzer() -> void
+override Filin.Generators.QueryTagsAnalyzer.Initialize(Microsoft.CodeAnalysis.Diagnostics.AnalysisContext! context) -> void
+override Filin.Generators.QueryTagsAnalyzer.SupportedDiagnostics.get -> System.Collections.Immutable.ImmutableArray<Microsoft.CodeAnalysis.DiagnosticDescriptor!>

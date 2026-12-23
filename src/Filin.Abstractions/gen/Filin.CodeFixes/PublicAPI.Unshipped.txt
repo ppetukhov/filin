@@ -34,3 +34,13 @@ Filin.CodeFixes.DuplicateEventTypeCodeFixProvider.DuplicateEventTypeCodeFixProvi
 override Filin.CodeFixes.DuplicateEventTypeCodeFixProvider.FixableDiagnosticIds.get -> System.Collections.Immutable.ImmutableArray<string!>
 override Filin.CodeFixes.DuplicateEventTypeCodeFixProvider.GetFixAllProvider() -> Microsoft.CodeAnalysis.CodeFixes.FixAllProvider!
 override Filin.CodeFixes.DuplicateEventTypeCodeFixProvider.RegisterCodeFixesAsync(Microsoft.CodeAnalysis.CodeFixes.CodeFixContext context) -> System.Threading.Tasks.Task!
+Filin.CodeFixes.QueryTagParametersCodeFixProvider
+Filin.CodeFixes.QueryTagParametersCodeFixProvider.QueryTagParametersCodeFixProvider() -> void
+override Filin.CodeFixes.QueryTagParametersCodeFixProvider.FixableDiagnosticIds.get -> System.Collections.Immutable.ImmutableArray<string!>
+override Filin.CodeFixes.QueryTagParametersCodeFixProvider.GetFixAllProvider() -> Microsoft.CodeAnalysis.CodeFixes.FixAllProvider!
+override Filin.CodeFixes.QueryTagParametersCodeFixProvider.RegisterCodeFixesAsync(Microsoft.CodeAnalysis.CodeFixes.CodeFixContext context) -> System.Threading.Tasks.Task!
+Filin.CodeFixes.QueryTagsCodeFixProvider
+Filin.CodeFixes.QueryTagsCodeFixProvider.QueryTagsCodeFixProvider() -> void
+override Filin.CodeFixes.QueryTagsCodeFixProvider.FixableDiagnosticIds.get -> System.Collections.Immutable.ImmutableArray<string!>
+override Filin.CodeFixes.QueryTagsCodeFixProvider.GetFixAllProvider() -> Microsoft.CodeAnalysis.CodeFixes.FixAllProvider!
+override Filin.CodeFixes.QueryTagsCodeFixProvider.RegisterCodeFixesAsync(Microsoft.CodeAnalysis.CodeFixes.CodeFixContext context) -> System.Threading.Tasks.Task!

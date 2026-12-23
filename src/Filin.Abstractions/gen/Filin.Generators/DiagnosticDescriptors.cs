@@ -15,6 +15,8 @@ static class DiagnosticDescriptors
     internal const string InvalidEventTypeNameId = "FILIN007";
     internal const string UnusedEventTypeId = "FILIN008";
     internal const string DuplicateEventTypeId = "FILIN009";
+    internal const string UnmatchedQueryTagParameterId = "FILIN010";
+    internal const string UnmatchedQueryTagId = "FILIN011";
 
     const string AnalyzerRulesHelpUri = "https://github.com/ppetukhov/filin/blob/main/docs/en/analyzer-rules.md";
 
@@ -109,6 +111,26 @@ static class DiagnosticDescriptors
         isEnabledByDefault: true,
         description: Localize("DuplicateEventTypeDescription"),
         helpLinkUri: AnalyzerRulesHelpUri + "#filin009");
+
+    internal static readonly DiagnosticDescriptor UnmatchedQueryTagParameter = new(
+        id: UnmatchedQueryTagParameterId,
+        title: Localize("UnmatchedQueryTagParameterTitle"),
+        messageFormat: Localize("UnmatchedQueryTagParameterMessageFormat"),
+        category: "Usage",
+        defaultSeverity: DiagnosticSeverity.Warning,
+        isEnabledByDefault: true,
+        description: Localize("UnmatchedQueryTagParameterDescription"),
+        helpLinkUri: AnalyzerRulesHelpUri + "#filin010");
+
+    internal static readonly DiagnosticDescriptor UnmatchedQueryTag = new(
+        id: UnmatchedQueryTagId,
+        title: Localize("UnmatchedQueryTagTitle"),
+        messageFormat: Localize("UnmatchedQueryTagMessageFormat"),
+        category: "Usage",
+        defaultSeverity: DiagnosticSeverity.Warning,
+        isEnabledByDefault: true,
+        description: Localize("UnmatchedQueryTagDescription"),
+        helpLinkUri: AnalyzerRulesHelpUri + "#filin011");
 
     static LocalizableResourceString Localize(string resourceName) =>
         new(resourceName, ResourceManager, typeof(DiagnosticDescriptors));

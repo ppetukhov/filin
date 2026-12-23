@@ -321,3 +321,79 @@ public sealed class FirstCourseCreated;
 [EventType("CourseCreated", 1)]
 public sealed class SecondCourseCreated;
 ```
+
+## FILIN010
+
+**Название:** Параметр тега запроса не соответствует тегам событий
+
+**Категория:** `Usage`
+
+**Уровень:** `Warning`
+
+### Причина
+
+Значение `[QueryTagParameters]` не соответствует ни одному тегу, который может создать тип события, выбранный через `[QueryEventTypes]` с тем же идентификатором запроса. Параметры тега запроса сравниваются как префиксы тегов: `course` соответствует тегам, начинающимся с `course:`. Фиксированный `[EventTag]` на типе события совпадает, если его значение начинается с этого префикса, а `[EventTag]` на свойстве или параметре записи создаёт теги вида `tag:value`. Свойство `From` задаёт исходный префикс входящего тега и не проверяется по тегам событий. Запросы, у выбранных типов событий которых есть ручная реализация `GetTags()` или неразрешённые имена типов событий, не проверяются.
+
+### Как исправить
+
+Удалите несоответствующее значение из `[QueryTagParameters]` или добавьте подходящий `[EventTag]` одному из выбранных типов событий. Code fix удаляет только несоответствующее значение и удаляет весь атрибут, если значения не осталось. Fix All поддерживает области документа, проекта и решения.
+
+Неправильно:
+
+```csharp
+[EventType("CourseRenamed")]
+public sealed class CourseRenamed([EventTag("course")] Guid CourseId);
+
+[QueryEventTypes("CourseRenamed")]
+[QueryTagParameters("student")]
+public sealed class Projector;
+```
+
+Правильно:
+
+```csharp
+[EventType("CourseRenamed")]
+public sealed class CourseRenamed([EventTag("course")] Guid CourseId);
+
+[QueryEventTypes("CourseRenamed")]
+[QueryTagParameters("course")]
+public sealed class Projector;
+```
+
+## FILIN011
+
+**Название:** Тег запроса не соответствует тегам событий
+
+**Категория:** `Usage`
+
+**Уровень:** `Warning`
+
+### Причина
+
+Значение `[QueryTags]` не может быть создано ни одним типом события, выбранным через `[QueryEventTypes]` с тем же идентификатором запроса. Теги запроса — это полные литералы: фиксированный `[EventTag]` на типе события должен точно совпадать с литералом, а `[EventTag]` на свойстве или параметре записи создаёт теги вида `tag:value`, поэтому совместимым считается любой литерал, начинающийся с `tag:`. Запросы, у выбранных типов событий которых есть ручная реализация `GetTags()` или неразрешённые имена типов событий, не проверяются.
+
+### Как исправить
+
+Удалите несоответствующий литерал из `[QueryTags]` или добавьте подходящий `[EventTag]` одному из выбранных типов событий. Code fix удаляет только несоответствующее значение и удаляет весь атрибут, если значения не осталось. Fix All поддерживает области документа, проекта и решения.
+
+Неправильно:
+
+```csharp
+[EventType("CourseCreated")]
+public sealed class CourseCreated([EventTag("course")] Guid CourseId);
+
+[QueryEventTypes("CourseCreated")]
+[QueryTags("course")]
+public sealed class Projector;
+```
+
+Правильно:
+
+```csharp
+[EventType("CourseCreated")]
+public sealed class CourseCreated([EventTag("course")] Guid CourseId);
+
+[QueryEventTypes("CourseCreated")]
+[QueryTags("course:42")]
+public sealed class Projector;
+```
