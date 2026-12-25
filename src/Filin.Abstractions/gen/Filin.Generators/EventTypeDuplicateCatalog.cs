@@ -12,24 +12,28 @@ sealed class EventTypeDuplicateCatalog
 {
     readonly ImmutableDictionary<string, int> _counts;
     readonly ImmutableDictionary<string, ImmutableHashSet<uint>> _versionsByBaseName;
+    readonly ImmutableDictionary<string, ImmutableArray<INamedTypeSymbol>> _typesByCanonicalName;
 
     EventTypeDuplicateCatalog(
         ImmutableDictionary<string, int> counts,
-        ImmutableDictionary<string, ImmutableHashSet<uint>> versionsByBaseName)
+        ImmutableDictionary<string, ImmutableHashSet<uint>> versionsByBaseName,
+        ImmutableDictionary<string, ImmutableArray<INamedTypeSymbol>> typesByCanonicalName)
     {
         _counts = counts;
         _versionsByBaseName = versionsByBaseName;
+        _typesByCanonicalName = typesByCanonicalName;
     }
 
     internal static EventTypeDuplicateCatalog Create(Compilation compilation, INamedTypeSymbol eventTypeAttribute)
     {
         var counts = new Dictionary<string, int>(StringComparer.Ordinal);
         var versionsByBaseName = new Dictionary<string, HashSet<uint>>(StringComparer.Ordinal);
+        var typesByCanonicalName = new Dictionary<string, List<INamedTypeSymbol>>(StringComparer.Ordinal);
         var visitedAssemblies = new HashSet<string>(StringComparer.Ordinal);
         var abstractionsAssemblyName = eventTypeAttribute.ContainingAssembly.Name;
 
         visitedAssemblies.Add(compilation.Assembly.Identity.GetDisplayName());
-        VisitNamespace(compilation.Assembly.GlobalNamespace, eventTypeAttribute, counts, versionsByBaseName);
+        VisitNamespace(compilation.Assembly.GlobalNamespace, eventTypeAttribute, counts, versionsByBaseName, typesByCanonicalName);
 
         foreach (var reference in compilation.References)
         {
@@ -40,7 +44,7 @@ sealed class EventTypeDuplicateCatalog
                 continue;
             }
 
-            VisitNamespace(assembly.GlobalNamespace, eventTypeAttribute, counts, versionsByBaseName);
+            VisitNamespace(assembly.GlobalNamespace, eventTypeAttribute, counts, versionsByBaseName, typesByCanonicalName);
         }
 
         return new EventTypeDuplicateCatalog(
@@ -51,11 +55,40 @@ sealed class EventTypeDuplicateCatalog
             versionsByBaseName.ToImmutableDictionary(
                 static entry => entry.Key,
                 static entry => entry.Value.ToImmutableHashSet(),
+                StringComparer.Ordinal),
+            typesByCanonicalName.ToImmutableDictionary(
+                static entry => entry.Key,
+                static entry => entry.Value.ToImmutableArray(),
                 StringComparer.Ordinal));
     }
 
     internal bool HasDuplicate(string canonicalName) =>
         _counts.TryGetValue(canonicalName, out var count) && count > 1;
+
+    internal Location? FindOtherDeclarationLocation(string canonicalName, INamedTypeSymbol currentType)
+    {
+        if (!_typesByCanonicalName.TryGetValue(canonicalName, out var types))
+        {
+            return null;
+        }
+
+        foreach (var type in types)
+        {
+            if (SymbolEqualityComparer.Default.Equals(type, currentType))
+            {
+                continue;
+            }
+
+            var location = type.Locations.FirstOrDefault(static item => item.IsInSource);
+
+            if (location is not null)
+            {
+                return location;
+            }
+        }
+
+        return null;
+    }
 
     internal uint? FindNextVersion(string baseName, uint currentVersion, ISet<uint>? reservedVersions = null)
     {
@@ -87,16 +120,17 @@ sealed class EventTypeDuplicateCatalog
         INamespaceSymbol namespaceSymbol,
         INamedTypeSymbol eventTypeAttribute,
         Dictionary<string, int> counts,
-        Dictionary<string, HashSet<uint>> versionsByBaseName)
+        Dictionary<string, HashSet<uint>> versionsByBaseName,
+        Dictionary<string, List<INamedTypeSymbol>> typesByCanonicalName)
     {
         foreach (var type in namespaceSymbol.GetTypeMembers())
         {
-            VisitType(type, eventTypeAttribute, counts, versionsByBaseName);
+            VisitType(type, eventTypeAttribute, counts, versionsByBaseName, typesByCanonicalName);
         }
 
         foreach (var nestedNamespace in namespaceSymbol.GetNamespaceMembers())
         {
-            VisitNamespace(nestedNamespace, eventTypeAttribute, counts, versionsByBaseName);
+            VisitNamespace(nestedNamespace, eventTypeAttribute, counts, versionsByBaseName, typesByCanonicalName);
         }
     }
 
@@ -104,7 +138,8 @@ sealed class EventTypeDuplicateCatalog
         INamedTypeSymbol type,
         INamedTypeSymbol eventTypeAttribute,
         Dictionary<string, int> counts,
-        Dictionary<string, HashSet<uint>> versionsByBaseName)
+        Dictionary<string, HashSet<uint>> versionsByBaseName,
+        Dictionary<string, List<INamedTypeSymbol>> typesByCanonicalName)
     {
         foreach (var attribute in type.GetAttributes())
         {
@@ -137,11 +172,22 @@ sealed class EventTypeDuplicateCatalog
             }
 
             versions.Add(version);
+
+            if (!typesByCanonicalName.TryGetValue(canonicalName, out var types))
+            {
+                types = [];
+                typesByCanonicalName.Add(canonicalName, types);
+            }
+
+            if (!types.Any(item => SymbolEqualityComparer.Default.Equals(item, type)))
+            {
+                types.Add(type);
+            }
         }
 
         foreach (var nestedType in type.GetTypeMembers())
         {
-            VisitType(nestedType, eventTypeAttribute, counts, versionsByBaseName);
+            VisitType(nestedType, eventTypeAttribute, counts, versionsByBaseName, typesByCanonicalName);
         }
     }
 

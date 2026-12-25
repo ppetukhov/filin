@@ -403,9 +403,9 @@ public sealed class InvalidEventTypeNameCodeFixTests
     }
 
     [Theory]
-    [InlineData("ru", "Удалить атрибут [EventType]", "Заменить на 'Known'")]
-    [InlineData("en", "Remove [EventType] attribute", "Replace with 'Known'")]
-    [InlineData("de", "Remove [EventType] attribute", "Replace with 'Known'")]
+    [InlineData("ru", "Удалить атрибут [EventType]", "Использовать тип события 'Known'")]
+    [InlineData("en", "Remove [EventType] attribute", "Use event type 'Known'")]
+    [InlineData("de", "Remove [EventType] attribute", "Use event type 'Known'")]
     public void FixTitles_AreLocalizedWithEnglishFallback(
         string cultureName,
         string expectedRemoveTitle,

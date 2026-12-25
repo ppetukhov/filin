@@ -2,11 +2,58 @@
 
 [English](analyzer-rules.md) | [Русский](../ru/analyzer-rules.md)
 
-Filin ships Roslyn analyzers for source generation, decider contracts, and projector contracts. Each rule has a stable ID, the standard `Usage` category, and `Warning` severity. Diagnostics and their descriptions are localized for English and Russian IDE locales.
+Filin ships Roslyn analyzers for source generation, type contracts, event types, query selection, and event tags. Each rule has a stable ID, a standard Roslyn category, and `Warning` severity. Diagnostics and their descriptions are localized for English and Russian IDE locales.
 
-## FILIN001
+## Rule overview
 
-**Title:** Source-generated types must be partial
+| ID | Title | Topic | Category | Code fix |
+| --- | --- | --- | --- | --- |
+| [FILIN101](#filin101) | Generated members require partial types | Generation | `Usage` | Add `partial` |
+| [FILIN201](#filin201) | IDecider is missing `[Decider]` | Type contracts | `Design` | Add `[Decider]` |
+| [FILIN202](#filin202) | `[Decider]` requires an `IDecider` implementation | Type contracts | `Design` | Implement `IDecider` or remove the attribute |
+| [FILIN203](#filin203) | IProjector is missing `[ProjectorId]` | Type contracts | `Design` | Add `[ProjectorId]` |
+| [FILIN204](#filin204) | `[ProjectorId]` requires an `IProjector` implementation | Type contracts | `Design` | Implement `IProjector` or remove the attribute |
+| [FILIN301](#filin301) | Unknown event type in `[QueryEventTypes]` | Event types | `Design` | Remove or replace the value |
+| [FILIN302](#filin302) | Invalid event type name | Event types | `Naming` | Remove or replace the name |
+| [FILIN303](#filin303) | Event type is never selected | Event types | `Design` | Remove `[EventType]` |
+| [FILIN304](#filin304) | Duplicate event type name and version | Event types | `Design` | Increase the version |
+| [FILIN401](#filin401) | `[QueryTagParameters]` matches no event tag | Queries | `Design` | Remove the parameter |
+| [FILIN402](#filin402) | `[QueryTags]` matches no event tag | Queries | `Design` | Remove the tag |
+| [FILIN403](#filin403) | `[QueryEventTypes]` is missing for query id | Queries | `Design` | Add, change the query id, or remove |
+| [FILIN404](#filin404) | Projector is missing `[QueryEventTypes]` | Queries | `Design` | Add `[QueryEventTypes]` |
+| [FILIN501](#filin501) | `[EventTag]` is ignored by the projector | Tags | `Design` | Remove or replace the tag |
+
+## Rule IDs and categories
+
+Rule IDs are grouped by topic, and the first digit after `FILIN` selects the block:
+
+- `1xx` — source generation and partial types;
+- `2xx` — decider and projector type contracts;
+- `3xx` — event types;
+- `4xx` — query selection and query tags;
+- `5xx` — command, query, and projector event tags;
+- `6xx`–`9xx` — reserved for future topics.
+
+New rules take the next free number in their block; `FILINx00` is never used and removed numbers are not reused. The block is a navigation and allocation aid only. The Roslyn category is chosen independently by the meaning of the rule: domain design errors use `Design`, generation mechanics use `Usage`, and identifier naming constraints use `Naming`.
+
+Configure a rule by ID:
+
+```ini
+[*.cs]
+dotnet_diagnostic.FILIN301.severity = error
+```
+
+Or configure a whole standard category:
+
+```ini
+[*.cs]
+dotnet_analyzer_diagnostic.category-Design.severity = warning
+dotnet_analyzer_diagnostic.category-Naming.severity = suggestion
+```
+
+## FILIN101
+
+**Title:** Generated members require partial types
 
 **Category:** `Usage`
 
@@ -36,11 +83,11 @@ Correct:
 public sealed partial class CreateCourse : ICommand<ActiveCourses>;
 ```
 
-## FILIN002
+## FILIN201
 
-**Title:** IDecider implementations require [Decider]
+**Title:** IDecider is missing [Decider]
 
-**Category:** `Usage`
+**Category:** `Design`
 
 **Severity:** `Warning`
 
@@ -69,11 +116,11 @@ public sealed class CreateCourseDecider : IDecider<CreateCourse, ActiveCourses>
 }
 ```
 
-## FILIN003
+## FILIN202
 
-**Title:** [Decider] requires IDecider implementation
+**Title:** [Decider] requires an IDecider implementation
 
-**Category:** `Usage`
+**Category:** `Design`
 
 **Severity:** `Warning`
 
@@ -104,11 +151,11 @@ public sealed class CreateCourseDecider : IDecider<CreateCourse, ActiveCourses>
 }
 ```
 
-## FILIN004
+## FILIN203
 
-**Title:** IProjector implementations require [ProjectorId]
+**Title:** IProjector is missing [ProjectorId]
 
-**Category:** `Usage`
+**Category:** `Design`
 
 **Severity:** `Warning`
 
@@ -137,11 +184,11 @@ public sealed partial class CreateCourseProjector : IProjector<CreateCourseState
 }
 ```
 
-## FILIN005
+## FILIN204
 
-**Title:** [ProjectorId] requires IProjector implementation
+**Title:** [ProjectorId] requires an IProjector implementation
 
-**Category:** `Usage`
+**Category:** `Design`
 
 **Severity:** `Warning`
 
@@ -172,11 +219,11 @@ public sealed partial class CreateCourseProjector : IProjector<CreateCourseState
 }
 ```
 
-## FILIN006
+## FILIN301
 
-**Title:** Query event types must be declared
+**Title:** Unknown event type in [QueryEventTypes]
 
-**Category:** `Usage`
+**Category:** `Design`
 
 **Severity:** `Warning`
 
@@ -208,11 +255,11 @@ public sealed class CourseRenamedV1;
 public sealed partial class CourseProjector : IProjector<CourseState>;
 ```
 
-## FILIN007
+## FILIN302
 
 **Title:** Invalid event type name
 
-**Category:** `Usage`
+**Category:** `Naming`
 
 **Severity:** `Warning`
 
@@ -244,11 +291,11 @@ public sealed class CourseCreated;
 public sealed partial class CourseProjector : IProjector<CourseState>;
 ```
 
-## FILIN008
+## FILIN303
 
-**Title:** Unused event type
+**Title:** Event type is never selected
 
-**Category:** `Usage`
+**Category:** `Design`
 
 **Severity:** `Warning`
 
@@ -286,17 +333,17 @@ public sealed class CourseRenamedV1;
 public sealed class Projector;
 ```
 
-## FILIN009
+## FILIN304
 
-**Title:** Duplicate event type
+**Title:** Duplicate event type name and version
 
-**Category:** `Usage`
+**Category:** `Design`
 
 **Severity:** `Warning`
 
 ### Cause
 
-An `[EventType]` declaration uses a canonical event type name that is also declared by another type in the current compilation or a referenced assembly. Names are compared exactly, including their version: `Name` and `Name@0` are the same event type, while `Name` and `Name@1` are different versions. Invalid names handled by FILIN007 are ignored.
+An `[EventType]` declaration uses a canonical event type name that is also declared by another type in the current compilation or a referenced assembly. Names are compared exactly, including their version: `Name` and `Name@0` are the same event type, while `Name` and `Name@1` are different versions. Invalid names handled by FILIN302 are ignored.
 
 ### How to fix
 
@@ -322,11 +369,11 @@ public sealed class FirstCourseCreated;
 public sealed class SecondCourseCreated;
 ```
 
-## FILIN010
+## FILIN401
 
-**Title:** Query tag parameter has no event tag
+**Title:** [QueryTagParameters] matches no event tag
 
-**Category:** `Usage`
+**Category:** `Design`
 
 **Severity:** `Warning`
 
@@ -360,11 +407,11 @@ public sealed class CourseRenamed([EventTag("course")] Guid CourseId);
 public sealed class Projector;
 ```
 
-## FILIN011
+## FILIN402
 
-**Title:** Query tag has no matching event tag
+**Title:** [QueryTags] matches no event tag
 
-**Category:** `Usage`
+**Category:** `Design`
 
 **Severity:** `Warning`
 
@@ -398,11 +445,11 @@ public sealed class CourseCreated([EventTag("course")] Guid CourseId);
 public sealed class Projector;
 ```
 
-## FILIN012
+## FILIN403
 
-**Title:** Query attribute has no matching event types
+**Title:** [QueryEventTypes] is missing for query id
 
-**Category:** `Usage`
+**Category:** `Design`
 
 **Severity:** `Warning`
 
@@ -429,17 +476,17 @@ Correct:
 public sealed class Projector;
 ```
 
-## FILIN013
+## FILIN404
 
-**Title:** Projector requires [QueryEventTypes]
+**Title:** Projector is missing [QueryEventTypes]
 
-**Category:** `Usage`
+**Category:** `Design`
 
 **Severity:** `Warning`
 
 ### Cause
 
-A class or struct implements `Filin.IProjector<TState>` but has no `[QueryEventTypes]` attribute. The projector query has no declared event type selection; an empty `[QueryEventTypes]` attribute allows any event type. Types that already use `[QueryTags]` or `[QueryTagParameters]` with a non-zero query identifier are left to `FILIN012`, which reports the missing query declaration on those attributes.
+A class or struct implements `Filin.IProjector<TState>` but has no `[QueryEventTypes]` attribute. The projector query has no declared event type selection; an empty `[QueryEventTypes]` attribute allows any event type. Types that already use `[QueryTags]` or `[QueryTagParameters]` with a non-zero query identifier are left to `FILIN403`, which reports the missing query declaration on those attributes.
 
 ### How to fix
 
@@ -460,11 +507,11 @@ Correct:
 public sealed partial class CreateCourseProjector : IProjector<CreateCourseState>;
 ```
 
-## FILIN014
+## FILIN501
 
-**Title:** Command/query event tag is not used by projector
+**Title:** [EventTag] is ignored by the projector
 
-**Category:** `Usage`
+**Category:** `Design`
 
 **Severity:** `Warning`
 

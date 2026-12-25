@@ -309,9 +309,9 @@ public sealed class UnusedEventTypeAnalyzerTests
     }
 
     [Theory]
-    [InlineData("ru", "Неиспользуемый тип события", "Тип события 'Unused' не используется ни в одном [QueryEventTypes]. Укажите его в запросе или удалите атрибут [EventType].", "Filin сопоставляет значения [QueryEventTypes] с каноническими именами типов событий с учётом их версии. Тип события, на который не ссылается ни один запрос, никогда не будет выбран сгенерированными запросами; укажите его каноническое имя в [QueryEventTypes] или удалите атрибут [EventType].")]
-    [InlineData("en", "Unused event type", "Event type 'Unused' is not used in any [QueryEventTypes]. Reference it in a query or remove the [EventType] attribute.", "Filin matches [QueryEventTypes] entries against canonical event type names, including their version. An event type that no query references is never selected by generated queries; reference its canonical name in [QueryEventTypes] or remove the [EventType] attribute.")]
-    [InlineData("de", "Unused event type", "Event type 'Unused' is not used in any [QueryEventTypes]. Reference it in a query or remove the [EventType] attribute.", "Filin matches [QueryEventTypes] entries against canonical event type names, including their version. An event type that no query references is never selected by generated queries; reference its canonical name in [QueryEventTypes] or remove the [EventType] attribute.")]
+    [InlineData("ru", "Тип события не выбирается запросами", "Тип события 'Unused' не выбирается ни одним [QueryEventTypes] в текущей компиляции или её ссылках. Добавьте его в запрос или удалите атрибут [EventType].", "Filin сопоставляет значения [QueryEventTypes] с каноническими именами типов событий с учётом их версии. Тип события, на который не ссылается ни один запрос, никогда не будет выбран сгенерированными запросами; укажите его каноническое имя в [QueryEventTypes] или удалите атрибут [EventType].")]
+    [InlineData("en", "Event type is never selected", "Event type 'Unused' is not selected by any [QueryEventTypes] in this compilation or its references. Add it to a query or remove the [EventType] attribute.", "Filin matches [QueryEventTypes] entries against canonical event type names, including their version. An event type that no query references is never selected by generated queries; reference its canonical name in [QueryEventTypes] or remove the [EventType] attribute.")]
+    [InlineData("de", "Event type is never selected", "Event type 'Unused' is not selected by any [QueryEventTypes] in this compilation or its references. Add it to a query or remove the [EventType] attribute.", "Filin matches [QueryEventTypes] entries against canonical event type names, including their version. An event type that no query references is never selected by generated queries; reference its canonical name in [QueryEventTypes] or remove the [EventType] attribute.")]
     public async Task Diagnostic_IsLocalizedWithEnglishFallback(
         string cultureName,
         string expectedTitle,
@@ -343,9 +343,9 @@ public sealed class UnusedEventTypeAnalyzerTests
         var invariantCulture = CultureInfo.InvariantCulture;
 
         Assert.Equal(DiagnosticDescriptors.UnusedEventTypeId, descriptor.Id);
-        Assert.Equal("Usage", descriptor.Category);
+        Assert.Equal("Design", descriptor.Category);
         Assert.Equal(DiagnosticSeverity.Warning, descriptor.DefaultSeverity);
-        Assert.Equal("https://github.com/ppetukhov/filin/blob/main/docs/en/analyzer-rules.md#filin008", descriptor.HelpLinkUri);
+        Assert.Equal("https://github.com/ppetukhov/filin/blob/main/docs/en/analyzer-rules.md#filin303", descriptor.HelpLinkUri);
         Assert.EndsWith(".", descriptor.MessageFormat.ToString(invariantCulture), StringComparison.Ordinal);
         Assert.DoesNotContain("{", descriptor.Title.ToString(invariantCulture), StringComparison.Ordinal);
     }

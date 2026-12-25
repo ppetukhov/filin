@@ -112,9 +112,9 @@ public sealed class UnusedCommandQueryEventTagAnalyzerTests
 
         Assert.Equal(DiagnosticDescriptors.UnusedCommandQueryEventTagId, diagnostic.Id);
         Assert.Equal("\"course\"".Length, diagnostic.Location.SourceSpan.Length);
-        Assert.Contains("'course'", diagnostic.GetMessage(CultureInfo.InvariantCulture), StringComparison.Ordinal);
+        Assert.Contains("[EventTag(\"course\")]", diagnostic.GetMessage(CultureInfo.InvariantCulture), StringComparison.Ordinal);
         Assert.Contains("Sample.CreateCourse", diagnostic.GetMessage(CultureInfo.InvariantCulture), StringComparison.Ordinal);
-        Assert.Contains("Sample.CourseState", diagnostic.GetMessage(CultureInfo.InvariantCulture), StringComparison.Ordinal);
+        Assert.Contains("Sample.CourseProjector", diagnostic.GetMessage(CultureInfo.InvariantCulture), StringComparison.Ordinal);
     }
 
     [Fact]
@@ -176,7 +176,7 @@ public sealed class UnusedCommandQueryEventTagAnalyzerTests
 
         var diagnostic = Assert.Single(await AnalyzeAsync(source));
 
-        Assert.Contains("'tenant'", diagnostic.GetMessage(CultureInfo.InvariantCulture), StringComparison.Ordinal);
+        Assert.Contains("[EventTag(\"tenant\")]", diagnostic.GetMessage(CultureInfo.InvariantCulture), StringComparison.Ordinal);
     }
 
     [Fact]
@@ -251,7 +251,7 @@ public sealed class UnusedCommandQueryEventTagAnalyzerTests
 
         var diagnostic = Assert.Single(await AnalyzeAsync(source));
 
-        Assert.Contains("'course'", diagnostic.GetMessage(CultureInfo.InvariantCulture), StringComparison.Ordinal);
+        Assert.Contains("[EventTag(\"course\")]", diagnostic.GetMessage(CultureInfo.InvariantCulture), StringComparison.Ordinal);
     }
 
     [Fact]
@@ -293,7 +293,7 @@ public sealed class UnusedCommandQueryEventTagAnalyzerTests
 
         var diagnostic = Assert.Single(await AnalyzeAsync(source));
 
-        Assert.Contains("'missing'", diagnostic.GetMessage(CultureInfo.InvariantCulture), StringComparison.Ordinal);
+        Assert.Contains("[EventTag(\"missing\")]", diagnostic.GetMessage(CultureInfo.InvariantCulture), StringComparison.Ordinal);
     }
 
     [Fact]
@@ -331,7 +331,7 @@ public sealed class UnusedCommandQueryEventTagAnalyzerTests
 
         var diagnostic = Assert.Single(await AnalyzeAsync(source));
 
-        Assert.Contains("'missing'", diagnostic.GetMessage(CultureInfo.InvariantCulture), StringComparison.Ordinal);
+        Assert.Contains("[EventTag(\"missing\")]", diagnostic.GetMessage(CultureInfo.InvariantCulture), StringComparison.Ordinal);
     }
 
     [Fact]
@@ -434,7 +434,7 @@ public sealed class UnusedCommandQueryEventTagAnalyzerTests
         var diagnostic = Assert.Single(await AnalyzeAsync(source));
 
         Assert.Equal("\" missing \"".Length, diagnostic.Location.SourceSpan.Length);
-        Assert.Contains("'missing'", diagnostic.GetMessage(CultureInfo.InvariantCulture), StringComparison.Ordinal);
+        Assert.Contains("[EventTag(\"missing\")]", diagnostic.GetMessage(CultureInfo.InvariantCulture), StringComparison.Ordinal);
     }
 
     [Fact]
@@ -468,15 +468,15 @@ public sealed class UnusedCommandQueryEventTagAnalyzerTests
         var descriptor = Assert.Single(new UnusedCommandQueryEventTagAnalyzer().SupportedDiagnostics);
 
         Assert.Equal(DiagnosticSeverity.Warning, diagnostic.Severity);
-        Assert.Equal("Usage", diagnostic.Descriptor.Category);
+        Assert.Equal("Design", diagnostic.Descriptor.Category);
         Assert.Equal(descriptor.HelpLinkUri, diagnostic.Descriptor.HelpLinkUri);
-        Assert.Contains("#filin014", descriptor.HelpLinkUri, StringComparison.Ordinal);
+        Assert.Contains("#filin501", descriptor.HelpLinkUri, StringComparison.Ordinal);
     }
 
     [Theory]
-    [InlineData("en", "Command/query event tag is not used by projector")]
-    [InlineData("ru", "Тег команды или запроса не используется проектором")]
-    [InlineData("de", "Command/query event tag is not used by projector")]
+    [InlineData("en", "[EventTag] is ignored by the projector")]
+    [InlineData("ru", "Тег [EventTag] игнорируется проектором")]
+    [InlineData("de", "[EventTag] is ignored by the projector")]
     public void Title_IsLocalizedWithEnglishFallback(string cultureName, string expectedTitle)
     {
         var originalCulture = CultureInfo.CurrentUICulture;
@@ -492,6 +492,42 @@ public sealed class UnusedCommandQueryEventTagAnalyzerTests
         {
             CultureInfo.CurrentUICulture = originalCulture;
         }
+    }
+
+    [Fact]
+    public async Task UnusedTag_NamesProjectorUsedTagsAndRelatedQueryTagParameters()
+    {
+        const string source = """
+            using System;
+            using Filin;
+
+            namespace Sample;
+
+            [QueryTagParameters("course")]
+            public sealed class CourseProjector : IProjector<CourseState>
+            {
+            //__COURSE_PROJECTOR__
+            }
+
+            public sealed partial record CreateCourse(
+                [EventTag("missing")] Guid CourseId) : ICommand<CourseState>;
+
+            """ + State + """
+
+            //__GENERATED__
+            public sealed partial record CreateCourse
+            {
+                public Tags GetTags() => default;
+            }
+            """;
+
+        var diagnostic = Assert.Single(await AnalyzeAsync(source));
+        var message = diagnostic.GetMessage(CultureInfo.InvariantCulture);
+
+        Assert.Contains("projector 'Sample.CourseProjector'", message, StringComparison.Ordinal);
+        Assert.Contains("Used tags: 'course'", message, StringComparison.Ordinal);
+        var related = Assert.Single(diagnostic.AdditionalLocations);
+        Assert.Contains("QueryTagParameters(\"course\")", source.Substring(related.SourceSpan.Start, related.SourceSpan.Length), StringComparison.Ordinal);
     }
 
     static async Task<ImmutableArray<Diagnostic>> AnalyzeAsync(string source)

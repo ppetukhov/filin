@@ -11,7 +11,7 @@ using Microsoft.CodeAnalysis.CSharp.Syntax;
 namespace Filin.CodeFixes;
 
 /// <summary>
-/// Provides code fixes for <c>FILIN007</c> diagnostics.
+/// Provides code fixes for <c>FILIN302</c> diagnostics.
 /// </summary>
 [ExportCodeFixProvider(LanguageNames.CSharp, Name = nameof(InvalidEventTypeNameCodeFixProvider)), Shared]
 public sealed class InvalidEventTypeNameCodeFixProvider : CodeFixProvider

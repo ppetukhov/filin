@@ -557,7 +557,7 @@ public sealed class QueryEventTypesCodeFixTests
         var codeAction = await fixAllProvider.GetFixAsync(fixAllContext);
 
         Assert.NotNull(codeAction);
-        Assert.Equal("Replace with 'OrderCreated@2'", codeAction.Title);
+        Assert.Equal("Use event type 'OrderCreated@2'", codeAction.Title);
 
         var operations = await codeAction.GetOperationsAsync(TestContext.Current.CancellationToken);
         var changedSolution = operations.OfType<ApplyChangesOperation>().Single().ChangedSolution;
@@ -650,9 +650,9 @@ public sealed class QueryEventTypesCodeFixTests
     }
 
     [Theory]
-    [InlineData("ru", "Удалить неверный тип события из [QueryEventTypes]", "Заменить на 'Known@1'")]
-    [InlineData("en", "Remove invalid event type from [QueryEventTypes]", "Replace with 'Known@1'")]
-    [InlineData("de", "Remove invalid event type from [QueryEventTypes]", "Replace with 'Known@1'")]
+    [InlineData("ru", "Удалить неверный тип события из [QueryEventTypes]", "Использовать тип события 'Known@1'")]
+    [InlineData("en", "Remove invalid event type from [QueryEventTypes]", "Use event type 'Known@1'")]
+    [InlineData("de", "Remove invalid event type from [QueryEventTypes]", "Use event type 'Known@1'")]
     public void FixTitles_AreLocalizedWithEnglishFallback(
         string cultureName,
         string expectedRemoveTitle,

@@ -127,7 +127,9 @@ public sealed class QueryTagParametersAnalyzer : DiagnosticAnalyzer
                 DiagnosticDescriptors.UnmatchedQueryTagParameter,
                 expression.GetLocation(),
                 tagParameter,
-                queryId));
+                queryId,
+                DiagnosticFormatting.FormatQuotedList(
+                    catalog.Value.GetAvailableTagParameters(selection.Names))));
         }
     }
 }

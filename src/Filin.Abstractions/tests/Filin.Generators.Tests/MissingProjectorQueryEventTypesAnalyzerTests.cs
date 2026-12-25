@@ -357,9 +357,9 @@ public sealed class MissingProjectorQueryEventTypesAnalyzerTests
     }
 
     [Theory]
-    [InlineData("ru", "Проектор требует [QueryEventTypes]", "Тип 'Sample.CreateCourseProjector' реализует Filin.IProjector<TState>, но не имеет атрибута [QueryEventTypes]. Добавьте [QueryEventTypes], чтобы разрешить любой тип события.", "[QueryEventTypes] определяет, какие типы событий выбирает запрос проектора. Без [QueryEventTypes] у проектора нет объявленного набора типов событий; пустой атрибут [QueryEventTypes] разрешает любой тип события.")]
-    [InlineData("en", "Projector requires [QueryEventTypes]", "Type 'Sample.CreateCourseProjector' implements Filin.IProjector<TState> but has no [QueryEventTypes] attribute. Add [QueryEventTypes] to allow any event type.", "[QueryEventTypes] declares which event types a projector query selects. Without [QueryEventTypes], the projector has no declared event type selection; an empty [QueryEventTypes] attribute allows any event type.")]
-    [InlineData("de", "Projector requires [QueryEventTypes]", "Type 'Sample.CreateCourseProjector' implements Filin.IProjector<TState> but has no [QueryEventTypes] attribute. Add [QueryEventTypes] to allow any event type.", "[QueryEventTypes] declares which event types a projector query selects. Without [QueryEventTypes], the projector has no declared event type selection; an empty [QueryEventTypes] attribute allows any event type.")]
+    [InlineData("ru", "Проектор требует [QueryEventTypes]", "Тип 'Sample.CreateCourseProjector' реализует Filin.IProjector<TState>, но не имеет атрибута [QueryEventTypes]. Добавьте пустой [QueryEventTypes], чтобы разрешить любой тип события.", "[QueryEventTypes] определяет, какие типы событий выбирает запрос проектора. Без [QueryEventTypes] у проектора нет объявленного набора типов событий; пустой атрибут [QueryEventTypes] разрешает любой тип события.")]
+    [InlineData("en", "Projector is missing [QueryEventTypes]", "Type 'Sample.CreateCourseProjector' implements Filin.IProjector<TState> but has no [QueryEventTypes]. Add an empty [QueryEventTypes] to allow any event type.", "[QueryEventTypes] declares which event types a projector query selects. Without [QueryEventTypes], the projector has no declared event type selection; an empty [QueryEventTypes] attribute allows any event type.")]
+    [InlineData("de", "Projector is missing [QueryEventTypes]", "Type 'Sample.CreateCourseProjector' implements Filin.IProjector<TState> but has no [QueryEventTypes]. Add an empty [QueryEventTypes] to allow any event type.", "[QueryEventTypes] declares which event types a projector query selects. Without [QueryEventTypes], the projector has no declared event type selection; an empty [QueryEventTypes] attribute allows any event type.")]
     public async Task Diagnostic_IsLocalizedWithEnglishFallback(
         string cultureName,
         string expectedTitle,
@@ -396,9 +396,9 @@ public sealed class MissingProjectorQueryEventTypesAnalyzerTests
         var invariantCulture = CultureInfo.InvariantCulture;
 
         Assert.Equal(DiagnosticDescriptors.MissingProjectorQueryEventTypesId, descriptor.Id);
-        Assert.Equal("Usage", descriptor.Category);
+        Assert.Equal("Design", descriptor.Category);
         Assert.Equal(DiagnosticSeverity.Warning, descriptor.DefaultSeverity);
-        Assert.Equal("https://github.com/ppetukhov/filin/blob/main/docs/en/analyzer-rules.md#filin013", descriptor.HelpLinkUri);
+        Assert.Equal("https://github.com/ppetukhov/filin/blob/main/docs/en/analyzer-rules.md#filin404", descriptor.HelpLinkUri);
         Assert.EndsWith(".", descriptor.MessageFormat.ToString(invariantCulture), StringComparison.Ordinal);
         Assert.DoesNotContain("{", descriptor.Title.ToString(invariantCulture), StringComparison.Ordinal);
         Assert.DoesNotContain(".", descriptor.Title.ToString(invariantCulture), StringComparison.Ordinal);

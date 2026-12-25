@@ -62,13 +62,13 @@ static class Localization
     }
 
     internal static string IncreaseEventTypeVersionsFixAllTitle =>
-        GetString("IncreaseEventTypeVersionsFixAllTitle", "Increase event type versions");
+        GetString("IncreaseEventTypeVersionsFixAllTitle", "Increase duplicate event type versions");
 
     internal static string GetReplaceQueryEventTypeTitle(string eventTypeName)
     {
         var culture = CurrentCulture;
         var format = ResourceManager.GetString("ReplaceQueryEventTypeTitleFormat", culture) ??
-            "Replace with '{0}'";
+            "Use event type '{0}'";
 
         return string.Format(culture, format, eventTypeName);
     }
@@ -86,7 +86,7 @@ static class Localization
     {
         var culture = CurrentCulture;
         var format = ResourceManager.GetString("ChangeQueryIdTitleFormat", culture) ??
-            "Change queryId to {0}";
+            "Use existing query id {0}";
 
         return string.Format(culture, format, queryId);
     }
@@ -110,13 +110,13 @@ static class Localization
     {
         var culture = CurrentCulture;
         var format = ResourceManager.GetString("ChangeQueryIdFixAllTitleFormat", culture) ??
-            "Change queryId to {0}";
+            "Use existing query id {0}";
 
         return string.Format(culture, format, queryId);
     }
 
     internal static string RemoveQueryAttributeFixAllTitle =>
-        GetString("RemoveQueryAttributeFixAllTitle", "Remove query attributes without [QueryEventTypes]");
+        GetString("RemoveQueryAttributeFixAllTitle", "Remove query attributes without matching [QueryEventTypes]");
 
     internal static string RemoveEventTagTitle =>
         GetString("RemoveEventTagTitle", "Remove [EventTag] attribute");
@@ -125,7 +125,7 @@ static class Localization
     {
         var culture = CurrentCulture;
         var format = ResourceManager.GetString("ReplaceEventTagTitleFormat", culture) ??
-            "Replace tag with '{0}'";
+            "Use projector tag '{0}'";
 
         return string.Format(culture, format, tag);
     }

@@ -101,12 +101,32 @@ public sealed class MissingQueryEventTypesAnalyzer : DiagnosticAnalyzer
         var attributeName = attributeClass.Name.EndsWith("Attribute", StringComparison.Ordinal)
             ? attributeClass.Name.Substring(0, attributeClass.Name.Length - "Attribute".Length)
             : attributeClass.Name;
+        var existingQueryIds = QueryEventTypeSelection.GetQueryIds(targetType, queryEventTypesAttribute);
+        var additionalLocations = ImmutableArray.CreateBuilder<Location>();
+
+        foreach (var candidate in targetType.GetAttributes())
+        {
+            if (!SymbolEqualityComparer.Default.Equals(candidate.AttributeClass, queryEventTypesAttribute))
+            {
+                continue;
+            }
+
+            var candidateSyntax = candidate.ApplicationSyntaxReference?.GetSyntax(context.CancellationToken);
+
+            if (candidateSyntax is not null)
+            {
+                additionalLocations.Add(candidateSyntax.GetLocation());
+            }
+        }
 
         context.ReportDiagnostic(Diagnostic.Create(
             DiagnosticDescriptors.MissingQueryEventTypes,
             attribute.GetLocation(),
+            additionalLocations.ToImmutable(),
+            properties: null,
             "[" + attributeName + "]",
             queryId,
-            targetType.Name));
+            targetType.ToDisplayString(),
+            DiagnosticFormatting.FormatNumberList(existingQueryIds)));
     }
 }

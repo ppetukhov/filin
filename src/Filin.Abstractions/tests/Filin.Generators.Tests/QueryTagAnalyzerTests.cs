@@ -255,9 +255,9 @@ public sealed class QueryTagParametersAnalyzerTests
     }
 
     [Theory]
-    [InlineData("ru", "Параметр тега запроса не соответствует тегам событий", "Параметр тега 'missing' не соответствует ни одному атрибуту [EventTag] у типов событий, выбранных через [QueryEventTypes] для запроса 1. Удалите параметр или добавьте подходящий [EventTag] типу события.", "Filin сопоставляет [QueryTagParameters] с тегами, которые могут создавать выбранные типы событий. Параметр, не соответствующий ни одному тегу, не сможет выбрать эти события и сделает границу запроса неэффективной.")]
-    [InlineData("en", "Query tag parameter has no event tag", "Tag parameter 'missing' does not match any [EventTag] on the event types selected by [QueryEventTypes] for query 1. Remove the parameter or add a matching [EventTag] to an event type.", "Filin matches [QueryTagParameters] against tags that the selected event types can produce. A parameter that matches no tag cannot select those events and makes the query boundary ineffective.")]
-    [InlineData("de", "Query tag parameter has no event tag", "Tag parameter 'missing' does not match any [EventTag] on the event types selected by [QueryEventTypes] for query 1. Remove the parameter or add a matching [EventTag] to an event type.", "Filin matches [QueryTagParameters] against tags that the selected event types can produce. A parameter that matches no tag cannot select those events and makes the query boundary ineffective.")]
+    [InlineData("ru", "[QueryTagParameters] не соответствует тегам событий", "Параметр тега 'missing' не соответствует ни одному [EventTag] у типов событий, выбранных для запроса с идентификатором 1 (по умолчанию 0). Доступные параметры тегов: 'course', 'teacher'. Удалите параметр или добавьте подходящий [EventTag].", "Filin сопоставляет [QueryTagParameters] с тегами, которые могут создавать выбранные типы событий. Параметр, не соответствующий ни одному тегу, не сможет выбрать эти события и сделает границу запроса неэффективной.")]
+    [InlineData("en", "[QueryTagParameters] matches no event tag", "Tag parameter 'missing' does not match any [EventTag] on event types selected for query id 1 (the default is 0). Available tag parameters: 'course', 'teacher'. Remove the parameter or add a matching [EventTag].", "Filin matches [QueryTagParameters] against tags that the selected event types can produce. A parameter that matches no tag cannot select those events and makes the query boundary ineffective.")]
+    [InlineData("de", "[QueryTagParameters] matches no event tag", "Tag parameter 'missing' does not match any [EventTag] on event types selected for query id 1 (the default is 0). Available tag parameters: 'course', 'teacher'. Remove the parameter or add a matching [EventTag].", "Filin matches [QueryTagParameters] against tags that the selected event types can produce. A parameter that matches no tag cannot select those events and makes the query boundary ineffective.")]
     public async Task Diagnostic_IsLocalizedWithEnglishFallback(
         string cultureName,
         string expectedTitle,
@@ -291,9 +291,9 @@ public sealed class QueryTagParametersAnalyzerTests
         var invariantCulture = CultureInfo.InvariantCulture;
 
         Assert.Equal(DiagnosticDescriptors.UnmatchedQueryTagParameterId, descriptor.Id);
-        Assert.Equal("Usage", descriptor.Category);
+        Assert.Equal("Design", descriptor.Category);
         Assert.Equal(DiagnosticSeverity.Warning, descriptor.DefaultSeverity);
-        Assert.Equal("https://github.com/ppetukhov/filin/blob/main/docs/en/analyzer-rules.md#filin010", descriptor.HelpLinkUri);
+        Assert.Equal("https://github.com/ppetukhov/filin/blob/main/docs/en/analyzer-rules.md#filin401", descriptor.HelpLinkUri);
         Assert.EndsWith(".", descriptor.MessageFormat.ToString(invariantCulture), StringComparison.Ordinal);
         Assert.DoesNotContain("{", descriptor.Title.ToString(invariantCulture), StringComparison.Ordinal);
     }
@@ -443,9 +443,9 @@ public sealed class QueryTagsAnalyzerTests
     }
 
     [Theory]
-    [InlineData("ru", "Тег запроса не соответствует тегам событий", "Тег запроса 'missing' не может быть создан ни одним атрибутом [EventTag] у типов событий, выбранных через [QueryEventTypes] для запроса 1. Удалите тег или добавьте подходящий [EventTag] типу события.", "Filin сравнивает [QueryTags] с полными тегами событий. Литеральный тег должен совпадать с фиксированным [EventTag] типа события или с возможным тегом вида 'tag:value', создаваемым [EventTag] на свойстве или параметре.")]
-    [InlineData("en", "Query tag has no matching event tag", "Query tag 'missing' cannot be produced by any [EventTag] on the event types selected by [QueryEventTypes] for query 1. Remove the tag or add a matching [EventTag] to an event type.", "Filin compares [QueryTags] with full event tags. A literal tag must match a fixed [EventTag] on an event type or a possible 'tag:value' tag produced by an [EventTag] on a property or parameter.")]
-    [InlineData("de", "Query tag has no matching event tag", "Query tag 'missing' cannot be produced by any [EventTag] on the event types selected by [QueryEventTypes] for query 1. Remove the tag or add a matching [EventTag] to an event type.", "Filin compares [QueryTags] with full event tags. A literal tag must match a fixed [EventTag] on an event type or a possible 'tag:value' tag produced by an [EventTag] on a property or parameter.")]
+    [InlineData("ru", "[QueryTags] не соответствует тегам событий", "Тег запроса 'missing' не может быть создан ни одним [EventTag] у типов событий, выбранных для запроса с идентификатором 1 (по умолчанию 0). Доступные теги событий: 'course:*', 'tenant:acme'. Удалите тег или добавьте подходящий [EventTag].", "Filin сравнивает [QueryTags] с полными тегами событий. Литеральный тег должен совпадать с фиксированным [EventTag] типа события или с возможным тегом вида 'tag:value', создаваемым [EventTag] на свойстве или параметре.")]
+    [InlineData("en", "[QueryTags] matches no event tag", "Query tag 'missing' cannot be produced by any [EventTag] on event types selected for query id 1 (the default is 0). Available event tags: 'course:*', 'tenant:acme'. Remove the tag or add a matching [EventTag].", "Filin compares [QueryTags] with full event tags. A literal tag must match a fixed [EventTag] on an event type or a possible 'tag:value' tag produced by an [EventTag] on a property or parameter.")]
+    [InlineData("de", "[QueryTags] matches no event tag", "Query tag 'missing' cannot be produced by any [EventTag] on event types selected for query id 1 (the default is 0). Available event tags: 'course:*', 'tenant:acme'. Remove the tag or add a matching [EventTag].", "Filin compares [QueryTags] with full event tags. A literal tag must match a fixed [EventTag] on an event type or a possible 'tag:value' tag produced by an [EventTag] on a property or parameter.")]
     public async Task Diagnostic_IsLocalizedWithEnglishFallback(
         string cultureName,
         string expectedTitle,
@@ -479,9 +479,9 @@ public sealed class QueryTagsAnalyzerTests
         var invariantCulture = CultureInfo.InvariantCulture;
 
         Assert.Equal(DiagnosticDescriptors.UnmatchedQueryTagId, descriptor.Id);
-        Assert.Equal("Usage", descriptor.Category);
+        Assert.Equal("Design", descriptor.Category);
         Assert.Equal(DiagnosticSeverity.Warning, descriptor.DefaultSeverity);
-        Assert.Equal("https://github.com/ppetukhov/filin/blob/main/docs/en/analyzer-rules.md#filin011", descriptor.HelpLinkUri);
+        Assert.Equal("https://github.com/ppetukhov/filin/blob/main/docs/en/analyzer-rules.md#filin402", descriptor.HelpLinkUri);
         Assert.EndsWith(".", descriptor.MessageFormat.ToString(invariantCulture), StringComparison.Ordinal);
         Assert.DoesNotContain("{", descriptor.Title.ToString(invariantCulture), StringComparison.Ordinal);
     }

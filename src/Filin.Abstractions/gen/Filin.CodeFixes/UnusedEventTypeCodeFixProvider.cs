@@ -12,7 +12,7 @@ using Microsoft.CodeAnalysis.Text;
 namespace Filin.CodeFixes;
 
 /// <summary>
-/// Provides code fixes for <c>FILIN008</c> diagnostics.
+/// Provides code fixes for <c>FILIN303</c> diagnostics.
 /// </summary>
 [ExportCodeFixProvider(LanguageNames.CSharp, Name = nameof(UnusedEventTypeCodeFixProvider)), Shared]
 public sealed class UnusedEventTypeCodeFixProvider : CodeFixProvider

@@ -455,9 +455,9 @@ public sealed class UnusedCommandQueryEventTagCodeFixTests
     }
 
     [Theory]
-    [InlineData("ru", "Заменить тег на 'course'")]
-    [InlineData("en", "Replace tag with 'course'")]
-    [InlineData("de", "Replace tag with 'course'")]
+    [InlineData("ru", "Использовать тег проектора 'course'")]
+    [InlineData("en", "Use projector tag 'course'")]
+    [InlineData("de", "Use projector tag 'course'")]
     public void ReplaceTitle_IsLocalizedWithEnglishFallback(string cultureName, string expectedTitle)
     {
         var originalCulture = CultureInfo.CurrentUICulture;

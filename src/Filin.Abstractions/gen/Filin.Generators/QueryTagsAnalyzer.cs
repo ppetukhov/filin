@@ -127,7 +127,9 @@ public sealed class QueryTagsAnalyzer : DiagnosticAnalyzer
                 DiagnosticDescriptors.UnmatchedQueryTag,
                 expression.GetLocation(),
                 tag,
-                queryId));
+                queryId,
+                DiagnosticFormatting.FormatQuotedList(
+                    catalog.Value.GetAvailableQueryTags(selection.Names))));
         }
     }
 }

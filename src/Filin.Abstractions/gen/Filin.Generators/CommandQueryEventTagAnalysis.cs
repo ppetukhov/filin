@@ -89,6 +89,11 @@ sealed class ProjectorTagIndex
         projectors.Length > 0 &&
         SymbolEqualityComparer.Default.Equals(projectors[0], projectorType);
 
+    internal INamedTypeSymbol? GetPrimarySourceProjector(INamedTypeSymbol stateType) =>
+        _sourceProjectorsByState.TryGetValue(stateType, out var projectors) && projectors.Length > 0
+            ? projectors[0]
+            : null;
+
     internal ImmutableArray<string> GetReplacementTags(
         IEnumerable<INamedTypeSymbol> stateTypes,
         bool isDynamic,

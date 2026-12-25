@@ -71,7 +71,7 @@ public sealed class UnusedCommandQueryEventTagCrossProjectTests
         Assert.Equal("BikeRental.Contract", diagnostic.Properties[CommandQueryEventTagAnalysis.TargetAssemblyNameProperty]);
         Assert.Equal("BikeRental.UseCases.RentBike", diagnostic.Properties[CommandQueryEventTagAnalysis.TargetTypeMetadataNameProperty]);
         Assert.Equal(bool.TrueString, diagnostic.Properties[CommandQueryEventTagAnalysis.EventTagIsDynamicProperty]);
-        Assert.Contains("'bike55'", diagnostic.GetMessage(CultureInfo.InvariantCulture), StringComparison.Ordinal);
+        Assert.Contains("[EventTag(\"bike55\")]", diagnostic.GetMessage(CultureInfo.InvariantCulture), StringComparison.Ordinal);
         Assert.Contains("BikeRental.UseCases.RentBike", diagnostic.GetMessage(CultureInfo.InvariantCulture), StringComparison.Ordinal);
 
         var span = diagnostic.Location.SourceSpan;
@@ -107,7 +107,7 @@ public sealed class UnusedCommandQueryEventTagCrossProjectTests
 
         var diagnostic = Assert.Single(await AnalyzeAsync(workspace, workspace.ImplementationProjectId));
 
-        Assert.Contains("'bike55'", diagnostic.GetMessage(CultureInfo.InvariantCulture), StringComparison.Ordinal);
+        Assert.Contains("[EventTag(\"bike55\")]", diagnostic.GetMessage(CultureInfo.InvariantCulture), StringComparison.Ordinal);
     }
 
     [Fact]

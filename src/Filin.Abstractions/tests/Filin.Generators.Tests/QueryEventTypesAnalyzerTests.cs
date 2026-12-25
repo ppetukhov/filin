@@ -340,9 +340,9 @@ public sealed class QueryEventTypesAnalyzerTests
     }
 
     [Theory]
-    [InlineData("ru", "Типы событий запроса должны быть объявлены", "Тип события 'Missing' не объявлен атрибутом [EventType] в текущей компиляции или её ссылках. Укажите объявленное имя типа события с версией или удалите значение из [QueryEventTypes].", "Filin сопоставляет значения [QueryEventTypes] с каноническими именами типов событий. Событие версии 0 использует имя без суффикса, а ненулевая версия — форму 'Name@Version'; необъявленное имя или версия создают запрос, который не сможет сопоставить событие.")]
-    [InlineData("en", "Query event types must be declared", "Event type 'Missing' is not declared by [EventType] in the current compilation or its references. Use a declared event type name with its version, or remove the value from [QueryEventTypes].", "Filin matches [QueryEventTypes] entries against canonical event type names. A version 0 event uses its name without a suffix, while a non-zero version uses the 'Name@Version' form; an undeclared name or version produces a query that cannot match the event.")]
-    [InlineData("de", "Query event types must be declared", "Event type 'Missing' is not declared by [EventType] in the current compilation or its references. Use a declared event type name with its version, or remove the value from [QueryEventTypes].", "Filin matches [QueryEventTypes] entries against canonical event type names. A version 0 event uses its name without a suffix, while a non-zero version uses the 'Name@Version' form; an undeclared name or version produces a query that cannot match the event.")]
+    [InlineData("ru", "Неизвестный тип события в [QueryEventTypes]", "Тип события 'Missing' не объявлен атрибутом [EventType]. Объявленные варианты: —. Укажите объявленное имя типа события или удалите значение из [QueryEventTypes].", "Filin сопоставляет значения [QueryEventTypes] с каноническими именами типов событий. Событие версии 0 использует имя без суффикса, а ненулевая версия — форму 'Name@Version'; необъявленное имя или версия создают запрос, который не сможет сопоставить событие.")]
+    [InlineData("en", "Unknown event type in [QueryEventTypes]", "Event type 'Missing' is not declared by [EventType]. Declared alternatives: —. Use a declared event type name or remove the value from [QueryEventTypes].", "Filin matches [QueryEventTypes] entries against canonical event type names. A version 0 event uses its name without a suffix, while a non-zero version uses the 'Name@Version' form; an undeclared name or version produces a query that cannot match the event.")]
+    [InlineData("de", "Unknown event type in [QueryEventTypes]", "Event type 'Missing' is not declared by [EventType]. Declared alternatives: —. Use a declared event type name or remove the value from [QueryEventTypes].", "Filin matches [QueryEventTypes] entries against canonical event type names. A version 0 event uses its name without a suffix, while a non-zero version uses the 'Name@Version' form; an undeclared name or version produces a query that cannot match the event.")]
     public async Task Diagnostic_IsLocalizedWithEnglishFallback(
         string cultureName,
         string expectedTitle,
@@ -374,11 +374,33 @@ public sealed class QueryEventTypesAnalyzerTests
         var invariantCulture = CultureInfo.InvariantCulture;
 
         Assert.Equal(DiagnosticDescriptors.UnknownQueryEventTypeId, descriptor.Id);
-        Assert.Equal("Usage", descriptor.Category);
+        Assert.Equal("Design", descriptor.Category);
         Assert.Equal(DiagnosticSeverity.Warning, descriptor.DefaultSeverity);
-        Assert.Equal("https://github.com/ppetukhov/filin/blob/main/docs/en/analyzer-rules.md#filin006", descriptor.HelpLinkUri);
+        Assert.Equal("https://github.com/ppetukhov/filin/blob/main/docs/en/analyzer-rules.md#filin301", descriptor.HelpLinkUri);
         Assert.EndsWith(".", descriptor.MessageFormat.ToString(invariantCulture), StringComparison.Ordinal);
         Assert.DoesNotContain("{", descriptor.Title.ToString(invariantCulture), StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public async Task UnknownEventType_SuggestsDeclaredAlternativeWithRelatedLocation()
+    {
+        const string source = """
+            using Filin;
+
+            namespace Sample;
+
+            [EventType("CourseRenamed", 1)]
+            public sealed class CourseRenamedV1;
+
+            [QueryEventTypes("CourseRenamed")]
+            public sealed class Projector;
+            """;
+
+        var diagnostic = Assert.Single(await AnalyzeAsync(source));
+
+        Assert.Contains("'CourseRenamed@1'", diagnostic.GetMessage(CultureInfo.InvariantCulture), StringComparison.Ordinal);
+        var related = Assert.Single(diagnostic.AdditionalLocations);
+        Assert.Contains("CourseRenamedV1", source.Substring(related.SourceSpan.Start, related.SourceSpan.Length), StringComparison.Ordinal);
     }
 
     static PortableExecutableReference CreateReference(string source, string assemblyName)

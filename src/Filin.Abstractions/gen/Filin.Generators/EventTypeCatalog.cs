@@ -89,6 +89,47 @@ sealed class EventTypeCatalog
         ];
     }
 
+    internal ImmutableArray<EventTypeSuggestion> FindSuggestions(string queryEventType, int maxCount = 3)
+    {
+        if (maxCount <= 0 || _declarations.IsDefaultOrEmpty)
+        {
+            return [];
+        }
+
+        var result = ImmutableArray.CreateBuilder<EventTypeSuggestion>();
+        var names = new HashSet<string>(StringComparer.Ordinal);
+
+        void Add(string canonicalName)
+        {
+            if (result.Count >= maxCount || !names.Add(canonicalName))
+            {
+                return;
+            }
+
+            var declaration = _declarations.First(item => string.Equals(item.CanonicalName, canonicalName, StringComparison.Ordinal));
+            var location = declaration.Type.Locations.FirstOrDefault(static item => item.IsInSource);
+
+            result.Add(new EventTypeSuggestion(canonicalName, location));
+        }
+
+        foreach (var version in FindVersions(queryEventType))
+        {
+            Add(version);
+        }
+
+        foreach (var similar in FindSimilar(queryEventType, maxCount))
+        {
+            Add(similar);
+        }
+
+        foreach (var declaration in _declarations.OrderBy(static item => item.CanonicalName, StringComparer.Ordinal))
+        {
+            Add(declaration.CanonicalName);
+        }
+
+        return result.ToImmutable();
+    }
+
     internal static string GetBaseName(string eventType)
     {
         var separatorIndex = eventType.LastIndexOf('@');
@@ -184,7 +225,7 @@ sealed class EventTypeCatalog
 
             if (canonicalNames.Add(canonicalName))
             {
-                declarations.Add(new EventTypeDeclaration(baseName, version, canonicalName));
+                declarations.Add(new EventTypeDeclaration(baseName, version, canonicalName, type));
             }
         }
 
@@ -258,5 +299,11 @@ sealed class EventTypeCatalog
         return previous[right.Length];
     }
 
-    readonly record struct EventTypeDeclaration(string BaseName, uint Version, string CanonicalName);
+    readonly record struct EventTypeDeclaration(
+        string BaseName,
+        uint Version,
+        string CanonicalName,
+        INamedTypeSymbol Type);
 }
+
+readonly record struct EventTypeSuggestion(string CanonicalName, Location? Location);

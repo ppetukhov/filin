@@ -1,3 +1,5 @@
+using System.Collections.Immutable;
+
 using Microsoft.CodeAnalysis;
 
 namespace Filin.Generators;
@@ -86,6 +88,79 @@ sealed class EventTypeTagCatalog
         }
 
         return false;
+    }
+
+    internal ImmutableArray<string> GetAvailableTagParameters(IEnumerable<string> eventTypes, int maxCount = 5)
+    {
+        var candidates = new HashSet<string>(StringComparer.Ordinal);
+
+        foreach (var eventType in eventTypes)
+        {
+            if (!_tagsByEventType.TryGetValue(eventType, out var tags) || tags.HasUnknownTags)
+            {
+                continue;
+            }
+
+            foreach (var tag in tags.FixedTags)
+            {
+                AddSegmentPrefixes(candidates, tag, includeFull: false);
+            }
+
+            foreach (var tagPrefix in tags.DynamicTagPrefixes)
+            {
+                AddSegmentPrefixes(candidates, tagPrefix, includeFull: true);
+            }
+        }
+
+        return [.. candidates.OrderBy(static item => item, StringComparer.Ordinal).Take(maxCount)];
+    }
+
+    internal ImmutableArray<string> GetAvailableQueryTags(IEnumerable<string> eventTypes, int maxCount = 5)
+    {
+        var candidates = new HashSet<string>(StringComparer.Ordinal);
+
+        foreach (var eventType in eventTypes)
+        {
+            if (!_tagsByEventType.TryGetValue(eventType, out var tags) || tags.HasUnknownTags)
+            {
+                continue;
+            }
+
+            foreach (var tag in tags.FixedTags)
+            {
+                _ = candidates.Add(tag);
+            }
+
+            foreach (var tagPrefix in tags.DynamicTagPrefixes)
+            {
+                _ = candidates.Add(tagPrefix + Constants.TagSuffixSeparator + "*");
+            }
+        }
+
+        return [.. candidates.OrderBy(static item => item, StringComparer.Ordinal).Take(maxCount)];
+    }
+
+    static void AddSegmentPrefixes(HashSet<string> target, string value, bool includeFull)
+    {
+        var searchStart = 0;
+
+        while (true)
+        {
+            var separatorIndex = value.IndexOf(Constants.TagSuffixSeparator, searchStart);
+
+            if (separatorIndex <= 0)
+            {
+                break;
+            }
+
+            _ = target.Add(value.Substring(0, separatorIndex));
+            searchStart = separatorIndex + 1;
+        }
+
+        if (includeFull && value.Length > 0)
+        {
+            _ = target.Add(value);
+        }
     }
 
     static void AddAssemblyTypes(

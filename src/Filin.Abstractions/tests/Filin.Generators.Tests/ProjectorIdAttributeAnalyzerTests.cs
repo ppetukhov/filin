@@ -281,9 +281,9 @@ public sealed class ProjectorIdAttributeAnalyzerTests
     }
 
     [Theory]
-    [InlineData("ru", "Реализация IProjector требует [ProjectorId]", "Тип 'Sample.CreateCourseProjector' реализует Filin.IProjector<TState>, но не помечен атрибутом [ProjectorId]. Добавьте атрибут, чтобы генератор кода мог обнаружить этот тип.", "Генератор кода обнаруживает проекторы через Filin.ProjectorIdAttribute; добавьте атрибут, чтобы реализация получила сгенерированное свойство ProjectorId.")]
-    [InlineData("en", "IProjector implementations require [ProjectorId]", "Type 'Sample.CreateCourseProjector' implements Filin.IProjector<TState> but is not marked with [ProjectorId]. Add the attribute so the source generator can discover it.", "The source generator discovers projectors through Filin.ProjectorIdAttribute; add the attribute so the implementation receives its generated ProjectorId.")]
-    [InlineData("de", "IProjector implementations require [ProjectorId]", "Type 'Sample.CreateCourseProjector' implements Filin.IProjector<TState> but is not marked with [ProjectorId]. Add the attribute so the source generator can discover it.", "The source generator discovers projectors through Filin.ProjectorIdAttribute; add the attribute so the implementation receives its generated ProjectorId.")]
+    [InlineData("ru", "Реализации IProjector не хватает [ProjectorId]", "Тип 'Sample.CreateCourseProjector' реализует Filin.IProjector<TState>, но не помечен атрибутом [ProjectorId]. Добавьте [ProjectorId(\"...\")], чтобы генератор кода мог обнаружить проектор.", "Генератор кода обнаруживает проекторы через Filin.ProjectorIdAttribute; добавьте атрибут, чтобы реализация получила сгенерированное свойство ProjectorId.")]
+    [InlineData("en", "IProjector is missing [ProjectorId]", "Type 'Sample.CreateCourseProjector' implements Filin.IProjector<TState> but is missing [ProjectorId]. Add [ProjectorId(\"...\")] so the source generator can discover it.", "The source generator discovers projectors through Filin.ProjectorIdAttribute; add the attribute so the implementation receives its generated ProjectorId.")]
+    [InlineData("de", "IProjector is missing [ProjectorId]", "Type 'Sample.CreateCourseProjector' implements Filin.IProjector<TState> but is missing [ProjectorId]. Add [ProjectorId(\"...\")] so the source generator can discover it.", "The source generator discovers projectors through Filin.ProjectorIdAttribute; add the attribute so the implementation receives its generated ProjectorId.")]
     public async Task MissingAttributeDiagnostic_IsLocalizedWithEnglishFallback(
         string cultureName,
         string expectedTitle,
@@ -314,9 +314,9 @@ public sealed class ProjectorIdAttributeAnalyzerTests
     }
 
     [Theory]
-    [InlineData("ru", "[ProjectorId] требует реализации IProjector", "Тип 'Sample.NotAProjector' помечен атрибутом [ProjectorId], но не реализует Filin.IProjector<TState>. Реализуйте интерфейс или удалите атрибут.", "Filin.ProjectorIdAttribute помечает тип как проектор; такой тип должен реализовывать Filin.IProjector<TState>.")]
-    [InlineData("en", "[ProjectorId] requires IProjector implementation", "Type 'Sample.NotAProjector' is marked with [ProjectorId] but does not implement Filin.IProjector<TState>. Implement the interface or remove the attribute.", "Filin.ProjectorIdAttribute marks a type as a projector; the annotated type must implement Filin.IProjector<TState>.")]
-    [InlineData("de", "[ProjectorId] requires IProjector implementation", "Type 'Sample.NotAProjector' is marked with [ProjectorId] but does not implement Filin.IProjector<TState>. Implement the interface or remove the attribute.", "Filin.ProjectorIdAttribute marks a type as a projector; the annotated type must implement Filin.IProjector<TState>.")]
+    [InlineData("ru", "[ProjectorId] требует реализации IProjector", "Тип 'Sample.NotAProjector' помечен атрибутом [ProjectorId], но не реализует Filin.IProjector<TState>. Реализуйте интерфейс или удалите [ProjectorId].", "Filin.ProjectorIdAttribute помечает тип как проектор; такой тип должен реализовывать Filin.IProjector<TState>.")]
+    [InlineData("en", "[ProjectorId] requires an IProjector implementation", "Type 'Sample.NotAProjector' has [ProjectorId] but does not implement Filin.IProjector<TState>. Implement the interface or remove [ProjectorId].", "Filin.ProjectorIdAttribute marks a type as a projector; the annotated type must implement Filin.IProjector<TState>.")]
+    [InlineData("de", "[ProjectorId] requires an IProjector implementation", "Type 'Sample.NotAProjector' has [ProjectorId] but does not implement Filin.IProjector<TState>. Implement the interface or remove [ProjectorId].", "Filin.ProjectorIdAttribute marks a type as a projector; the annotated type must implement Filin.IProjector<TState>.")]
     public async Task MissingInterfaceDiagnostic_IsLocalizedWithEnglishFallback(
         string cultureName,
         string expectedTitle,
@@ -362,8 +362,8 @@ public sealed class ProjectorIdAttributeAnalyzerTests
     {
         var descriptors = new (DiagnosticDescriptor Descriptor, string HelpLinkUri)[]
         {
-            (DiagnosticDescriptors.MissingProjectorIdAttribute, "https://github.com/ppetukhov/filin/blob/main/docs/en/analyzer-rules.md#filin004"),
-            (DiagnosticDescriptors.MissingProjectorInterface, "https://github.com/ppetukhov/filin/blob/main/docs/en/analyzer-rules.md#filin005")
+            (DiagnosticDescriptors.MissingProjectorIdAttribute, "https://github.com/ppetukhov/filin/blob/main/docs/en/analyzer-rules.md#filin203"),
+            (DiagnosticDescriptors.MissingProjectorInterface, "https://github.com/ppetukhov/filin/blob/main/docs/en/analyzer-rules.md#filin204")
         };
         var invariantCulture = CultureInfo.InvariantCulture;
 
@@ -373,7 +373,7 @@ public sealed class ProjectorIdAttributeAnalyzerTests
 
         foreach (var (descriptor, helpLinkUri) in descriptors)
         {
-            Assert.Equal("Usage", descriptor.Category);
+            Assert.Equal("Design", descriptor.Category);
             Assert.Equal(DiagnosticSeverity.Warning, descriptor.DefaultSeverity);
             Assert.False(string.IsNullOrWhiteSpace(descriptor.Description.ToString(invariantCulture)));
             Assert.Equal(helpLinkUri, descriptor.HelpLinkUri);

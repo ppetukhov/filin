@@ -68,9 +68,21 @@ public sealed class DuplicateEventTypeAnalyzer : DiagnosticAnalyzer
             return;
         }
 
+        var nextVersion = catalog.Value.FindNextVersion(declaration.Name, declaration.Version) ?? declaration.Version;
+        var currentType = attribute.FirstAncestorOrSelf<TypeDeclarationSyntax>() is { } declarationSyntax
+            ? context.SemanticModel.GetDeclaredSymbol(declarationSyntax, context.CancellationToken)
+            : null;
+        var otherLocation = currentType is null
+            ? null
+            : catalog.Value.FindOtherDeclarationLocation(declaration.CanonicalName, currentType);
+        ImmutableArray<Location> additionalLocations = otherLocation is null ? [] : ImmutableArray.Create(otherLocation);
+
         context.ReportDiagnostic(Diagnostic.Create(
             DiagnosticDescriptors.DuplicateEventType,
             attribute.GetLocation(),
-            declaration.CanonicalName));
+            additionalLocations,
+            properties: null,
+            declaration.CanonicalName,
+            nextVersion));
     }
 }

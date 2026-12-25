@@ -226,9 +226,9 @@ public sealed class MissingQueryEventTypesCodeFixTests
     }
 
     [Theory]
-    [InlineData("ru", "Добавить [QueryEventTypes(1)], чтобы разрешить любой тип события", "Изменить queryId на 2", "Удалить [QueryTags]")]
-    [InlineData("en", "Add [QueryEventTypes(1)] to allow any event type", "Change queryId to 2", "Remove [QueryTags]")]
-    [InlineData("de", "Add [QueryEventTypes(1)] to allow any event type", "Change queryId to 2", "Remove [QueryTags]")]
+    [InlineData("ru", "Добавить [QueryEventTypes(1)], чтобы разрешить любой тип события", "Использовать существующий queryId 2", "Удалить [QueryTags]")]
+    [InlineData("en", "Add [QueryEventTypes(1)] to allow any event type", "Use existing query id 2", "Remove [QueryTags]")]
+    [InlineData("de", "Add [QueryEventTypes(1)] to allow any event type", "Use existing query id 2", "Remove [QueryTags]")]
     public void FixTitles_AreLocalizedWithEnglishFallback(
         string cultureName,
         string expectedAddTitle,

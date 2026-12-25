@@ -119,8 +119,8 @@ public sealed class EventTypeDeclarationAnalyzerTests
 
     [Theory]
     [InlineData("ru", "Некорректное имя типа события", "Имя типа события 'Bad Name' некорректно. Имя типа события должно быть непустым и не должно содержать пробельные символы; используйте имя без пробельных символов.", "Filin использует имена типов событий как канонические идентификаторы в [EventType] и [QueryEventTypes]. Имя типа события не может быть пустым или содержать пробельные символы, включая пробелы в начале, конце и внутри имени.")]
-    [InlineData("en", "Invalid event type name", "Event type name 'Bad Name' is invalid. Event type names must be non-empty and must not contain whitespace characters; use a name without whitespace.", "Filin uses event type names as canonical identifiers in [EventType] and [QueryEventTypes]. An event type name cannot be empty or contain any whitespace character, including leading, trailing, or internal whitespace.")]
-    [InlineData("de", "Invalid event type name", "Event type name 'Bad Name' is invalid. Event type names must be non-empty and must not contain whitespace characters; use a name without whitespace.", "Filin uses event type names as canonical identifiers in [EventType] and [QueryEventTypes]. An event type name cannot be empty or contain any whitespace character, including leading, trailing, or internal whitespace.")]
+    [InlineData("en", "Invalid event type name", "Event type name 'Bad Name' is invalid. Event type names must be non-empty and must not contain whitespace; use a name without whitespace.", "Filin uses event type names as canonical identifiers in [EventType] and [QueryEventTypes]. An event type name cannot be empty or contain any whitespace character, including leading, trailing, or internal whitespace.")]
+    [InlineData("de", "Invalid event type name", "Event type name 'Bad Name' is invalid. Event type names must be non-empty and must not contain whitespace; use a name without whitespace.", "Filin uses event type names as canonical identifiers in [EventType] and [QueryEventTypes]. An event type name cannot be empty or contain any whitespace character, including leading, trailing, or internal whitespace.")]
     public async Task Diagnostic_IsLocalizedWithEnglishFallback(
         string cultureName,
         string expectedTitle,
@@ -152,9 +152,9 @@ public sealed class EventTypeDeclarationAnalyzerTests
         var invariantCulture = CultureInfo.InvariantCulture;
 
         Assert.Equal(DiagnosticDescriptors.InvalidEventTypeNameId, descriptor.Id);
-        Assert.Equal("Usage", descriptor.Category);
+        Assert.Equal("Naming", descriptor.Category);
         Assert.Equal(DiagnosticSeverity.Warning, descriptor.DefaultSeverity);
-        Assert.Equal("https://github.com/ppetukhov/filin/blob/main/docs/en/analyzer-rules.md#filin007", descriptor.HelpLinkUri);
+        Assert.Equal("https://github.com/ppetukhov/filin/blob/main/docs/en/analyzer-rules.md#filin302", descriptor.HelpLinkUri);
         Assert.EndsWith(".", descriptor.MessageFormat.ToString(invariantCulture), StringComparison.Ordinal);
         Assert.DoesNotContain("{", descriptor.Title.ToString(invariantCulture), StringComparison.Ordinal);
     }

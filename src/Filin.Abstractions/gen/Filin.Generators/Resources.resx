@@ -59,7 +59,7 @@
     <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
   </resheader>
   <data name="MissingPartialModifierTitle" xml:space="preserve">
-    <value>Source-generated types must be partial</value>
+    <value>Generated members require partial types</value>
   </data>
   <data name="MissingPartialModifierMessageFormat" xml:space="preserve">
     <value>Type '{0}' or one of its containing types is not declared partial, so the generator cannot add members required by {1}. Mark the type and its containing types as partial.</value>
@@ -68,46 +68,46 @@
     <value>The source generator adds members to types implementing IWithQueryTags and to types marked with Filin projector and query attributes. Mark such types and their containing types as partial so the generator can add the members.</value>
   </data>
   <data name="MissingDeciderAttributeTitle" xml:space="preserve">
-    <value>IDecider implementations require [Decider]</value>
+    <value>IDecider is missing [Decider]</value>
   </data>
   <data name="MissingDeciderAttributeMessageFormat" xml:space="preserve">
-    <value>Type '{0}' implements Filin.IDecider&lt;TCommand, TState&gt; but is not marked with [Decider]. Add the attribute so the source generator can discover it.</value>
+    <value>Type '{0}' implements Filin.IDecider&lt;TCommand, TState&gt; but is missing [Decider]. Add [Decider] so the source generator can discover it.</value>
   </data>
   <data name="MissingDeciderAttributeDescription" xml:space="preserve">
     <value>The source generator discovers deciders only through Filin.DeciderAttribute; add the attribute so the implementation is included in the generated decider manifest.</value>
   </data>
   <data name="MissingDeciderInterfaceTitle" xml:space="preserve">
-    <value>[Decider] requires IDecider implementation</value>
+    <value>[Decider] requires an IDecider implementation</value>
   </data>
   <data name="MissingDeciderInterfaceMessageFormat" xml:space="preserve">
-    <value>Type '{0}' is marked with [Decider] but does not implement Filin.IDecider&lt;TCommand, TState&gt;. Implement the interface or remove the attribute.</value>
+    <value>Type '{0}' has [Decider] but does not implement Filin.IDecider&lt;TCommand, TState&gt;. Implement the interface or remove [Decider].</value>
   </data>
   <data name="MissingDeciderInterfaceDescription" xml:space="preserve">
     <value>Filin.DeciderAttribute marks a type as a decider; the annotated type must implement Filin.IDecider&lt;TCommand, TState&gt;.</value>
   </data>
   <data name="MissingProjectorIdAttributeTitle" xml:space="preserve">
-    <value>IProjector implementations require [ProjectorId]</value>
+    <value>IProjector is missing [ProjectorId]</value>
   </data>
   <data name="MissingProjectorIdAttributeMessageFormat" xml:space="preserve">
-    <value>Type '{0}' implements Filin.IProjector&lt;TState&gt; but is not marked with [ProjectorId]. Add the attribute so the source generator can discover it.</value>
+    <value>Type '{0}' implements Filin.IProjector&lt;TState&gt; but is missing [ProjectorId]. Add [ProjectorId("...")] so the source generator can discover it.</value>
   </data>
   <data name="MissingProjectorIdAttributeDescription" xml:space="preserve">
     <value>The source generator discovers projectors through Filin.ProjectorIdAttribute; add the attribute so the implementation receives its generated ProjectorId.</value>
   </data>
   <data name="MissingProjectorInterfaceTitle" xml:space="preserve">
-    <value>[ProjectorId] requires IProjector implementation</value>
+    <value>[ProjectorId] requires an IProjector implementation</value>
   </data>
   <data name="MissingProjectorInterfaceMessageFormat" xml:space="preserve">
-    <value>Type '{0}' is marked with [ProjectorId] but does not implement Filin.IProjector&lt;TState&gt;. Implement the interface or remove the attribute.</value>
+    <value>Type '{0}' has [ProjectorId] but does not implement Filin.IProjector&lt;TState&gt;. Implement the interface or remove [ProjectorId].</value>
   </data>
   <data name="MissingProjectorInterfaceDescription" xml:space="preserve">
     <value>Filin.ProjectorIdAttribute marks a type as a projector; the annotated type must implement Filin.IProjector&lt;TState&gt;.</value>
   </data>
   <data name="UnknownQueryEventTypeTitle" xml:space="preserve">
-    <value>Query event types must be declared</value>
+    <value>Unknown event type in [QueryEventTypes]</value>
   </data>
   <data name="UnknownQueryEventTypeMessageFormat" xml:space="preserve">
-    <value>Event type '{0}' is not declared by [EventType] in the current compilation or its references. Use a declared event type name with its version, or remove the value from [QueryEventTypes].</value>
+    <value>Event type '{0}' is not declared by [EventType]. Declared alternatives: {1}. Use a declared event type name or remove the value from [QueryEventTypes].</value>
   </data>
   <data name="UnknownQueryEventTypeDescription" xml:space="preserve">
     <value>Filin matches [QueryEventTypes] entries against canonical event type names. A version 0 event uses its name without a suffix, while a non-zero version uses the 'Name@Version' form; an undeclared name or version produces a query that cannot match the event.</value>
@@ -116,70 +116,70 @@
     <value>Invalid event type name</value>
   </data>
   <data name="InvalidEventTypeNameMessageFormat" xml:space="preserve">
-    <value>Event type name '{0}' is invalid. Event type names must be non-empty and must not contain whitespace characters; use a name without whitespace.</value>
+    <value>Event type name '{0}' is invalid. Event type names must be non-empty and must not contain whitespace; use a name without whitespace.</value>
   </data>
   <data name="InvalidEventTypeNameDescription" xml:space="preserve">
     <value>Filin uses event type names as canonical identifiers in [EventType] and [QueryEventTypes]. An event type name cannot be empty or contain any whitespace character, including leading, trailing, or internal whitespace.</value>
   </data>
   <data name="UnusedEventTypeTitle" xml:space="preserve">
-    <value>Unused event type</value>
+    <value>Event type is never selected</value>
   </data>
   <data name="UnusedEventTypeMessageFormat" xml:space="preserve">
-    <value>Event type '{0}' is not used in any [QueryEventTypes]. Reference it in a query or remove the [EventType] attribute.</value>
+    <value>Event type '{0}' is not selected by any [QueryEventTypes] in this compilation or its references. Add it to a query or remove the [EventType] attribute.</value>
   </data>
   <data name="UnusedEventTypeDescription" xml:space="preserve">
     <value>Filin matches [QueryEventTypes] entries against canonical event type names, including their version. An event type that no query references is never selected by generated queries; reference its canonical name in [QueryEventTypes] or remove the [EventType] attribute.</value>
   </data>
   <data name="DuplicateEventTypeTitle" xml:space="preserve">
-    <value>Duplicate event type</value>
+    <value>Duplicate event type name and version</value>
   </data>
   <data name="DuplicateEventTypeMessageFormat" xml:space="preserve">
-    <value>Event type '{0}' is declared more than once. Increase the version of this declaration to make the event type unique.</value>
+    <value>Event type '{0}' is declared more than once. Increase this declaration to version {1} or remove the duplicate [EventType] attribute.</value>
   </data>
   <data name="DuplicateEventTypeDescription" xml:space="preserve">
     <value>EventTypeAttribute identifies events by their name and version, and the combination must be unique within the domain. Duplicate declarations with the same canonical name make event payloads ambiguous; increase the version of one declaration so each event type is unique.</value>
   </data>
   <data name="UnmatchedQueryTagParameterTitle" xml:space="preserve">
-    <value>Query tag parameter has no event tag</value>
+    <value>[QueryTagParameters] matches no event tag</value>
   </data>
   <data name="UnmatchedQueryTagParameterMessageFormat" xml:space="preserve">
-    <value>Tag parameter '{0}' does not match any [EventTag] on the event types selected by [QueryEventTypes] for query {1}. Remove the parameter or add a matching [EventTag] to an event type.</value>
+    <value>Tag parameter '{0}' does not match any [EventTag] on event types selected for query id {1} (the default is 0). Available tag parameters: {2}. Remove the parameter or add a matching [EventTag].</value>
   </data>
   <data name="UnmatchedQueryTagParameterDescription" xml:space="preserve">
     <value>Filin matches [QueryTagParameters] against tags that the selected event types can produce. A parameter that matches no tag cannot select those events and makes the query boundary ineffective.</value>
   </data>
   <data name="UnmatchedQueryTagTitle" xml:space="preserve">
-    <value>Query tag has no matching event tag</value>
+    <value>[QueryTags] matches no event tag</value>
   </data>
   <data name="UnmatchedQueryTagMessageFormat" xml:space="preserve">
-    <value>Query tag '{0}' cannot be produced by any [EventTag] on the event types selected by [QueryEventTypes] for query {1}. Remove the tag or add a matching [EventTag] to an event type.</value>
+    <value>Query tag '{0}' cannot be produced by any [EventTag] on event types selected for query id {1} (the default is 0). Available event tags: {2}. Remove the tag or add a matching [EventTag].</value>
   </data>
   <data name="UnmatchedQueryTagDescription" xml:space="preserve">
     <value>Filin compares [QueryTags] with full event tags. A literal tag must match a fixed [EventTag] on an event type or a possible 'tag:value' tag produced by an [EventTag] on a property or parameter.</value>
   </data>
   <data name="MissingQueryEventTypesTitle" xml:space="preserve">
-    <value>Query attribute has no matching event types</value>
+    <value>[QueryEventTypes] is missing for query id</value>
   </data>
   <data name="MissingQueryEventTypesMessageFormat" xml:space="preserve">
-    <value>'{0}' uses query identifier {1}, but type '{2}' has no [QueryEventTypes] attribute with that identifier. Remove the attribute, change the query identifier, or add an empty [QueryEventTypes] attribute to allow any event type.</value>
+    <value>{0} uses query id {1}, but type '{2}' has no matching [QueryEventTypes({1})]. Existing query ids: {3}. Add [QueryEventTypes({1})] to allow any event type, use an existing id, or remove the attribute.</value>
   </data>
   <data name="MissingQueryEventTypesDescription" xml:space="preserve">
     <value>[QueryTags] and [QueryTagParameters] belong to a query declaration identified by a query identifier. Without a matching [QueryEventTypes] attribute, the query has no declared event type selection; an empty [QueryEventTypes] list declares that any event type is allowed.</value>
   </data>
   <data name="MissingProjectorQueryEventTypesTitle" xml:space="preserve">
-    <value>Projector requires [QueryEventTypes]</value>
+    <value>Projector is missing [QueryEventTypes]</value>
   </data>
   <data name="MissingProjectorQueryEventTypesMessageFormat" xml:space="preserve">
-    <value>Type '{0}' implements Filin.IProjector&lt;TState&gt; but has no [QueryEventTypes] attribute. Add [QueryEventTypes] to allow any event type.</value>
+    <value>Type '{0}' implements Filin.IProjector&lt;TState&gt; but has no [QueryEventTypes]. Add an empty [QueryEventTypes] to allow any event type.</value>
   </data>
   <data name="MissingProjectorQueryEventTypesDescription" xml:space="preserve">
     <value>[QueryEventTypes] declares which event types a projector query selects. Without [QueryEventTypes], the projector has no declared event type selection; an empty [QueryEventTypes] attribute allows any event type.</value>
   </data>
   <data name="UnusedCommandQueryEventTagTitle" xml:space="preserve">
-    <value>Command/query event tag is not used by projector</value>
+    <value>[EventTag] is ignored by the projector</value>
   </data>
   <data name="UnusedCommandQueryEventTagMessageFormat" xml:space="preserve">
-    <value>Event tag '{0}' on '{1}' is not used by [QueryTagParameters] in a matching IProjector for state '{2}'. Remove the [EventTag] attribute or replace the tag with one used by the projector.</value>
+    <value>[EventTag("{0}")] on '{1}' is ignored: projector '{2}' does not read it with [QueryTagParameters]. Used tags: {3}. Replace the tag with a used tag or remove [EventTag].</value>
   </data>
   <data name="UnusedCommandQueryEventTagDescription" xml:space="preserve">
     <value>[QueryTagParameters] defines which tags a projector reads from Tags to build its query. An [EventTag] on a command or query that no matching IProjector&lt;TState&gt; uses as a query tag parameter adds an unnecessary or incorrect consistency boundary tag; remove or replace it.</value>

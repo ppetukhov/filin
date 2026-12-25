@@ -2,9 +2,56 @@
 
 [English](../en/analyzer-rules.md) | [Русский](analyzer-rules.md)
 
-Filin поставляет анализаторы Roslyn для source generation, контрактов decider-типов и контрактов проекторов. У каждого правила есть стабильный ID, стандартная категория `Usage` и уровень `Warning`. Диагностики и их описания локализованы для английской и русской локалей IDE.
+Filin поставляет анализаторы Roslyn для source generation, контрактов типов, типов событий, выборки запросов и тегов событий. У каждого правила есть стабильный ID, стандартная категория Roslyn и уровень `Warning`. Диагностики и их описания локализованы для английской и русской локалей IDE.
 
-## FILIN001
+## Обзор правил
+
+| ID | Название | Тема | Категория | Code fix |
+| --- | --- | --- | --- | --- |
+| [FILIN101](#filin101) | Типы с генерируемыми членами должны быть partial | Генерация | `Usage` | Добавить `partial` |
+| [FILIN201](#filin201) | Реализации IDecider не хватает `[Decider]` | Контракты типов | `Design` | Добавить `[Decider]` |
+| [FILIN202](#filin202) | `[Decider]` требует реализации `IDecider` | Контракты типов | `Design` | Реализовать `IDecider` или удалить атрибут |
+| [FILIN203](#filin203) | Реализации IProjector не хватает `[ProjectorId]` | Контракты типов | `Design` | Добавить `[ProjectorId]` |
+| [FILIN204](#filin204) | `[ProjectorId]` требует реализации `IProjector` | Контракты типов | `Design` | Реализовать `IProjector` или удалить атрибут |
+| [FILIN301](#filin301) | Неизвестный тип события в `[QueryEventTypes]` | Типы событий | `Design` | Удалить или заменить значение |
+| [FILIN302](#filin302) | Некорректное имя типа события | Типы событий | `Naming` | Удалить или заменить имя |
+| [FILIN303](#filin303) | Тип события не выбирается запросами | Типы событий | `Design` | Удалить `[EventType]` |
+| [FILIN304](#filin304) | Дублирующийся тип события | Типы событий | `Design` | Увеличить версию |
+| [FILIN401](#filin401) | `[QueryTagParameters]` не соответствует тегам событий | Запросы | `Design` | Удалить параметр |
+| [FILIN402](#filin402) | `[QueryTags]` не соответствует тегам событий | Запросы | `Design` | Удалить тег |
+| [FILIN403](#filin403) | `[QueryEventTypes]` не объявлен для идентификатора запроса | Запросы | `Design` | Добавить, изменить id или удалить |
+| [FILIN404](#filin404) | Проектор требует `[QueryEventTypes]` | Запросы | `Design` | Добавить `[QueryEventTypes]` |
+| [FILIN501](#filin501) | Тег `[EventTag]` игнорируется проектором | Теги | `Design` | Удалить или заменить тег |
+
+## ID правил и категории
+
+ID правил сгруппированы по темам; первая цифра после `FILIN` задаёт блок:
+
+- `1xx` — source generation и partial-типы;
+- `2xx` — контракты типов decider и projector;
+- `3xx` — типы событий;
+- `4xx` — выборка событий запросами и теги запросов;
+- `5xx` — теги событий команд, запросов и проекторов;
+- `6xx`–`9xx` — резерв для будущих тем.
+
+Новое правило получает следующий свободный номер в своём блоке; `FILINx00` не используется, удалённые номера не переиспользуются. Блок — только ориентир для навигации и выделения номеров. Категория Roslyn выбирается независимо по смыслу правила: ошибки проектирования доменной логики получают `Design`, технические требования генерации — `Usage`, ограничения на имена-идентификаторы — `Naming`.
+
+Настроить правило по ID:
+
+```ini
+[*.cs]
+dotnet_diagnostic.FILIN301.severity = error
+```
+
+Или всю стандартную категорию целиком:
+
+```ini
+[*.cs]
+dotnet_analyzer_diagnostic.category-Design.severity = warning
+dotnet_analyzer_diagnostic.category-Naming.severity = suggestion
+```
+
+## FILIN101
 
 **Название:** Типы с генерируемыми членами должны быть partial
 
@@ -36,11 +83,11 @@ public sealed class CreateCourse : ICommand<ActiveCourses>;
 public sealed partial class CreateCourse : ICommand<ActiveCourses>;
 ```
 
-## FILIN002
+## FILIN201
 
-**Название:** Реализация IDecider требует [Decider]
+**Название:** Реализации IDecider не хватает [Decider]
 
-**Категория:** `Usage`
+**Категория:** `Design`
 
 **Уровень:** `Warning`
 
@@ -69,11 +116,11 @@ public sealed class CreateCourseDecider : IDecider<CreateCourse, ActiveCourses>
 }
 ```
 
-## FILIN003
+## FILIN202
 
 **Название:** [Decider] требует реализации IDecider
 
-**Категория:** `Usage`
+**Категория:** `Design`
 
 **Уровень:** `Warning`
 
@@ -104,11 +151,11 @@ public sealed class CreateCourseDecider : IDecider<CreateCourse, ActiveCourses>
 }
 ```
 
-## FILIN004
+## FILIN203
 
-**Название:** Реализация IProjector требует [ProjectorId]
+**Название:** Реализации IProjector не хватает [ProjectorId]
 
-**Категория:** `Usage`
+**Категория:** `Design`
 
 **Уровень:** `Warning`
 
@@ -137,11 +184,11 @@ public sealed partial class CreateCourseProjector : IProjector<CreateCourseState
 }
 ```
 
-## FILIN005
+## FILIN204
 
 **Название:** [ProjectorId] требует реализации IProjector
 
-**Категория:** `Usage`
+**Категория:** `Design`
 
 **Уровень:** `Warning`
 
@@ -172,11 +219,11 @@ public sealed partial class CreateCourseProjector : IProjector<CreateCourseState
 }
 ```
 
-## FILIN006
+## FILIN301
 
-**Название:** Типы событий запроса должны быть объявлены
+**Название:** Неизвестный тип события в [QueryEventTypes]
 
-**Категория:** `Usage`
+**Категория:** `Design`
 
 **Уровень:** `Warning`
 
@@ -208,11 +255,11 @@ public sealed class CourseRenamedV1;
 public sealed partial class CourseProjector : IProjector<CourseState>;
 ```
 
-## FILIN007
+## FILIN302
 
 **Название:** Некорректное имя типа события
 
-**Категория:** `Usage`
+**Категория:** `Naming`
 
 **Уровень:** `Warning`
 
@@ -244,11 +291,11 @@ public sealed class CourseCreated;
 public sealed partial class CourseProjector : IProjector<CourseState>;
 ```
 
-## FILIN008
+## FILIN303
 
-**Название:** Неиспользуемый тип события
+**Название:** Тип события не выбирается запросами
 
-**Категория:** `Usage`
+**Категория:** `Design`
 
 **Уровень:** `Warning`
 
@@ -286,17 +333,17 @@ public sealed class CourseRenamedV1;
 public sealed class Projector;
 ```
 
-## FILIN009
+## FILIN304
 
 **Название:** Дублирующийся тип события
 
-**Категория:** `Usage`
+**Категория:** `Design`
 
 **Уровень:** `Warning`
 
 ### Причина
 
-Объявление `[EventType]` использует каноническое имя типа события, которое уже объявлено другим типом в текущей компиляции или в подключённой сборке. Имена сравниваются точно, включая версию: `Name` и `Name@0` — один тип события, а `Name` и `Name@1` — разные версии. Некорректные имена, обрабатываемые FILIN007, игнорируются.
+Объявление `[EventType]` использует каноническое имя типа события, которое уже объявлено другим типом в текущей компиляции или в подключённой сборке. Имена сравниваются точно, включая версию: `Name` и `Name@0` — один тип события, а `Name` и `Name@1` — разные версии. Некорректные имена, обрабатываемые FILIN302, игнорируются.
 
 ### Как исправить
 
@@ -322,11 +369,11 @@ public sealed class FirstCourseCreated;
 public sealed class SecondCourseCreated;
 ```
 
-## FILIN010
+## FILIN401
 
-**Название:** Параметр тега запроса не соответствует тегам событий
+**Название:** [QueryTagParameters] не соответствует тегам событий
 
-**Категория:** `Usage`
+**Категория:** `Design`
 
 **Уровень:** `Warning`
 
@@ -360,11 +407,11 @@ public sealed class CourseRenamed([EventTag("course")] Guid CourseId);
 public sealed class Projector;
 ```
 
-## FILIN011
+## FILIN402
 
-**Название:** Тег запроса не соответствует тегам событий
+**Название:** [QueryTags] не соответствует тегам событий
 
-**Категория:** `Usage`
+**Категория:** `Design`
 
 **Уровень:** `Warning`
 
@@ -398,11 +445,11 @@ public sealed class CourseCreated([EventTag("course")] Guid CourseId);
 public sealed class Projector;
 ```
 
-## FILIN012
+## FILIN403
 
-**Название:** У атрибута запроса нет соответствующих типов событий
+**Название:** [QueryEventTypes] не объявлен для идентификатора запроса
 
-**Категория:** `Usage`
+**Категория:** `Design`
 
 **Уровень:** `Warning`
 
@@ -429,17 +476,17 @@ public sealed class Projector;
 public sealed class Projector;
 ```
 
-## FILIN013
+## FILIN404
 
 **Название:** Проектор требует [QueryEventTypes]
 
-**Категория:** `Usage`
+**Категория:** `Design`
 
 **Уровень:** `Warning`
 
 ### Причина
 
-Класс или структура реализует `Filin.IProjector<TState>`, но не имеет ни одного атрибута `[QueryEventTypes]`. У запроса проектора нет объявленного набора типов событий; пустой атрибут `[QueryEventTypes]` разрешает любой тип события. Типы, которые уже используют `[QueryTags]` или `[QueryTagParameters]` с ненулевым идентификатором запроса, остаются на `FILIN012`, который сообщает об отсутствии объявления запроса на этих атрибутах.
+Класс или структура реализует `Filin.IProjector<TState>`, но не имеет ни одного атрибута `[QueryEventTypes]`. У запроса проектора нет объявленного набора типов событий; пустой атрибут `[QueryEventTypes]` разрешает любой тип события. Типы, которые уже используют `[QueryTags]` или `[QueryTagParameters]` с ненулевым идентификатором запроса, остаются на `FILIN403`, который сообщает об отсутствии объявления запроса на этих атрибутах.
 
 ### Как исправить
 
@@ -460,11 +507,11 @@ public sealed partial class CreateCourseProjector : IProjector<CreateCourseState
 public sealed partial class CreateCourseProjector : IProjector<CreateCourseState>;
 ```
 
-## FILIN014
+## FILIN501
 
-**Название:** Тег команды или запроса не используется проектором
+**Название:** Тег [EventTag] игнорируется проектором
 
-**Категория:** `Usage`
+**Категория:** `Design`
 
 **Уровень:** `Warning`
 

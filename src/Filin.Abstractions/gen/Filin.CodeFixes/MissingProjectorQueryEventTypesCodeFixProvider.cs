@@ -11,7 +11,7 @@ using Microsoft.CodeAnalysis.CSharp.Syntax;
 namespace Filin.CodeFixes;
 
 /// <summary>
-/// Provides code fixes for <c>FILIN013</c> diagnostics.
+/// Provides code fixes for <c>FILIN404</c> diagnostics.
 /// </summary>
 [ExportCodeFixProvider(LanguageNames.CSharp, Name = nameof(MissingProjectorQueryEventTypesCodeFixProvider)), Shared]
 public sealed class MissingProjectorQueryEventTypesCodeFixProvider : CodeFixProvider

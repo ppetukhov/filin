@@ -13,7 +13,7 @@ using Microsoft.CodeAnalysis.Formatting;
 namespace Filin.CodeFixes;
 
 /// <summary>
-/// Provides code fixes for <c>FILIN004</c> and <c>FILIN005</c> diagnostics.
+/// Provides code fixes for <c>FILIN203</c> and <c>FILIN204</c> diagnostics.
 /// </summary>
 [ExportCodeFixProvider(LanguageNames.CSharp, Name = nameof(ProjectorIdCodeFixProvider)), Shared]
 public sealed class ProjectorIdCodeFixProvider : CodeFixProvider

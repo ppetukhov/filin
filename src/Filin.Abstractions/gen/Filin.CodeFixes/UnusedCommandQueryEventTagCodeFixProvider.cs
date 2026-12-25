@@ -14,7 +14,7 @@ using Microsoft.CodeAnalysis.Text;
 namespace Filin.CodeFixes;
 
 /// <summary>
-/// Provides code fixes for <c>FILIN014</c> diagnostics.
+/// Provides code fixes for <c>FILIN501</c> diagnostics.
 /// </summary>
 [ExportCodeFixProvider(LanguageNames.CSharp, Name = nameof(UnusedCommandQueryEventTagCodeFixProvider)), Shared]
 public sealed class UnusedCommandQueryEventTagCodeFixProvider : CodeFixProvider

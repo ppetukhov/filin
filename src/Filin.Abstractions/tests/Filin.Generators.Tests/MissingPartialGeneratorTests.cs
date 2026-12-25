@@ -26,7 +26,7 @@ public sealed class MissingPartialGeneratorTests
         var result = GeneratorHarness.Run(source);
 
         var diagnostic = Assert.Single(result.Diagnostics);
-        Assert.Equal("FILIN001", diagnostic.Id);
+        Assert.Equal("FILIN101", diagnostic.Id);
         Assert.Equal(DiagnosticSeverity.Warning, diagnostic.Severity);
         Assert.Contains(expectedReason, diagnostic.GetMessage(CultureInfo.InvariantCulture), StringComparison.Ordinal);
         Assert.Empty(result.Sources);
@@ -49,7 +49,7 @@ public sealed class MissingPartialGeneratorTests
         var result = GeneratorHarness.Run(source);
 
         var diagnostic = Assert.Single(result.Diagnostics);
-        Assert.Equal("FILIN001", diagnostic.Id);
+        Assert.Equal("FILIN101", diagnostic.Id);
         Assert.Contains("[QueryEventTypes], [QueryTagParameters]", diagnostic.GetMessage(CultureInfo.InvariantCulture), StringComparison.Ordinal);
         Assert.Empty(result.Sources);
     }
@@ -93,7 +93,7 @@ public sealed class MissingPartialGeneratorTests
         var result = GeneratorHarness.Run(source);
 
         var diagnostic = Assert.Single(result.Diagnostics);
-        Assert.Equal("FILIN001", diagnostic.Id);
+        Assert.Equal("FILIN101", diagnostic.Id);
         Assert.Contains("Outer.Inner", diagnostic.GetMessage(CultureInfo.InvariantCulture), StringComparison.Ordinal);
         Assert.Contains("[QueryEventTypes]", diagnostic.GetMessage(CultureInfo.InvariantCulture), StringComparison.Ordinal);
         Assert.Empty(result.Sources);
@@ -146,7 +146,7 @@ public sealed class MissingPartialGeneratorTests
         var result = GeneratorHarness.Run(source);
 
         var diagnostic = Assert.Single(result.Diagnostics);
-        Assert.Equal("FILIN001", diagnostic.Id);
+        Assert.Equal("FILIN101", diagnostic.Id);
         Assert.Contains("[ProjectorId]", diagnostic.GetMessage(CultureInfo.InvariantCulture), StringComparison.Ordinal);
         Assert.Empty(result.Sources);
         Assert.Empty(result.CompilationErrors);
@@ -169,7 +169,7 @@ public sealed class MissingPartialGeneratorTests
         var result = GeneratorHarness.Run(source);
 
         var diagnostic = Assert.Single(result.Diagnostics);
-        Assert.Equal("FILIN001", diagnostic.Id);
+        Assert.Equal("FILIN101", diagnostic.Id);
         Assert.Contains("Outer.Inner", diagnostic.GetMessage(CultureInfo.InvariantCulture), StringComparison.Ordinal);
         Assert.Contains("IWithQueryTags", diagnostic.GetMessage(CultureInfo.InvariantCulture), StringComparison.Ordinal);
         Assert.Empty(result.Sources);

@@ -63,6 +63,7 @@ public sealed class UnusedCommandQueryEventTagAnalyzer : DiagnosticAnalyzer
                 symbolContext => AnalyzeType(
                     symbolContext,
                     eventTagAttribute,
+                    queryTagParametersAttribute,
                     projectorInterface,
                     commandInterface,
                     queryInterface,
@@ -75,6 +76,7 @@ public sealed class UnusedCommandQueryEventTagAnalyzer : DiagnosticAnalyzer
     static void AnalyzeType(
         SymbolAnalysisContext context,
         INamedTypeSymbol eventTagAttribute,
+        INamedTypeSymbol queryTagParametersAttribute,
         INamedTypeSymbol projectorInterface,
         INamedTypeSymbol commandInterface,
         INamedTypeSymbol queryInterface,
@@ -95,6 +97,7 @@ public sealed class UnusedCommandQueryEventTagAnalyzer : DiagnosticAnalyzer
             AnalyzeProjector(
                 context,
                 targetType,
+                queryTagParametersAttribute,
                 projectorInterface,
                 projectorIndex,
                 commandIndex);
@@ -108,6 +111,7 @@ public sealed class UnusedCommandQueryEventTagAnalyzer : DiagnosticAnalyzer
 
         var index = projectorIndex.Value;
         var sourceTags = new HashSet<string>(StringComparer.Ordinal);
+        var projectorTypes = new List<INamedTypeSymbol>();
         var hasProjector = false;
 
         foreach (var stateType in stateTypes)
@@ -123,6 +127,12 @@ public sealed class UnusedCommandQueryEventTagAnalyzer : DiagnosticAnalyzer
             {
                 _ = sourceTags.Add(sourceTag);
             }
+
+            if (index.GetPrimarySourceProjector(stateType) is { } primaryProjector &&
+                !projectorTypes.Any(item => SymbolEqualityComparer.Default.Equals(item, primaryProjector)))
+            {
+                projectorTypes.Add(primaryProjector);
+            }
         }
 
         if (!hasProjector)
@@ -130,7 +140,11 @@ public sealed class UnusedCommandQueryEventTagAnalyzer : DiagnosticAnalyzer
             return;
         }
 
-        var stateDisplay = string.Join(", ", stateTypes.Select(static state => state.ToDisplayString()));
+        var projectorDisplay = projectorTypes.Count == 0
+            ? DiagnosticFormatting.FormatQuotedList([])
+            : string.Join(", ", projectorTypes.Select(static type => type.ToDisplayString()).OrderBy(static name => name, StringComparer.Ordinal));
+        var usedTags = DiagnosticFormatting.FormatQuotedList(sourceTags);
+        var additionalLocations = GetQueryTagParameterLocations(projectorTypes, queryTagParametersAttribute, context.CancellationToken);
         var seenAttributes = new HashSet<(SyntaxTree Tree, int Start, string Tag, bool IsDynamic)>();
 
         foreach (var attribute in EnumerateEventTagAttributes(targetType))
@@ -158,15 +172,19 @@ public sealed class UnusedCommandQueryEventTagAnalyzer : DiagnosticAnalyzer
             context.ReportDiagnostic(Diagnostic.Create(
                 DiagnosticDescriptors.UnusedCommandQueryEventTag,
                 location,
+                additionalLocations,
+                properties: null,
                 tag,
                 targetType.ToDisplayString(),
-                stateDisplay));
+                projectorDisplay,
+                usedTags));
         }
     }
 
     static void AnalyzeProjector(
         SymbolAnalysisContext context,
         INamedTypeSymbol projectorType,
+        INamedTypeSymbol queryTagParametersAttribute,
         INamedTypeSymbol projectorInterface,
         Lazy<ProjectorTagIndex> projectorIndex,
         Lazy<CommandQueryReferenceIndex> commandIndex)
@@ -198,7 +216,12 @@ public sealed class UnusedCommandQueryEventTagAnalyzer : DiagnosticAnalyzer
                 continue;
             }
 
-            var stateDisplay = stateType.ToDisplayString();
+            var projectorDisplay = projectorType.ToDisplayString();
+            var usedTags = DiagnosticFormatting.FormatQuotedList(sourceTags);
+            var additionalLocations = GetQueryTagParameterLocations(
+                [projectorType],
+                queryTagParametersAttribute,
+                context.CancellationToken);
 
             foreach (var command in stateCommands)
             {
@@ -219,13 +242,43 @@ public sealed class UnusedCommandQueryEventTagAnalyzer : DiagnosticAnalyzer
                     context.ReportDiagnostic(Diagnostic.Create(
                         DiagnosticDescriptors.UnusedCommandQueryEventTag,
                         location,
+                        additionalLocations,
                         properties,
                         tag.Tag,
-                        command.Type.ToDisplayString(),
-                        stateDisplay));
+                        command.Type.ToDisplayString() + " (" + command.Type.ContainingAssembly.Name + ")",
+                        projectorDisplay,
+                        usedTags));
                 }
             }
         }
+    }
+
+    static ImmutableArray<Location> GetQueryTagParameterLocations(
+        IEnumerable<INamedTypeSymbol> projectors,
+        INamedTypeSymbol queryTagParametersAttribute,
+        CancellationToken cancellationToken)
+    {
+        var locations = ImmutableArray.CreateBuilder<Location>();
+
+        foreach (var projector in projectors)
+        {
+            foreach (var attribute in projector.GetAttributes())
+            {
+                if (!SymbolEqualityComparer.Default.Equals(attribute.AttributeClass, queryTagParametersAttribute))
+                {
+                    continue;
+                }
+
+                var syntax = attribute.ApplicationSyntaxReference?.GetSyntax(cancellationToken);
+
+                if (syntax is not null)
+                {
+                    locations.Add(syntax.GetLocation());
+                }
+            }
+        }
+
+        return locations.ToImmutable();
     }
 
     static IEnumerable<AttributeData> EnumerateEventTagAttributes(INamedTypeSymbol type)

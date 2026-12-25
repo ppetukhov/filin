@@ -11,7 +11,7 @@ using Microsoft.CodeAnalysis.CSharp.Syntax;
 namespace Filin.CodeFixes;
 
 /// <summary>
-/// Provides code fixes for <c>FILIN011</c> diagnostics.
+/// Provides code fixes for <c>FILIN402</c> diagnostics.
 /// </summary>
 [ExportCodeFixProvider(LanguageNames.CSharp, Name = nameof(QueryTagsCodeFixProvider)), Shared]
 public sealed class QueryTagsCodeFixProvider : CodeFixProvider

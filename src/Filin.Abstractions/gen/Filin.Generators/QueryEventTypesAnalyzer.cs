@@ -119,10 +119,18 @@ public sealed class QueryEventTypesAnalyzer : DiagnosticAnalyzer
                     continue;
                 }
 
+                var suggestions = eventTypeCatalog.FindSuggestions(rawValue);
+                var additionalLocations = DiagnosticFormatting.Locations(
+                    suggestions.Select(static suggestion => suggestion.Location));
+
                 context.ReportDiagnostic(Diagnostic.Create(
                     DiagnosticDescriptors.UnknownQueryEventType,
                     expression.GetLocation(),
-                    rawValue));
+                    additionalLocations,
+                    properties: null,
+                    rawValue,
+                    DiagnosticFormatting.FormatQuotedList(
+                        suggestions.Select(static suggestion => suggestion.CanonicalName))));
             }
         }
     }

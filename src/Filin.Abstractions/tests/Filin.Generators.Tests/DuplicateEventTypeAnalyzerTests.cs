@@ -210,9 +210,9 @@ public sealed class DuplicateEventTypeAnalyzerTests
     }
 
     [Theory]
-    [InlineData("ru", "Дублирующийся тип события", "Тип события 'SameEvent' объявлен более одного раза. Увеличьте версию этого объявления, чтобы сделать тип события уникальным.", "EventTypeAttribute определяет события по имени и версии, и их сочетание должно быть уникальным в пределах домена. Повторные объявления с одним каноническим именем делают полезную нагрузку событий неоднозначной; увеличьте версию одного объявления, чтобы каждый тип события был уникальным.")]
-    [InlineData("en", "Duplicate event type", "Event type 'SameEvent' is declared more than once. Increase the version of this declaration to make the event type unique.", "EventTypeAttribute identifies events by their name and version, and the combination must be unique within the domain. Duplicate declarations with the same canonical name make event payloads ambiguous; increase the version of one declaration so each event type is unique.")]
-    [InlineData("de", "Duplicate event type", "Event type 'SameEvent' is declared more than once. Increase the version of this declaration to make the event type unique.", "EventTypeAttribute identifies events by their name and version, and the combination must be unique within the domain. Duplicate declarations with the same canonical name make event payloads ambiguous; increase the version of one declaration so each event type is unique.")]
+    [InlineData("ru", "Дублирующийся тип события", "Тип события 'SameEvent' объявлен более одного раза. Увеличьте версию этого объявления до 1 или удалите дублирующий атрибут [EventType].", "EventTypeAttribute определяет события по имени и версии, и их сочетание должно быть уникальным в пределах домена. Повторные объявления с одним каноническим именем делают полезную нагрузку событий неоднозначной; увеличьте версию одного объявления, чтобы каждый тип события был уникальным.")]
+    [InlineData("en", "Duplicate event type name and version", "Event type 'SameEvent' is declared more than once. Increase this declaration to version 1 or remove the duplicate [EventType] attribute.", "EventTypeAttribute identifies events by their name and version, and the combination must be unique within the domain. Duplicate declarations with the same canonical name make event payloads ambiguous; increase the version of one declaration so each event type is unique.")]
+    [InlineData("de", "Duplicate event type name and version", "Event type 'SameEvent' is declared more than once. Increase this declaration to version 1 or remove the duplicate [EventType] attribute.", "EventTypeAttribute identifies events by their name and version, and the combination must be unique within the domain. Duplicate declarations with the same canonical name make event payloads ambiguous; increase the version of one declaration so each event type is unique.")]
     public async Task Diagnostic_IsLocalizedWithEnglishFallback(
         string cultureName,
         string expectedTitle,
@@ -247,11 +247,37 @@ public sealed class DuplicateEventTypeAnalyzerTests
         var invariantCulture = CultureInfo.InvariantCulture;
 
         Assert.Equal(DiagnosticDescriptors.DuplicateEventTypeId, descriptor.Id);
-        Assert.Equal("Usage", descriptor.Category);
+        Assert.Equal("Design", descriptor.Category);
         Assert.Equal(DiagnosticSeverity.Warning, descriptor.DefaultSeverity);
-        Assert.Equal("https://github.com/ppetukhov/filin/blob/main/docs/en/analyzer-rules.md#filin009", descriptor.HelpLinkUri);
+        Assert.Equal("https://github.com/ppetukhov/filin/blob/main/docs/en/analyzer-rules.md#filin304", descriptor.HelpLinkUri);
         Assert.EndsWith(".", descriptor.MessageFormat.ToString(invariantCulture), StringComparison.Ordinal);
         Assert.DoesNotContain("{", descriptor.Title.ToString(invariantCulture), StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public async Task DuplicateDeclaration_ReportsRelatedDeclarationLocation()
+    {
+        const string source = """
+            using Filin;
+
+            namespace Sample;
+
+            [EventType("SameEvent")]
+            public sealed class FirstEvent;
+
+            [EventType("SameEvent")]
+            public sealed class SecondEvent;
+            """;
+
+        var diagnostics = await AnalyzeAsync(source);
+
+        Assert.Equal(2, diagnostics.Length);
+        Assert.Contains("FirstEvent", source.Substring(
+            diagnostics[1].AdditionalLocations.Single().SourceSpan.Start,
+            diagnostics[1].AdditionalLocations.Single().SourceSpan.Length), StringComparison.Ordinal);
+        Assert.Contains("SecondEvent", source.Substring(
+            diagnostics[0].AdditionalLocations.Single().SourceSpan.Start,
+            diagnostics[0].AdditionalLocations.Single().SourceSpan.Length), StringComparison.Ordinal);
     }
 
     static PortableExecutableReference CreateReference(string source, string assemblyName)
