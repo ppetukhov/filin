@@ -18,6 +18,8 @@ static class DiagnosticDescriptors
     internal const string UnmatchedQueryTagParameterId = "FILIN010";
     internal const string UnmatchedQueryTagId = "FILIN011";
     internal const string MissingQueryEventTypesId = "FILIN012";
+    internal const string MissingProjectorQueryEventTypesId = "FILIN013";
+    internal const string UnusedCommandQueryEventTagId = "FILIN014";
 
     const string AnalyzerRulesHelpUri = "https://github.com/ppetukhov/filin/blob/main/docs/en/analyzer-rules.md";
 
@@ -142,6 +144,26 @@ static class DiagnosticDescriptors
         isEnabledByDefault: true,
         description: Localize("MissingQueryEventTypesDescription"),
         helpLinkUri: AnalyzerRulesHelpUri + "#filin012");
+
+    internal static readonly DiagnosticDescriptor MissingProjectorQueryEventTypes = new(
+        id: MissingProjectorQueryEventTypesId,
+        title: Localize("MissingProjectorQueryEventTypesTitle"),
+        messageFormat: Localize("MissingProjectorQueryEventTypesMessageFormat"),
+        category: "Usage",
+        defaultSeverity: DiagnosticSeverity.Warning,
+        isEnabledByDefault: true,
+        description: Localize("MissingProjectorQueryEventTypesDescription"),
+        helpLinkUri: AnalyzerRulesHelpUri + "#filin013");
+
+    internal static readonly DiagnosticDescriptor UnusedCommandQueryEventTag = new(
+        id: UnusedCommandQueryEventTagId,
+        title: Localize("UnusedCommandQueryEventTagTitle"),
+        messageFormat: Localize("UnusedCommandQueryEventTagMessageFormat"),
+        category: "Usage",
+        defaultSeverity: DiagnosticSeverity.Warning,
+        isEnabledByDefault: true,
+        description: Localize("UnusedCommandQueryEventTagDescription"),
+        helpLinkUri: AnalyzerRulesHelpUri + "#filin014");
 
     static LocalizableResourceString Localize(string resourceName) =>
         new(resourceName, ResourceManager, typeof(DiagnosticDescriptors));

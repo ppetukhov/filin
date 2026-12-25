@@ -269,7 +269,7 @@ partial class CodeGenerator
             static IEnumerable<MemberDeclarationSyntax> MembersFactory((ObjectSpec TargetType, IEnumerable<EventTag> EventTags) tuple)
             {
                 return [MethodDeclaration(
-                    attributeLists: SingletonList(Emitter.AggressiveInliningAttributeSyntax),
+                    attributeLists: List(new[] { Emitter.GeneratedCodeAttributeSyntax, Emitter.AggressiveInliningAttributeSyntax }),
                     modifiers: TokenList(Token(SyntaxKind.PublicKeyword)),
                     returnType: Emitter.TagsTypeSyntax,
                     explicitInterfaceSpecifier: null,

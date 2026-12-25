@@ -428,3 +428,74 @@ public sealed class Projector;
 [QueryTags(1, "course")]
 public sealed class Projector;
 ```
+
+## FILIN013
+
+**Название:** Проектор требует [QueryEventTypes]
+
+**Категория:** `Usage`
+
+**Уровень:** `Warning`
+
+### Причина
+
+Класс или структура реализует `Filin.IProjector<TState>`, но не имеет ни одного атрибута `[QueryEventTypes]`. У запроса проектора нет объявленного набора типов событий; пустой атрибут `[QueryEventTypes]` разрешает любой тип события. Типы, которые уже используют `[QueryTags]` или `[QueryTagParameters]` с ненулевым идентификатором запроса, остаются на `FILIN012`, который сообщает об отсутствии объявления запроса на этих атрибутах.
+
+### Как исправить
+
+Добавьте `[QueryEventTypes]` без аргументов, чтобы разрешить любой тип события. Code fix добавляет атрибут, сохраняя существующие атрибуты и документацию. Fix All поддерживает области документа, проекта и решения.
+
+Неправильно:
+
+```csharp
+[ProjectorId("CreateCourse")]
+public sealed partial class CreateCourseProjector : IProjector<CreateCourseState>;
+```
+
+Правильно:
+
+```csharp
+[ProjectorId("CreateCourse")]
+[QueryEventTypes]
+public sealed partial class CreateCourseProjector : IProjector<CreateCourseState>;
+```
+
+## FILIN014
+
+**Название:** Тег команды или запроса не используется проектором
+
+**Категория:** `Usage`
+
+**Уровень:** `Warning`
+
+### Причина
+
+Тип, реализующий `ICommand<TState>` или `IQuery<TProjection>`, объявляет `[EventTag]`, который ни один соответствующий `IProjector<T>` не использует через `[QueryTagParameters]`. Тег свойства или параметра первичного конструктора record задаёт динамический префикс `tag:value`; тег на типе задаёт фиксированный тег. Тег считается используемым, если исходный тег проектора (имя параметра или `From`, если он задан) соответствует этому префиксу. Литералы `[QueryTags]` не учитываются, так как они не читают теги из `GetTags()`.
+
+Если команда или запрос объявлены в другом проекте, диагностика ставится на исходный проектор в проекте, который ссылается на контракт. Анализатор читает метаданные команды или запроса из ссылки и пропускает типы с написанным вручную `GetTags()`; сгенерированные методы распознаются по атрибуту `[GeneratedCode]`.
+
+### Как исправить
+
+Удалите атрибут `[EventTag]` или для свойства либо параметра первичного конструктора record замените его значение на один из исходных тегов, используемых `[QueryTagParameters]` подходящего проектора. Для фиксированного тега на типе предлагается только удаление, поскольку одно имя параметра не создаст нужную форму `tag:value`. Для межпроектной диагностики fixer находит документ контракта в решении и изменяет его. Если контракт пришёл из пакета без исходников в решении, у диагностики нет code fix. Fixer сохраняет остальные атрибуты и документацию, а Fix All поддерживает удаление неиспользуемых тегов в документе, проекте или решении.
+
+Неправильно:
+
+```csharp
+public sealed partial record CreateCourse(
+    [EventTag("course")] Guid CourseId,
+    [EventTag("name")] string Name) : ICommand<CreateCourseState>;
+
+[QueryTagParameters("course")]
+public sealed partial class CreateCourseProjector : IProjector<CreateCourseState>;
+```
+
+Правильно:
+
+```csharp
+public sealed partial record CreateCourse(
+    [EventTag("course")] Guid CourseId,
+    [EventTag("course")] string Name) : ICommand<CreateCourseState>;
+
+[QueryTagParameters("course")]
+public sealed partial class CreateCourseProjector : IProjector<CreateCourseState>;
+```

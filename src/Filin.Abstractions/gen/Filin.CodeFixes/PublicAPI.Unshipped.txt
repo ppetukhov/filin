@@ -49,3 +49,13 @@ Filin.CodeFixes.MissingQueryEventTypesCodeFixProvider.MissingQueryEventTypesCode
 override Filin.CodeFixes.MissingQueryEventTypesCodeFixProvider.FixableDiagnosticIds.get -> System.Collections.Immutable.ImmutableArray<string!>
 override Filin.CodeFixes.MissingQueryEventTypesCodeFixProvider.GetFixAllProvider() -> Microsoft.CodeAnalysis.CodeFixes.FixAllProvider!
 override Filin.CodeFixes.MissingQueryEventTypesCodeFixProvider.RegisterCodeFixesAsync(Microsoft.CodeAnalysis.CodeFixes.CodeFixContext context) -> System.Threading.Tasks.Task!
+Filin.CodeFixes.MissingProjectorQueryEventTypesCodeFixProvider
+Filin.CodeFixes.MissingProjectorQueryEventTypesCodeFixProvider.MissingProjectorQueryEventTypesCodeFixProvider() -> void
+override Filin.CodeFixes.MissingProjectorQueryEventTypesCodeFixProvider.FixableDiagnosticIds.get -> System.Collections.Immutable.ImmutableArray<string!>
+override Filin.CodeFixes.MissingProjectorQueryEventTypesCodeFixProvider.GetFixAllProvider() -> Microsoft.CodeAnalysis.CodeFixes.FixAllProvider!
+override Filin.CodeFixes.MissingProjectorQueryEventTypesCodeFixProvider.RegisterCodeFixesAsync(Microsoft.CodeAnalysis.CodeFixes.CodeFixContext context) -> System.Threading.Tasks.Task!
+Filin.CodeFixes.UnusedCommandQueryEventTagCodeFixProvider
+Filin.CodeFixes.UnusedCommandQueryEventTagCodeFixProvider.UnusedCommandQueryEventTagCodeFixProvider() -> void
+override Filin.CodeFixes.UnusedCommandQueryEventTagCodeFixProvider.FixableDiagnosticIds.get -> System.Collections.Immutable.ImmutableArray<string!>
+override Filin.CodeFixes.UnusedCommandQueryEventTagCodeFixProvider.GetFixAllProvider() -> Microsoft.CodeAnalysis.CodeFixes.FixAllProvider!
+override Filin.CodeFixes.UnusedCommandQueryEventTagCodeFixProvider.RegisterCodeFixesAsync(Microsoft.CodeAnalysis.CodeFixes.CodeFixContext context) -> System.Threading.Tasks.Task!

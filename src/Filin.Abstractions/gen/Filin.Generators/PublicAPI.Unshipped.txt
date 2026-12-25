@@ -35,3 +35,11 @@ Filin.Generators.MissingQueryEventTypesAnalyzer
 Filin.Generators.MissingQueryEventTypesAnalyzer.MissingQueryEventTypesAnalyzer() -> void
 override Filin.Generators.MissingQueryEventTypesAnalyzer.Initialize(Microsoft.CodeAnalysis.Diagnostics.AnalysisContext! context) -> void
 override Filin.Generators.MissingQueryEventTypesAnalyzer.SupportedDiagnostics.get -> System.Collections.Immutable.ImmutableArray<Microsoft.CodeAnalysis.DiagnosticDescriptor!>
+Filin.Generators.MissingProjectorQueryEventTypesAnalyzer
+Filin.Generators.MissingProjectorQueryEventTypesAnalyzer.MissingProjectorQueryEventTypesAnalyzer() -> void
+override Filin.Generators.MissingProjectorQueryEventTypesAnalyzer.Initialize(Microsoft.CodeAnalysis.Diagnostics.AnalysisContext! context) -> void
+override Filin.Generators.MissingProjectorQueryEventTypesAnalyzer.SupportedDiagnostics.get -> System.Collections.Immutable.ImmutableArray<Microsoft.CodeAnalysis.DiagnosticDescriptor!>
+Filin.Generators.UnusedCommandQueryEventTagAnalyzer
+Filin.Generators.UnusedCommandQueryEventTagAnalyzer.UnusedCommandQueryEventTagAnalyzer() -> void
+override Filin.Generators.UnusedCommandQueryEventTagAnalyzer.Initialize(Microsoft.CodeAnalysis.Diagnostics.AnalysisContext! context) -> void
+override Filin.Generators.UnusedCommandQueryEventTagAnalyzer.SupportedDiagnostics.get -> System.Collections.Immutable.ImmutableArray<Microsoft.CodeAnalysis.DiagnosticDescriptor!>

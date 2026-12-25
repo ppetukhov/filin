@@ -17,3 +17,5 @@ FILIN009 | Usage | Warning | DuplicateEventType
 FILIN010 | Usage | Warning | UnmatchedQueryTagParameter
 FILIN011 | Usage | Warning | UnmatchedQueryTag
 FILIN012 | Usage | Warning | MissingQueryEventTypes
+FILIN013 | Usage | Warning | MissingProjectorQueryEventTypes
+FILIN014 | Usage | Warning | UnusedCommandQueryEventTag

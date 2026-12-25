@@ -173,7 +173,7 @@ partial class CodeGenerator
             static QueryEventTypes Factory(AttributeData _, ObjectSpec targetType, int queryId, ImmutableArray<string> eventTypes)
                 => new(targetType, queryId, eventTypes);
 
-            return ConvertCore(ctx, Factory, token);
+            return ConvertCore(ctx, Factory, token, allowEmptyValues: true);
         }
 
         static ImmutableArray<QueryTags> ConvertToQueryTags(GeneratorAttributeSyntaxContext ctx, CancellationToken token)
@@ -210,7 +210,11 @@ partial class CodeGenerator
             return ConvertCore(ctx, Factory, token);
         }
 
-        static ImmutableArray<T> ConvertCore<T>(GeneratorAttributeSyntaxContext ctx, Func<AttributeData, ObjectSpec, int, ImmutableArray<string>, T> factory, CancellationToken token)
+        static ImmutableArray<T> ConvertCore<T>(
+            GeneratorAttributeSyntaxContext ctx,
+            Func<AttributeData, ObjectSpec, int, ImmutableArray<string>, T> factory,
+            CancellationToken token,
+            bool allowEmptyValues = false)
         {
             token.ThrowIfCancellationRequested();
 
@@ -246,7 +250,10 @@ partial class CodeGenerator
 
                 if (items is { IsDefaultOrEmpty: true })
                 {
-                    continue;
+                    if (!allowEmptyValues || !stringArr.IsDefaultOrEmpty)
+                    {
+                        continue;
+                    }
                 }
 
                 array.Add(factory(attr, targetType, queryId, items));

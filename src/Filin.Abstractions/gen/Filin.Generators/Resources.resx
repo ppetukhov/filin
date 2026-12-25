@@ -166,4 +166,22 @@
   <data name="MissingQueryEventTypesDescription" xml:space="preserve">
     <value>[QueryTags] and [QueryTagParameters] belong to a query declaration identified by a query identifier. Without a matching [QueryEventTypes] attribute, the query has no declared event type selection; an empty [QueryEventTypes] list declares that any event type is allowed.</value>
   </data>
+  <data name="MissingProjectorQueryEventTypesTitle" xml:space="preserve">
+    <value>Projector requires [QueryEventTypes]</value>
+  </data>
+  <data name="MissingProjectorQueryEventTypesMessageFormat" xml:space="preserve">
+    <value>Type '{0}' implements Filin.IProjector&lt;TState&gt; but has no [QueryEventTypes] attribute. Add [QueryEventTypes] to allow any event type.</value>
+  </data>
+  <data name="MissingProjectorQueryEventTypesDescription" xml:space="preserve">
+    <value>[QueryEventTypes] declares which event types a projector query selects. Without [QueryEventTypes], the projector has no declared event type selection; an empty [QueryEventTypes] attribute allows any event type.</value>
+  </data>
+  <data name="UnusedCommandQueryEventTagTitle" xml:space="preserve">
+    <value>Command/query event tag is not used by projector</value>
+  </data>
+  <data name="UnusedCommandQueryEventTagMessageFormat" xml:space="preserve">
+    <value>Event tag '{0}' on '{1}' is not used by [QueryTagParameters] in a matching IProjector for state '{2}'. Remove the [EventTag] attribute or replace the tag with one used by the projector.</value>
+  </data>
+  <data name="UnusedCommandQueryEventTagDescription" xml:space="preserve">
+    <value>[QueryTagParameters] defines which tags a projector reads from Tags to build its query. An [EventTag] on a command or query that no matching IProjector&lt;TState&gt; uses as a query tag parameter adds an unnecessary or incorrect consistency boundary tag; remove or replace it.</value>
+  </data>
 </root>

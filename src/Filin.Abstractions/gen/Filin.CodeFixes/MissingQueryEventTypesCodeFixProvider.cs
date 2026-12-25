@@ -160,41 +160,8 @@ public sealed class MissingQueryEventTypesCodeFixProvider : CodeFixProvider
             ? attributeClass.Name.Substring(0, attributeClass.Name.Length - "Attribute".Length)
             : attributeClass.Name;
 
-    internal static string GetQueryEventTypesAttributeName(SemanticModel semanticModel, int position)
-    {
-        var attributeType = semanticModel.Compilation.GetTypeByMetadataName(Constants.QueryEventTypesAttribute);
-
-        if (attributeType is null)
-        {
-            return "global::Filin.QueryEventTypes";
-        }
-
-        if (IsAttributeType(semanticModel, position, "QueryEventTypesAttribute", attributeType))
-        {
-            return "QueryEventTypes";
-        }
-
-        if (IsAttributeType(semanticModel, position, "Filin.QueryEventTypesAttribute", attributeType))
-        {
-            return "Filin.QueryEventTypes";
-        }
-
-        return "global::Filin.QueryEventTypes";
-    }
-
-    static bool IsAttributeType(
-        SemanticModel semanticModel,
-        int position,
-        string typeName,
-        INamedTypeSymbol attributeType)
-    {
-        var type = semanticModel.GetSpeculativeTypeInfo(
-            position,
-            SyntaxFactory.ParseTypeName(typeName),
-            SpeculativeBindingOption.BindAsTypeOrNamespace).Type;
-
-        return SymbolEqualityComparer.Default.Equals(type, attributeType);
-    }
+    internal static string GetQueryEventTypesAttributeName(SemanticModel semanticModel, int position) =>
+        QueryEventTypesCodeFixHelper.GetAttributeName(semanticModel, position);
 
     internal static SyntaxNode? AddQueryEventTypes(
         SyntaxNode root,
@@ -207,29 +174,7 @@ public sealed class MissingQueryEventTypesCodeFixProvider : CodeFixProvider
             return null;
         }
 
-        var literal = SyntaxFactory.LiteralExpression(
-            SyntaxKind.NumericLiteralExpression,
-            SyntaxFactory.Literal(queryId));
-        var queryEventTypesAttribute = SyntaxFactory.Attribute(
-            SyntaxFactory.ParseName(attributeName),
-            SyntaxFactory.AttributeArgumentList(
-                SyntaxFactory.SingletonSeparatedList(SyntaxFactory.AttributeArgument(literal))));
-        var attributeList = SyntaxFactory.AttributeList(
-                SyntaxFactory.SingletonSeparatedList(queryEventTypesAttribute))
-            .WithTrailingTrivia(SyntaxFactory.ElasticCarriageReturnLineFeed);
-        var updatedDeclaration = declaration;
-
-        if (declaration.AttributeLists.Count == 0)
-        {
-            attributeList = attributeList.WithLeadingTrivia(declaration.GetLeadingTrivia());
-            updatedDeclaration = updatedDeclaration.WithLeadingTrivia();
-        }
-
-        updatedDeclaration = updatedDeclaration
-            .AddAttributeLists(attributeList)
-            .WithAdditionalAnnotations(Formatter.Annotation);
-
-        return root.ReplaceNode(declaration, updatedDeclaration);
+        return QueryEventTypesCodeFixHelper.AddAttribute(root, declaration, queryId, attributeName);
     }
 
     internal static SyntaxNode? ChangeQueryId(

@@ -100,6 +100,9 @@ static class Localization
         return string.Format(culture, format, attributeName);
     }
 
+    internal static string AddProjectorQueryEventTypesTitle =>
+        GetString("AddProjectorQueryEventTypesTitle", "Add [QueryEventTypes] to allow any event type");
+
     internal static string AddQueryEventTypesFixAllTitle =>
         GetString("AddQueryEventTypesFixAllTitle", "Add [QueryEventTypes] attributes to allow any event type");
 
@@ -114,6 +117,18 @@ static class Localization
 
     internal static string RemoveQueryAttributeFixAllTitle =>
         GetString("RemoveQueryAttributeFixAllTitle", "Remove query attributes without [QueryEventTypes]");
+
+    internal static string RemoveEventTagTitle =>
+        GetString("RemoveEventTagTitle", "Remove [EventTag] attribute");
+
+    internal static string GetReplaceEventTagTitle(string tag)
+    {
+        var culture = CurrentCulture;
+        var format = ResourceManager.GetString("ReplaceEventTagTitleFormat", culture) ??
+            "Replace tag with '{0}'";
+
+        return string.Format(culture, format, tag);
+    }
 
     static string GetString(string resourceName, string fallback) =>
         ResourceManager.GetString(resourceName, CurrentCulture) ?? fallback;

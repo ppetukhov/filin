@@ -166,4 +166,22 @@
   <data name="MissingQueryEventTypesDescription" xml:space="preserve">
     <value>[QueryTags] и [QueryTagParameters] относятся к объявлению запроса, которое определяется идентификатором запроса. Без соответствующего атрибута [QueryEventTypes] у запроса нет объявленного набора типов событий; пустой список в [QueryEventTypes] означает, что разрешён любой тип события.</value>
   </data>
+  <data name="MissingProjectorQueryEventTypesTitle" xml:space="preserve">
+    <value>Проектор требует [QueryEventTypes]</value>
+  </data>
+  <data name="MissingProjectorQueryEventTypesMessageFormat" xml:space="preserve">
+    <value>Тип '{0}' реализует Filin.IProjector&lt;TState&gt;, но не имеет атрибута [QueryEventTypes]. Добавьте [QueryEventTypes], чтобы разрешить любой тип события.</value>
+  </data>
+  <data name="MissingProjectorQueryEventTypesDescription" xml:space="preserve">
+    <value>[QueryEventTypes] определяет, какие типы событий выбирает запрос проектора. Без [QueryEventTypes] у проектора нет объявленного набора типов событий; пустой атрибут [QueryEventTypes] разрешает любой тип события.</value>
+  </data>
+  <data name="UnusedCommandQueryEventTagTitle" xml:space="preserve">
+    <value>Тег команды или запроса не используется проектором</value>
+  </data>
+  <data name="UnusedCommandQueryEventTagMessageFormat" xml:space="preserve">
+    <value>Тег события '{0}' у '{1}' не используется атрибутом [QueryTagParameters] в соответствующем IProjector для состояния '{2}'. Удалите атрибут [EventTag] или замените тег на используемый проектором.</value>
+  </data>
+  <data name="UnusedCommandQueryEventTagDescription" xml:space="preserve">
+    <value>[QueryTagParameters] определяет, какие теги проектор читает из Tags для построения запроса. [EventTag] у команды или запроса, который не используется как параметр тега ни в одном подходящем IProjector&lt;TState&gt;, добавляет лишний или неверный тег границы согласованности; удалите или замените его.</value>
+  </data>
 </root>

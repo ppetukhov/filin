@@ -428,3 +428,74 @@ Correct:
 [QueryTags(1, "course")]
 public sealed class Projector;
 ```
+
+## FILIN013
+
+**Title:** Projector requires [QueryEventTypes]
+
+**Category:** `Usage`
+
+**Severity:** `Warning`
+
+### Cause
+
+A class or struct implements `Filin.IProjector<TState>` but has no `[QueryEventTypes]` attribute. The projector query has no declared event type selection; an empty `[QueryEventTypes]` attribute allows any event type. Types that already use `[QueryTags]` or `[QueryTagParameters]` with a non-zero query identifier are left to `FILIN012`, which reports the missing query declaration on those attributes.
+
+### How to fix
+
+Add `[QueryEventTypes]` without arguments to allow any event type. The code fix adds the attribute while preserving existing attributes and documentation. Fix All supports document, project, and solution scopes.
+
+Incorrect:
+
+```csharp
+[ProjectorId("CreateCourse")]
+public sealed partial class CreateCourseProjector : IProjector<CreateCourseState>;
+```
+
+Correct:
+
+```csharp
+[ProjectorId("CreateCourse")]
+[QueryEventTypes]
+public sealed partial class CreateCourseProjector : IProjector<CreateCourseState>;
+```
+
+## FILIN014
+
+**Title:** Command/query event tag is not used by projector
+
+**Category:** `Usage`
+
+**Severity:** `Warning`
+
+### Cause
+
+A type implementing `ICommand<TState>` or `IQuery<TProjection>` declares an `[EventTag]` that no corresponding `IProjector<T>` consumes through `[QueryTagParameters]`. A property or record-constructor parameter tag defines a dynamic `tag:value` prefix; a type-level tag defines a fixed tag. A tag is considered used when a projector source tag (the parameter name, or `From` when specified) matches that prefix. `[QueryTags]` literals are not considered because they do not read tags from `GetTags()`.
+
+When the command or query is declared in another project, the diagnostic is reported on the source projector in the project that references the contract. The analyzer reads the referenced command/query metadata and skips types with a hand-written `GetTags()` implementation; generated methods are recognized by their `[GeneratedCode]` attribute.
+
+### How to fix
+
+Remove the `[EventTag]` attribute, or for a property or record-constructor parameter replace its value with one of the source tags used by `[QueryTagParameters]` in a matching projector. Type-level fixed tags only offer removal because a bare parameter name would not produce the required `tag:value` form. For a cross-project diagnostic, the fixer locates the contract document in the solution and edits it. If the contract comes from a package without source in the solution, the diagnostic has no code fix. The fixer preserves other attributes and documentation, and Fix All supports removing unused tags across a document, project, or solution.
+
+Incorrect:
+
+```csharp
+public sealed partial record CreateCourse(
+    [EventTag("course")] Guid CourseId,
+    [EventTag("name")] string Name) : ICommand<CreateCourseState>;
+
+[QueryTagParameters("course")]
+public sealed partial class CreateCourseProjector : IProjector<CreateCourseState>;
+```
+
+Correct:
+
+```csharp
+public sealed partial record CreateCourse(
+    [EventTag("course")] Guid CourseId,
+    [EventTag("course")] string Name) : ICommand<CreateCourseState>;
+
+[QueryTagParameters("course")]
+public sealed partial class CreateCourseProjector : IProjector<CreateCourseState>;
+```

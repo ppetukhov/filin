@@ -109,6 +109,9 @@
   <data name="RemoveQueryAttributeTitleFormat" xml:space="preserve">
     <value>Remove [{0}]</value>
   </data>
+  <data name="AddProjectorQueryEventTypesTitle" xml:space="preserve">
+    <value>Add [QueryEventTypes] to allow any event type</value>
+  </data>
   <data name="AddQueryEventTypesFixAllTitle" xml:space="preserve">
     <value>Add [QueryEventTypes] attributes to allow any event type</value>
   </data>
@@ -117,5 +120,11 @@
   </data>
   <data name="RemoveQueryAttributeFixAllTitle" xml:space="preserve">
     <value>Remove query attributes without [QueryEventTypes]</value>
+  </data>
+  <data name="RemoveEventTagTitle" xml:space="preserve">
+    <value>Remove [EventTag] attribute</value>
+  </data>
+  <data name="ReplaceEventTagTitleFormat" xml:space="preserve">
+    <value>Replace tag with '{0}'</value>
   </data>
 </root>
