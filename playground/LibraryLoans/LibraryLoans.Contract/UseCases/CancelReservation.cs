@@ -11,4 +11,4 @@ namespace LibraryLoans.UseCases;
 /// <param name="MemberId">The unique identifier of the member cancelling the reservation.</param>
 public sealed partial record CancelReservation(
     [EventTag("book")] BookId BookId,
-    [EventTag("member")] MemberId MemberId) : ICommand<ReserveBookState>;
+    MemberId MemberId) : ICommand<ReserveBookState>;
