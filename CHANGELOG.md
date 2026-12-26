@@ -6,6 +6,21 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+## [Filin 0.3.4] - 2026-12-26
+
+### Changed
+- Maintenance release.
+
+## [Filin.EventStore.Postgres 0.1.4] - 2026-12-26
+
+### Changed
+- Maintenance release.
+
+## [Filin.ProjectionStore.AdoNet 0.2.4] - 2026-12-26
+
+### Changed
+- Maintenance release.
+
 ## [Filin 0.3.3] - 2026-12-26
 
 ### Changed
