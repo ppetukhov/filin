@@ -220,6 +220,11 @@ Filin.ProjectionStoreException
 Filin.ProjectionStoreException.ProjectionStoreException() -> void
 Filin.ProjectionStoreException.ProjectionStoreException(string? message) -> void
 Filin.ProjectionStoreException.ProjectionStoreException(string? message, System.Exception? innerException) -> void
+Filin.ProjectorAttribute
+Filin.ProjectorAttribute.Name.get -> string!
+Filin.ProjectorAttribute.ProjectorAttribute(string! name) -> void
+Filin.ProjectorAttribute.ProjectorAttribute(string! name, uint version) -> void
+Filin.ProjectorAttribute.Version.get -> uint
 Filin.ProjectorException
 Filin.ProjectorException.ProjectorException() -> void
 Filin.ProjectorException.ProjectorException(string? message) -> void
@@ -239,11 +244,6 @@ Filin.ProjectorId.TryFormat(System.Span<byte> utf8Destination, out int bytesWrit
 Filin.ProjectorId.TryFormat(System.Span<char> destination, out int charsWritten) -> bool
 Filin.ProjectorId.TryFormat(System.Span<char> destination, out int charsWritten, System.ReadOnlySpan<char> format, System.IFormatProvider? provider) -> bool
 Filin.ProjectorId.Value.get -> string!
-Filin.ProjectorIdAttribute
-Filin.ProjectorIdAttribute.Name.get -> string!
-Filin.ProjectorIdAttribute.ProjectorIdAttribute(string! name) -> void
-Filin.ProjectorIdAttribute.ProjectorIdAttribute(string! name, uint version) -> void
-Filin.ProjectorIdAttribute.Version.get -> uint
 Filin.QueryEventTypesAttribute
 Filin.QueryEventTypesAttribute.EventTypes.get -> System.Collections.Generic.IEnumerable<string!>!
 Filin.QueryEventTypesAttribute.QueryEventTypesAttribute(int queryId, params string![]! eventTypes) -> void

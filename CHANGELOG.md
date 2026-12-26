@@ -6,6 +6,30 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+## [Filin 0.3.1] - 2026-12-26
+
+### Changed
+- Maintenance release.
+
+## [Filin.Abstractions 0.5.0] - 2026-12-26
+
+### Added
+- analyzer rules, code fixes, and generator layout (#49)
+
+### Changed
+- **BREAKING:** rename ProjectorId attribute to Projector (#54)
+- **BREAKING:** add domain contract analyzers and regroup diagnostic IDs (#50)
+
+## [Filin.EventStore.Postgres 0.1.1] - 2026-12-26
+
+### Changed
+- Maintenance release.
+
+## [Filin.ProjectionStore.AdoNet 0.2.1] - 2026-12-26
+
+### Changed
+- Maintenance release.
+
 ## [Filin 0.3.0] - 2026-12-21
 
 ### Security
