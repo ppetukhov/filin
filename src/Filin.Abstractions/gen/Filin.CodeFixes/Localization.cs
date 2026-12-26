@@ -157,6 +157,20 @@ static class Localization
     internal static string RemoveInvalidTagFromTitle =>
         GetString("RemoveInvalidTagFromTitle", "Remove From argument from [QueryTagParameters]");
 
+    internal static string GetReplaceInvalidProjectorNameTitle(string projectorName)
+    {
+        var culture = CurrentCulture;
+        var format = ResourceManager.GetString("ReplaceInvalidProjectorNameTitleFormat", culture) ??
+            "Replace with projector name '{0}'";
+
+        return string.Format(culture, format, projectorName);
+    }
+
+    internal static string RemoveInvalidProjectorIdTitle =>
+        GetString("RemoveInvalidProjectorIdTitle", "Remove [ProjectorId] attribute");
+
+    internal static string MoveProjectorVersionToArgumentTitle =>
+        GetString("MoveProjectorVersionToArgumentTitle", "Move version to the [ProjectorId] argument");
 
     static string GetString(string resourceName, string fallback) =>
         ResourceManager.GetString(resourceName, CurrentCulture) ?? fallback;

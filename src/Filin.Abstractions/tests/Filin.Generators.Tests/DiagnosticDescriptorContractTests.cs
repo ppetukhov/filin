@@ -18,6 +18,7 @@ public sealed class DiagnosticDescriptorContractTests
         (DiagnosticDescriptors.MissingDeciderInterface, "2", "Usage"),
         (DiagnosticDescriptors.MissingProjectorIdAttribute, "2", "Usage"),
         (DiagnosticDescriptors.MissingProjectorInterface, "2", "Usage"),
+        (DiagnosticDescriptors.InvalidProjectorName, "2", "Naming"),
         (DiagnosticDescriptors.UnknownQueryEventType, "3", "Design"),
         (DiagnosticDescriptors.InvalidEventTypeName, "3", "Naming"),
         (DiagnosticDescriptors.UnusedEventType, "3", "Design"),

@@ -47,3 +47,7 @@ Filin.Generators.InvalidTagNameAnalyzer
 Filin.Generators.InvalidTagNameAnalyzer.InvalidTagNameAnalyzer() -> void
 override Filin.Generators.InvalidTagNameAnalyzer.Initialize(Microsoft.CodeAnalysis.Diagnostics.AnalysisContext! context) -> void
 override Filin.Generators.InvalidTagNameAnalyzer.SupportedDiagnostics.get -> System.Collections.Immutable.ImmutableArray<Microsoft.CodeAnalysis.DiagnosticDescriptor!>
+Filin.Generators.InvalidProjectorNameAnalyzer
+Filin.Generators.InvalidProjectorNameAnalyzer.InvalidProjectorNameAnalyzer() -> void
+override Filin.Generators.InvalidProjectorNameAnalyzer.Initialize(Microsoft.CodeAnalysis.Diagnostics.AnalysisContext! context) -> void
+override Filin.Generators.InvalidProjectorNameAnalyzer.SupportedDiagnostics.get -> System.Collections.Immutable.ImmutableArray<Microsoft.CodeAnalysis.DiagnosticDescriptor!>

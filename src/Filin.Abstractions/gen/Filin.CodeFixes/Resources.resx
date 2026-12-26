@@ -148,4 +148,13 @@
   <data name="RemoveInvalidTagFromTitle" xml:space="preserve">
     <value>Remove From argument from [QueryTagParameters]</value>
   </data>
+  <data name="ReplaceInvalidProjectorNameTitleFormat" xml:space="preserve">
+    <value>Replace with projector name '{0}'</value>
+  </data>
+  <data name="RemoveInvalidProjectorIdTitle" xml:space="preserve">
+    <value>Remove [ProjectorId] attribute</value>
+  </data>
+  <data name="MoveProjectorVersionToArgumentTitle" xml:space="preserve">
+    <value>Move version to the [ProjectorId] argument</value>
+  </data>
 </root>

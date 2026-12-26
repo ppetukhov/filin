@@ -13,6 +13,7 @@ Filin ships Roslyn analyzers for source generation, type contracts, event types,
 | [FILIN202](#filin202) | `[Decider]` requires an `IDecider` implementation | Type contracts | `Usage` | Implement `IDecider` or remove the attribute |
 | [FILIN203](#filin203) | IProjector is missing `[ProjectorId]` | Type contracts | `Usage` | Add `[ProjectorId]` |
 | [FILIN204](#filin204) | `[ProjectorId]` requires an `IProjector` implementation | Type contracts | `Usage` | Implement `IProjector` or remove the attribute |
+| [FILIN205](#filin205) | Invalid projector name | Type contracts | `Naming` | Remove or replace the name |
 | [FILIN301](#filin301) | Unknown event type in `[QueryEventTypes]` | Event types | `Design` | Remove or replace the value |
 | [FILIN302](#filin302) | Invalid event type name | Event types | `Naming` | Remove or replace the name |
 | [FILIN303](#filin303) | Event type is never selected | Event types | `Design` | Remove `[EventType]` |
@@ -218,6 +219,48 @@ public sealed partial class CreateCourseProjector : IProjector<CreateCourseState
 
     public static CreateCourseState Project(DcbEventSequenced domainEvent, CreateCourseState state) => ...;
 }
+```
+
+## FILIN205
+
+**Title:** Invalid projector name
+
+**Category:** `Naming`
+
+**Severity:** `Warning`
+
+### Cause
+
+A projector name in `[ProjectorId]` is `null`, empty, or contains only whitespace; starts or ends with a whitespace character; contains a control character (`\t`, `\r`, `\n`, and similar); contains an invisible Unicode formatting character such as a zero-width space; or contains a line or paragraph separator (`U+2028`, `U+2029`). Printable Unicode space separators (category `Zs`, for example a regular space or NBSP) are allowed only inside a name, between non-whitespace characters. The `@` character is allowed inside a name, except that a name ending with `@` followed by digits (for example `"CreateCourse@1"`) is invalid when the attribute version argument is omitted, because it duplicates the `Name@Version` canonical form.
+
+### How to fix
+
+Remove invalid characters from the name and trim leading and trailing whitespace. The code fix can replace an invalid name with the sanitized name, remove the `[ProjectorId]` attribute when no valid name remains, or, when a name ends with `@<digits>` and no version argument is specified, move the version into the `[ProjectorId]` version argument.
+
+Incorrect:
+
+```csharp
+[ProjectorId("   ")]
+public sealed partial class EmptyProjector : IProjector<EmptyState>;
+
+[ProjectorId(" CreateCourse ")]
+public sealed partial class PaddedProjector : IProjector<CreateCourseState>;
+
+[ProjectorId("CreateCourse@1")]
+public sealed partial class VersionedProjector : IProjector<CreateCourseState>;
+```
+
+Correct:
+
+```csharp
+[ProjectorId("Create Course")]
+public sealed partial class CreateCourseProjector : IProjector<CreateCourseState>;
+
+[ProjectorId("CreateCourse", 1)]
+public sealed partial class CreateCourseV1Projector : IProjector<CreateCourseState>;
+
+[ProjectorId("Course@Created")]
+public sealed partial class CourseAtCreatedProjector : IProjector<CreateCourseState>;
 ```
 
 ## FILIN301

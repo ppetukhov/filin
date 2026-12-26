@@ -10,6 +10,7 @@ FILIN201 | Usage | Warning | MissingDeciderAttribute
 FILIN202 | Usage | Warning | MissingDeciderInterface
 FILIN203 | Usage | Warning | MissingProjectorIdAttribute
 FILIN204 | Usage | Warning | MissingProjectorInterface
+FILIN205 | Naming | Warning | InvalidProjectorName
 FILIN301 | Design | Warning | UnknownQueryEventType
 FILIN302 | Naming | Warning | InvalidEventTypeName
 FILIN303 | Design | Warning | UnusedEventType

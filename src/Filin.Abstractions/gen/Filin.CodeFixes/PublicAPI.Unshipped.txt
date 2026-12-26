@@ -64,3 +64,8 @@ Filin.CodeFixes.InvalidTagNameCodeFixProvider.InvalidTagNameCodeFixProvider() ->
 override Filin.CodeFixes.InvalidTagNameCodeFixProvider.FixableDiagnosticIds.get -> System.Collections.Immutable.ImmutableArray<string!>
 override Filin.CodeFixes.InvalidTagNameCodeFixProvider.GetFixAllProvider() -> Microsoft.CodeAnalysis.CodeFixes.FixAllProvider!
 override Filin.CodeFixes.InvalidTagNameCodeFixProvider.RegisterCodeFixesAsync(Microsoft.CodeAnalysis.CodeFixes.CodeFixContext context) -> System.Threading.Tasks.Task!
+Filin.CodeFixes.InvalidProjectorNameCodeFixProvider
+Filin.CodeFixes.InvalidProjectorNameCodeFixProvider.InvalidProjectorNameCodeFixProvider() -> void
+override Filin.CodeFixes.InvalidProjectorNameCodeFixProvider.FixableDiagnosticIds.get -> System.Collections.Immutable.ImmutableArray<string!>
+override Filin.CodeFixes.InvalidProjectorNameCodeFixProvider.GetFixAllProvider() -> Microsoft.CodeAnalysis.CodeFixes.FixAllProvider!
+override Filin.CodeFixes.InvalidProjectorNameCodeFixProvider.RegisterCodeFixesAsync(Microsoft.CodeAnalysis.CodeFixes.CodeFixContext context) -> System.Threading.Tasks.Task!

@@ -13,6 +13,7 @@ Filin поставляет анализаторы Roslyn для source generatio
 | [FILIN202](#filin202) | `[Decider]` требует реализации `IDecider` | Контракты типов | `Usage` | Реализовать `IDecider` или удалить атрибут |
 | [FILIN203](#filin203) | Реализации IProjector не хватает `[ProjectorId]` | Контракты типов | `Usage` | Добавить `[ProjectorId]` |
 | [FILIN204](#filin204) | `[ProjectorId]` требует реализации `IProjector` | Контракты типов | `Usage` | Реализовать `IProjector` или удалить атрибут |
+| [FILIN205](#filin205) | Некорректное имя проектора | Контракты типов | `Naming` | Удалить или заменить имя |
 | [FILIN301](#filin301) | Неизвестный тип события в `[QueryEventTypes]` | Типы событий | `Design` | Удалить или заменить значение |
 | [FILIN302](#filin302) | Некорректное имя типа события | Типы событий | `Naming` | Удалить или заменить имя |
 | [FILIN303](#filin303) | Тип события не выбирается запросами | Типы событий | `Design` | Удалить `[EventType]` |
@@ -218,6 +219,48 @@ public sealed partial class CreateCourseProjector : IProjector<CreateCourseState
 
     public static CreateCourseState Project(DcbEventSequenced domainEvent, CreateCourseState state) => ...;
 }
+```
+
+## FILIN205
+
+**Название:** Некорректное имя проектора
+
+**Категория:** `Naming`
+
+**Уровень:** `Warning`
+
+### Причина
+
+Имя проектора в `[ProjectorId]` равно `null`, пустое или содержит только пробелы; начинается или заканчивается пробельным символом; содержит управляющий символ (`\t`, `\r`, `\n` и подобные); содержит невидимый форматирующий символ Unicode, например пробел нулевой ширины; или содержит разделитель строк или абзацев (`U+2028`, `U+2029`). Видимые пробельные символы Unicode категории `Zs` (например, обычный пробел или NBSP) допустимы только внутри имени, между непробельными символами. Символ `@` допустим внутри имени, кроме случая, когда имя оканчивается на `@` с последующими цифрами (например, `"CreateCourse@1"`) и аргумент версии атрибута не указан: такое имя дублирует каноническую форму `Name@Version`.
+
+### Как исправить
+
+Удалите недопустимые символы из имени и обрежьте пробелы по краям. Code fix может заменить некорректное имя очищенным, удалить атрибут `[ProjectorId]`, если валидное имя получить нельзя, или, если имя оканчивается на `@<цифры>` и версия не указана, перенести версию в аргумент `[ProjectorId]`.
+
+Неправильно:
+
+```csharp
+[ProjectorId("   ")]
+public sealed partial class EmptyProjector : IProjector<EmptyState>;
+
+[ProjectorId(" CreateCourse ")]
+public sealed partial class PaddedProjector : IProjector<CreateCourseState>;
+
+[ProjectorId("CreateCourse@1")]
+public sealed partial class VersionedProjector : IProjector<CreateCourseState>;
+```
+
+Правильно:
+
+```csharp
+[ProjectorId("Create Course")]
+public sealed partial class CreateCourseProjector : IProjector<CreateCourseState>;
+
+[ProjectorId("CreateCourse", 1)]
+public sealed partial class CreateCourseV1Projector : IProjector<CreateCourseState>;
+
+[ProjectorId("Course@Created")]
+public sealed partial class CourseAtCreatedProjector : IProjector<CreateCourseState>;
 ```
 
 ## FILIN301

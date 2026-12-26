@@ -11,6 +11,7 @@ static class DiagnosticDescriptors
     internal const string MissingDeciderInterfaceId = "FILIN202";
     internal const string MissingProjectorIdAttributeId = "FILIN203";
     internal const string MissingProjectorInterfaceId = "FILIN204";
+    internal const string InvalidProjectorNameId = "FILIN205";
     internal const string UnknownQueryEventTypeId = "FILIN301";
     internal const string InvalidEventTypeNameId = "FILIN302";
     internal const string UnusedEventTypeId = "FILIN303";
@@ -76,6 +77,15 @@ static class DiagnosticDescriptors
         description: Localize("MissingProjectorInterfaceDescription"),
         helpLinkUri: AnalyzerRulesHelpUri + "#filin204");
 
+    internal static readonly DiagnosticDescriptor InvalidProjectorName = new(
+        id: InvalidProjectorNameId,
+        title: Localize("InvalidProjectorNameTitle"),
+        messageFormat: Localize("InvalidProjectorNameMessageFormat"),
+        category: "Naming",
+        defaultSeverity: DiagnosticSeverity.Warning,
+        isEnabledByDefault: true,
+        description: Localize("InvalidProjectorNameDescription"),
+        helpLinkUri: AnalyzerRulesHelpUri + "#filin205");
 
     internal static readonly DiagnosticDescriptor UnknownQueryEventType = new(
         id: UnknownQueryEventTypeId,
