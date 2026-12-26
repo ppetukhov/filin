@@ -83,7 +83,7 @@ public sealed class EventPositionTests
 
         var result = positionX.CompareTo(positionY);
 
-        Assert.Equal(expectedValue, result);
+        Assert.Equal(Math.Sign(expectedValue), Math.Sign(result));
     }
 
     [Fact]

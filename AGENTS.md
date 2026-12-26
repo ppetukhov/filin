@@ -2,7 +2,7 @@
 
 ## Repository at a glance
 
-- .NET 10 (`global.json` pins SDK `10.0.405`, `rollForward: latestFeature`), C# `preview`, `.slnx` solutions. `global.json` opts into Microsoft.Testing.Platform, so `dotnet test` uses MTP/xUnit v3 options, not VSTest.
+- .NET 10 and .NET 11 (`global.json` pins SDK `11.0.101`, `rollForward: latestFeature`), C# `preview`, `.slnx` solutions. `global.json` opts into Microsoft.Testing.Platform, so `dotnet test` uses MTP/xUnit v3 options, not VSTest.
 - Shipped packages (`src/`):
   - `Filin.Abstractions` (`src/Filin.Abstractions/src`): primitives, attributes, interfaces.
   - `Filin` (`src/Filin/src`): mediator/command/query pipeline and JSON storage serializer.
@@ -12,7 +12,7 @@
 - `eng/Release.Automation` is the Nuke release/pack pipeline (plus its tests).
 - `playground/` contains nine DCB example domains (`*.Contract` + domain project each), the `Playground.Web` host, and `Playground.Web.Tests`; `docs/en/examples/` and `docs/ru/examples/` document the same examples.
 - `samples/QuickStart/` is a compilable Quick Start application (domain + Web host + tests). `benchmarks/Filin.Benchmarks/` is the benchmark console app. `docs/en/` and `docs/ru/` are mirrored English/Russian documentation trees; `QuickStart.Tests` verifies file parity and snippet synchronization against the sample.
-- CI runs `markdownlint-cli2` and `lychee` in a separate `docs` job; the manual `.github/workflows/benchmarks.yml` workflow runs the load benchmark and uploads artifacts. `PackageReadmeFile` is wired automatically by `eng/msbuild/Repository.Build.targets` for packable projects containing `README.md`; root `Directory.Build.*`, `Directory.Packages.props`, `global.json`, and `nuget.config` are thin discovery shims/points.
+- CI runs `markdownlint-cli2` and `lychee` in a separate `docs` job; the manual `.github/workflows/benchmarks.yml` workflow runs the load benchmark and uploads artifacts. `PackageReadmeFile` is wired automatically by `eng/msbuild/Repository.Build.targets` for packable projects containing `README.md`; root `Directory.Build.*` are thin discovery shims, `Directory.Packages.props` holds central package versions, and `global.json` / `nuget.config` remain discovery files.
 - Database schema/procedures are duplicated between the packaged scripts (`src/*/src/Scripts/`) and the Docker/test DB init scripts (`postgres/init/*.sql`, split into roles/ownership/partitions/cron). Keep both in sync when changing SQL.
 
 ## Build, format, test
@@ -37,8 +37,8 @@ CI (`.github/workflows/ci.yml`), the release workflow, and local development all
 ## Integration tests and playground
 
 - Unit tests need no PostgreSQL; EventStore unit tests use fake command/data reader types under `src/Filin.EventStore.Postgres/tests/Internal`.
-- Integration tests are the `*IntegrationTests.cs` files in `playground/Playground.Web.Tests`, tagged `[Trait("Category", "Integration")]`. `DockerComposeFixture` (assembly fixture) runs `docker compose --env-file .env -p filin-playground-tests --profile test -f eng/docker/docker-compose.yml -f eng/docker/docker-compose.test.yml up -d --build`, waits for `/health` at `http://localhost:8880`, and tears down with `down -v`.
-- Running integration tests requires Docker and a root `.env` copied from `.env.example`. `postgres/init/00-init.sh` aborts if `PG_CRON_WORKER_PASSWORD`, `EVENT_STORE_APP_PASSWORD`, or `PROJECTION_STORE_APP_PASSWORD` is empty.
+- Integration tests are tagged `[Trait("Category", "Integration")]`. `EventStorePostgresIntegrationTests` and `ProjectionStorePostgresIntegrationTests` live under `src/*/tests/Integration` and run on both `net10.0` and `net11.0`; each fixture starts an isolated `db` service via Docker Compose on a free port and tears it down with `down -v`. Playground integration tests live in `playground/Playground.Web.Tests` and run on `net11.0` only; `DockerComposeFixture` (assembly fixture) runs `docker compose --env-file .env -p filin-playground-tests --profile test -f eng/docker/docker-compose.yml -f eng/docker/docker-compose.test.yml up -d --build`, waits for `/health` at `http://localhost:8880`, and tears down with `down -v`.
+- Running integration tests requires Docker and (for the Playground fixture) a root `.env` copied from `.env.example`. `postgres/init/00-init.sh` aborts if `PG_CRON_WORKER_PASSWORD`, `EVENT_STORE_APP_PASSWORD`, or `PROJECTION_STORE_APP_PASSWORD` is empty.
 - Set `TEST_BACKEND_URL` to test an already running backend and skip Docker Compose; set `DOCKER_COMPOSE_NO_BUILD=1` to reuse existing images. Run the host locally with `dotnet run --project playground/Playground.Web`; `docker compose --env-file .env -f eng/docker/docker-compose.yml --profile develop up -d` adds pgAdmin.
 - The Playground DB image (`eng/docker/Dockerfile`) installs `pg_cron` and executes `postgres/init/*.sql` in alphabetical order.
 
@@ -56,15 +56,17 @@ CI (`.github/workflows/ci.yml`), the release workflow, and local development all
 
 ## MSBuild/project conventions
 
-- Central package management is enabled in `eng/msbuild/Packages.props` (with transitive pinning; root `Directory.Packages.props` imports it): use `<PackageReference Include="..." />` without `Version` in project files.
+- Central package management is enabled in `Directory.Packages.props` (with transitive pinning): use `<PackageReference Include="..." />` without `Version` in project files.
 - Path/name conventions in `eng/msbuild/Repository.Build.props`: a project under a `tests/` directory ending in `.Tests` is a test project (nullable defaults to `annotations`); a project whose directory or parent directory is `gen` is a generator project; everything else is a source project. `InternalsVisibleTo` is auto-added for `$(MSBuildProjectName).Tests`. On net8+ source projects set `IsAotCompatible=true` by default.
-- `NetCurrent` and `NetMinimum` are both `net10.0` currently.
+- `NetCurrent` is `net11.0` and `NetMinimum` is `net10.0`. Libraries and their tests multi-target `net11.0;net10.0`; apps, playground, samples, and benchmarks target `net11.0`. Public API is identical across both library targets. The `net11.0` target enables Runtime Async (`runtime-async=on`); `net10.0` keeps the standard async state machine.
+- Dependency versions may differ by target framework in `Directory.Packages.props` using explicit `Condition="'$(TargetFramework)' == 'net10.0'"` / `net11.0` `PackageVersion` groups (for example `Microsoft.Extensions.*`, `Npgsql`, and `System.Text.Json`). Release automation compares central package versions per TFM, bumps only projects targeting an affected TFM, and validates nuspec dependency groups and `lib/<tfm>` assets per TFM. Packable projects also run NuGet package validation and a consumer smoke build for the packed packages on both TFMs during `Pack`.
+- Keep target-framework-specific code isolated in small internal helpers or partial types behind minimal `#if` blocks (`NET10_0_OR_GREATER` / `NET11_0_OR_GREATER`); do not expose TFM-specific public API, and cover both compilation branches (including `runtime-async=on` behavior on `net11.0`) with tests that run on both TFMs.
 - The window/repo structure may have uncommitted work; check `git status` before modifying shared interfaces or generator files.
 
 ## Release automation
 
 - `./build.sh` / `build.cmd` (thin wrappers over `eng/scripts/build.sh` / `build.cmd`) invoke the Nuke release pipeline (`eng/Release.Automation`, default target `Pack`), not a normal dev build. It cleans `artifacts/<Configuration>`, computes per-project versions, packs into `artifacts/<Configuration>`, and with `--channel Beta|Rc|Stable` rewrites `eng/Versions.props` (and on Stable promotes `PublicAPI.Unshipped.txt` to Shipped as well as analyzer `AnalyzerReleases.Unshipped.md` entries to a versioned section in `AnalyzerReleases.Shipped.md`). The release workflow runs `./eng/scripts/verify.sh` as a preflight and creates `release.slnx` via `./eng/scripts/prepare-solution.sh release`; shared checks stay in `eng/scripts/`. Avoid running it for routine verification.
-- Version bumps are derived from git history per project using tags `<ProjectName>-vX.Y.Z`: commits touching project paths (including generator projects packed into the package) or changing referenced package versions in `eng/msbuild/Packages.props` trigger a bump; `!`/`BREAKING CHANGE` or PublicAPI/analyzer-rule removals are major; `feat:`, new `PublicAPI.Unshipped.txt` entries, or new/changed `AnalyzerReleases.Unshipped.md` entries are minor; otherwise patch. Use conventional commit prefixes (`feat:`, `fix:`, `refactor:`) deliberately.
+- Version bumps are derived from git history per project using tags `<ProjectName>-vX.Y.Z`: commits touching project paths (including generator projects packed into the package) or changing referenced package versions in `Directory.Packages.props` trigger a bump; `!`/`BREAKING CHANGE` or PublicAPI/analyzer-rule removals are major; `feat:`, new `PublicAPI.Unshipped.txt` entries, or new/changed `AnalyzerReleases.Unshipped.md` entries are minor; otherwise patch. Use conventional commit prefixes (`feat:`, `fix:`, `refactor:`) deliberately.
 - `eng/Versions.props` is release metadata maintained by this pipeline; do not hand-edit it unless doing release work.
 
 <!-- gortex:communities:start -->

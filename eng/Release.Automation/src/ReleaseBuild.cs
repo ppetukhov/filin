@@ -160,23 +160,50 @@ sealed partial class ReleaseBuild : NukeBuild
             ctx => ctx.FinalVersion,
             StringComparer.OrdinalIgnoreCase);
 
+        var expectedTargetFrameworks = PackableProjects.ToImmutableDictionary(
+            ctx => GetPackageId(ctx.Project),
+            ctx => (IReadOnlyCollection<string>)ProjectPackageReferences.Load(ctx.Project, RootDirectory).TargetFrameworks,
+            StringComparer.OrdinalIgnoreCase);
+
+        var allTargetFrameworks = expectedTargetFrameworks.Values
+            .SelectMany(targetFrameworks => targetFrameworks)
+            .Distinct(StringComparer.OrdinalIgnoreCase)
+            .ToImmutableArray();
+
+        var centralPackageVersionsPath = RootDirectory / "Directory.Packages.props";
+        IReadOnlyDictionary<string, IReadOnlyDictionary<string, string>>? expectedDependencyVersions = null;
+
+        if (File.Exists(centralPackageVersionsPath))
+        {
+            var centralPackageVersions = CentralPackageVersions.Load(centralPackageVersionsPath);
+
+            expectedDependencyVersions = allTargetFrameworks.ToImmutableDictionary(
+                targetFramework => targetFramework,
+                targetFramework => (IReadOnlyDictionary<string, string>)centralPackageVersions.GetEffectiveVersions(targetFramework),
+                StringComparer.OrdinalIgnoreCase);
+        }
+
         var packagePaths = Directory.GetFiles(
             ArtifactsDirectory,
             "*.nupkg",
             SearchOption.TopDirectoryOnly);
 
-        var errors = PackageDependencyValidator.Validate(packagePaths, expectedVersions);
+        var errors = PackageDependencyValidator.Validate(
+            packagePaths,
+            expectedVersions,
+            expectedDependencyVersions,
+            expectedTargetFrameworks);
 
-        if (errors.Count == 0)
+        if (errors.Count != 0)
         {
-            return;
+            var message = "NuGet package validation failed:"
+                + Environment.NewLine
+                + string.Join(Environment.NewLine, errors.Select(error => error.FormatMessage()));
+
+            throw new InvalidOperationException(message);
         }
 
-        var message = "NuGet package validation failed:"
-            + Environment.NewLine
-            + string.Join(Environment.NewLine, errors.Select(error => error.FormatMessage()));
-
-        throw new InvalidOperationException(message);
+        PackageConsumptionValidator.Validate(ArtifactsDirectory, expectedVersions);
     }
 
     static string GetPackageId(Project project)

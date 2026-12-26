@@ -24,7 +24,7 @@
 
 ## Requirements
 
-- .NET 10 SDK (all packages target `net10.0`).
+- .NET 11 SDK for building from source (packages target `net10.0` and `net11.0`; applications in this repository target `net11.0`).
 - PostgreSQL with the `pg_cron` extension preloaded (`shared_preload_libraries = 'pg_cron'`). The event store script also schedules partition maintenance through `pg_cron`.
 
 ## Quick Start

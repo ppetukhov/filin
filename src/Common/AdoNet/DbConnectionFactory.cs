@@ -83,6 +83,10 @@ static class DbConnectionFactory
         }
     }
 
+    [UnconditionalSuppressMessage(
+        "Trimming",
+        "IL2026",
+        Justification = "ADO.NET provider factories are resolved by invariant name via reflection by design.")]
     public static DbConnection CreateConnection(string invariantName, string connectionString)
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(invariantName);
@@ -94,6 +98,10 @@ static class DbConnectionFactory
         return connection;
     }
 
+    [UnconditionalSuppressMessage(
+        "Trimming",
+        "IL2026",
+        Justification = "ADO.NET provider factories are resolved by invariant name via reflection by design.")]
     public static DbDataSource CreateDataSource(string invariantName, string connectionString)
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(invariantName);
@@ -103,6 +111,10 @@ static class DbConnectionFactory
         return factory.CreateDataSource(connectionString);
     }
 
+    [UnconditionalSuppressMessage(
+        "Trimming",
+        "IL2026",
+        Justification = "ADO.NET provider factories are resolved by invariant name via reflection by design.")]
     public static bool IsValidDataSource(string invariantName, DbDataSource dataSource, [NotNullWhen(false)] out string? errorMessage)
     {
         ArgumentNullException.ThrowIfNull(dataSource);

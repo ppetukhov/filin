@@ -24,8 +24,9 @@ open a public issue with vulnerability details.
 ## Prerequisites
 
 * [.NET SDK](https://dotnet.microsoft.com/download) matching `global.json`
-  (currently `10.0.405`, with `latestFeature` roll-forward). The repository
-  targets `net10.0` and uses C# preview features.
+  (currently `11.0.101`, with `latestFeature` roll-forward). Libraries target
+  `net10.0` and `net11.0`; applications target `net11.0`. The repository uses
+  C# preview features.
 * [Docker](https://docs.docker.com/get-docker/) with Docker Compose for
   integration tests and the local playground.
 * A PostgreSQL client is not required; the databases run in containers.
@@ -100,10 +101,12 @@ Other xUnit v3 MTP filters include `--filter-class`, `--filter-namespace`,
 
 ### Integration tests and playground
 
-Integration tests are the `*IntegrationTests.cs` files in
-`playground/Playground.Web.Tests`, tagged with
-`[Trait("Category", "Integration")]`. They require Docker and a root `.env`
-copied from `.env.example`:
+Integration tests are tagged with `[Trait("Category", "Integration")]`. The
+`EventStorePostgresIntegrationTests` and `ProjectionStorePostgresIntegrationTests`
+suites under `src/*/tests/Integration` run on both `net10.0` and `net11.0` and
+start their own isolated database containers. The `playground/Playground.Web.Tests`
+suites run on `net11.0` and require Docker and a root `.env` copied from
+`.env.example`:
 
 ```bash
 cp .env.example .env
@@ -139,7 +142,7 @@ docker compose --env-file .env -f eng/docker/docker-compose.yml --profile develo
 
 * Follow the existing style and `.editorconfig`; keep changes consistent with
   the surrounding code.
-* Central package management is enabled in `eng/msbuild/Packages.props` with
+* Central package management is enabled in `Directory.Packages.props` with
   transitive pinning. Add package references without a `Version` attribute.
 * `Filin.Generators` lives at
   `src/Filin.Abstractions/gen/Filin.Generators/Filin.Generators.csproj` and must target
@@ -216,7 +219,7 @@ also update release metadata, and on Stable releases it promotes
 Version bumps are derived per project from tags named
 `<ProjectName>-vX.Y.Z`. Commits touching a project's paths (including generator
 projects packed into the package) or changing referenced package versions in
-`eng/msbuild/Packages.props` trigger a bump. Breaking changes (`!` or
+`Directory.Packages.props` trigger a bump. Breaking changes (`!` or
 `BREAKING CHANGE`), PublicAPI removals, and removed analyzer rules are major;
 `feat:`, new `PublicAPI.Unshipped.txt` entries, and new/changed
 `AnalyzerReleases.Unshipped.md` entries are minor; otherwise the bump is patch.

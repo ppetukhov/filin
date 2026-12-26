@@ -1,19 +1,16 @@
 <Project>
 
-  <ProjectExtensions Condition="'$(FilinGeneratorTargetImported)' == ''">
-    
-    <PropertyGroup>
-      <FilinGeneratorTargetImported>true</FilinGeneratorTargetImported>
-    </PropertyGroup>
+  <ItemGroup Condition="'$(FilinGeneratorTargetImported)' != 'true'">
+    <CompilerVisibleProperty Include="RootNamespace" />
+    <CompilerVisibleProperty Include="MSBuildProjectDirectory" />
+    <CompilerVisibleProperty Include="FilinEventTypeExtensionsClass" />
+    <CompilerVisibleProperty Include="FilinEventTypeToDcbEventExtensionsClass" />
+    <CompilerVisibleProperty Include="FilinTagExtensionsClass" />
+  </ItemGroup>
 
-    <ItemGroup>
-      <CompilerVisibleProperty Include="RootNamespace" />
-      <CompilerVisibleProperty Include="MSBuildProjectDirectory" />
-      <CompilerVisibleProperty Include="FilinEventTypeExtensionsClass" />
-      <CompilerVisibleProperty Include="FilinEventTypeToDcbEventExtensionsClass" />
-      <CompilerVisibleProperty Include="FilinTagExtensionsClass" />
-    </ItemGroup>
-  </ProjectExtensions>
+  <PropertyGroup>
+    <FilinGeneratorTargetImported>true</FilinGeneratorTargetImported>
+  </PropertyGroup>
   
   <!-- Get the analyzer from the Filin.Generator NuGet package -->
   <Target Name="_FilinGeneratorGatherAnalyzers">

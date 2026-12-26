@@ -9,7 +9,7 @@ The project `benchmarks/Filin.Benchmarks` contains reproducible benchmarks:
 
 ## Environment
 
-- .NET 10
+- .NET 11
 - PostgreSQL from the repository Docker image (includes `pg_cron`)
 - Database initialized by `postgres/init/*.sql` via the `db` service in `eng/docker/docker-compose.yml`
 

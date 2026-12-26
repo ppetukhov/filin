@@ -9,7 +9,7 @@
 
 ## Окружение
 
-- .NET 10
+- .NET 11
 - PostgreSQL из Docker-образа репозитория (с `pg_cron`)
 - База инициализируется скриптами `postgres/init/*.sql` через сервис `db` в `eng/docker/docker-compose.yml`
 

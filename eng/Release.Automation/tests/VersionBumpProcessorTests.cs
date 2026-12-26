@@ -11,26 +11,102 @@ public class VersionBumpProcessorTests
 {
     static readonly NullLogger Logger = NullLogger.Instance;
 
-    #region Unit Tests: GetChangedPackageNames
+    #region Unit Tests: Central Package Versions
+
+    [Fact]
+    public void CentralPackageVersions_ResolvesTargetFrameworkSpecificVersions()
+    {
+        var versions = CentralPackageVersions.Parse("""
+            <Project>
+              <ItemGroup>
+                <PackageVersion Include="Shared" Version="1.0.0" />
+              </ItemGroup>
+              <ItemGroup Condition="'$(TargetFramework)' == 'net10.0'">
+                <PackageVersion Include="Microsoft.Extensions.Options" Version="10.0.16" />
+              </ItemGroup>
+              <ItemGroup Condition="'$(TargetFramework)' == 'net11.0'">
+                <PackageVersion Include="Microsoft.Extensions.Options" Version="11.0.1" />
+              </ItemGroup>
+            </Project>
+            """);
+
+        Assert.Equal("1.0.0", versions.GetVersion("Shared", "net10.0"));
+        Assert.Equal("1.0.0", versions.GetVersion("Shared", "net11.0"));
+        Assert.Equal("10.0.16", versions.GetVersion("Microsoft.Extensions.Options", "net10.0"));
+        Assert.Equal("11.0.1", versions.GetVersion("Microsoft.Extensions.Options", "net11.0"));
+        Assert.Null(versions.GetVersion("Microsoft.Extensions.Options", "net9.0"));
+    }
+
+    [Fact]
+    public void CentralPackageVersions_RejectsUnsupportedConditions()
+    {
+        _ = Assert.Throws<InvalidDataException>(() => CentralPackageVersions.Parse("""
+            <Project>
+              <ItemGroup Condition="'$(Configuration)' == 'Release'">
+                <PackageVersion Include="Newtonsoft.Json" Version="13.0.3" />
+              </ItemGroup>
+            </Project>
+            """));
+    }
 
     [Theory]
-    [InlineData("+ <PackageVersion Include=\"Newtonsoft.Json\" Version=\"13.0.3\" />", "Newtonsoft.Json")]
-    [InlineData("- <PackageVersion Include=\"Microsoft.Extensions.Logging\" Version=\"8.0.0\" />", "Microsoft.Extensions.Logging")]
-    [InlineData("  <PackageVersion Include=\"Unchanged.Package\" Version=\"1.0.0\" />", null)]
-    public void GetChangedPackageNames_ShouldExtractPackageNamesFromDiffText(string diffLine, string? expectedPackage)
+    [InlineData("'$(TargetFramework)' == 'net10.0'", "net10.0")]
+    [InlineData("'$(TargetFramework)' == 'net10.0' Or '$(TargetFramework)' == 'net11.0'", "net11.0")]
+    public void TargetFrameworkCondition_SupportsEqualityAndOr(string condition, string expectedTargetFramework)
     {
-        // Act
-        var result = VersionBumpProcessor.GetChangedPackageNames(diffLine);
+        var targetFrameworks = TargetFrameworkCondition.Parse(condition);
 
-        // Assert
-        if (expectedPackage is null)
-        {
-            Assert.Empty(result);
-        }
-        else
-        {
-            Assert.Contains(expectedPackage, result);
-        }
+        Assert.Contains(expectedTargetFramework, targetFrameworks);
+    }
+
+    [Fact]
+    public async Task ProjectPackageReferences_ResolvesRepositoryPropertiesAndConditionalReferences()
+    {
+        using var ws = TestWorkspace.CreateWorkspace();
+        await ws.InitGitRepositoryAsync();
+
+        _ = await ws.CreateTextFileAsync("Directory.Build.props", """
+            <Project>
+              <PropertyGroup>
+                <ImportDirectoryBuildProps>false</ImportDirectoryBuildProps>
+                <FilinRoot>$(MSBuildThisFileDirectory)</FilinRoot>
+              </PropertyGroup>
+              <Import Project="$(FilinRoot)eng/msbuild/Repository.Build.props" />
+            </Project>
+            """);
+
+        _ = await ws.CreateTextFileAsync("eng/msbuild/Repository.Build.props", """
+            <Project>
+              <PropertyGroup>
+                <NetCurrent>net11.0</NetCurrent>
+                <NetMinimum>net10.0</NetMinimum>
+              </PropertyGroup>
+            </Project>
+            """);
+
+        _ = await ws.CreateTextFileAsync("src/Lib/Lib.csproj", """
+            <Project Sdk="Microsoft.NET.Sdk">
+              <PropertyGroup>
+                <IsPackable>true</IsPackable>
+                <TargetFrameworks>$(NetCurrent);$(NetMinimum)</TargetFrameworks>
+              </PropertyGroup>
+              <ItemGroup>
+                <PackageReference Include="Shared.Package" />
+              </ItemGroup>
+              <ItemGroup Condition="'$(TargetFramework)' == 'net10.0'">
+                <PackageReference Include="Net10.Package" />
+              </ItemGroup>
+            </Project>
+            """);
+
+        var solution = await ws.CreateSolutionAsync([("Lib", "src/Lib/Lib.csproj")]);
+
+        var references = ProjectPackageReferences.Load(solution.AllProjects.Single(), ws.RootDirectory);
+
+        Assert.Equal(["net11.0", "net10.0"], references.TargetFrameworks);
+        Assert.Equal(["Shared.Package", "Net10.Package"], references.PackageReferences.Select(static reference => reference.PackageId));
+        Assert.True(references.PackageReferences[0].TargetFrameworks.IsEmpty);
+        Assert.Equal(["net10.0"], references.PackageReferences[1].TargetFrameworks);
     }
 
     #endregion
@@ -578,7 +654,7 @@ public class VersionBumpProcessorTests
               </ItemGroup>
             </Project>
             """;
-        await ws.CreateFileCommitWithTagsAsync("eng/msbuild/Packages.props", baselinePackages, "CoreLib-v1.0.0");
+        await ws.CreateFileCommitWithTagsAsync("Directory.Packages.props", baselinePackages, "CoreLib-v1.0.0");
 
         var baselineVersionsXml = """
             <Project>
@@ -600,7 +676,7 @@ public class VersionBumpProcessorTests
               </ItemGroup>
             </Project>
             """;
-        await ws.CreateTextFileAsync("eng/msbuild/Packages.props", updatedPackages);
+        await ws.CreateTextFileAsync("Directory.Packages.props", updatedPackages);
         await ws.CommitAllAsync("cpm: update Newtonsoft.Json to 13.0.3");
 
         // Act
@@ -643,7 +719,7 @@ public class VersionBumpProcessorTests
               </ItemGroup>
             </Project>
             """;
-        await ws.CreateFileCommitWithTagsAsync("eng/msbuild/Packages.props", baselinePackages, "CoreLib-v1.0.0");
+        await ws.CreateFileCommitWithTagsAsync("Directory.Packages.props", baselinePackages, "CoreLib-v1.0.0");
 
         var baselineVersionsXml = """
             <Project>
@@ -665,7 +741,7 @@ public class VersionBumpProcessorTests
               </ItemGroup>
             </Project>
             """;
-        await ws.CreateTextFileAsync("eng/msbuild/Packages.props", updatedPackages);
+        await ws.CreateTextFileAsync("Directory.Packages.props", updatedPackages);
         await ws.CommitAllAsync("cpm: update Newtonsoft.Json to 13.0.3");
 
         // Act
@@ -680,6 +756,186 @@ public class VersionBumpProcessorTests
 
         // Assert: Project should be skipped since it doesn't reference the updated package
         Assert.Empty(activeProjects);
+    }
+
+    [Theory]
+    [InlineData("net10.0", "10.0.17", "Multi,Net10Only")]
+    [InlineData("net11.0", "11.0.2", "Multi,Net11Only")]
+    public async Task Execute_ShouldBumpOnlyProjectsTargetingChangedFramework_WhenConditionalPackageVersionChanges(
+        string changedTargetFramework,
+        string updatedVersion,
+        string expectedProjectsCsv)
+    {
+        // Arrange
+        using var ws = TestWorkspace.CreateWorkspace();
+        await ws.InitGitRepositoryAsync();
+
+        _ = await ws.CreateTextFileAsync("src/Multi/Multi.csproj", """
+            <Project Sdk="Microsoft.NET.Sdk">
+              <PropertyGroup>
+                <IsPackable>true</IsPackable>
+                <TargetFrameworks>net10.0;net11.0</TargetFrameworks>
+              </PropertyGroup>
+              <ItemGroup>
+                <PackageReference Include="Microsoft.Extensions.Options" />
+              </ItemGroup>
+            </Project>
+            """);
+
+        _ = await ws.CreateTextFileAsync("src/Net10Only/Net10Only.csproj", """
+            <Project Sdk="Microsoft.NET.Sdk">
+              <PropertyGroup>
+                <IsPackable>true</IsPackable>
+                <TargetFramework>net10.0</TargetFramework>
+              </PropertyGroup>
+              <ItemGroup>
+                <PackageReference Include="Microsoft.Extensions.Options" />
+              </ItemGroup>
+            </Project>
+            """);
+
+        _ = await ws.CreateTextFileAsync("src/Net11Only/Net11Only.csproj", """
+            <Project Sdk="Microsoft.NET.Sdk">
+              <PropertyGroup>
+                <IsPackable>true</IsPackable>
+                <TargetFramework>net11.0</TargetFramework>
+              </PropertyGroup>
+              <ItemGroup>
+                <PackageReference Include="Microsoft.Extensions.Options" />
+              </ItemGroup>
+            </Project>
+            """);
+
+        var baselinePackages = """
+            <Project>
+              <ItemGroup Condition="'$(TargetFramework)' == 'net10.0'">
+                <PackageVersion Include="Microsoft.Extensions.Options" Version="10.0.16" />
+              </ItemGroup>
+              <ItemGroup Condition="'$(TargetFramework)' == 'net11.0'">
+                <PackageVersion Include="Microsoft.Extensions.Options" Version="11.0.1" />
+              </ItemGroup>
+            </Project>
+            """;
+        await ws.CreateFileCommitWithTagsAsync("Directory.Packages.props", baselinePackages, "Multi-v1.0.0", "Net10Only-v1.0.0", "Net11Only-v1.0.0");
+
+        var baselineVersionsXml = """
+            <Project>
+              <PropertyGroup>
+                <MultiVersion>1.0.0</MultiVersion>
+                <Net10OnlyVersion>1.0.0</Net10OnlyVersion>
+                <Net11OnlyVersion>1.0.0</Net11OnlyVersion>
+              </PropertyGroup>
+            </Project>
+            """;
+        await ws.CreateTextFileAsync("eng/Versions.props", baselineVersionsXml);
+        await ws.CommitAllAsync("Add baseline versions");
+
+        var solution = await ws.CreateSolutionAsync(
+            [("Multi", "src/Multi/Multi.csproj"), ("Net10Only", "src/Net10Only/Net10Only.csproj"), ("Net11Only", "src/Net11Only/Net11Only.csproj")]);
+
+        var updatedPackages = baselinePackages.Replace(
+            $"Version=\"{changedTargetFramework switch { "net10.0" => "10.0.16", _ => "11.0.1" }}\"",
+            $"Version=\"{updatedVersion}\"",
+            StringComparison.Ordinal);
+        await ws.CreateTextFileAsync("Directory.Packages.props", updatedPackages);
+        await ws.CommitAllAsync("cpm: update package version for one framework");
+
+        // Act
+        var activeProjects = VersionBumpProcessor.Execute(
+            [.. solution.AllProjects],
+            ws.RootDirectory,
+            versionsPropsFile: (RelativePath)"eng/Versions.props",
+            channel: ReleaseChannel.Stable,
+            promoteToMajor: false,
+            forceProjects: [],
+            logger: Logger);
+
+        // Assert
+        var expectedProjects = expectedProjectsCsv.Split(',', StringSplitOptions.RemoveEmptyEntries);
+        Assert.Equal(expectedProjects.Order(StringComparer.Ordinal), activeProjects.Select(static project => project.Project.Name).Order(StringComparer.Ordinal));
+        Assert.All(activeProjects, project => Assert.Equal(VersionBumpType.Patch, project.BumpType));
+    }
+
+    [Fact]
+    public async Task Execute_ShouldTreatBaselineUnconditionalPackageVersionAsAllFrameworks()
+    {
+        // Arrange
+        using var ws = TestWorkspace.CreateWorkspace();
+        await ws.InitGitRepositoryAsync();
+
+        _ = await ws.CreateTextFileAsync("src/Multi/Multi.csproj", """
+            <Project Sdk="Microsoft.NET.Sdk">
+              <PropertyGroup>
+                <IsPackable>true</IsPackable>
+                <TargetFrameworks>net10.0;net11.0</TargetFrameworks>
+              </PropertyGroup>
+              <ItemGroup>
+                <PackageReference Include="Microsoft.Extensions.Options" />
+              </ItemGroup>
+            </Project>
+            """);
+
+        _ = await ws.CreateTextFileAsync("src/Net11Only/Net11Only.csproj", """
+            <Project Sdk="Microsoft.NET.Sdk">
+              <PropertyGroup>
+                <IsPackable>true</IsPackable>
+                <TargetFramework>net11.0</TargetFramework>
+              </PropertyGroup>
+              <ItemGroup>
+                <PackageReference Include="Microsoft.Extensions.Options" />
+              </ItemGroup>
+            </Project>
+            """);
+
+        var baselinePackages = """
+            <Project>
+              <ItemGroup>
+                <PackageVersion Include="Microsoft.Extensions.Options" Version="11.0.1" />
+              </ItemGroup>
+            </Project>
+            """;
+        await ws.CreateFileCommitWithTagsAsync("Directory.Packages.props", baselinePackages, "Multi-v1.0.0", "Net11Only-v1.0.0");
+
+        var baselineVersionsXml = """
+            <Project>
+              <PropertyGroup>
+                <MultiVersion>1.0.0</MultiVersion>
+                <Net11OnlyVersion>1.0.0</Net11OnlyVersion>
+              </PropertyGroup>
+            </Project>
+            """;
+        await ws.CreateTextFileAsync("eng/Versions.props", baselineVersionsXml);
+        await ws.CommitAllAsync("Add baseline versions");
+
+        var solution = await ws.CreateSolutionAsync([("Multi", "src/Multi/Multi.csproj"), ("Net11Only", "src/Net11Only/Net11Only.csproj")]);
+
+        var updatedPackages = """
+            <Project>
+              <ItemGroup Condition="'$(TargetFramework)' == 'net10.0'">
+                <PackageVersion Include="Microsoft.Extensions.Options" Version="10.0.16" />
+              </ItemGroup>
+              <ItemGroup Condition="'$(TargetFramework)' == 'net11.0'">
+                <PackageVersion Include="Microsoft.Extensions.Options" Version="11.0.1" />
+              </ItemGroup>
+            </Project>
+            """;
+        await ws.CreateTextFileAsync("Directory.Packages.props", updatedPackages);
+        await ws.CommitAllAsync("cpm: split package version by framework");
+
+        // Act
+        var activeProjects = VersionBumpProcessor.Execute(
+            [.. solution.AllProjects],
+            ws.RootDirectory,
+            versionsPropsFile: (RelativePath)"eng/Versions.props",
+            channel: ReleaseChannel.Stable,
+            promoteToMajor: false,
+            forceProjects: [],
+            logger: Logger);
+
+        // Assert
+        var project = Assert.Single(activeProjects);
+        Assert.Equal("Multi", project.Project.Name);
+        Assert.Equal(VersionBumpType.Patch, project.BumpType);
     }
 
     #endregion
