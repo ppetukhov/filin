@@ -21,7 +21,7 @@ on:
         type: boolean
         default: false
       force_projects:
-        description: 'Space or comma-separated project names to force republish (if dependencies updated)'
+        description: 'Space or comma-separated project names to force republish (release fails if dependencies did not update)'
         required: false
         type: string
         default: ''

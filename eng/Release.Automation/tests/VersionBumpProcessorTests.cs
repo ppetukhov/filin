@@ -212,7 +212,7 @@ public class VersionBumpProcessorTests
     }
 
     [Fact]
-    public async Task Execute_ShouldApplyForceProject_OnlyWhenDependencyHasUpdated()
+    public async Task Execute_ShouldFail_WhenForcedProjectDependenciesHaveNotUpdated()
     {
         // Arrange
         using var ws = TestWorkspace.CreateWorkspace();
@@ -247,7 +247,154 @@ public class VersionBumpProcessorTests
 
         await ws.CommitAllAsync("Initial project setup");
 
-        // Act: Force publish AppLib when no dependencies have changed
+        // Act
+        var exception = Assert.Throws<InvalidOperationException>(() =>
+            VersionBumpProcessor.Execute(
+                [.. solution.AllProjects],
+                ws.RootDirectory,
+                versionsPropsFile: (RelativePath)"eng/Versions.props",
+                channel: ReleaseChannel.Stable,
+                promoteToMajor: false,
+                forceProjects: ["AppLib"],
+                logger: Logger));
+
+        // Assert
+        Assert.Contains("Forced release was not applied to", exception.Message, StringComparison.Ordinal);
+        Assert.Contains("AppLib", exception.Message, StringComparison.Ordinal);
+        var versionsPropsText = await File.ReadAllTextAsync(
+            ws.RootDirectory / "eng/Versions.props",
+            TestContext.Current.CancellationToken);
+        Assert.Contains("<AppLibVersion>1.0.0</AppLibVersion>", versionsPropsText, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public async Task Execute_ShouldFail_WhenStandaloneForcedProjectHasNoChanges()
+    {
+        // Arrange
+        using var ws = TestWorkspace.CreateWorkspace();
+        await ws.InitGitRepositoryAsync();
+
+        _ = await ws.CreateTextFileAsync(
+            "src/Filin.Abstractions/src/Filin.Abstractions.csproj",
+            "<Project Sdk=\"Microsoft.NET.Sdk\"><PropertyGroup><IsPackable>true</IsPackable></PropertyGroup></Project>");
+
+        var baselineVersionsXml = """
+            <Project>
+              <PropertyGroup>
+                <FilinAbstractionsVersion>0.5.1</FilinAbstractionsVersion>
+              </PropertyGroup>
+            </Project>
+            """;
+
+        await ws.CreateFileCommitWithTagsAsync(
+            "eng/Versions.props",
+            baselineVersionsXml,
+            "Filin.Abstractions-v0.5.1");
+
+        var solution = await ws.CreateSolutionAsync([
+            ("Filin.Abstractions", "src/Filin.Abstractions/src/Filin.Abstractions.csproj")
+        ]);
+        await ws.CommitAllAsync("Initial project setup");
+
+        // Act
+        var exception = Assert.Throws<InvalidOperationException>(() =>
+            VersionBumpProcessor.Execute(
+                [.. solution.AllProjects],
+                ws.RootDirectory,
+                versionsPropsFile: (RelativePath)"eng/Versions.props",
+                channel: ReleaseChannel.Stable,
+                promoteToMajor: false,
+                forceProjects: ["Filin.Abstractions"],
+                logger: Logger));
+
+        // Assert
+        Assert.Contains("Filin.Abstractions", exception.Message, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public async Task Execute_ShouldFail_WhenForcedProjectIsUnknown()
+    {
+        // Arrange
+        using var ws = TestWorkspace.CreateWorkspace();
+        await ws.InitGitRepositoryAsync();
+
+        _ = await ws.CreateTextFileAsync(
+            "src/CoreLib/CoreLib.csproj",
+            "<Project Sdk=\"Microsoft.NET.Sdk\"><PropertyGroup><IsPackable>true</IsPackable></PropertyGroup></Project>");
+
+        var baselineVersionsXml = """
+            <Project>
+              <PropertyGroup>
+                <CoreLibVersion>1.0.0</CoreLibVersion>
+              </PropertyGroup>
+            </Project>
+            """;
+
+        await ws.CreateFileCommitWithTagsAsync("eng/Versions.props", baselineVersionsXml, "CoreLib-v1.0.0");
+        var solution = await ws.CreateSolutionAsync([("CoreLib", "src/CoreLib/CoreLib.csproj")]);
+        await ws.CommitAllAsync("Initial project setup");
+
+        // Act
+        var exception = Assert.Throws<InvalidOperationException>(() =>
+            VersionBumpProcessor.Execute(
+                [.. solution.AllProjects],
+                ws.RootDirectory,
+                versionsPropsFile: (RelativePath)"eng/Versions.props",
+                channel: ReleaseChannel.Stable,
+                promoteToMajor: false,
+                forceProjects: ["MissingLib"],
+                logger: Logger));
+
+        // Assert
+        Assert.Contains("MissingLib", exception.Message, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public async Task Execute_ShouldApplyForceProject_WhenDependencyHasUpdated()
+    {
+        // Arrange
+        using var ws = TestWorkspace.CreateWorkspace();
+        await ws.InitGitRepositoryAsync();
+
+        _ = await ws.CreateTextFileAsync(
+            "src/CoreLib/CoreLib.csproj",
+            "<Project Sdk=\"Microsoft.NET.Sdk\"><PropertyGroup><IsPackable>true</IsPackable></PropertyGroup></Project>");
+
+        var appCsprojContent = """
+            <Project Sdk="Microsoft.NET.Sdk">
+              <PropertyGroup>
+                <IsPackable>true</IsPackable>
+              </PropertyGroup>
+              <ItemGroup>
+                <ProjectReference Include="../CoreLib/CoreLib.csproj" />
+              </ItemGroup>
+            </Project>
+            """;
+        _ = await ws.CreateTextFileAsync("src/AppLib/AppLib.csproj", appCsprojContent);
+
+        var baselineVersionsXml = """
+            <Project>
+              <PropertyGroup>
+                <CoreLibVersion>1.0.0</CoreLibVersion>
+                <AppLibVersion>1.0.0</AppLibVersion>
+              </PropertyGroup>
+            </Project>
+            """;
+        await ws.CreateFileCommitWithTagsAsync(
+            "eng/Versions.props",
+            baselineVersionsXml,
+            "CoreLib-v1.0.0",
+            "AppLib-v1.0.0");
+
+        var solution = await ws.CreateSolutionAsync([
+            ("CoreLib", "src/CoreLib/CoreLib.csproj"),
+            ("AppLib", "src/AppLib/AppLib.csproj")
+        ]);
+
+        _ = await ws.CreateTextFileAsync("src/CoreLib/Class1.cs", "// Core change");
+        await ws.CommitAllAsync("fix: update core library");
+
+        // Act
         var activeProjects = VersionBumpProcessor.Execute(
             [.. solution.AllProjects],
             ws.RootDirectory,
@@ -257,8 +404,13 @@ public class VersionBumpProcessorTests
             forceProjects: ["AppLib"],
             logger: Logger);
 
-        // Assert: AppLib should be skipped because its dependencies didn't change
-        Assert.Empty(activeProjects);
+        // Assert
+        var coreCtx = activeProjects.Single(project => project.Project.Name == "CoreLib");
+        Assert.Equal(VersionBumpType.Patch, coreCtx.BumpType);
+
+        var appCtx = activeProjects.Single(project => project.Project.Name == "AppLib");
+        Assert.Equal(VersionBumpType.Patch, appCtx.BumpType);
+        Assert.Equal("1.0.1", appCtx.CalculatedVersion);
     }
 
     #endregion
