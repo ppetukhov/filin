@@ -8,6 +8,7 @@ namespace Sample.Queries
     partial class ProjectorWithTags
     {
         static public global::Filin.ProjectorId ProjectorId { get; } = "projector-with-tags";
+        static public bool InMemoryOnly { get; } = false;
     }
 }
 

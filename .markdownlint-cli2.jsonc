@@ -19,7 +19,8 @@
     "src/Filin.Abstractions/gen/Filin.Generators/AnalyzerReleases.*.md",
     ".github/skills/**",
     ".claude/skills/generated/**",
-    ".opencode/skills/gortex-*/**"
+    ".opencode/skills/gortex-*/**",
+    "issues/**"
   ],
   "overrides": [
     {

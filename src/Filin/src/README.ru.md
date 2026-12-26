@@ -53,7 +53,7 @@ var app = builder.Build();
 
 События, команды, проекторы и deciders используют атрибуты и `partial`-типы; source generator из `Filin.Abstractions` генерирует `GetTags()` и `ToDcbEvent()`. Нарушения доменных инвариантов возвращаются как `ExecuteResult.IsSuccess == false`, а не как исключения.
 
-Примечание: реализации `Filin.Storage.IEventStore`, `Filin.Storage.DataFlow.IAppendEventsBlock` и `Filin.Storage.IProjectionStore` должны быть зарегистрированы в DI. Используйте [Filin.EventStore.Postgres](https://www.nuget.org/packages/Filin.EventStore.Postgres) и [Filin.ProjectionStore.AdoNet](https://www.nuget.org/packages/Filin.ProjectionStore.AdoNet) (или собственные реализации).
+Примечание: реализации `Filin.Storage.IEventStore` и `Filin.Storage.DataFlow.IAppendEventsBlock` должны быть зарегистрированы в DI; `Filin.Storage.IProjectionStore` нужен, если хотя бы один проектор не использует `[Projector(..., InMemoryOnly = true)]`. Используйте [Filin.EventStore.Postgres](https://www.nuget.org/packages/Filin.EventStore.Postgres) и [Filin.ProjectionStore.AdoNet](https://www.nuget.org/packages/Filin.ProjectionStore.AdoNet) (или собственные реализации).
 
 ## Основные типы
 

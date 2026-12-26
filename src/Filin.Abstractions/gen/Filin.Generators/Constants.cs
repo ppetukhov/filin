@@ -38,6 +38,11 @@ static class Constants
     public const string ProjectorIdProperty = "ProjectorId";
 
     /// <summary>
+    /// Value is <c>InMemoryOnly</c>.
+    /// </summary>
+    public const string InMemoryOnlyProperty = "InMemoryOnly";
+
+    /// <summary>
     /// Default value is <c>ToDcbEvent</c>.
     /// </summary>
     public const string ToDcbEventMethod = "ToDcbEvent";

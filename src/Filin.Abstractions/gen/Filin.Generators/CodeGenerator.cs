@@ -146,7 +146,7 @@ sealed partial class CodeGenerator : IIncrementalGenerator
 
     sealed record TagParameter(string TagParam, string? From, ImmutableArray<int> QueryItemIndex);
 
-    sealed record ProjectorId(ObjectSpec TargetType, string Id, (string ProjectorName, uint Version) Raw);
+    sealed record ProjectorId(ObjectSpec TargetType, string Id, (string ProjectorName, uint Version) Raw, bool InMemoryOnly);
 
     sealed record Decider(ObjectSpec TargetType);
 }

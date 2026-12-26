@@ -6,6 +6,9 @@ interface IProjectorProxy<TState> where TState : notnull
     /// <inheritdoc cref="IProjector{TState}.ProjectorId"/>
     ProjectorId ProjectorId { get; }
 
+    /// <inheritdoc cref="IProjector{TState}.InMemoryOnly"/>
+    bool InMemoryOnly { get; }
+
     /// <inheritdoc cref="IProjector{TState}.GetQuery(Tags)"/>
     DcbQuery GetQuery(Tags tags);
 

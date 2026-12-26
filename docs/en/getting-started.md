@@ -184,6 +184,8 @@ sealed partial class SubscribeStudentToCourseProjector : IProjector<StudentCours
 
 `UnexpectedEventTypeException` is not part of the Filin packages; define your own exception deriving from `ProjectorException` (the sample does this), or throw `ProjectorException` from a custom derived type.
 
+Set `InMemoryOnly = true` on `[Projector]` to keep a projection out of `IProjectionStore`: the mediator skips projection store loads and saves, rebuilds state from events on cache misses, and still caches it in memory. Existing stored rows are ignored; if all projectors are in-memory, you can omit `AddProjectionStoreAdoNet()`.
+
 <!-- snippet:decider -->
 ```csharp
 [Decider]

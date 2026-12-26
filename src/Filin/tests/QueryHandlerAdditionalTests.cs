@@ -29,6 +29,39 @@ public class QueryHandlerAdditionalTests
     }
 
     [Fact]
+    public async Task QueryAsync_WhenInMemoryOnly_ShouldLoadFromEventsAndCacheWithoutStoreCalls()
+    {
+        var eventStore = new StubEventStore(
+        [
+            CreateTestEvent(1, new DateTimeOffset(2026, 1, 2, 3, 4, 5, TimeSpan.Zero)),
+            CreateTestEvent(2, new DateTimeOffset(2026, 1, 2, 3, 4, 6, TimeSpan.Zero))
+        ]);
+        var projectionStore = new StubProjectionStore();
+        var projector = StateManagerHarness.CreateProjector(inMemoryOnly: true);
+        projectionStore.Seed(new Projection
+        {
+            Id = projector.ProjectionId,
+            Position = new EventPosition(100),
+            Timestamp = new DateTimeOffset(2026, 1, 1, 0, 0, 0, TimeSpan.Zero),
+            Payload = new TestState(50)
+        });
+        using var harness = new StateManagerHarness(eventStore, projectionStore, projector: projector);
+        using var handler = new QueryHandler<TestQuery, TestState>(harness.StateManager);
+
+        var state = await handler.QueryAsync(new TestQuery("in-memory"), TestContext.Current.CancellationToken);
+
+        Assert.NotNull(state);
+        Assert.Equal(2, state.Count);
+        var cached = await WaitForCacheAsync(harness.Cache, projector.ProjectionId);
+        Assert.Equal(2, Assert.IsType<TestState>(cached.Payload).Count);
+        harness.TimeProvider.FireTimers();
+        await Task.Delay(100, TestContext.Current.CancellationToken);
+        Assert.Equal(0, projectionStore.LoadCallCount);
+        Assert.Empty(projectionStore.SavedSingle);
+        Assert.Empty(projectionStore.SavedBatches);
+    }
+
+    [Fact]
     public async Task QueryAsync_WhenStateIsNull_ShouldNotSaveProjection()
     {
         var projectionStore = new StubProjectionStore();

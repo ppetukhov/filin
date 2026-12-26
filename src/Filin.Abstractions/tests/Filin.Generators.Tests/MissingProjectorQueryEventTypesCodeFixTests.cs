@@ -11,6 +11,7 @@ public sealed class MissingProjectorQueryEventTypesCodeFixTests
 {
     const string ProjectorMembers = """
         public static ProjectorId ProjectorId => new("CreateCourse");
+        public static bool InMemoryOnly => false;
 
         public static ProjectionId GetProjectionId(Tags tags) => throw new NotImplementedException();
 
@@ -58,6 +59,7 @@ public sealed class MissingProjectorQueryEventTypesCodeFixTests
             public sealed partial class CreateCourseProjector : Filin.IProjector<CourseState>
             {
                 public static Filin.ProjectorId ProjectorId => new("CreateCourse");
+                public static bool InMemoryOnly => false;
 
                 public static Filin.ProjectionId GetProjectionId(Filin.Tags tags) => throw new NotImplementedException();
 

@@ -35,6 +35,7 @@ public sealed class UnusedCommandQueryEventTagCrossProjectTests
 
     const string ProjectorMembers = """
         public static ProjectorId ProjectorId => new("RentBikeStateProjector");
+        public static bool InMemoryOnly => false;
         public static ProjectionId GetProjectionId(Tags tags) => throw new NotImplementedException();
         public static DcbQuery GetQuery(Tags tags) => throw new NotImplementedException();
         public static RentBikeState Project(DcbEventSequenced domainEvent) => throw new NotImplementedException();

@@ -36,9 +36,9 @@ Use this skill when working on files in:
 | `src/Filin.Abstractions/gen/Filin.Generators/CodeGenerator.Emitter.cs` | EventTypeClassTypeSyntax, QueriesGeneratedToken, Emitter, SanitizeIdentifierRegex, options, ... |
 | `src/Filin.Abstractions/gen/Filin.Generators/CodeGenerator.EventTagsEmitter.cs` | eventTags, CreateGetEventTagsMethod, _tagsGeneratedExtensionsClassNameSyntax, CreateGetEventTagMethod, tag, ... |
 | `src/Filin.Abstractions/gen/Filin.Generators/CodeGenerator.EventTypesEmitter.cs` | CreateEventTypeField, accessibility, EventTypesGeneratedSyntax, fieldName, eventType, ... |
-| `src/Filin.Abstractions/gen/Filin.Generators/CodeGenerator.ProjectorIdEmitter.cs` | _namespaceMetadata |
+| `src/Filin.Abstractions/gen/Filin.Generators/CodeGenerator.ProjectorIdEmitter.cs` | _namespaceMetadata, InMemoryOnlyIdentifierToken |
 | `src/Filin.Abstractions/gen/Filin.Generators/CodeGenerator.QueryEmitter.cs` | IsMatchTagParamToken, CreateQueryCoreToken, CreateProjectionIdCoreSyntax, ImmutableArrayTagParameterTypeSyntax, GetQueryMethod, ... |
-| `src/Filin.Abstractions/gen/Filin.Generators/Constants.cs` | ProjectionIdTypeFullName, ToDcbEventMethod, EventTagAttribute, GetProjectionIdMethod, VersionSeparator, ... |
+| `src/Filin.Abstractions/gen/Filin.Generators/Constants.cs` | ProjectionIdTypeFullName, ToDcbEventMethod, EventTagAttribute, GetProjectionIdMethod, VersionSeparator, ..., InMemoryOnlyProperty |
 | `src/Filin.Abstractions/gen/Filin.Generators/InvalidTagNameAnalyzer.cs` | context, Initialize |
 | `src/Filin.Abstractions/gen/Filin.Generators/MissingProjectorQueryEventTypesAnalyzer.cs` | context, Initialize |
 | `src/Filin.Abstractions/gen/Filin.Generators/MissingQueryEventTypesAnalyzer.cs` | Initialize, context |
@@ -63,6 +63,16 @@ Use this skill when working on files in:
 - **gen/Filin.Generators · AnalyzeAttribute** (1 cross-edges)
 - **gen/Filin.Generators · AnalyzeSymbol · MissingProjectorQueryEventTypesAnalyzer** (1 cross-edges)
 - **gen/Filin.CodeFixes · TryRemoveAttributeFromRoot** (1 cross-edges)
+
+## InMemoryOnly Projectors
+
+`[Projector("...", InMemoryOnly = true)]` opts a projection out of `IProjectionStore` persistence (issue #62):
+
+- `ProjectorAttribute.InMemoryOnly` (default `false`) is parsed by `CodeGenerator.ProjectorIdParser`.
+- `CodeGenerator.ProjectorIdEmitter` emits `static public bool InMemoryOnly { get; }` alongside `ProjectorId`.
+- `IProjector<TState>.InMemoryOnly` is forwarded by `IProjectorProxy<TState>` / `ProjectorProxy<TProjector, TState>`.
+- `StateManager<TState>` (`_inMemoryOnly`) skips `IProjectionStore.LoadAsync` and save calls while keeping `LRUCache` and event replay; existing stored rows are ignored and core `ClearAsync` is not invoked.
+- If every projector is `InMemoryOnly`, `IProjectionStore` / `AddProjectionStoreAdoNet()` can be omitted.
 
 ## How to Explore
 

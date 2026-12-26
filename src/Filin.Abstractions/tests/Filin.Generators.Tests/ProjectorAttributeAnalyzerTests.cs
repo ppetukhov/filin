@@ -11,6 +11,7 @@ public sealed class ProjectorAttributeAnalyzerTests
 {
     const string ProjectorMembers = """
         public static ProjectorId ProjectorId => new("CreateCourse");
+        public static bool InMemoryOnly => false;
 
         public static ProjectionId GetProjectionId(Tags tags) => throw new NotImplementedException();
 

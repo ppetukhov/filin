@@ -22,6 +22,7 @@ public sealed class MissingPartialModifierCodeFixGuardTests
             public sealed partial class AlreadyPartial
             {
                 public static ProjectorId ProjectorId => new("query");
+                public static bool InMemoryOnly => false;
             }
             """;
 

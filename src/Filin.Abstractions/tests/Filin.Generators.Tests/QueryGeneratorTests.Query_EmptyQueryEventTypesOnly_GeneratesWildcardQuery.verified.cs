@@ -8,11 +8,13 @@ namespace Sample.Queries
     partial class ProjectorWithExplicitWildcard
     {
         static public global::Filin.ProjectorId ProjectorId { get; } = "projector-explicit-wildcard";
+        static public bool InMemoryOnly { get; } = false;
     }
 
     partial class ProjectorWithWildcard
     {
         static public global::Filin.ProjectorId ProjectorId { get; } = "projector-wildcard";
+        static public bool InMemoryOnly { get; } = false;
     }
 }
 

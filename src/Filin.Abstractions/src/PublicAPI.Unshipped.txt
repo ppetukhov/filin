@@ -1,1 +1,4 @@
 #nullable enable
+Filin.IProjector<TState>.InMemoryOnly.get -> bool
+Filin.ProjectorAttribute.InMemoryOnly.get -> bool
+Filin.ProjectorAttribute.InMemoryOnly.set -> void

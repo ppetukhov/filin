@@ -17,6 +17,7 @@ sealed class StateManager<TState> : IDisposable
     readonly IEventStore _eventStore;
     readonly LRUCache<ProjectionId, Task<Projection?>> _cache;
     readonly IProjectionStore? _projectionStore;
+    readonly bool _inMemoryOnly;
     readonly List<IDisposable> _disposable;
     bool _disposed;
 
@@ -33,6 +34,7 @@ sealed class StateManager<TState> : IDisposable
         Projector = projector;
         _cache = cache;
         _projectionStore = projectionStore;
+        _inMemoryOnly = projector.InMemoryOnly;
         _loadStateBlock = new(LoadStateAsync);
 
         var execOpt = new ExecutionDataflowBlockOptions { SingleProducerConstrained = true, EnsureOrdered = false, MaxDegreeOfParallelism = Environment.ProcessorCount };
@@ -58,6 +60,9 @@ sealed class StateManager<TState> : IDisposable
         execOpt);
 
         var dropUnchanged = new ActionBlock<SaveStateRequest<TState>>(Drop, execOpt);
+        var dropProjection = new ActionBlock<Projection>(Drop, execOpt);
+
+        ITargetBlock<Projection> projectionTarget = _inMemoryOnly ? dropProjection : saveProjectionBlock;
 
         var linkOpt = new DataflowLinkOptions { PropagateCompletion = true };
 
@@ -65,11 +70,13 @@ sealed class StateManager<TState> : IDisposable
         [
             _bufferBlock.LinkTo(dropUnchanged, linkOpt, IsUnchanged),
             _bufferBlock.LinkTo(saveStateBlock, linkOpt),
-            saveStateBlock.LinkTo(saveProjectionBlock),
+            saveStateBlock.LinkTo(projectionTarget, linkOpt),
         ];
     }
 
-    void Drop(SaveStateRequest<TState> _) { }
+    static void Drop(SaveStateRequest<TState> _) { }
+
+    static void Drop(Projection _) { }
 
     bool IsUnchanged(SaveStateRequest<TState> request) => request.Metadata.Status == StateStatus.Unchanged;
 
@@ -118,7 +125,10 @@ sealed class StateManager<TState> : IDisposable
         _disposed = true;
     }
 
-    Task<Projection?> CacheItemFactory(ProjectionId projectionId) => _projectionStore is not null ? _projectionStore.LoadAsync(projectionId, default) : Task.FromResult<Projection?>(null);
+    Task<Projection?> CacheItemFactory(ProjectionId projectionId) =>
+        _inMemoryOnly || _projectionStore is null
+            ? Task.FromResult<Projection?>(null)
+            : _projectionStore.LoadAsync(projectionId, default);
 
     Task<Projection?> UpdateCacheItem(ProjectionId projectionId, Task<Projection?> cacheEntry) => cacheEntry.IsFaulted ? CacheItemFactory(projectionId) : cacheEntry;
 

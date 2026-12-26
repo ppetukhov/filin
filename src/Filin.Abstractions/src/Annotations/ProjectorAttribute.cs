@@ -20,6 +20,12 @@ public sealed class ProjectorAttribute(string name, uint version) : Attribute
     public uint Version => version;
 
     /// <summary>
+    /// Gets or sets a value indicating whether the projection is kept only in memory and is not persisted in <see cref="Storage.IProjectionStore"/>.
+    /// </summary>
+    /// <value>The default value is <see langword="false"/>.</value>
+    public bool InMemoryOnly { get; set; }
+
+    /// <summary>
     /// Initializes a new instance of the <see cref="ProjectorAttribute"/> class with a default version of 0.
     /// </summary>
     /// <param name="name">The unique name of the projector.</param>

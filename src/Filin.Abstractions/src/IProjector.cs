@@ -31,6 +31,11 @@ public interface IProjector<TState> where TState : notnull
     static abstract ProjectorId ProjectorId { get; }
 
     /// <summary>
+    /// Gets a value indicating whether the projection is kept only in memory and is not persisted in <see cref="Storage.IProjectionStore"/>.
+    /// </summary>
+    static abstract bool InMemoryOnly { get; }
+
+    /// <summary>
     /// Builds a deterministic query containing sorted tags and interested event types for history retrieval.
     /// </summary>
     /// <param name="tags">The zero-allocation collection of tags from the current execution context.</param>

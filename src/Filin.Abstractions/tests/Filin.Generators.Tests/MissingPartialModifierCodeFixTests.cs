@@ -26,6 +26,7 @@ public sealed class MissingPartialModifierCodeFixTests
             public sealed class NonPartialQuery
             {
                 public static ProjectorId ProjectorId => new("query");
+                public static bool InMemoryOnly => false;
             }
             """;
 
@@ -78,6 +79,7 @@ public sealed class MissingPartialModifierCodeFixTests
                     public sealed class Inner
                     {
                         public static ProjectorId ProjectorId => new("inner");
+                        public static bool InMemoryOnly => false;
                     }
                 }
             }
@@ -110,6 +112,7 @@ public sealed class MissingPartialModifierCodeFixTests
             public sealed class NonPartialQuery
             {
                 public static ProjectorId ProjectorId => new("query");
+                public static bool InMemoryOnly => false;
             }
             """;
 
@@ -154,12 +157,14 @@ public sealed class MissingPartialModifierCodeFixTests
                 public sealed class First
                 {
                     public static ProjectorId ProjectorId => new("first");
+                    public static bool InMemoryOnly => false;
                 }
 
                 [QueryTags("second")]
                 public sealed class Second
                 {
                     public static ProjectorId ProjectorId => new("second");
+                    public static bool InMemoryOnly => false;
                 }
             }
             """;

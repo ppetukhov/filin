@@ -8,6 +8,7 @@ namespace Sample.Queries
     partial class ProjectorWithWhitespace
     {
         static public global::Filin.ProjectorId ProjectorId { get; } = "projector-with-whitespace";
+        static public bool InMemoryOnly { get; } = false;
     }
 }
 

@@ -16,6 +16,7 @@ public sealed class ProjectorCodeFixTests
 {
     const string ProjectorMembers = """
         public static ProjectorId ProjectorId => new("CreateCourse");
+        public static bool InMemoryOnly => false;
 
         public static ProjectionId GetProjectionId(Tags tags) => throw new NotImplementedException();
 
@@ -61,6 +62,7 @@ public sealed class ProjectorCodeFixTests
             public sealed partial class CreateCourseProjector : Filin.IProjector<CourseState>
             {
                 public static Filin.ProjectorId ProjectorId => new("CreateCourse");
+                public static bool InMemoryOnly => false;
 
                 public static Filin.ProjectionId GetProjectionId(Filin.Tags tags) => throw new NotImplementedException();
 
@@ -242,6 +244,7 @@ public sealed class ProjectorCodeFixTests
             public sealed class CreateCourseProjector
             {
                 public static ProjectorId ProjectorId => new("CreateCourse");
+                public static bool InMemoryOnly => false;
 
                 public static ProjectionId GetProjectionId(Tags tags) => throw new NotImplementedException();
 
@@ -381,6 +384,7 @@ public sealed class ProjectorCodeFixTests
             public sealed class CreateCourseProjector
             {
                 public static ProjectorId ProjectorId => new("CreateCourse");
+                public static bool InMemoryOnly => false;
 
                 public static ProjectionId GetProjectionId(Tags tags) => throw new NotImplementedException();
 
@@ -415,6 +419,7 @@ public sealed class ProjectorCodeFixTests
             public sealed class CreateCourseProjector : IMarker
             {
                 public static ProjectorId ProjectorId => new("CreateCourse");
+                public static bool InMemoryOnly => false;
 
                 public static ProjectionId GetProjectionId(Tags tags) => throw new NotImplementedException();
 
@@ -452,6 +457,7 @@ public sealed class ProjectorCodeFixTests
             public sealed partial class CreateCourseProjector : global::Filin.IProjector<CourseState>
             {
                 public static global::Filin.ProjectorId ProjectorId => new("CreateCourse");
+                public static bool InMemoryOnly => false;
 
                 public static global::Filin.ProjectionId GetProjectionId(global::Filin.Tags tags) => throw new NotImplementedException();
 
@@ -487,6 +493,7 @@ public sealed class ProjectorCodeFixTests
             public sealed class CreateCourseProjector
             {
                 public static global::Filin.ProjectorId ProjectorId => new("CreateCourse");
+                public static bool InMemoryOnly => false;
 
                 public static global::Filin.ProjectionId GetProjectionId(global::Filin.Tags tags) => throw new NotImplementedException();
 
@@ -527,6 +534,7 @@ public sealed class ProjectorCodeFixTests
                 public sealed class CreateCourseProjector
                 {
                     public static ProjectorId ProjectorId => new("CreateCourse");
+                    public static bool InMemoryOnly => false;
 
                     public static ProjectionId GetProjectionId(Tags tags) => throw new NotImplementedException();
 

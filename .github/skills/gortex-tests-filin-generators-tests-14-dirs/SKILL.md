@@ -74,7 +74,7 @@ Use this skill when working on files in:
 | `src/Filin.Abstractions/src/EventType.cs` | obj, GetHashCode, UnsafeCreate, EventType.<init>, Equals, ... |
 | `src/Filin.Abstractions/src/EventTypeEnumerator.cs` | values, Current, ThrowInvalidOperationException, _span, EventTypeEnumerator.<init>, ... |
 | `src/Filin.Abstractions/src/EventTypes.cs` | ToSortedSet, IsEmpty, format, eventTypes, Equals, ... |
-| `src/Filin.Abstractions/src/IProjector.cs` | GetQuery, tags |
+| `src/Filin.Abstractions/src/IProjector.cs` | GetQuery, tags, InMemoryOnly |
 | `src/Filin.Abstractions/src/Internal/EventTypesDebugView.cs` | EventTypesDebugView, Items |
 | `src/Filin.Abstractions/src/Internal/TagsDebugView.cs` | TagsDebugView, Items |
 | `src/Filin.Abstractions/src/Storage/AppendResultEnumerator.cs` | value, pos, values, AppendResultEnumerator.<init>, Count, ... |
@@ -110,12 +110,22 @@ Use this skill when working on files in:
 | `src/Filin.EventStore.Postgres/src/Internal/CacheKey.cs` | MAX_SIZE, dcbEvents, dcbEvent, queryKey, TotalBytes, ... |
 | `src/Filin.EventStore.Postgres/tests/CacheKeyTests.cs` | Equals_AndHashCode_IdenticalPayloads_ReturnsTrueAndMatchingHashes, Equals_WithStandardObjectOverload_ValidatesCorrectly, TryCreate_WhenSizeExceedsMaximum16Bytes_ReturnsFalseAndDefaultKey, TryCreate_WithOnlyQuery_ReturnsTrueAndZeroEventsCount, TryCreate_WithCollectionAndQuery_ReturnsTrueAndSavesAllEventTags, ... |
 | `src/Filin.EventStore.Postgres/tests/PgCommandFactoryTests.cs` | CreateReadEventsCommand_WithWildcardQueryItems_GeneratesEmptyArrayTypes, _serializer, CreateAppendEventsCommand_WhenSingleEvent_DelegatesToSingleEventCommand, CreateReadEventsCommand_EmptyQuery_VerifiesParametersAndLimitPlaceholder, CreateAppendEventsCommand_MultipleEvents_FastPath_GeneratesBatchSql, ... |
-| `src/Filin/tests/TestDomain.cs` | QueryFactory, GetTags, GetTags |
+| `src/Filin/tests/TestDomain.cs` | QueryFactory, GetTags, GetTags, InMemoryOnly |
 
 ## Connected Communities
 
 - **gen/Filin.Generators · Add** (2 cross-edges)
 - **tests/Filin.Abstractions.Tests +7 dirs** (1 cross-edges)
+
+## InMemoryOnly Projectors
+
+`[Projector("...", InMemoryOnly = true)]` opts a projection out of `IProjectionStore` persistence (issue #62):
+
+- `ProjectorAttribute.InMemoryOnly` (default `false`) is parsed by `CodeGenerator.ProjectorIdParser`.
+- `CodeGenerator.ProjectorIdEmitter` emits `static public bool InMemoryOnly { get; }` alongside `ProjectorId`.
+- `IProjector<TState>.InMemoryOnly` is forwarded by `IProjectorProxy<TState>` / `ProjectorProxy<TProjector, TState>`.
+- `StateManager<TState>` (`_inMemoryOnly`) skips `IProjectionStore.LoadAsync` and save calls while keeping `LRUCache` and event replay; existing stored rows are ignored and core `ClearAsync` is not invoked.
+- If every projector is `InMemoryOnly`, `IProjectionStore` / `AddProjectionStoreAdoNet()` can be omitted.
 
 ## How to Explore
 

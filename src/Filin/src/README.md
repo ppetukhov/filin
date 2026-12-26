@@ -53,7 +53,7 @@ Configure connection names in `appsettings.json`:
 
 Events, commands, projectors, and deciders use attributes and `partial` types; the source generator bundled with `Filin.Abstractions` emits `GetTags()` and `ToDcbEvent()`. Domain invariant violations are returned as `ExecuteResult.IsSuccess == false`, not as exceptions.
 
-Note: implementations of `Filin.Storage.IEventStore`, `Filin.Storage.DataFlow.IAppendEventsBlock`, and `Filin.Storage.IProjectionStore` must be registered in DI. Use [Filin.EventStore.Postgres](https://www.nuget.org/packages/Filin.EventStore.Postgres) and [Filin.ProjectionStore.AdoNet](https://www.nuget.org/packages/Filin.ProjectionStore.AdoNet) (or your own implementations).
+Note: implementations of `Filin.Storage.IEventStore` and `Filin.Storage.DataFlow.IAppendEventsBlock` must be registered in DI; `Filin.Storage.IProjectionStore` is required unless every projector uses `[Projector(..., InMemoryOnly = true)]`. Use [Filin.EventStore.Postgres](https://www.nuget.org/packages/Filin.EventStore.Postgres) and [Filin.ProjectionStore.AdoNet](https://www.nuget.org/packages/Filin.ProjectionStore.AdoNet) (or your own implementations).
 
 ## Main Types
 

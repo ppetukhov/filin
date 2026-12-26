@@ -9,6 +9,9 @@ sealed class ProjectorProxy<TProjector, TState> : IProjectorProxy<TState>
     public ProjectorId ProjectorId => TProjector.ProjectorId;
 
     /// <inheritdoc/>
+    public bool InMemoryOnly => TProjector.InMemoryOnly;
+
+    /// <inheritdoc/>
     public DcbQuery GetQuery(Tags tags) => TProjector.GetQuery(tags);
 
     /// <inheritdoc/>
