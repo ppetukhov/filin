@@ -1,0 +1,100 @@
+name: PR template
+
+on:
+  pull_request_target:
+    types: [opened, edited, reopened, synchronize]
+
+permissions:
+  contents: read
+  pull-requests: write
+
+concurrency:
+  group: pr-template-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout base revision
+        uses: actions/checkout@v7
+        with:
+          ref: ${{ github.event.pull_request.base.sha }}
+          persist-credentials: false
+
+      - name: Extract PR description
+        run: jq -j '.pull_request.body // ""' "$GITHUB_EVENT_PATH" > "$RUNNER_TEMP/pr-body.md"
+
+      - name: Validate PR description against template
+        id: validate
+        run: |
+          set +e
+          ./eng/scripts/pr.sh validate-template "$RUNNER_TEMP/pr-body.md" > "$RUNNER_TEMP/pr-validation.log" 2>&1
+          status=$?
+          set -e
+          cat "$RUNNER_TEMP/pr-validation.log"
+          echo "status=$status" >> "$GITHUB_OUTPUT"
+          exit "$status"
+
+      - name: Update PR template validation comment
+        if: always() && (steps.validate.outcome == 'success' || steps.validate.outcome == 'failure')
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+          VALIDATION_OUTCOME: ${{ steps.validate.outcome }}
+        run: |
+          set -euo pipefail
+          marker='<!-- pr-template-validation -->'
+          repo="$GITHUB_REPOSITORY"
+          comments_json="$(gh api --paginate --slurp "repos/$repo/issues/$PR_NUMBER/comments?per_page=100")"
+          comment_id="$(jq -r --arg marker "$marker" \
+            '[.[][] | select((.user.login // "") == "github-actions[bot]" and ((.body // "") | contains($marker))) | .id][0] // empty' \
+            <<<"$comments_json")"
+
+          if [[ "$VALIDATION_OUTCOME" == "success" ]]; then
+            if [[ -n "$comment_id" ]]; then
+              gh api --method DELETE "repos/$repo/issues/comments/$comment_id" >/dev/null
+            fi
+            exit 0
+          fi
+
+          errors_file="$RUNNER_TEMP/pr-validation.log"
+          comment_file="$RUNNER_TEMP/pr-template-comment.md"
+          fence='```'
+          if [[ -s "$errors_file" ]]; then
+            while grep -qF "$fence" "$errors_file"; do
+              fence+='`'
+            done
+          fi
+          {
+            printf '%s\n' "$marker"
+            printf '%s\n\n' 'The pull request description does not match `.github/pull_request_template.md`.'
+            printf '%s\n\n' 'Please update the PR description to match the template. You can validate it locally with:'
+            printf '%s\n\n' '```bash'
+            printf '%s\n' './eng/scripts/pr.sh validate-template <body-file>'
+            printf '%s\n\n' '```'
+            printf '%s\n' 'Validation errors:'
+            printf '%stext\n' "$fence"
+            if [[ -s "$errors_file" ]]; then
+              head -c 50000 "$errors_file"
+              if (( $(wc -c < "$errors_file") > 50000 )); then
+                printf '\n... (truncated)\n'
+              fi
+            else
+              printf 'Validation failed; see the workflow logs.\n'
+            fi
+            printf '%s\n' "$fence"
+          } > "$comment_file"
+
+          if [[ -n "$comment_id" ]]; then
+            existing_body="$(jq -r --argjson id "$comment_id" \
+              '[.[][] | select(.id == $id) | .body][0] // ""' <<<"$comments_json")"
+            new_body="$(cat "$comment_file")"
+            if [[ "$existing_body" == "$new_body" ]]; then
+              exit 0
+            fi
+            gh api --method PATCH "repos/$repo/issues/comments/$comment_id" -f body="$new_body" >/dev/null
+          else
+            gh api --method POST "repos/$repo/issues/$PR_NUMBER/comments" -f body="$(cat "$comment_file")" >/dev/null
+          fi

@@ -64,6 +64,7 @@ Usage:
   ./eng/scripts/pr.sh context [--base <branch>] [--file <path>]
   ./eng/scripts/pr.sh draft [--out <file>] [--base <branch>] [--ran-format] [--ran-unit] [--ran-integration]
   ./eng/scripts/pr.sh validate <file> [--base <branch>] [--ran-format] [--ran-unit] [--ran-integration]
+  ./eng/scripts/pr.sh validate-template <file>
   ./eng/scripts/pr.sh create <file> --title <title> [--base <branch>] [--push] [--ran-format] [--ran-unit] [--ran-integration]
   ./eng/scripts/pr.sh update <file> [--title <title>] [--pr <number>] [--ran-format] [--ran-unit] [--ran-integration]
 
@@ -72,6 +73,8 @@ Commands:
             With --file, print the diff of one changed file instead.
   draft     Generate a PR body draft from .github/pull_request_template.md and the PR facts.
   validate  Validate a filled PR body against the current template and the facts/test flags.
+  validate-template
+            Validate only the PR body structure against the current template (no git diff or test flags).
   create    Validate and create a pull request for the pushed branch.
   update    Validate and update the body (and optionally the title) of an existing pull request.
 
@@ -945,26 +948,34 @@ cmd_draft() {
   fi
 }
 
-validate_body() {
+TEMPLATE_ERRORS=()
+
+print_validation_errors() {
+  local error
+  for error in "$@"; do
+    printf 'error: %s\n' "$error" >&2
+  done
+}
+
+collect_body_template_errors() {
   local body="$1"
-  local base_requested="$2"
 
   [[ -f "$body" ]] || die "Body file '$body' not found."
   [[ -f "$TEMPLATE" ]] || die "PR template not found at '$TEMPLATE'."
 
-  analyze "$base_requested"
+  ensure_tmp
+  TEMPLATE_ERRORS=()
 
-  local errors=()
-  local line line_num
+  local line
 
   if ! grep -qE '^#{1,6}[[:space:]]' "$body"; then
-    errors+=("Body has no Markdown headings matching .github/pull_request_template.md.")
+    TEMPLATE_ERRORS+=("Body has no Markdown headings matching .github/pull_request_template.md.")
   fi
 
   grep -E '^#{1,6}[[:space:]]' "$TEMPLATE" | tr -d '\r' > "$TMP_DIR/template-headings.txt" || true
   grep -E '^#{1,6}[[:space:]]' "$body" | tr -d '\r' > "$TMP_DIR/body-headings.txt" || true
   if ! cmp -s "$TMP_DIR/template-headings.txt" "$TMP_DIR/body-headings.txt"; then
-    errors+=("Section headings/order do not match .github/pull_request_template.md.")
+    TEMPLATE_ERRORS+=("Section headings/order do not match .github/pull_request_template.md.")
   fi
 
   grep -E '^[[:space:]]*[-*][[:space:]]+\[[ xX]\][[:space:]]+' "$TEMPLATE" \
@@ -974,37 +985,29 @@ validate_body() {
     | sed -E 's/^([[:space:]]*[-*][[:space:]]+)\[[ xX]\]([[:space:]]+)/\1[ ]\2/' \
     | tr -d '\r' > "$TMP_DIR/body-checkboxes.txt" || true
   if ! cmp -s "$TMP_DIR/template-checkboxes.txt" "$TMP_DIR/body-checkboxes.txt"; then
-    errors+=("Checkbox items/order do not match .github/pull_request_template.md.")
+    TEMPLATE_ERRORS+=("Checkbox items/order do not match .github/pull_request_template.md.")
   fi
 
   line="$(grep -nF -e '<!--' -e '-->' "$body" | head -n 1 || true)"
   if [[ -n "$line" ]]; then
-    errors+=("HTML comment remains in the body (line ${line%%:*}); remove template comments.")
+    TEMPLATE_ERRORS+=("HTML comment remains in the body (line ${line%%:*}); remove template comments.")
   fi
 
   line="$(grep -nF 'TODO(' "$body" | head -n 1 || true)"
   if [[ -n "$line" ]]; then
-    errors+=("Unresolved placeholder remains in the body (line ${line%%:*}): ${line#*:}")
+    TEMPLATE_ERRORS+=("Unresolved placeholder remains in the body (line ${line%%:*}): ${line#*:}")
   fi
 
   if LC_ALL=C grep -q $'\r' "$body"; then
-    errors+=("Body contains CR characters; use LF line endings.")
+    TEMPLATE_ERRORS+=("Body contains CR characters; use LF line endings.")
   fi
   if [[ -s "$body" ]]; then
     if [[ "$(tail -c 1 "$body" | wc -l | tr -d '[:space:]')" != "1" ]]; then
-      errors+=("Body must end with a newline.")
+      TEMPLATE_ERRORS+=("Body must end with a newline.")
     fi
   fi
 
-  local current_section="" has_content=false empty_sections="" type_checked=false
-  local meta_changed=""
-  if [[ "$C_VERSIONS_CHANGED" == true ]]; then
-    meta_changed="eng/Versions.props"
-  fi
-  if [[ "$C_CHANGELOG_CHANGED" == true ]]; then
-    meta_changed+="${meta_changed:+, }CHANGELOG.md"
-  fi
-
+  local current_section="" has_content=false empty_sections="" type_checked=false state
   while IFS= read -r line || [[ -n "$line" ]]; do
     line="${line%$'\r'}"
     if [[ "$line" =~ ^#+[[:space:]]+ ]]; then
@@ -1020,15 +1023,59 @@ validate_body() {
     fi
 
     if [[ "$line" =~ ^[[:space:]]*[-*][[:space:]]+\[([ xX])\][[:space:]]+(.*)$ ]]; then
-      local state="${BASH_REMATCH[1]}"
-      local label="${BASH_REMATCH[2]}"
-      local checked=false
+      state="${BASH_REMATCH[1]}"
+      if [[ "$current_section" == "Type of change" && ( "$state" == "x" || "$state" == "X" ) ]]; then
+        type_checked=true
+      fi
+    fi
+  done < "$body"
+
+  if [[ -n "$current_section" && "$has_content" == false ]]; then
+    empty_sections+="${empty_sections:+, }$current_section"
+  fi
+  if [[ -n "$empty_sections" ]]; then
+    TEMPLATE_ERRORS+=("Empty section(s): $empty_sections.")
+  fi
+  if [[ "$type_checked" != true ]]; then
+    TEMPLATE_ERRORS+=("No 'Type of change' checkbox is checked; select at least one.")
+  fi
+}
+
+validate_body_template() {
+  local body="$1"
+
+  collect_body_template_errors "$body"
+  if (( ${#TEMPLATE_ERRORS[@]} > 0 )); then
+    print_validation_errors "${TEMPLATE_ERRORS[@]}"
+    exit 1
+  fi
+}
+
+validate_body() {
+  local body="$1"
+  local base_requested="$2"
+
+  collect_body_template_errors "$body"
+  analyze "$base_requested"
+
+  local errors=("${TEMPLATE_ERRORS[@]}")
+  local line state label checked=false meta_changed=""
+
+  if [[ "$C_VERSIONS_CHANGED" == true ]]; then
+    meta_changed="eng/Versions.props"
+  fi
+  if [[ "$C_CHANGELOG_CHANGED" == true ]]; then
+    meta_changed+="${meta_changed:+, }CHANGELOG.md"
+  fi
+
+  while IFS= read -r line || [[ -n "$line" ]]; do
+    line="${line%$'\r'}"
+    if [[ "$line" =~ ^[[:space:]]*[-*][[:space:]]+\[([ xX])\][[:space:]]+(.*)$ ]]; then
+      state="${BASH_REMATCH[1]}"
+      label="${BASH_REMATCH[2]}"
+      checked=false
       if [[ "$state" == "x" || "$state" == "X" ]]; then
         checked=true
-      fi
-
-      if [[ "$current_section" == "Type of change" && "$checked" == true ]]; then
-        type_checked=true
       fi
 
       case "$label" in
@@ -1062,21 +1109,8 @@ validate_body() {
     fi
   done < "$body"
 
-  if [[ -n "$current_section" && "$has_content" == false ]]; then
-    empty_sections+="${empty_sections:+, }$current_section"
-  fi
-  if [[ -n "$empty_sections" ]]; then
-    errors+=("Empty section(s): $empty_sections.")
-  fi
-  if [[ "$type_checked" != true ]]; then
-    errors+=("No 'Type of change' checkbox is checked; select at least one.")
-  fi
-
   if (( ${#errors[@]} > 0 )); then
-    local error
-    for error in "${errors[@]}"; do
-      printf 'error: %s\n' "$error" >&2
-    done
+    print_validation_errors "${errors[@]}"
     exit 1
   fi
 }
@@ -1126,6 +1160,33 @@ cmd_validate() {
   [[ -n "$body" ]] || die_usage "validate requires a body file."
   validate_body "$body" "$base_arg"
   printf 'PR body validation passed.\n'
+}
+
+cmd_validate_template() {
+  local body=""
+  while (( $# > 0 )); do
+    case "$1" in
+      -h|--help)
+        usage
+        exit 0
+        ;;
+      -*)
+        die_usage "Unknown validate-template argument '$1'."
+        ;;
+      *)
+        if [[ -z "$body" ]]; then
+          body="$1"
+          shift
+        else
+          die_usage "Unexpected argument '$1'."
+        fi
+        ;;
+    esac
+  done
+
+  [[ -n "$body" ]] || die_usage "validate-template requires a body file."
+  validate_body_template "$body"
+  printf 'PR body template validation passed.\n'
 }
 
 cmd_create() {
@@ -1339,6 +1400,9 @@ case "$command" in
     ;;
   validate)
     cmd_validate "$@"
+    ;;
+  validate-template)
+    cmd_validate_template "$@"
     ;;
   create)
     cmd_create "$@"

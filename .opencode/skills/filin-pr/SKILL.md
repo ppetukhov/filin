@@ -1,15 +1,35 @@
 ---
 name: Filin Pull Request
-description: Use when drafting, creating, or updating a GitHub pull request for Filin, including choosing a title, filling .github/pull_request_template.md from the branch diff, and running gh commands
+description: Use when drafting, creating, or updating a GitHub pull request for Filin, including committing pending changes when needed, choosing a title, filling .github/pull_request_template.md from the branch diff, and running gh commands
 ---
 
 # Filin Pull Request
 
 Use this skill when the user asks to prepare a PR title or description, fill the PR template, create a PR, or update an existing PR in Filin.
 
-Mechanical analysis and template handling live in `eng/scripts/pr.sh` (use `eng/scripts/pr.cmd` from cmd/PowerShell). Do not re-read `AGENTS.md`, `CONTRIBUTING.md`, `.github/workflows/ci.yml`, `eng/scripts/`, or copy the template manually unless the script reports ambiguity or a `TODO(template)` placeholder.
+Mechanical analysis and template handling live in `eng/scripts/pr.sh` (use `eng/scripts/pr.cmd` from cmd/PowerShell). Template-only validation used by CI also lives there and in `.github/workflows/pr-template.yml`. Do not re-read `AGENTS.md`, `CONTRIBUTING.md`, `.github/workflows/ci.yml`, `.github/workflows/pr-template.yml`, `eng/scripts/`, or copy the template manually unless the script reports ambiguity or a `TODO(template)` placeholder.
 
-## 1. Gather facts
+`pr.sh` only analyzes committed changes (`merge-base..HEAD`) and never creates commits itself.
+
+## 1. Prepare the worktree
+
+Check the worktree before gathering PR facts:
+
+```bash
+git status --short
+```
+
+- If the worktree is clean, continue to the next step.
+- If there are uncommitted changes that clearly belong to the requested PR and the user asked to create or update the PR, commit them yourself:
+  - review the relevant diff and stage only the intended paths explicitly with `git add -- <paths>`; do not use `git add -A`, `git add .`, or `git commit -a`;
+  - inspect `git diff --cached` and omit unrelated files, temporary PR body files, build artifacts, and secrets;
+  - use a concise English imperative Conventional Commit message; split unrelated logical changes into separate commits when needed;
+  - do not bypass hooks or use `--no-verify`;
+  - re-run `git status --short` after committing.
+- If the request is only to draft or validate a description, or ownership of the changes is mixed or ambiguous, leave them uncommitted, list the paths, and ask the user whether to include them.
+- Never commit unrelated changes; tell the user they remain excluded from the PR.
+
+## 2. Gather facts
 
 ```bash
 ./eng/scripts/pr.sh context
@@ -21,8 +41,9 @@ The script resolves the base branch (existing PR base or `main`), inspects commi
 - Read saved files only when needed; use `./eng/scripts/pr.sh context --base <base> --file <path>` for one file's diff instead of loading the whole diff.
 - Never invent issue numbers, test results, breaking changes, or user-facing impact that facts and diff do not support.
 - Include staged/unstaged changes only if committed or the user explicitly wants them described; warn when uncommitted changes are excluded.
+- If `pr.sh` warns that uncommitted changes are excluded from the PR diff, handle them as described above before drafting: commit changes that belong to the PR or confirm they should be excluded.
 
-## 2. Draft the body
+## 3. Draft the body
 
 ```bash
 ./eng/scripts/pr.sh draft --out <temp-file> --base <base> [--ran-format] [--ran-unit] [--ran-integration]
@@ -41,19 +62,29 @@ Edit the draft before validation:
 - **Release notes**: summarize notable user-facing changes and migration steps for breaking changes. Keep the metadata checkbox only when neither `eng/Versions.props` nor `CHANGELOG.md` changed; do not hand-edit them.
 - **AI assistance**: replace the `TODO(AI assistance)` placeholder with the actual tools and scope used for this PR work, or write `None`. Keep it factual and concise.
 
-## 3. Choose the PR title
+## 4. Choose the PR title
 
 Follow [Conventional Commits](https://www.conventionalcommits.org/): prefixes such as `feat:`, `fix:`, `refactor:`, `docs:`, `test:`, and `chore:`, in English, concise (about 72 characters or fewer), and imperative. Use `!` only for breaking changes (`feat!: ...`) and explain the break in the body.
 
 Breaking changes include removed/renamed public API, diagnostic ID/severity changes that break configuration, analyzer behavior requiring code updates, and release-visible contract changes. Choose the type from the actual change, not the number of commits. Refine the script's title candidate as needed.
 
-## 4. Validate and publish
+## 5. Validate and publish
 
 ```bash
 ./eng/scripts/pr.sh validate <file> --base <base> [--ran-format] [--ran-unit] [--ran-integration]
 ```
 
 Fix every validation error. Validation checks template headings/checkboxes, comments/placeholders, empty sections, line endings, release-metadata claims, and that checked test boxes match the passed `--ran-*` flags. Re-run validation after any edit.
+
+For the template-only checks that CI runs (without git diff or `--ran-*` flags), use:
+
+```bash
+./eng/scripts/pr.sh validate-template <file>
+```
+
+`validate` includes these template checks plus the diff/fact checks. CI runs `validate-template` on PR `opened`, `edited`, `reopened`, and `synchronize` events; on failure it creates or updates a single bot comment with the validation errors, and removes that comment when the description passes.
+
+If any `pr.sh` command warns about uncommitted changes that belong to the PR, stop, commit them, and rerun the command.
 
 ### Create
 
@@ -71,6 +102,6 @@ When the script reports an existing PR, `context` saves its current body. Read t
 ./eng/scripts/pr.sh update <file> [--title "<title>"] [--pr <number>] [--ran-format] [--ran-unit] [--ran-integration]
 ```
 
-Use `--title` only when requested or clearly needed. If uncertain about overwriting unrelated changes, show the proposed diff and ask first.
+Use `--title` only when requested or clearly needed. If uncertain about overwriting unrelated changes, show the proposed diff and ask first. If you created commits for an update, push them only when the user asked to include them in the PR or explicitly approved pushing; `pr.sh update` edits only the PR body/title.
 
 Never bypass checks, dismiss reviews, modify repository settings, or print tokens/secrets from authentication output.
