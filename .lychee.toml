@@ -1,5 +1,6 @@
 max_retries = 2
 retry_wait_time = 2
+no_progress = true
 accept = [200, 206, 429]
 # Package READMEs use absolute GitHub links (required for NuGet rendering).
 # Files introduced in a pull request do not exist on `main` until the PR is merged,

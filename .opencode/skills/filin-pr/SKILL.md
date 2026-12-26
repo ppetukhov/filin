@@ -14,7 +14,8 @@ Read these files before writing or editing PR content:
 - `.github/pull_request_template.md` — preserve its headings, order, and checkboxes exactly; do not leave HTML comments in the filled body.
 - `CONTRIBUTING.md` — commit conventions, local checks, and public API/release rules.
 - `AGENTS.md` — repository-specific build, test, analyzer, docs, and release rules.
-- `.github/workflows/ci.yml` — authoritative CI commands.
+- `.github/workflows/ci.yml` — authoritative CI flow.
+- `eng/scripts/` — shared commands used by local checks, CI, and the release workflow.
 
 Do not copy the template into this skill; always read the current template so changes to it are respected.
 
@@ -82,11 +83,11 @@ Fill the body in English, preserving the template structure. Base every statemen
 
 ### Testing / verification
 
-- Check `dotnet format` (both passes), `Unit tests`, or `Integration tests / playground` only if they were actually run in this session. Never claim a check was run because it is in CI.
-- If checks were not run, leave them unchecked and list the relevant commands from `AGENTS.md`, `CONTRIBUTING.md`, and `.github/workflows/ci.yml` for the changed projects.
+- Check formatting (`./eng/scripts/format.sh --verify`), unit tests (`./eng/scripts/test.sh unit`), or integration tests (`./eng/scripts/test.sh integration`) only if they were actually run in this session. Never claim a check was run because it is in CI.
+- If checks were not run, leave them unchecked and list the relevant commands from `AGENTS.md`, `CONTRIBUTING.md`, and the scripts in `eng/scripts/` for the changed projects.
 - Mention the tests added or updated by the diff, including special coverage such as localization, code fixes, cross-project analysis, or integration tests.
 - Integration tests require Docker, a root `.env`, and the `Category=Integration` trait; say when they are not applicable or not run.
-- `dotnet format` must run as two passes; keep the commands aligned with `CONTRIBUTING.md`/`AGENTS.md`.
+- Formatting must run as two passes; `./eng/scripts/format.sh` encapsulates both passes and stays aligned with CI and the release workflow.
 
 ### Breaking changes and public API
 

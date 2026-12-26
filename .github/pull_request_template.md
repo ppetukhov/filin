@@ -20,9 +20,9 @@
 
 <!-- Check the checks you ran and describe any manual verification or additional testing details. -->
 
-- [ ] `dotnet format` (both passes)
-- [ ] Unit tests
-- [ ] Integration tests / playground (if applicable)
+- [ ] Formatting verified (`./eng/scripts/format.sh --verify`)
+- [ ] Unit tests (`./eng/scripts/test.sh unit`)
+- [ ] Integration tests / playground (`./eng/scripts/test.sh integration`, if applicable)
 
 ## Breaking changes and public API
 
