@@ -108,7 +108,7 @@ sealed class RegisterAccountDecider : IDecider<RegisterAccount, UsernameState>
 - **`ChangeUsernameDecider`**: Validates that the current handle is present and active, while simultaneously checking availability and retention of the new handle.
 - **`UsernameChangeStateProjector`**: Builds the `Usernames` dictionary keyed by `Username`. It combines events for the current username using `[QueryTagParameters(1, "username")]` with events for the new username using `[QueryTagParameters(2, "username", From = "new-username")]`:
 ```csharp
-[ProjectorId("UsernameChangeStateProjector")]
+[Projector("UsernameChangeStateProjector")]
 [QueryEventTypes(1, "AccountRegistered", "AccountClosed", "UsernameClaimed", "UsernameReleased")]
 [QueryTagParameters(1, "username")]
 [QueryEventTypes(2, "AccountRegistered", "AccountClosed", "UsernameClaimed", "UsernameReleased")]

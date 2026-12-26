@@ -7,7 +7,7 @@ using static InvoiceNumber.DomainEvents;
 
 namespace InvoiceNumber.Projectors;
 
-[ProjectorId("InvoiceViewProjector")]
+[Projector("InvoiceViewProjector")]
 [QueryEventTypes("InvoiceCreated")]
 [QueryTagParameters("invoice")]
 sealed partial class InvoiceViewProjector : IProjector<InvoiceView>

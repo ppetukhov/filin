@@ -7,7 +7,7 @@ using static ProductReviews.DomainEvents;
 
 namespace ProductReviews.Projectors;
 
-[ProjectorId("ProductDelistStateProjector")]
+[Projector("ProductDelistStateProjector")]
 [QueryEventTypes("ProductDelisted")]
 [QueryTagParameters("product")]
 sealed partial class ProductDelistStateProjector : IProjector<ProductDelistState>

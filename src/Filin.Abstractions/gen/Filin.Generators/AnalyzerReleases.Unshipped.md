@@ -8,7 +8,7 @@ Rule ID | Category | Severity | Notes
 FILIN101 | Usage | Warning | MissingPartialModifier
 FILIN201 | Usage | Warning | MissingDeciderAttribute
 FILIN202 | Usage | Warning | MissingDeciderInterface
-FILIN203 | Usage | Warning | MissingProjectorIdAttribute
+FILIN203 | Usage | Warning | MissingProjectorAttribute
 FILIN204 | Usage | Warning | MissingProjectorInterface
 FILIN205 | Naming | Warning | InvalidProjectorName
 FILIN301 | Design | Warning | UnknownQueryEventType

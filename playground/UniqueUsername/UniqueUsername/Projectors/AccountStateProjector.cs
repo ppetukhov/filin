@@ -7,7 +7,7 @@ using static UniqueUsername.DomainEvents;
 
 namespace UniqueUsername.Projectors;
 
-[ProjectorId("AccountStateProjector")]
+[Projector("AccountStateProjector")]
 [QueryEventTypes("AccountRegistered", "AccountClosed", "UsernameClaimed", "UsernameReleased")]
 [QueryTagParameters("username")]
 sealed partial class AccountStateProjector : IProjector<AccountState>

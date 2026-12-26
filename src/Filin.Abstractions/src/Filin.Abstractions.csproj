@@ -20,7 +20,7 @@ Filin.EventTagAttribute
 Filin.QueryEventTypesAttribute
 Filin.QueryTagParametersAttribute
 Filin.QueryTagsAttribute
-Filin.ProjectorIdAttribute
+Filin.ProjectorAttribute
 Filin.DeciderAttribute
 Filin.DcbQuery
 Filin.EventType

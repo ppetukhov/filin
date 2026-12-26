@@ -13,7 +13,7 @@ The bundled source generator inspects attributes on events, commands, queries, p
 ## Key Features
 
 * Defines `IMediator`, `ICommand<TState>`, `IQuery<TProjection>`, `IProjector<TState>`, `IDecider<TCommand, TState>`, `IEventStore`, `IProjectionStore`, and related primitives.
-* Defines attributes `[EventType]`, `[EventTag]`, `[QueryEventTypes]`, `[QueryTagParameters]`, `[QueryTags]`, `[ProjectorId]`, and `[Decider]`.
+* Defines attributes `[EventType]`, `[EventTag]`, `[QueryEventTypes]`, `[QueryTagParameters]`, `[QueryTags]`, `[Projector]`, and `[Decider]`.
 * Provides DCB primitives such as `DcbQuery`, `EventType`, `Tag`, `EventPosition`, `DcbEvent`, and `DecideResult`.
 * Ships the source generator as an analyzer inside this package (it is not a separate NuGet package).
 
@@ -47,7 +47,7 @@ The generated `GetTags()` on `CreateCourse` produces the tag set from `[EventTag
 * `Filin.IDecider<TCommand, TState>`
 * `Filin.Storage.IEventStore`
 * `Filin.Storage.IProjectionStore`
-* `Filin.EventTypeAttribute`, `Filin.EventTagAttribute`, `Filin.QueryEventTypesAttribute`, `Filin.QueryTagParametersAttribute`, `Filin.QueryTagsAttribute`, `Filin.ProjectorIdAttribute`, `Filin.DeciderAttribute`
+* `Filin.EventTypeAttribute`, `Filin.EventTagAttribute`, `Filin.QueryEventTypesAttribute`, `Filin.QueryTagParametersAttribute`, `Filin.QueryTagsAttribute`, `Filin.ProjectorAttribute`, `Filin.DeciderAttribute`
 * `Filin.DcbQuery`, `Filin.EventType`, `Filin.Tag`, `Filin.EventPosition`
 
 ## Additional Documentation

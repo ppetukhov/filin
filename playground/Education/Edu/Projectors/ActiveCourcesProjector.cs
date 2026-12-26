@@ -10,7 +10,7 @@ using V1 = Edu.DomainEvents.V1;
 namespace Edu.Projectors;
 
 /// <inheritdoc cref="IProjector{ActiveCourses}"/>
-[ProjectorId("ActiveCoursesProjector")]
+[Projector("ActiveCoursesProjector")]
 [QueryEventTypes("CourseCreated", "CourseRenamed")]
 sealed partial class ActiveCoursesProjector : IProjector<ActiveCourses>
 {

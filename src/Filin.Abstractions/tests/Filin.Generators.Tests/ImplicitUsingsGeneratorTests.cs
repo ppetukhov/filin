@@ -13,7 +13,7 @@ public sealed class ImplicitUsingsGeneratorTests
             [EventType("CourseCreated")]
             public sealed partial record CourseCreated([EventTag("course")] System.Guid CourseId);
 
-            [ProjectorId("projector-without-implicit-usings")]
+            [Projector("projector-without-implicit-usings")]
             [QueryEventTypes("CourseCreated")]
             [QueryTagParameters("course")]
             [QueryTags("course:fixed")]

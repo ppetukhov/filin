@@ -19,7 +19,7 @@ namespace Filin.CodeFixes;
 public sealed class InvalidProjectorNameCodeFixProvider : CodeFixProvider
 {
     internal const string ReplaceInvalidProjectorNameEquivalenceKey = "ReplaceInvalidProjectorName";
-    internal const string RemoveProjectorIdAttributeEquivalenceKey = "RemoveInvalidProjectorIdAttribute";
+    internal const string RemoveProjectorAttributeEquivalenceKey = "RemoveInvalidProjectorAttribute";
     internal const string MoveProjectorVersionToArgumentEquivalenceKey = "MoveProjectorVersionToArgument";
 
     /// <inheritdoc/>
@@ -53,17 +53,17 @@ public sealed class InvalidProjectorNameCodeFixProvider : CodeFixProvider
 
         if (semanticModel is null ||
             semanticModel.GetSymbolInfo(attribute, context.CancellationToken).Symbol is not IMethodSymbol constructor ||
-            semanticModel.Compilation.GetTypeByMetadataName(Constants.ProjectorIdAttribute) is not { } projectorIdAttribute ||
-            !SymbolEqualityComparer.Default.Equals(constructor.ContainingType, projectorIdAttribute))
+            semanticModel.Compilation.GetTypeByMetadataName(Constants.ProjectorAttribute) is not { } projectorAttribute ||
+            !SymbolEqualityComparer.Default.Equals(constructor.ContainingType, projectorAttribute))
         {
             return;
         }
 
         context.RegisterCodeFix(
             CodeAction.Create(
-                Localization.RemoveInvalidProjectorIdTitle,
+                Localization.RemoveInvalidProjectorAttributeTitle,
                 cancellationToken => RemoveAttributeAsync(context.Document, targetExpression, cancellationToken),
-                RemoveProjectorIdAttributeEquivalenceKey),
+                RemoveProjectorAttributeEquivalenceKey),
             diagnostic);
 
         var constantValue = semanticModel.GetConstantValue(targetExpression, context.CancellationToken);

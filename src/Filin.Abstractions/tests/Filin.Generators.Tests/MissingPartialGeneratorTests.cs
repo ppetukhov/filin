@@ -130,7 +130,7 @@ public sealed class MissingPartialGeneratorTests
 
             namespace Sample.Projectors;
 
-            [ProjectorId("some-projector")]
+            [Projector("some-projector")]
             public sealed class NonPartialProjector : IProjector<ProjectorState>
             {
                 public static ProjectorId ProjectorId => new("some-projector");
@@ -147,7 +147,7 @@ public sealed class MissingPartialGeneratorTests
 
         var diagnostic = Assert.Single(result.Diagnostics);
         Assert.Equal("FILIN101", diagnostic.Id);
-        Assert.Contains("[ProjectorId]", diagnostic.GetMessage(CultureInfo.InvariantCulture), StringComparison.Ordinal);
+        Assert.Contains("[Projector]", diagnostic.GetMessage(CultureInfo.InvariantCulture), StringComparison.Ordinal);
         Assert.Empty(result.Sources);
         Assert.Empty(result.CompilationErrors);
     }

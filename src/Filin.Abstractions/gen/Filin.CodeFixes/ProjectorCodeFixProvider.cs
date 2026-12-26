@@ -15,16 +15,16 @@ namespace Filin.CodeFixes;
 /// <summary>
 /// Provides code fixes for <c>FILIN203</c> and <c>FILIN204</c> diagnostics.
 /// </summary>
-[ExportCodeFixProvider(LanguageNames.CSharp, Name = nameof(ProjectorIdCodeFixProvider)), Shared]
-public sealed class ProjectorIdCodeFixProvider : CodeFixProvider
+[ExportCodeFixProvider(LanguageNames.CSharp, Name = nameof(ProjectorCodeFixProvider)), Shared]
+public sealed class ProjectorCodeFixProvider : CodeFixProvider
 {
-    internal const string AddProjectorIdAttributeEquivalenceKey = "AddProjectorIdAttribute";
-    internal const string RemoveProjectorIdAttributeEquivalenceKey = "RemoveProjectorIdAttribute";
+    internal const string AddProjectorAttributeEquivalenceKey = "AddProjectorAttribute";
+    internal const string RemoveProjectorAttributeEquivalenceKey = "RemoveProjectorAttribute";
     internal const string ImplementProjectorInterfaceEquivalenceKeyPrefix = "ImplementProjectorInterface:";
 
     /// <inheritdoc/>
     public override ImmutableArray<string> FixableDiagnosticIds =>
-        [DiagnosticDescriptors.MissingProjectorIdAttributeId, DiagnosticDescriptors.MissingProjectorInterfaceId];
+        [DiagnosticDescriptors.MissingProjectorAttributeId, DiagnosticDescriptors.MissingProjectorInterfaceId];
 
     /// <inheritdoc/>
     public override FixAllProvider GetFixAllProvider() => WellKnownFixAllProviders.BatchFixer;
@@ -41,7 +41,7 @@ public sealed class ProjectorIdCodeFixProvider : CodeFixProvider
 
         var diagnostic = context.Diagnostics[0];
 
-        if (diagnostic.Id == DiagnosticDescriptors.MissingProjectorIdAttributeId)
+        if (diagnostic.Id == DiagnosticDescriptors.MissingProjectorAttributeId)
         {
             if (root.FindNode(context.Span, getInnermostNodeForTie: true).FirstAncestorOrSelf<TypeDeclarationSyntax>() is not { } declaration)
             {
@@ -50,9 +50,9 @@ public sealed class ProjectorIdCodeFixProvider : CodeFixProvider
 
             context.RegisterCodeFix(
                 CodeAction.Create(
-                    Localization.AddProjectorIdAttributeTitle,
-                    cancellationToken => AddProjectorIdAttributeAsync(context.Document, declaration, cancellationToken),
-                    AddProjectorIdAttributeEquivalenceKey),
+                    Localization.AddProjectorAttributeTitle,
+                    cancellationToken => AddProjectorAttributeAsync(context.Document, declaration, cancellationToken),
+                    AddProjectorAttributeEquivalenceKey),
                 diagnostic);
 
             return;
@@ -78,9 +78,9 @@ public sealed class ProjectorIdCodeFixProvider : CodeFixProvider
 
         context.RegisterCodeFix(
             CodeAction.Create(
-                Localization.RemoveProjectorIdAttributeTitle,
-                cancellationToken => RemoveProjectorIdAttributeAsync(context.Document, declaration, attributeList, attribute, cancellationToken),
-                RemoveProjectorIdAttributeEquivalenceKey),
+                Localization.RemoveProjectorAttributeTitle,
+                cancellationToken => RemoveProjectorAttributeAsync(context.Document, declaration, attributeList, attribute, cancellationToken),
+                RemoveProjectorAttributeEquivalenceKey),
             diagnostic);
 
         var semanticModel = await context.Document.GetSemanticModelAsync(context.CancellationToken).ConfigureAwait(false);
@@ -106,7 +106,7 @@ public sealed class ProjectorIdCodeFixProvider : CodeFixProvider
         }
     }
 
-    static async Task<Document> AddProjectorIdAttributeAsync(
+    static async Task<Document> AddProjectorAttributeAsync(
         Document document,
         TypeDeclarationSyntax declaration,
         CancellationToken cancellationToken)
@@ -152,7 +152,7 @@ public sealed class ProjectorIdCodeFixProvider : CodeFixProvider
         return document.WithSyntaxRoot(newRoot);
     }
 
-    static async Task<Document> RemoveProjectorIdAttributeAsync(
+    static async Task<Document> RemoveProjectorAttributeAsync(
         Document document,
         TypeDeclarationSyntax declaration,
         AttributeListSyntax attributeList,
@@ -318,26 +318,26 @@ public sealed class ProjectorIdCodeFixProvider : CodeFixProvider
 
     internal static string GetAttributeName(SemanticModel semanticModel, TypeDeclarationSyntax declaration)
     {
-        var attributeType = semanticModel.Compilation.GetTypeByMetadataName("Filin.ProjectorIdAttribute");
+        var attributeType = semanticModel.Compilation.GetTypeByMetadataName("Filin.ProjectorAttribute");
 
         if (attributeType is null)
         {
-            return "global::Filin.ProjectorId";
+            return "global::Filin.Projector";
         }
 
         var position = declaration.SpanStart;
 
-        if (IsAttributeType(semanticModel, position, "ProjectorIdAttribute", attributeType))
+        if (IsAttributeType(semanticModel, position, "ProjectorAttribute", attributeType))
         {
-            return "ProjectorId";
+            return "Projector";
         }
 
-        if (IsAttributeType(semanticModel, position, "Filin.ProjectorIdAttribute", attributeType))
+        if (IsAttributeType(semanticModel, position, "Filin.ProjectorAttribute", attributeType))
         {
-            return "Filin.ProjectorId";
+            return "Filin.Projector";
         }
 
-        return "global::Filin.ProjectorId";
+        return "global::Filin.Projector";
     }
 
     static bool IsAttributeType(

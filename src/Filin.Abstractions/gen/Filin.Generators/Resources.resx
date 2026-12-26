@@ -85,23 +85,23 @@
   <data name="MissingDeciderInterfaceDescription" xml:space="preserve">
     <value>Filin.DeciderAttribute marks a type as a decider; the annotated type must implement Filin.IDecider&lt;TCommand, TState&gt;.</value>
   </data>
-  <data name="MissingProjectorIdAttributeTitle" xml:space="preserve">
-    <value>IProjector is missing [ProjectorId]</value>
+  <data name="MissingProjectorAttributeTitle" xml:space="preserve">
+    <value>IProjector is missing [Projector]</value>
   </data>
-  <data name="MissingProjectorIdAttributeMessageFormat" xml:space="preserve">
-    <value>Type '{0}' implements Filin.IProjector&lt;TState&gt; but is missing [ProjectorId]. Add [ProjectorId("...")] so the source generator can discover it.</value>
+  <data name="MissingProjectorAttributeMessageFormat" xml:space="preserve">
+    <value>Type '{0}' implements Filin.IProjector&lt;TState&gt; but is missing [Projector]. Add [Projector("...")] so the source generator can discover it.</value>
   </data>
-  <data name="MissingProjectorIdAttributeDescription" xml:space="preserve">
-    <value>The source generator discovers projectors through Filin.ProjectorIdAttribute; add the attribute so the implementation receives its generated ProjectorId.</value>
+  <data name="MissingProjectorAttributeDescription" xml:space="preserve">
+    <value>The source generator discovers projectors through Filin.ProjectorAttribute; add the attribute so the implementation receives its generated ProjectorId.</value>
   </data>
   <data name="MissingProjectorInterfaceTitle" xml:space="preserve">
-    <value>[ProjectorId] requires an IProjector implementation</value>
+    <value>[Projector] requires an IProjector implementation</value>
   </data>
   <data name="MissingProjectorInterfaceMessageFormat" xml:space="preserve">
-    <value>Type '{0}' has [ProjectorId] but does not implement Filin.IProjector&lt;TState&gt;. Implement the interface or remove [ProjectorId].</value>
+    <value>Type '{0}' has [Projector] but does not implement Filin.IProjector&lt;TState&gt;. Implement the interface or remove [Projector].</value>
   </data>
   <data name="MissingProjectorInterfaceDescription" xml:space="preserve">
-    <value>Filin.ProjectorIdAttribute marks a type as a projector; the annotated type must implement Filin.IProjector&lt;TState&gt;.</value>
+    <value>Filin.ProjectorAttribute marks a type as a projector; the annotated type must implement Filin.IProjector&lt;TState&gt;.</value>
   </data>
   <data name="UnknownQueryEventTypeTitle" xml:space="preserve">
     <value>Unknown event type in [QueryEventTypes]</value>
@@ -128,7 +128,7 @@
     <value>Projector name '{0}' is invalid. Names must be non-empty, must not start or end with whitespace, contain a non-whitespace character, and must not contain control or invisible formatting characters or line/paragraph separators; printable spaces are allowed only inside a name; a name ending with '@&lt;digits&gt;' requires a version argument.</value>
   </data>
   <data name="InvalidProjectorNameDescription" xml:space="preserve">
-    <value>Filin uses [ProjectorId] names as canonical projector identifiers. Names may contain printable Unicode space separators (category Zs) and '@' only inside the name: they must contain at least one non-whitespace character, must not start or end with whitespace, and cannot contain control characters, Unicode formatting characters, or line and paragraph separators. A name ending with '@' followed by digits is ambiguous with the Name@Version form and requires the version to be supplied as the attribute argument.</value>
+    <value>Filin uses [Projector] names as canonical projector identifiers. Names may contain printable Unicode space separators (category Zs) and '@' only inside the name: they must contain at least one non-whitespace character, must not start or end with whitespace, and cannot contain control characters, Unicode formatting characters, or line and paragraph separators. A name ending with '@' followed by digits is ambiguous with the Name@Version form and requires the version to be supplied as the attribute argument.</value>
   </data>
   <data name="InvalidTagNameTitle" xml:space="preserve">
     <value>Invalid tag name</value>

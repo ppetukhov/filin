@@ -7,7 +7,7 @@ using Microsoft.CodeAnalysis.Diagnostics;
 
 namespace Filin.Generators.Tests;
 
-public sealed class ProjectorIdAttributeAnalyzerTests
+public sealed class ProjectorAttributeAnalyzerTests
 {
     const string ProjectorMembers = """
         public static ProjectorId ProjectorId => new("CreateCourse");
@@ -41,7 +41,7 @@ public sealed class ProjectorIdAttributeAnalyzerTests
         var diagnostics = await AnalyzeAsync(source);
 
         var diagnostic = Assert.Single(diagnostics);
-        Assert.Equal(DiagnosticDescriptors.MissingProjectorIdAttributeId, diagnostic.Id);
+        Assert.Equal(DiagnosticDescriptors.MissingProjectorAttributeId, diagnostic.Id);
         Assert.Equal(DiagnosticSeverity.Warning, diagnostic.Severity);
         Assert.Contains("Sample.CreateCourseProjector", diagnostic.GetMessage(CultureInfo.InvariantCulture), StringComparison.Ordinal);
     }
@@ -55,7 +55,7 @@ public sealed class ProjectorIdAttributeAnalyzerTests
 
             namespace Sample;
 
-            [ProjectorId("CreateCourse")]
+            [Projector("CreateCourse")]
             public sealed partial class CreateCourseProjector : IProjector<CourseState>
             {
             //__PROJECTOR_MEMBERS__
@@ -76,7 +76,7 @@ public sealed class ProjectorIdAttributeAnalyzerTests
 
             namespace Sample;
 
-            [Filin.ProjectorId("CreateCourse")]
+            [Filin.Projector("CreateCourse")]
             public sealed partial class CreateCourseProjector : IProjector<CourseState>
             {
             //__PROJECTOR_MEMBERS__
@@ -113,7 +113,7 @@ public sealed class ProjectorIdAttributeAnalyzerTests
         var diagnostics = await AnalyzeAsync(source);
 
         Assert.Equal(2, diagnostics.Length);
-        Assert.All(diagnostics, diagnostic => Assert.Equal(DiagnosticDescriptors.MissingProjectorIdAttributeId, diagnostic.Id));
+        Assert.All(diagnostics, diagnostic => Assert.Equal(DiagnosticDescriptors.MissingProjectorAttributeId, diagnostic.Id));
     }
 
     [Fact]
@@ -157,7 +157,7 @@ public sealed class ProjectorIdAttributeAnalyzerTests
     }
 
     [Fact]
-    public async Task ForeignProjectorIdAttribute_DoesNotSuppressDiagnostic()
+    public async Task ForeignProjectorAttribute_DoesNotSuppressDiagnostic()
     {
         const string source = """
             using System;
@@ -165,7 +165,7 @@ public sealed class ProjectorIdAttributeAnalyzerTests
 
             namespace Other
             {
-                public sealed class ProjectorIdAttribute(string name) : Attribute
+                public sealed class ProjectorAttribute(string name) : Attribute
                 {
                     public string Name => name;
                 }
@@ -173,7 +173,7 @@ public sealed class ProjectorIdAttributeAnalyzerTests
 
             namespace Sample
             {
-                [Other.ProjectorId("CreateCourse")]
+                [Other.Projector("CreateCourse")]
                 public sealed partial class CreateCourseProjector : IProjector<CourseState>
                 {
                 //__PROJECTOR_MEMBERS__
@@ -223,7 +223,7 @@ public sealed class ProjectorIdAttributeAnalyzerTests
 
             namespace Sample;
 
-            [ProjectorId("CreateCourse")]
+            [Projector("CreateCourse")]
             public sealed class NotAProjector;
             """;
 
@@ -244,10 +244,10 @@ public sealed class ProjectorIdAttributeAnalyzerTests
 
             namespace Sample;
 
-            [ProjectorId("Struct")]
+            [Projector("Struct")]
             public readonly struct StructProjector;
 
-            [ProjectorId("Record")]
+            [Projector("Record")]
             public sealed record RecordProjector;
             """;
 
@@ -268,7 +268,7 @@ public sealed class ProjectorIdAttributeAnalyzerTests
 
             public interface ICustomProjector : IProjector<CourseState>;
 
-            [ProjectorId("CreateCourse")]
+            [Projector("CreateCourse")]
             public sealed class CreateCourseProjector : ICustomProjector
             {
             //__PROJECTOR_MEMBERS__
@@ -281,9 +281,9 @@ public sealed class ProjectorIdAttributeAnalyzerTests
     }
 
     [Theory]
-    [InlineData("ru", "Реализации IProjector не хватает [ProjectorId]", "Тип 'Sample.CreateCourseProjector' реализует Filin.IProjector<TState>, но не помечен атрибутом [ProjectorId]. Добавьте [ProjectorId(\"...\")], чтобы генератор кода мог обнаружить проектор.", "Генератор кода обнаруживает проекторы через Filin.ProjectorIdAttribute; добавьте атрибут, чтобы реализация получила сгенерированное свойство ProjectorId.")]
-    [InlineData("en", "IProjector is missing [ProjectorId]", "Type 'Sample.CreateCourseProjector' implements Filin.IProjector<TState> but is missing [ProjectorId]. Add [ProjectorId(\"...\")] so the source generator can discover it.", "The source generator discovers projectors through Filin.ProjectorIdAttribute; add the attribute so the implementation receives its generated ProjectorId.")]
-    [InlineData("de", "IProjector is missing [ProjectorId]", "Type 'Sample.CreateCourseProjector' implements Filin.IProjector<TState> but is missing [ProjectorId]. Add [ProjectorId(\"...\")] so the source generator can discover it.", "The source generator discovers projectors through Filin.ProjectorIdAttribute; add the attribute so the implementation receives its generated ProjectorId.")]
+    [InlineData("ru", "Реализации IProjector не хватает [Projector]", "Тип 'Sample.CreateCourseProjector' реализует Filin.IProjector<TState>, но не помечен атрибутом [Projector]. Добавьте [Projector(\"...\")], чтобы генератор кода мог обнаружить проектор.", "Генератор кода обнаруживает проекторы через Filin.ProjectorAttribute; добавьте атрибут, чтобы реализация получила сгенерированное свойство ProjectorId.")]
+    [InlineData("en", "IProjector is missing [Projector]", "Type 'Sample.CreateCourseProjector' implements Filin.IProjector<TState> but is missing [Projector]. Add [Projector(\"...\")] so the source generator can discover it.", "The source generator discovers projectors through Filin.ProjectorAttribute; add the attribute so the implementation receives its generated ProjectorId.")]
+    [InlineData("de", "IProjector is missing [Projector]", "Type 'Sample.CreateCourseProjector' implements Filin.IProjector<TState> but is missing [Projector]. Add [Projector(\"...\")] so the source generator can discover it.", "The source generator discovers projectors through Filin.ProjectorAttribute; add the attribute so the implementation receives its generated ProjectorId.")]
     public async Task MissingAttributeDiagnostic_IsLocalizedWithEnglishFallback(
         string cultureName,
         string expectedTitle,
@@ -305,7 +305,7 @@ public sealed class ProjectorIdAttributeAnalyzerTests
             """;
 
         var culture = CultureInfo.GetCultureInfo(cultureName);
-        var descriptor = DiagnosticDescriptors.MissingProjectorIdAttribute;
+        var descriptor = DiagnosticDescriptors.MissingProjectorAttribute;
         var diagnostics = await AnalyzeAsync(source);
 
         Assert.Equal(expectedTitle, descriptor.Title.ToString(culture));
@@ -314,9 +314,9 @@ public sealed class ProjectorIdAttributeAnalyzerTests
     }
 
     [Theory]
-    [InlineData("ru", "[ProjectorId] требует реализации IProjector", "Тип 'Sample.NotAProjector' помечен атрибутом [ProjectorId], но не реализует Filin.IProjector<TState>. Реализуйте интерфейс или удалите [ProjectorId].", "Filin.ProjectorIdAttribute помечает тип как проектор; такой тип должен реализовывать Filin.IProjector<TState>.")]
-    [InlineData("en", "[ProjectorId] requires an IProjector implementation", "Type 'Sample.NotAProjector' has [ProjectorId] but does not implement Filin.IProjector<TState>. Implement the interface or remove [ProjectorId].", "Filin.ProjectorIdAttribute marks a type as a projector; the annotated type must implement Filin.IProjector<TState>.")]
-    [InlineData("de", "[ProjectorId] requires an IProjector implementation", "Type 'Sample.NotAProjector' has [ProjectorId] but does not implement Filin.IProjector<TState>. Implement the interface or remove [ProjectorId].", "Filin.ProjectorIdAttribute marks a type as a projector; the annotated type must implement Filin.IProjector<TState>.")]
+    [InlineData("ru", "[Projector] требует реализации IProjector", "Тип 'Sample.NotAProjector' помечен атрибутом [Projector], но не реализует Filin.IProjector<TState>. Реализуйте интерфейс или удалите [Projector].", "Filin.ProjectorAttribute помечает тип как проектор; такой тип должен реализовывать Filin.IProjector<TState>.")]
+    [InlineData("en", "[Projector] requires an IProjector implementation", "Type 'Sample.NotAProjector' has [Projector] but does not implement Filin.IProjector<TState>. Implement the interface or remove [Projector].", "Filin.ProjectorAttribute marks a type as a projector; the annotated type must implement Filin.IProjector<TState>.")]
+    [InlineData("de", "[Projector] requires an IProjector implementation", "Type 'Sample.NotAProjector' has [Projector] but does not implement Filin.IProjector<TState>. Implement the interface or remove [Projector].", "Filin.ProjectorAttribute marks a type as a projector; the annotated type must implement Filin.IProjector<TState>.")]
     public async Task MissingInterfaceDiagnostic_IsLocalizedWithEnglishFallback(
         string cultureName,
         string expectedTitle,
@@ -328,7 +328,7 @@ public sealed class ProjectorIdAttributeAnalyzerTests
 
             namespace Sample;
 
-            [ProjectorId("CreateCourse")]
+            [Projector("CreateCourse")]
             public sealed class NotAProjector;
             """;
 
@@ -351,7 +351,7 @@ public sealed class ProjectorIdAttributeAnalyzerTests
             new CSharpCompilationOptions(OutputKind.DynamicallyLinkedLibrary));
 
         var diagnostics = await compilation
-            .WithAnalyzers([new ProjectorIdAttributeAnalyzer()])
+            .WithAnalyzers([new ProjectorAttributeAnalyzer()])
             .GetAnalyzerDiagnosticsAsync(TestContext.Current.CancellationToken);
 
         Assert.Empty(diagnostics);
@@ -362,13 +362,13 @@ public sealed class ProjectorIdAttributeAnalyzerTests
     {
         var descriptors = new (DiagnosticDescriptor Descriptor, string HelpLinkUri)[]
         {
-            (DiagnosticDescriptors.MissingProjectorIdAttribute, "https://github.com/ppetukhov/filin/blob/main/docs/en/analyzer-rules.md#filin203"),
+            (DiagnosticDescriptors.MissingProjectorAttribute, "https://github.com/ppetukhov/filin/blob/main/docs/en/analyzer-rules.md#filin203"),
             (DiagnosticDescriptors.MissingProjectorInterface, "https://github.com/ppetukhov/filin/blob/main/docs/en/analyzer-rules.md#filin204")
         };
         var invariantCulture = CultureInfo.InvariantCulture;
 
         Assert.Equal(
-            [DiagnosticDescriptors.MissingProjectorIdAttributeId, DiagnosticDescriptors.MissingProjectorInterfaceId],
+            [DiagnosticDescriptors.MissingProjectorAttributeId, DiagnosticDescriptors.MissingProjectorInterfaceId],
             descriptors.Select(static item => item.Descriptor.Id).ToArray());
 
         foreach (var (descriptor, helpLinkUri) in descriptors)
@@ -394,13 +394,13 @@ public sealed class ProjectorIdAttributeAnalyzerTests
         Assert.Empty(compilation.GetDiagnostics().Where(static diagnostic => diagnostic.Severity == DiagnosticSeverity.Error));
 
         var diagnostics = await compilation
-            .WithAnalyzers([new ProjectorIdAttributeAnalyzer()])
+            .WithAnalyzers([new ProjectorAttributeAnalyzer()])
             .GetAnalyzerDiagnosticsAsync();
 
         return
         [
             .. diagnostics.Where(static diagnostic =>
-                diagnostic.Id is DiagnosticDescriptors.MissingProjectorIdAttributeId or DiagnosticDescriptors.MissingProjectorInterfaceId)
+                diagnostic.Id is DiagnosticDescriptors.MissingProjectorAttributeId or DiagnosticDescriptors.MissingProjectorInterfaceId)
         ];
     }
 }

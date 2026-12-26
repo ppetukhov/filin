@@ -138,9 +138,9 @@ static class Constants
     public const string QueryTypeFullName = "global::Filin.DcbQuery";
 
     /// <summary>
-    /// Value is <c>Filin.ProjectorIdAttribute</c>.
+    /// Value is <c>Filin.ProjectorAttribute</c>.
     /// </summary>
-    public const string ProjectorIdAttribute = "Filin.ProjectorIdAttribute";
+    public const string ProjectorAttribute = "Filin.ProjectorAttribute";
 
     /// <summary>
     /// Value is <c>global::Filin.ProjectorId</c>.

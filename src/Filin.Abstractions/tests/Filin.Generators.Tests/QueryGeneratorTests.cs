@@ -10,7 +10,7 @@ public sealed class QueryGeneratorTests
 
             namespace Sample.Queries;
 
-            [ProjectorId("projector-without-tags")]
+            [Projector("projector-without-tags")]
             [QueryEventTypes("CourseCreated")]
             [QueryEventTypes("CourseRenamed", "CourseScheduled")]
             [QueryEventTypes(0, "CourseCapacityChanged")]
@@ -38,7 +38,7 @@ public sealed class QueryGeneratorTests
 
             namespace Sample.Queries;
 
-            [ProjectorId("projector-wildcard")]
+            [Projector("projector-wildcard")]
             [QueryEventTypes]
             public sealed partial class ProjectorWithWildcard : IProjector<ProjectorWithWildcardState>
             {
@@ -46,7 +46,7 @@ public sealed class QueryGeneratorTests
                 public static ProjectorWithWildcardState Project(DcbEventSequenced domainEvent) => throw new NotImplementedException();
             }
 
-            [ProjectorId("projector-explicit-wildcard")]
+            [Projector("projector-explicit-wildcard")]
             [QueryEventTypes(0)]
             public sealed partial class ProjectorWithExplicitWildcard : IProjector<ProjectorWithExplicitWildcardState>
             {
@@ -71,7 +71,7 @@ public sealed class QueryGeneratorTests
 
             namespace Sample.Queries;
 
-            [ProjectorId("projector-with-tags")]
+            [Projector("projector-with-tags")]
             [QueryEventTypes("CourseCreated")]
             [QueryTags("course:fixed", "tenant:acme")]
             [QueryEventTypes(1, "CourseRenamed")]
@@ -99,7 +99,7 @@ public sealed class QueryGeneratorTests
 
             namespace Sample.Queries;
 
-            [ProjectorId("projector-with-query-tag-parameters")]
+            [Projector("projector-with-query-tag-parameters")]
             [QueryEventTypes("CourseCreated")]
             [QueryTagParameters(0, "course", "teacher")]
             [QueryEventTypes(1, "CourseRenamed", "CourseCapacityChanged", "CourseScheduled")]
@@ -129,7 +129,7 @@ public sealed class QueryGeneratorTests
 
             namespace Sample.Queries;
 
-            [ProjectorId("projector-with-from")]
+            [Projector("projector-with-from")]
             [QueryEventTypes("BikeRented")]
             [QueryTagParameters("bike", "member", From = "old-bike")]
             public sealed partial class ProjectorWithFrom : IProjector<ProjectorWithFromState>
@@ -138,7 +138,7 @@ public sealed class QueryGeneratorTests
                 public static ProjectorWithFromState Project(DcbEventSequenced domainEvent) => throw new NotImplementedException();
             }
 
-            [ProjectorId("projector-with-from-and-direct")]
+            [Projector("projector-with-from-and-direct")]
             [QueryEventTypes(0, "BikeRented")]
             [QueryTagParameters(0, "bike")]
             [QueryEventTypes(1, "LegacyBikeRented")]
@@ -166,7 +166,7 @@ public sealed class QueryGeneratorTests
 
             namespace Sample.Queries;
 
-            [ProjectorId("projector-with-whitespace")]
+            [Projector("projector-with-whitespace")]
             [QueryEventTypes("  TrimmedEvent  ", "   ")]
             [QueryTagParameters(0, "  course  ", "  ", From = "   ")]
             [QueryTags(1, "  fixed:value  ", "")]

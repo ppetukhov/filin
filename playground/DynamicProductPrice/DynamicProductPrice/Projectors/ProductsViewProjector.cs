@@ -9,7 +9,7 @@ using static DynamicProductPrice.DomainEvents;
 
 namespace DynamicProductPrice.Projectors;
 
-[ProjectorId("DynProductsViewProjector")]
+[Projector("DynProductsViewProjector")]
 [QueryEventTypes("ProductDefined")]
 sealed partial class ProductsViewProjector : IProjector<ProductsView>
 {

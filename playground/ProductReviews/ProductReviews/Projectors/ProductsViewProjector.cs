@@ -9,7 +9,7 @@ using static ProductReviews.DomainEvents;
 
 namespace ProductReviews.Projectors;
 
-[ProjectorId("ProductsViewProjector")]
+[Projector("ProductsViewProjector")]
 [QueryEventTypes("ProductListed", "ProductDelisted")]
 sealed partial class ProductsViewProjector : IProjector<ProductsView>
 {

@@ -10,7 +10,7 @@ Filin — это framework для Event Sourcing, построенный вок�
 - **Глобальный порядок**: PostgreSQL event store присваивает каждому событию строго монотонную глобальную позицию. Единая последовательность обеспечивает полный порядок; индексы по типам и тегам производны от журнала.
 - **Команды**: `ICommand<TState>` объявляет тип состояния решения и параметры тегов. Source generator генерирует `GetTags()` для `partial`-команд.
 - **Deciders**: `IDecider<TCommand, TState>` содержит чистую проверку инвариантов. `Decide(command)` обрабатывает случай «событий ещё нет», `Decide(command, state)` — существующую проекцию.
-- **Projectors**: `IProjector<TState>` объявляет метаданные запроса (`[ProjectorId]`, `[QueryEventTypes]`, `[QueryTagParameters]`, при необходимости `From`) и сворачивает события в состояние.
+- **Projectors**: `IProjector<TState>` объявляет метаданные запроса (`[Projector]`, `[QueryEventTypes]`, `[QueryTagParameters]`, при необходимости `From`) и сворачивает события в состояние.
 - **Queries**: `IQuery<TProjection>` использует тот же конвейер проекций без decider и без записи событий.
 
 ## Жизненный цикл команды

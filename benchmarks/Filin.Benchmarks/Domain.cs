@@ -42,7 +42,7 @@ sealed class CreateEntityDecider : IDecider<CreateEntity, EntityState>
         ("ENTITY_ALREADY_EXISTS", $"Entity '{command.EntityId}' already exists.");
 }
 
-[ProjectorId("BenchmarkCreateEntityProjector")]
+[Projector("BenchmarkCreateEntityProjector")]
 [QueryEventTypes("BenchmarkEntityCreated")]
 [QueryTagParameters("entity")]
 sealed partial class CreateEntityProjector : IProjector<EntityState>

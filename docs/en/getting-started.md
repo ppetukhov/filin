@@ -134,7 +134,7 @@ The projector declares which event types and tag parameters build each query par
 
 <!-- snippet:subscribe-projector -->
 ```csharp
-[ProjectorId("SubscribeStudentToCourseProjector")]
+[Projector("SubscribeStudentToCourseProjector")]
 [QueryEventTypes(1, "CourseCreated", "StudentSubscribed")]
 [QueryEventTypes(2, "StudentRegistered", "StudentSubscribed")]
 [QueryTagParameters(1, "course")]
@@ -296,7 +296,7 @@ public sealed partial record GetActiveCourses : IQuery<ActiveCourses>;
 
 <!-- snippet:active-courses-projector -->
 ```csharp
-[ProjectorId("ActiveCoursesProjector")]
+[Projector("ActiveCoursesProjector")]
 [QueryEventTypes("CourseCreated")]
 sealed partial class ActiveCoursesProjector : IProjector<ActiveCourses>
 {

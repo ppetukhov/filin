@@ -194,7 +194,7 @@ public sealed class AnalyzerGuardTests
         new InvalidTagNameAnalyzer(),
         new MissingProjectorQueryEventTypesAnalyzer(),
         new MissingQueryEventTypesAnalyzer(),
-        new ProjectorIdAttributeAnalyzer(),
+        new ProjectorAttributeAnalyzer(),
         new QueryEventTypesAnalyzer(),
         new QueryTagParametersAnalyzer(),
         new QueryTagsAnalyzer(),

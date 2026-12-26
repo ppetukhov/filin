@@ -5,7 +5,7 @@ using V1 = QuickStart.DomainEvents.V1;
 namespace QuickStart;
 
 // <snippet:create-course-projector>
-[ProjectorId("CreateCourseProjector")]
+[Projector("CreateCourseProjector")]
 [QueryEventTypes(1, "CourseCreated")]
 [QueryTagParameters(1, "course")]
 [QueryEventTypes(2, "CourseCreated")]
@@ -43,7 +43,7 @@ sealed partial class CreateCourseProjector : IProjector<CourseNameState>
 // </snippet:create-course-projector>
 
 // <snippet:register-student-projector>
-[ProjectorId("RegisterStudentProjector")]
+[Projector("RegisterStudentProjector")]
 [QueryEventTypes("StudentRegistered")]
 [QueryTagParameters("student")]
 sealed partial class RegisterStudentProjector : IProjector<StudentRegistrationState>
@@ -73,7 +73,7 @@ sealed partial class RegisterStudentProjector : IProjector<StudentRegistrationSt
 // </snippet:register-student-projector>
 
 // <snippet:subscribe-projector>
-[ProjectorId("SubscribeStudentToCourseProjector")]
+[Projector("SubscribeStudentToCourseProjector")]
 [QueryEventTypes(1, "CourseCreated", "StudentSubscribed")]
 [QueryEventTypes(2, "StudentRegistered", "StudentSubscribed")]
 [QueryTagParameters(1, "course")]
@@ -121,7 +121,7 @@ sealed partial class SubscribeStudentToCourseProjector : IProjector<StudentCours
 // </snippet:subscribe-projector>
 
 // <snippet:active-courses-projector>
-[ProjectorId("ActiveCoursesProjector")]
+[Projector("ActiveCoursesProjector")]
 [QueryEventTypes("CourseCreated")]
 sealed partial class ActiveCoursesProjector : IProjector<ActiveCourses>
 {

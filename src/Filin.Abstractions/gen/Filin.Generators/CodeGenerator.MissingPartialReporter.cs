@@ -129,9 +129,9 @@ partial class CodeGenerator
                 reasons.Add("IWithQueryTags");
             }
 
-            if (hasProjector && HasAttribute(attributes, Constants.ProjectorIdAttribute))
+            if (hasProjector && HasAttribute(attributes, Constants.ProjectorAttribute))
             {
-                reasons.Add("[ProjectorId]");
+                reasons.Add("[Projector]");
             }
 
             if (hasQuery)

@@ -10,7 +10,7 @@ Filin is an Event Sourcing framework centered on **Dynamic Consistency Boundarie
 - **Global order**: the PostgreSQL event store assigns every appended event a strictly monotonic global position. The single global sequence provides total ordering; tag and type indexes are derived from the log.
 - **Commands**: `ICommand<TState>` declares the decision state type and provides tag parameters. The source generator emits `GetTags()` for `partial` commands.
 - **Deciders**: `IDecider<TCommand, TState>` contains pure invariant validation. `Decide(command)` handles the "no events yet" case; `Decide(command, state)` handles an existing projection.
-- **Projectors**: `IProjector<TState>` declares query metadata (`[ProjectorId]`, `[QueryEventTypes]`, `[QueryTagParameters]`, optionally `From`) and folds events into state.
+- **Projectors**: `IProjector<TState>` declares query metadata (`[Projector]`, `[QueryEventTypes]`, `[QueryTagParameters]`, optionally `From`) and folds events into state.
 - **Queries**: `IQuery<TProjection>` uses the same projection pipeline without running a decider or appending events.
 
 ## Command lifecycle

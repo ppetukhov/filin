@@ -15,7 +15,7 @@ namespace Filin;
 /// </para>
 ///
 /// <para>
-/// The <see cref="ProjectorIdAttribute"/> is used to declare a unique runtime identifier for the projector.
+/// The <see cref="ProjectorAttribute"/> is used to declare a unique runtime identifier for the projector.
 /// </para>
 /// <para>
 /// The <see cref="QueryEventTypesAttribute"/> and <see cref="QueryTagsAttribute"/> are utilized 
