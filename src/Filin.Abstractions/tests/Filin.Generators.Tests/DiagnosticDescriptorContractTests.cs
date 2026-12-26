@@ -14,18 +14,18 @@ public sealed class DiagnosticDescriptorContractTests
     static readonly (DiagnosticDescriptor Descriptor, string Block, string Category)[] Descriptors =
     [
         (DiagnosticDescriptors.MissingPartialModifier, "1", "Usage"),
-        (DiagnosticDescriptors.MissingDeciderAttribute, "2", "Design"),
-        (DiagnosticDescriptors.MissingDeciderInterface, "2", "Design"),
-        (DiagnosticDescriptors.MissingProjectorIdAttribute, "2", "Design"),
-        (DiagnosticDescriptors.MissingProjectorInterface, "2", "Design"),
+        (DiagnosticDescriptors.MissingDeciderAttribute, "2", "Usage"),
+        (DiagnosticDescriptors.MissingDeciderInterface, "2", "Usage"),
+        (DiagnosticDescriptors.MissingProjectorIdAttribute, "2", "Usage"),
+        (DiagnosticDescriptors.MissingProjectorInterface, "2", "Usage"),
         (DiagnosticDescriptors.UnknownQueryEventType, "3", "Design"),
         (DiagnosticDescriptors.InvalidEventTypeName, "3", "Naming"),
         (DiagnosticDescriptors.UnusedEventType, "3", "Design"),
         (DiagnosticDescriptors.DuplicateEventType, "3", "Design"),
         (DiagnosticDescriptors.UnmatchedQueryTagParameter, "4", "Design"),
         (DiagnosticDescriptors.UnmatchedQueryTag, "4", "Design"),
-        (DiagnosticDescriptors.MissingQueryEventTypes, "4", "Design"),
-        (DiagnosticDescriptors.MissingProjectorQueryEventTypes, "4", "Design"),
+        (DiagnosticDescriptors.MissingQueryEventTypes, "4", "Usage"),
+        (DiagnosticDescriptors.MissingProjectorQueryEventTypes, "4", "Usage"),
         (DiagnosticDescriptors.UnusedCommandQueryEventTag, "5", "Design")
     ];
 

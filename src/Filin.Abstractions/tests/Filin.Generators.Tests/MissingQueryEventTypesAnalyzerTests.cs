@@ -151,7 +151,7 @@ public sealed class MissingQueryEventTypesAnalyzerTests
         var invariantCulture = CultureInfo.InvariantCulture;
 
         Assert.Equal(DiagnosticDescriptors.MissingQueryEventTypesId, descriptor.Id);
-        Assert.Equal("Design", descriptor.Category);
+        Assert.Equal("Usage", descriptor.Category);
         Assert.Equal(DiagnosticSeverity.Warning, descriptor.DefaultSeverity);
         Assert.Equal("https://github.com/ppetukhov/filin/blob/main/docs/en/analyzer-rules.md#filin403", descriptor.HelpLinkUri);
         Assert.EndsWith(".", descriptor.MessageFormat.ToString(invariantCulture), StringComparison.Ordinal);

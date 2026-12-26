@@ -373,7 +373,7 @@ public sealed class ProjectorIdAttributeAnalyzerTests
 
         foreach (var (descriptor, helpLinkUri) in descriptors)
         {
-            Assert.Equal("Design", descriptor.Category);
+            Assert.Equal("Usage", descriptor.Category);
             Assert.Equal(DiagnosticSeverity.Warning, descriptor.DefaultSeverity);
             Assert.False(string.IsNullOrWhiteSpace(descriptor.Description.ToString(invariantCulture)));
             Assert.Equal(helpLinkUri, descriptor.HelpLinkUri);

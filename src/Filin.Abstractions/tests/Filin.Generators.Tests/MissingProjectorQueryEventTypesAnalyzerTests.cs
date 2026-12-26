@@ -396,7 +396,7 @@ public sealed class MissingProjectorQueryEventTypesAnalyzerTests
         var invariantCulture = CultureInfo.InvariantCulture;
 
         Assert.Equal(DiagnosticDescriptors.MissingProjectorQueryEventTypesId, descriptor.Id);
-        Assert.Equal("Design", descriptor.Category);
+        Assert.Equal("Usage", descriptor.Category);
         Assert.Equal(DiagnosticSeverity.Warning, descriptor.DefaultSeverity);
         Assert.Equal("https://github.com/ppetukhov/filin/blob/main/docs/en/analyzer-rules.md#filin404", descriptor.HelpLinkUri);
         Assert.EndsWith(".", descriptor.MessageFormat.ToString(invariantCulture), StringComparison.Ordinal);

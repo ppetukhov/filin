@@ -351,8 +351,8 @@ public sealed class DeciderAttributeAnalyzerTests
         var descriptors = new (DiagnosticDescriptor Descriptor, string HelpLinkUri, string Category)[]
         {
             (DiagnosticDescriptors.MissingPartialModifier, "https://github.com/ppetukhov/filin/blob/main/docs/en/analyzer-rules.md#filin101", "Usage"),
-            (DiagnosticDescriptors.MissingDeciderAttribute, "https://github.com/ppetukhov/filin/blob/main/docs/en/analyzer-rules.md#filin201", "Design"),
-            (DiagnosticDescriptors.MissingDeciderInterface, "https://github.com/ppetukhov/filin/blob/main/docs/en/analyzer-rules.md#filin202", "Design")
+            (DiagnosticDescriptors.MissingDeciderAttribute, "https://github.com/ppetukhov/filin/blob/main/docs/en/analyzer-rules.md#filin201", "Usage"),
+            (DiagnosticDescriptors.MissingDeciderInterface, "https://github.com/ppetukhov/filin/blob/main/docs/en/analyzer-rules.md#filin202", "Usage")
         };
         var invariantCulture = CultureInfo.InvariantCulture;
 

@@ -9,18 +9,18 @@ Filin поставляет анализаторы Roslyn для source generatio
 | ID | Название | Тема | Категория | Code fix |
 | --- | --- | --- | --- | --- |
 | [FILIN101](#filin101) | Типы с генерируемыми членами должны быть partial | Генерация | `Usage` | Добавить `partial` |
-| [FILIN201](#filin201) | Реализации IDecider не хватает `[Decider]` | Контракты типов | `Design` | Добавить `[Decider]` |
-| [FILIN202](#filin202) | `[Decider]` требует реализации `IDecider` | Контракты типов | `Design` | Реализовать `IDecider` или удалить атрибут |
-| [FILIN203](#filin203) | Реализации IProjector не хватает `[ProjectorId]` | Контракты типов | `Design` | Добавить `[ProjectorId]` |
-| [FILIN204](#filin204) | `[ProjectorId]` требует реализации `IProjector` | Контракты типов | `Design` | Реализовать `IProjector` или удалить атрибут |
+| [FILIN201](#filin201) | Реализации IDecider не хватает `[Decider]` | Контракты типов | `Usage` | Добавить `[Decider]` |
+| [FILIN202](#filin202) | `[Decider]` требует реализации `IDecider` | Контракты типов | `Usage` | Реализовать `IDecider` или удалить атрибут |
+| [FILIN203](#filin203) | Реализации IProjector не хватает `[ProjectorId]` | Контракты типов | `Usage` | Добавить `[ProjectorId]` |
+| [FILIN204](#filin204) | `[ProjectorId]` требует реализации `IProjector` | Контракты типов | `Usage` | Реализовать `IProjector` или удалить атрибут |
 | [FILIN301](#filin301) | Неизвестный тип события в `[QueryEventTypes]` | Типы событий | `Design` | Удалить или заменить значение |
 | [FILIN302](#filin302) | Некорректное имя типа события | Типы событий | `Naming` | Удалить или заменить имя |
 | [FILIN303](#filin303) | Тип события не выбирается запросами | Типы событий | `Design` | Удалить `[EventType]` |
 | [FILIN304](#filin304) | Дублирующийся тип события | Типы событий | `Design` | Увеличить версию |
 | [FILIN401](#filin401) | `[QueryTagParameters]` не соответствует тегам событий | Запросы | `Design` | Удалить параметр |
 | [FILIN402](#filin402) | `[QueryTags]` не соответствует тегам событий | Запросы | `Design` | Удалить тег |
-| [FILIN403](#filin403) | `[QueryEventTypes]` не объявлен для идентификатора запроса | Запросы | `Design` | Добавить, изменить id или удалить |
-| [FILIN404](#filin404) | Проектор требует `[QueryEventTypes]` | Запросы | `Design` | Добавить `[QueryEventTypes]` |
+| [FILIN403](#filin403) | `[QueryEventTypes]` не объявлен для идентификатора запроса | Запросы | `Usage` | Добавить, изменить id или удалить |
+| [FILIN404](#filin404) | Проектор требует `[QueryEventTypes]` | Запросы | `Usage` | Добавить `[QueryEventTypes]` |
 | [FILIN501](#filin501) | Тег `[EventTag]` игнорируется проектором | Теги | `Design` | Удалить или заменить тег |
 
 ## ID правил и категории
@@ -87,7 +87,7 @@ public sealed partial class CreateCourse : ICommand<ActiveCourses>;
 
 **Название:** Реализации IDecider не хватает [Decider]
 
-**Категория:** `Design`
+**Категория:** `Usage`
 
 **Уровень:** `Warning`
 
@@ -120,7 +120,7 @@ public sealed class CreateCourseDecider : IDecider<CreateCourse, ActiveCourses>
 
 **Название:** [Decider] требует реализации IDecider
 
-**Категория:** `Design`
+**Категория:** `Usage`
 
 **Уровень:** `Warning`
 
@@ -155,7 +155,7 @@ public sealed class CreateCourseDecider : IDecider<CreateCourse, ActiveCourses>
 
 **Название:** Реализации IProjector не хватает [ProjectorId]
 
-**Категория:** `Design`
+**Категория:** `Usage`
 
 **Уровень:** `Warning`
 
@@ -188,7 +188,7 @@ public sealed partial class CreateCourseProjector : IProjector<CreateCourseState
 
 **Название:** [ProjectorId] требует реализации IProjector
 
-**Категория:** `Design`
+**Категория:** `Usage`
 
 **Уровень:** `Warning`
 
@@ -449,7 +449,7 @@ public sealed class Projector;
 
 **Название:** [QueryEventTypes] не объявлен для идентификатора запроса
 
-**Категория:** `Design`
+**Категория:** `Usage`
 
 **Уровень:** `Warning`
 
@@ -480,7 +480,7 @@ public sealed class Projector;
 
 **Название:** Проектор требует [QueryEventTypes]
 
-**Категория:** `Design`
+**Категория:** `Usage`
 
 **Уровень:** `Warning`
 

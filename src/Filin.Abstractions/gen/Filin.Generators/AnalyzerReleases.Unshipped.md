@@ -6,16 +6,16 @@
 Rule ID | Category | Severity | Notes
 --------|----------|----------|-------
 FILIN101 | Usage | Warning | MissingPartialModifier
-FILIN201 | Design | Warning | MissingDeciderAttribute
-FILIN202 | Design | Warning | MissingDeciderInterface
-FILIN203 | Design | Warning | MissingProjectorIdAttribute
-FILIN204 | Design | Warning | MissingProjectorInterface
+FILIN201 | Usage | Warning | MissingDeciderAttribute
+FILIN202 | Usage | Warning | MissingDeciderInterface
+FILIN203 | Usage | Warning | MissingProjectorIdAttribute
+FILIN204 | Usage | Warning | MissingProjectorInterface
 FILIN301 | Design | Warning | UnknownQueryEventType
 FILIN302 | Naming | Warning | InvalidEventTypeName
 FILIN303 | Design | Warning | UnusedEventType
 FILIN304 | Design | Warning | DuplicateEventType
 FILIN401 | Design | Warning | UnmatchedQueryTagParameter
 FILIN402 | Design | Warning | UnmatchedQueryTag
-FILIN403 | Design | Warning | MissingQueryEventTypes
-FILIN404 | Design | Warning | MissingProjectorQueryEventTypes
+FILIN403 | Usage | Warning | MissingQueryEventTypes
+FILIN404 | Usage | Warning | MissingProjectorQueryEventTypes
 FILIN501 | Design | Warning | UnusedCommandQueryEventTag

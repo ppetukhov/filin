@@ -9,18 +9,18 @@ Filin ships Roslyn analyzers for source generation, type contracts, event types,
 | ID | Title | Topic | Category | Code fix |
 | --- | --- | --- | --- | --- |
 | [FILIN101](#filin101) | Generated members require partial types | Generation | `Usage` | Add `partial` |
-| [FILIN201](#filin201) | IDecider is missing `[Decider]` | Type contracts | `Design` | Add `[Decider]` |
-| [FILIN202](#filin202) | `[Decider]` requires an `IDecider` implementation | Type contracts | `Design` | Implement `IDecider` or remove the attribute |
-| [FILIN203](#filin203) | IProjector is missing `[ProjectorId]` | Type contracts | `Design` | Add `[ProjectorId]` |
-| [FILIN204](#filin204) | `[ProjectorId]` requires an `IProjector` implementation | Type contracts | `Design` | Implement `IProjector` or remove the attribute |
+| [FILIN201](#filin201) | IDecider is missing `[Decider]` | Type contracts | `Usage` | Add `[Decider]` |
+| [FILIN202](#filin202) | `[Decider]` requires an `IDecider` implementation | Type contracts | `Usage` | Implement `IDecider` or remove the attribute |
+| [FILIN203](#filin203) | IProjector is missing `[ProjectorId]` | Type contracts | `Usage` | Add `[ProjectorId]` |
+| [FILIN204](#filin204) | `[ProjectorId]` requires an `IProjector` implementation | Type contracts | `Usage` | Implement `IProjector` or remove the attribute |
 | [FILIN301](#filin301) | Unknown event type in `[QueryEventTypes]` | Event types | `Design` | Remove or replace the value |
 | [FILIN302](#filin302) | Invalid event type name | Event types | `Naming` | Remove or replace the name |
 | [FILIN303](#filin303) | Event type is never selected | Event types | `Design` | Remove `[EventType]` |
 | [FILIN304](#filin304) | Duplicate event type name and version | Event types | `Design` | Increase the version |
 | [FILIN401](#filin401) | `[QueryTagParameters]` matches no event tag | Queries | `Design` | Remove the parameter |
 | [FILIN402](#filin402) | `[QueryTags]` matches no event tag | Queries | `Design` | Remove the tag |
-| [FILIN403](#filin403) | `[QueryEventTypes]` is missing for query id | Queries | `Design` | Add, change the query id, or remove |
-| [FILIN404](#filin404) | Projector is missing `[QueryEventTypes]` | Queries | `Design` | Add `[QueryEventTypes]` |
+| [FILIN403](#filin403) | `[QueryEventTypes]` is missing for query id | Queries | `Usage` | Add, change the query id, or remove |
+| [FILIN404](#filin404) | Projector is missing `[QueryEventTypes]` | Queries | `Usage` | Add `[QueryEventTypes]` |
 | [FILIN501](#filin501) | `[EventTag]` is ignored by the projector | Tags | `Design` | Remove or replace the tag |
 
 ## Rule IDs and categories
@@ -87,7 +87,7 @@ public sealed partial class CreateCourse : ICommand<ActiveCourses>;
 
 **Title:** IDecider is missing [Decider]
 
-**Category:** `Design`
+**Category:** `Usage`
 
 **Severity:** `Warning`
 
@@ -120,7 +120,7 @@ public sealed class CreateCourseDecider : IDecider<CreateCourse, ActiveCourses>
 
 **Title:** [Decider] requires an IDecider implementation
 
-**Category:** `Design`
+**Category:** `Usage`
 
 **Severity:** `Warning`
 
@@ -155,7 +155,7 @@ public sealed class CreateCourseDecider : IDecider<CreateCourse, ActiveCourses>
 
 **Title:** IProjector is missing [ProjectorId]
 
-**Category:** `Design`
+**Category:** `Usage`
 
 **Severity:** `Warning`
 
@@ -188,7 +188,7 @@ public sealed partial class CreateCourseProjector : IProjector<CreateCourseState
 
 **Title:** [ProjectorId] requires an IProjector implementation
 
-**Category:** `Design`
+**Category:** `Usage`
 
 **Severity:** `Warning`
 
@@ -449,7 +449,7 @@ public sealed class Projector;
 
 **Title:** [QueryEventTypes] is missing for query id
 
-**Category:** `Design`
+**Category:** `Usage`
 
 **Severity:** `Warning`
 
@@ -480,7 +480,7 @@ public sealed class Projector;
 
 **Title:** Projector is missing [QueryEventTypes]
 
-**Category:** `Design`
+**Category:** `Usage`
 
 **Severity:** `Warning`
 
