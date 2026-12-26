@@ -154,6 +154,12 @@ docker compose --profile develop up -d
   `#nullable enable`). Add any public API addition or change to
   `PublicAPI.Unshipped.txt`. Do not promote entries to `Shipped` manually;
   the release pipeline does that on Stable releases.
+* Analyzer release metadata uses `AnalyzerReleases.Unshipped.md` and
+  `AnalyzerReleases.Shipped.md` under
+  `src/Filin.Abstractions/gen/Filin.Generators/`. Add new, removed, or changed
+  analyzer rules to `AnalyzerReleases.Unshipped.md`; do not move them to
+  `Shipped` manually—the release pipeline creates the versioned release section
+  on Stable releases.
 * Database schema and procedures are duplicated between the packaged scripts
   (`src/*/src/Scripts/`) and the Docker/test database init scripts
   (`postgres/init/*.sql`, split into roles, ownership, partitions, and cron).
@@ -184,10 +190,11 @@ Before opening a pull request, make sure that:
 * New or changed behavior is covered by tests.
 * `dotnet format` (both passes), `dotnet build -c Release`, and the relevant
   tests pass locally.
-* Public API files are updated when the public API changes.
+* Public API files and analyzer release tracking files are updated when they
+  change.
 * Documentation, examples, or SQL scripts are updated when relevant.
 * You have not hand-edited `Versions.props`, `CHANGELOG.md`, or promoted
-  `PublicAPI.Unshipped.txt` entries.
+  `PublicAPI.Unshipped.txt` / `AnalyzerReleases.Unshipped.md` entries.
 
 There is no CLA or DCO sign-off requirement for this project. Contributions
 are accepted under the [MIT License](LICENSE).
@@ -202,16 +209,20 @@ pipeline runs the default `Pack` target, cleans `artifacts/<Configuration>`,
 computes per-project versions from tags and git history, and packs packages into
 `artifacts/<Configuration>`. With `--channel Beta|Rc|Stable` the pipeline can
 also update release metadata, and on Stable releases it promotes
-`PublicAPI.Unshipped.txt` to `Shipped`.
+`PublicAPI.Unshipped.txt` to `Shipped` and moves analyzer entries from
+`AnalyzerReleases.Unshipped.md` to a versioned section in
+`AnalyzerReleases.Shipped.md`.
 
 Version bumps are derived per project from tags named
-`<ProjectName>-vX.Y.Z`. Commits touching a project's paths or changing
-referenced package versions in `Directory.Packages.props` trigger a bump.
-Breaking changes (`!` or `BREAKING CHANGE`) and PublicAPI removals are major;
-`feat:` or new `PublicAPI.Unshipped.txt` entries are minor; otherwise the bump
-is patch. `Versions.props` is release metadata maintained by the pipeline and
-should not be hand-edited. Changelog sections are generated on release; do not
-edit `CHANGELOG.md` manually.
+`<ProjectName>-vX.Y.Z`. Commits touching a project's paths (including generator
+projects packed into the package) or changing referenced package versions in
+`Directory.Packages.props` trigger a bump. Breaking changes (`!` or
+`BREAKING CHANGE`), PublicAPI removals, and removed analyzer rules are major;
+`feat:`, new `PublicAPI.Unshipped.txt` entries, and new/changed
+`AnalyzerReleases.Unshipped.md` entries are minor; otherwise the bump is patch.
+`Versions.props` is release metadata maintained by the pipeline and should not
+be hand-edited. Changelog sections are generated on release; do not edit
+`CHANGELOG.md` manually.
 
 Do not run the release scripts for routine verification—use the build, format,
 and test commands above instead.

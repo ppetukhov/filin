@@ -119,4 +119,13 @@ static partial class BuildLoggerExtensions
     internal static partial void ReleaseNotesWritten(
         this ILogger logger,
         string tagName);
+
+    [LoggerMessage(
+        EventId = 17,
+        Level = LogLevel.Information,
+        Message = "[AnalyzerReleases] Promoted analyzer release entries to AnalyzerReleases.Shipped.md for '{ProjectName}' version {Version}.")]
+    internal static partial void PromotedAnalyzerReleases(
+        this ILogger logger,
+        string projectName,
+        string version);
 }

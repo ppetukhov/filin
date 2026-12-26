@@ -26,7 +26,7 @@
 
 ## Breaking changes and public API
 
-<!-- Describe breaking changes and public API impact, or write "None". If the public API changed, update PublicAPI.Unshipped.txt and do not promote entries to Shipped manually. -->
+<!-- Describe breaking changes and public API impact, or write "None". If the public API changed, update PublicAPI.Unshipped.txt and do not promote entries to Shipped manually. For analyzer changes, update AnalyzerReleases.Unshipped.md and do not move entries to Shipped manually. -->
 
 ## Checklist
 

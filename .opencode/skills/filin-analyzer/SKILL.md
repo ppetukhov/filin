@@ -47,7 +47,7 @@ The link makes the diagnostic ID clickable in Visual Studio and Rider. When addi
   - `Warning` for potential bugs, performance problems, or broken API/source-generation contracts.
   - `Info` (Suggestion) for style recommendations and refactoring. `Info` diagnostics do not break builds with `TreatWarningsAsErrors` and appear as non-blocking IDE suggestions.
 
-When changing a rule's category, update `AnalyzerReleases.Unshipped.md` in `src/Filin.Abstractions/gen/Filin.Generators/` to match the descriptor.
+When adding, removing, or changing a rule's metadata, update `AnalyzerReleases.Unshipped.md` in `src/Filin.Abstractions/gen/Filin.Generators/` to match the descriptor. Do not edit `AnalyzerReleases.Shipped.md` manually; the release pipeline promotes unshipped entries into a versioned release section on Stable releases.
 
 ## 5. Localize diagnostics and code fix titles
 
