@@ -4,6 +4,12 @@
   </PropertyGroup>
 
   <PropertyGroup>
+    <FilinVersionsFile Condition="'$(FilinVersionsFile)' == ''">$(MSBuildThisFileDirectory)Versions.props</FilinVersionsFile>
+  </PropertyGroup>
+
+  <Import Project="$(FilinVersionsFile)" />
+
+  <PropertyGroup>
     <Product>Filin</Product>
     <NetCurrent>net10.0</NetCurrent>
     <!-- The minimum supported .NET version. -->

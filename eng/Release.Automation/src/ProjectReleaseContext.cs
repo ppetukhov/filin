@@ -57,4 +57,6 @@ sealed class ProjectReleaseContext
 
         private set;
     }
+
+    public string FinalVersion => BumpType == VersionBumpType.None ? CurrentVersion : CalculatedVersion;
 }

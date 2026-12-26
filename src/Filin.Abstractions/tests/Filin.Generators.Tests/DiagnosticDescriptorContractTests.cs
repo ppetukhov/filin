@@ -42,13 +42,15 @@ public sealed class DiagnosticDescriptorContractTests
         var repoRoot = FindRepoRoot();
         var englishDocs = File.ReadAllText(Path.Combine(repoRoot, "docs", "en", "analyzer-rules.md"));
         var russianDocs = File.ReadAllText(Path.Combine(repoRoot, "docs", "ru", "analyzer-rules.md"));
-        var releases = File.ReadAllText(Path.Combine(
+        var releasesDirectory = Path.Combine(
             repoRoot,
             "src",
             "Filin.Abstractions",
             "gen",
-            "Filin.Generators",
-            "AnalyzerReleases.Unshipped.md"));
+            "Filin.Generators");
+        var unshippedReleases = File.ReadAllText(Path.Combine(releasesDirectory, "AnalyzerReleases.Unshipped.md"));
+        var shippedReleases = File.ReadAllText(Path.Combine(releasesDirectory, "AnalyzerReleases.Shipped.md"));
+        var releases = unshippedReleases + Environment.NewLine + shippedReleases;
         var invariantCulture = CultureInfo.InvariantCulture;
 
         Assert.Equal(Descriptors.Length, Descriptors.Select(static item => item.Descriptor.Id).Distinct(StringComparer.Ordinal).Count());

@@ -50,7 +50,11 @@ sealed partial class ReleaseBuild : NukeBuild
 
     AbsolutePath ArtifactsDirectory => RootDirectory / ArtifactsRelativeDirectory / Configuration;
 
+    AbsolutePath GeneratedVersionsPropsPath => ArtifactsDirectory / "Versions.generated.props";
+
     ImmutableList<ProjectReleaseContext> ProjectsToPack { get; set; } = [];
+
+    ImmutableList<ProjectReleaseContext> PackableProjects { get; set; } = [];
 
     internal Target Clean => _ => _
         .Before(Restore)
@@ -63,7 +67,7 @@ sealed partial class ReleaseBuild : NukeBuild
         .DependsOn(Clean)
         .Executes(() =>
         {
-            ProjectsToPack = VersionBumpProcessor.Execute(
+            var versionResult = VersionBumpProcessor.ExecuteWithResult(
                 [.. Solution.AllProjects],
                 RootDirectory,
                 (RelativePath)VersionsPropsFile,
@@ -71,6 +75,11 @@ sealed partial class ReleaseBuild : NukeBuild
                 PromoteToMajor,
                 ForceProjects,
                 Logger);
+
+            ProjectsToPack = versionResult.ProjectsToPack;
+            PackableProjects = versionResult.PackableProjects;
+
+            WriteGeneratedVersionsProps();
 
             ChangelogManager.Update(
                 RootDirectory,
@@ -90,7 +99,7 @@ sealed partial class ReleaseBuild : NukeBuild
                 DotNetTasks.DotNetBuild(s => s
                     .SetProjectFile(ctx.Project)
                     .SetConfiguration(Configuration)
-                    .SetVersion(ctx.CalculatedVersion)
+                    .SetProperty("FilinVersionsFile", GeneratedVersionsPropsPath.ToString())
                     .EnableNoRestore());
 #pragma warning restore IDE0058 // Expression value is never used
             }
@@ -107,10 +116,12 @@ sealed partial class ReleaseBuild : NukeBuild
                     .SetProject(ctx.Project)
                     .SetConfiguration(Configuration)
                     .SetOutputDirectory(ArtifactsDirectory)
-                    .SetVersion(ctx.CalculatedVersion)
+                    .SetProperty("FilinVersionsFile", GeneratedVersionsPropsPath.ToString())
                     .EnableNoRestore());
 #pragma warning restore IDE0058 // Expression value is never used
             }
+
+            ValidatePackages();
 
             ChangelogManager.WriteReleaseNotes(ArtifactsDirectory, ProjectsToPack, Channel, Logger);
 
@@ -129,6 +140,51 @@ sealed partial class ReleaseBuild : NukeBuild
                     ]);
             }
         });
+
+    void WriteGeneratedVersionsProps()
+    {
+        var document = VersionsPropsDocument.Create();
+
+        foreach (var ctx in PackableProjects)
+        {
+            document[ctx.Project.Name] = ctx.FinalVersion;
+        }
+
+        document.Save(GeneratedVersionsPropsPath);
+    }
+
+    void ValidatePackages()
+    {
+        var expectedVersions = PackableProjects.ToImmutableDictionary(
+            ctx => GetPackageId(ctx.Project),
+            ctx => ctx.FinalVersion,
+            StringComparer.OrdinalIgnoreCase);
+
+        var packagePaths = Directory.GetFiles(
+            ArtifactsDirectory,
+            "*.nupkg",
+            SearchOption.TopDirectoryOnly);
+
+        var errors = PackageDependencyValidator.Validate(packagePaths, expectedVersions);
+
+        if (errors.Count == 0)
+        {
+            return;
+        }
+
+        var message = "NuGet package validation failed:"
+            + Environment.NewLine
+            + string.Join(Environment.NewLine, errors.Select(error => error.FormatMessage()));
+
+        throw new InvalidOperationException(message);
+    }
+
+    static string GetPackageId(Project project)
+    {
+        var packageId = project.GetProperty("PackageId");
+
+        return string.IsNullOrWhiteSpace(packageId) ? project.Name : packageId;
+    }
 
     internal Target CreateGitTags => _ => _
         .DependsOn(Pack)

@@ -32,6 +32,26 @@ static partial class VersionBumpProcessor
         ReleaseChannel channel,
         bool promoteToMajor,
         IReadOnlyCollection<string> forceProjects,
+        ILogger logger) =>
+        ExecuteWithResult(
+            allSolutionProjects,
+            rootDirectory,
+            versionsPropsFile,
+            channel,
+            promoteToMajor,
+            forceProjects,
+            logger).ProjectsToPack;
+
+    /// <summary>
+    /// Executes the full version bump evaluation pipeline and returns both projects to pack and every packable project.
+    /// </summary>
+    public static VersionBumpResult ExecuteWithResult(
+        ImmutableList<Project> allSolutionProjects,
+        AbsolutePath rootDirectory,
+        RelativePath versionsPropsFile,
+        ReleaseChannel channel,
+        bool promoteToMajor,
+        IReadOnlyCollection<string> forceProjects,
         ILogger logger)
     {
         var versionsPropsPath = rootDirectory / versionsPropsFile;
@@ -56,7 +76,11 @@ static partial class VersionBumpProcessor
             versionsPropsDocument.Save(versionsPropsPath, logger);
         }
 
-        return activeProjects;
+        var packableProjects = contexts.Values
+            .OrderBy(ctx => ctx.Project.Name, StringComparer.Ordinal)
+            .ToImmutableList();
+
+        return new VersionBumpResult(activeProjects, packableProjects);
     }
 
     static ImmutableDictionary<Project, ProjectReleaseContext> EvaluateDirectChanges(

@@ -2,6 +2,7 @@
 
   <PropertyGroup>
     <RootNamespace>Filin</RootNamespace>
+    <Version>$(FilinAbstractionsVersion)</Version>
     <IsPackable>true</IsPackable>
     <TargetFrameworks>$(NetCurrent);$(NetMinimum)</TargetFrameworks>
     <TargetsForTfmSpecificContentInPackage>$(TargetsForTfmSpecificContentInPackage);PackInternalAnalyzers</TargetsForTfmSpecificContentInPackage>
