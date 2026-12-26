@@ -7,6 +7,7 @@ using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CodeActions;
 using Microsoft.CodeAnalysis.CodeFixes;
 using Microsoft.CodeAnalysis.CSharp;
+using Microsoft.CodeAnalysis.CSharp.Syntax;
 using Microsoft.CodeAnalysis.Diagnostics;
 using Microsoft.CodeAnalysis.Text;
 
@@ -555,6 +556,649 @@ public sealed class DeciderAttributeCodeFixTests
         }
     }
 
+    [Fact]
+    public async Task RegisterCodeFixes_IgnoresMissingAttributeDiagnosticOutsideTypeDeclaration()
+    {
+        const string source = """
+            namespace Sample;
+
+            public sealed class Plain
+            {
+                public void Method() { }
+            }
+            """;
+
+        using var workspace = new AdhocWorkspace();
+        var document = CreateDocument(workspace, source);
+        var root = await document.GetSyntaxRootAsync(TestContext.Current.CancellationToken)
+            ?? throw new InvalidOperationException("Syntax root was not created.");
+        var diagnostic = Diagnostic.Create(
+            DiagnosticDescriptors.MissingDeciderAttribute,
+            root.GetLocation(),
+            "Sample.Plain");
+
+        var actions = await GetActionsAsync(document, diagnostic);
+
+        Assert.Empty(actions);
+    }
+
+    [Fact]
+    public async Task RegisterCodeFixes_IgnoresMissingInterfaceDiagnosticOutsideAttribute()
+    {
+        const string source = """
+            namespace Sample;
+
+            public sealed class Plain;
+            """;
+
+        using var workspace = new AdhocWorkspace();
+        var document = CreateDocument(workspace, source);
+        var root = await document.GetSyntaxRootAsync(TestContext.Current.CancellationToken)
+            ?? throw new InvalidOperationException("Syntax root was not created.");
+        var declaration = root.DescendantNodes().OfType<TypeDeclarationSyntax>().Single();
+        var diagnostic = Diagnostic.Create(
+            DiagnosticDescriptors.MissingDeciderInterface,
+            declaration.Identifier.GetLocation(),
+            "Sample.Plain");
+
+        var actions = await GetActionsAsync(document, diagnostic);
+
+        Assert.Empty(actions);
+    }
+
+    [Fact]
+    public async Task ImplementInterface_AddsInterfaceToPartialPositionalRecordWithoutBody()
+    {
+        const string source = """
+            using System;
+            using Filin;
+
+            namespace Sample;
+
+            [Decider]
+            public sealed partial record CreateCourseDecider(CreateCourse Command);
+
+            public sealed partial record CreateCourseDecider
+            {
+                public static DecideResult Decide(CreateCourse command) => throw new NotImplementedException();
+                public static DecideResult Decide(CreateCourse command, ActiveCourses state) => throw new NotImplementedException();
+            }
+
+            public sealed class CreateCourse : ICommand<ActiveCourses>
+            {
+                public Tags GetTags() => [];
+            }
+
+            public sealed class ActiveCourses;
+            """;
+
+        var result = await ApplyImplementFixAsync(source, "CreateCourse, ActiveCourses");
+
+        var text = NormalizeNewLines(result.Text);
+        Assert.Contains(": IDecider<CreateCourse, ActiveCourses>;", text, StringComparison.Ordinal);
+        Assert.Empty(result.RemainingDiagnostics);
+    }
+
+    [Fact]
+    public async Task ImplementInterface_AppendsToExistingBaseList()
+    {
+        const string source = """
+            using System;
+            using Filin;
+
+            namespace Sample;
+
+            [Decider]
+            public sealed class CreateCourseDecider : BaseDecider
+            {
+                public static DecideResult Decide(CreateCourse command) => throw new NotImplementedException();
+                public static DecideResult Decide(CreateCourse command, ActiveCourses state) => throw new NotImplementedException();
+            }
+
+            public class BaseDecider;
+
+            """ + DomainTypes;
+
+        var result = await ApplyImplementFixAsync(source, "CreateCourse, ActiveCourses");
+
+        var text = NormalizeNewLines(result.Text);
+        Assert.Contains(": BaseDecider, IDecider<CreateCourse, ActiveCourses>", text, StringComparison.Ordinal);
+        Assert.Empty(result.RemainingDiagnostics);
+    }
+
+    [Fact]
+    public async Task MissingInterface_OffersOnlyRemoveAction_WhenICommandAndDecideResultAreMissing()
+    {
+        const string source = """
+            namespace Sample;
+
+            [System.Obsolete]
+            public sealed class NotADecider;
+            """;
+
+        using var workspace = new AdhocWorkspace();
+        var document = CreateDocument(workspace, source, includeFilinAbstractions: false);
+        var root = await document.GetSyntaxRootAsync(TestContext.Current.CancellationToken)
+            ?? throw new InvalidOperationException("Syntax root was not created.");
+        var attribute = root.DescendantNodes().OfType<AttributeSyntax>().Single();
+        var diagnostic = Diagnostic.Create(
+            DiagnosticDescriptors.MissingDeciderInterface,
+            attribute.GetLocation(),
+            "Sample.NotADecider");
+
+        var actions = await GetActionsAsync(document, diagnostic);
+
+        var action = Assert.Single(actions);
+        Assert.Equal(DeciderAttributeCodeFixProvider.RemoveDeciderAttributeEquivalenceKey, action.EquivalenceKey);
+    }
+
+    [Fact]
+    public async Task MissingInterface_OffersOnlyRemoveAction_WhenStateTypeIsError()
+    {
+        const string source = """
+            using System;
+            using Filin;
+
+            namespace Sample;
+
+            [Decider]
+            public sealed class CreateCourseDecider
+            {
+                public static DecideResult Decide(CreateCourse command, MissingState state) => throw new NotImplementedException();
+            }
+
+            """ + DomainTypes;
+
+        await AssertOnlyRemoveActionAsync(source, requireCompilationSuccess: false);
+    }
+
+    [Fact]
+    public async Task MissingInterface_OffersOnlyRemoveAction_WhenCommandTypeIsErrorInTwoParameterDecide()
+    {
+        const string source = """
+            using System;
+            using Filin;
+
+            namespace Sample;
+
+            [Decider]
+            public sealed class CreateCourseDecider
+            {
+                public static DecideResult Decide(MissingCommand command, ActiveCourses state) => throw new NotImplementedException();
+            }
+
+            """ + DomainTypes;
+
+        await AssertOnlyRemoveActionAsync(source, requireCompilationSuccess: false);
+    }
+
+    [Fact]
+    public async Task MissingInterface_OffersOnlyRemoveAction_WhenCommandTypeIsErrorInSingleParameterDecide()
+    {
+        const string source = """
+            using System;
+            using Filin;
+
+            namespace Sample;
+
+            [Decider]
+            public sealed class CreateCourseDecider
+            {
+                public static DecideResult Decide(MissingCommand command) => throw new NotImplementedException();
+            }
+
+            """ + DomainTypes;
+
+        await AssertOnlyRemoveActionAsync(source, requireCompilationSuccess: false);
+    }
+
+    [Fact]
+    public async Task ImplementInterface_InfersTypesFromGenericTypeParameterInTwoParameterDecide()
+    {
+        const string source = """
+            using System;
+            using Filin;
+
+            namespace Sample;
+
+            [Decider]
+            public sealed class CreateCourseDecider<TCommand>
+                where TCommand : ICommand<ActiveCourses>
+            {
+                public static DecideResult Decide(TCommand command) => throw new NotImplementedException();
+                public static DecideResult Decide(TCommand command, ActiveCourses state) => throw new NotImplementedException();
+            }
+
+            """ + DomainTypes;
+
+        var result = await ApplyImplementFixAsync(source, "TCommand, ActiveCourses");
+
+        var text = NormalizeNewLines(result.Text);
+        Assert.Contains(": IDecider<TCommand, ActiveCourses>", text, StringComparison.Ordinal);
+        Assert.Empty(result.RemainingDiagnostics);
+    }
+
+    [Fact]
+    public async Task ImplementInterface_InfersTypesFromGenericTypeParameterInSingleParameterDecide()
+    {
+        const string source = """
+            using System;
+            using Filin;
+
+            namespace Sample;
+
+            [Decider]
+            public sealed class CreateCourseDecider<TCommand>
+                where TCommand : ICommand<ActiveCourses>
+            {
+                public static DecideResult Decide(TCommand command) => throw new NotImplementedException();
+            }
+
+            """ + DomainTypes;
+
+        var result = await ApplyImplementFixAsync(source, "TCommand, ActiveCourses", requireCompilationSuccessAfterFix: false);
+
+        var text = NormalizeNewLines(result.Text);
+        Assert.Contains(": IDecider<TCommand, ActiveCourses>", text, StringComparison.Ordinal);
+        Assert.Empty(result.RemainingDiagnostics);
+    }
+
+    [Fact]
+    public async Task MissingInterface_OffersOnlyRemoveAction_WhenGenericTypeParameterHasNoICommandConstraint()
+    {
+        const string source = """
+            using System;
+            using Filin;
+
+            namespace Sample;
+
+            [Decider]
+            public sealed class CreateCourseDecider<TCommand>
+                where TCommand : class
+            {
+                public static DecideResult Decide(TCommand command) => throw new NotImplementedException();
+            }
+
+            public sealed class ActiveCourses;
+            """;
+
+        await AssertOnlyRemoveActionAsync(source);
+    }
+
+    [Fact]
+    public async Task MissingInterface_OffersOnlyRemoveAction_WhenTwoParameterCommandIsArray()
+    {
+        const string source = """
+            using System;
+            using Filin;
+
+            namespace Sample;
+
+            [Decider]
+            public sealed class CreateCourseDecider
+            {
+                public static DecideResult Decide(CreateCourse[] command, ActiveCourses state) => throw new NotImplementedException();
+            }
+
+            """ + DomainTypes;
+
+        await AssertOnlyRemoveActionAsync(source);
+    }
+
+    [Fact]
+    public async Task MissingInterface_OffersOnlyRemoveAction_WhenSingleParameterCommandIsArray()
+    {
+        const string source = """
+            using System;
+            using Filin;
+
+            namespace Sample;
+
+            [Decider]
+            public sealed class CreateCourseDecider
+            {
+                public static DecideResult Decide(CreateCourse[] command) => throw new NotImplementedException();
+            }
+
+            """ + DomainTypes;
+
+        await AssertOnlyRemoveActionAsync(source);
+    }
+
+    [Fact]
+    public async Task ImplementInterface_InfersTypes_WhenCommandImplementsICommandThroughInterfaceInTwoParameterDecide()
+    {
+        const string source = """
+            using System;
+            using Filin;
+
+            namespace Sample;
+
+            [Decider]
+            public sealed class CreateCourseDecider
+            {
+                public static DecideResult Decide(CreateCourse command) => throw new NotImplementedException();
+                public static DecideResult Decide(CreateCourse command, ActiveCourses state) => throw new NotImplementedException();
+            }
+
+            public interface ICourseCommand : ICommand<ActiveCourses>;
+
+            public sealed class CreateCourse : ICourseCommand
+            {
+                public Tags GetTags() => [];
+            }
+
+            public sealed class ActiveCourses;
+            """;
+
+        var result = await ApplyImplementFixAsync(source, "CreateCourse, ActiveCourses");
+
+        var text = NormalizeNewLines(result.Text);
+        Assert.Contains(": IDecider<CreateCourse, ActiveCourses>", text, StringComparison.Ordinal);
+        Assert.Empty(result.RemainingDiagnostics);
+    }
+
+    [Fact]
+    public async Task ImplementInterface_InfersTypes_WhenCommandImplementsICommandThroughInterfaceInSingleParameterDecide()
+    {
+        const string source = """
+            using System;
+            using Filin;
+
+            namespace Sample;
+
+            [Decider]
+            public sealed class CreateCourseDecider
+            {
+                public static DecideResult Decide(CreateCourse command) => throw new NotImplementedException();
+            }
+
+            public interface ICourseCommand : ICommand<ActiveCourses>;
+
+            public sealed class CreateCourse : ICourseCommand
+            {
+                public Tags GetTags() => [];
+            }
+
+            public sealed class ActiveCourses;
+            """;
+
+        var result = await ApplyImplementFixAsync(source, "CreateCourse, ActiveCourses", requireCompilationSuccessAfterFix: false);
+
+        var text = NormalizeNewLines(result.Text);
+        Assert.Contains(": IDecider<CreateCourse, ActiveCourses>", text, StringComparison.Ordinal);
+        Assert.Empty(result.RemainingDiagnostics);
+    }
+
+    [Fact]
+    public async Task MissingInterface_OffersImplementActionsForMultipleDecidePairs()
+    {
+        const string source = """
+            using System;
+            using Filin;
+
+            namespace Sample;
+
+            [Decider]
+            public sealed class CourseDecider
+            {
+                public static DecideResult Decide(CreateCourse command, ActiveCourses state) => throw new NotImplementedException();
+                public static DecideResult Decide(RenameCourse command, ActiveCourses state) => throw new NotImplementedException();
+            }
+
+            public sealed class RenameCourse : ICommand<ActiveCourses>
+            {
+                public Tags GetTags() => [];
+            }
+
+            """ + DomainTypes;
+
+        using var workspace = new AdhocWorkspace();
+        var document = CreateDocument(workspace, source);
+        var diagnostic = Assert.Single(await GetDiagnosticsAsync(document));
+        var actions = await GetActionsAsync(document, diagnostic);
+        var implementActions = actions
+            .Where(action => action.EquivalenceKey?.StartsWith(DeciderAttributeCodeFixProvider.ImplementDeciderInterfaceEquivalenceKeyPrefix, StringComparison.Ordinal) == true)
+            .ToList();
+
+        Assert.Equal(2, implementActions.Count);
+        Assert.Contains(implementActions, action => action.Title.Contains("CreateCourse, ActiveCourses", StringComparison.Ordinal));
+        Assert.Contains(implementActions, action => action.Title.Contains("RenameCourse, ActiveCourses", StringComparison.Ordinal));
+    }
+
+    [Fact]
+    public async Task MissingInterface_DeduplicatesCandidatesFromDuplicateDecideDeclarations()
+    {
+        const string source = """
+            using System;
+            using Filin;
+
+            namespace Sample;
+
+            [Decider]
+            public sealed class CreateCourseDecider
+            {
+                public static DecideResult Decide(CreateCourse command, ActiveCourses state) => throw new NotImplementedException();
+                public static DecideResult Decide(CreateCourse command, ActiveCourses state) => throw new NotImplementedException();
+            }
+
+            """ + DomainTypes;
+
+        using var workspace = new AdhocWorkspace();
+        var document = CreateDocument(workspace, source);
+        var diagnostic = Assert.Single(await GetDiagnosticsAsync(document, requireCompilationSuccess: false));
+        var actions = await GetActionsAsync(document, diagnostic);
+
+        Assert.Equal(2, actions.Count);
+        Assert.Contains(actions, action => action.EquivalenceKey == DeciderAttributeCodeFixProvider.RemoveDeciderAttributeEquivalenceKey);
+
+        var implementAction = Assert.Single(actions, action =>
+            action.EquivalenceKey?.StartsWith(DeciderAttributeCodeFixProvider.ImplementDeciderInterfaceEquivalenceKeyPrefix, StringComparison.Ordinal) == true);
+        Assert.Contains("CreateCourse, ActiveCourses", implementAction.Title, StringComparison.Ordinal);
+
+        var text = NormalizeNewLines(await ApplyCodeActionAsync(document, implementAction));
+        Assert.Contains(": IDecider<CreateCourse, ActiveCourses>", text, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public async Task Fix_AddsGlobalAttribute_WhenFilinNameIsShadowed()
+    {
+        const string source = """
+            using System;
+
+            namespace Sample
+            {
+                public static class Filin;
+
+                public sealed class CreateCourseDecider : global::Filin.IDecider<CreateCourse, ActiveCourses>
+                {
+                    public static global::Filin.DecideResult Decide(CreateCourse command) => throw new NotImplementedException();
+                    public static global::Filin.DecideResult Decide(CreateCourse command, ActiveCourses state) => throw new NotImplementedException();
+                }
+
+                public sealed class CreateCourse : global::Filin.ICommand<ActiveCourses>
+                {
+                    public global::Filin.Tags GetTags() => [];
+                }
+
+                public sealed class ActiveCourses;
+            }
+            """;
+
+        var result = await ApplyFixAsync(source);
+
+        var text = NormalizeNewLines(result.Text);
+        Assert.Contains("    [global::Filin.Decider]\n    public sealed class CreateCourseDecider", text, StringComparison.Ordinal);
+        Assert.Empty(result.RemainingDiagnostics);
+    }
+
+    [Fact]
+    public async Task ImplementInterface_UsesGlobalName_WhenFilinNameIsShadowed()
+    {
+        const string source = """
+            using System;
+
+            namespace Sample
+            {
+                public static class Filin;
+
+                [global::Filin.Decider]
+                public sealed class CreateCourseDecider
+                {
+                    public static global::Filin.DecideResult Decide(CreateCourse command) => throw new NotImplementedException();
+                    public static global::Filin.DecideResult Decide(CreateCourse command, ActiveCourses state) => throw new NotImplementedException();
+                }
+
+                public sealed class CreateCourse : global::Filin.ICommand<ActiveCourses>
+                {
+                    public global::Filin.Tags GetTags() => [];
+                }
+
+                public sealed class ActiveCourses;
+            }
+            """;
+
+        var result = await ApplyImplementFixAsync(source, "CreateCourse, ActiveCourses");
+
+        var text = NormalizeNewLines(result.Text);
+        Assert.Contains(": global::Filin.IDecider<CreateCourse, ActiveCourses>", text, StringComparison.Ordinal);
+        Assert.Empty(result.RemainingDiagnostics);
+    }
+
+    [Fact]
+    public async Task Fix_AddsGlobalAttribute_WhenFilinMetadataIsMissing()
+    {
+        const string source = """
+            namespace Sample;
+
+            public sealed class CourseDecider;
+            """;
+
+        using var workspace = new AdhocWorkspace();
+        var document = CreateDocument(workspace, source, includeFilinAbstractions: false);
+        var root = await document.GetSyntaxRootAsync(TestContext.Current.CancellationToken)
+            ?? throw new InvalidOperationException("Syntax root was not created.");
+        var declaration = root.DescendantNodes().OfType<TypeDeclarationSyntax>().Single();
+        var diagnostic = Diagnostic.Create(
+            DiagnosticDescriptors.MissingDeciderAttribute,
+            declaration.Identifier.GetLocation(),
+            "Sample.CourseDecider");
+        var actions = await GetActionsAsync(document, diagnostic);
+        var action = Assert.Single(actions);
+
+        Assert.Equal(DeciderAttributeCodeFixProvider.AddDeciderAttributeEquivalenceKey, action.EquivalenceKey);
+
+        var text = NormalizeNewLines(await ApplyCodeActionAsync(document, action));
+        Assert.Contains("[global::Filin.Decider]\npublic sealed class CourseDecider", text, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public async Task ImplementInterface_UsesGlobalName_WhenDeciderMetadataIsMissing()
+    {
+        const string source = """
+            using System;
+
+            namespace Filin
+            {
+                public sealed class DecideResult;
+
+                public interface ICommand<TState>
+                {
+                }
+            }
+
+            namespace Sample
+            {
+                [Obsolete]
+                public sealed class CourseDecider
+                {
+                    public static Filin.DecideResult Decide(CreateCourse command, ActiveCourses state) => throw new NotImplementedException();
+                }
+
+                public sealed class CreateCourse : Filin.ICommand<ActiveCourses>;
+
+                public sealed class ActiveCourses;
+            }
+            """;
+
+        using var workspace = new AdhocWorkspace();
+        var document = CreateDocument(workspace, source, includeFilinAbstractions: false);
+        var root = await document.GetSyntaxRootAsync(TestContext.Current.CancellationToken)
+            ?? throw new InvalidOperationException("Syntax root was not created.");
+        var attribute = root.DescendantNodes().OfType<AttributeSyntax>().Single();
+        var diagnostic = Diagnostic.Create(
+            DiagnosticDescriptors.MissingDeciderInterface,
+            attribute.GetLocation(),
+            "Sample.CourseDecider");
+        var actions = await GetActionsAsync(document, diagnostic);
+        var implementAction = Assert.Single(actions, action =>
+            action.EquivalenceKey?.StartsWith(DeciderAttributeCodeFixProvider.ImplementDeciderInterfaceEquivalenceKeyPrefix, StringComparison.Ordinal) == true);
+
+        Assert.Contains("CreateCourse, ActiveCourses", implementAction.Title, StringComparison.Ordinal);
+
+        var text = NormalizeNewLines(await ApplyCodeActionAsync(document, implementAction));
+        Assert.Contains(": global::Filin.IDecider<CreateCourse, ActiveCourses>", text, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public async Task ImplementInterface_UsesFullyQualifiedCommandName_WhenShortNameIsShadowed()
+    {
+        const string source = """
+            using System;
+            using Domain;
+            using Filin;
+
+            namespace Domain
+            {
+                public sealed class CreateCourse : ICommand<ActiveCourses>
+                {
+                    public Tags GetTags() => [];
+                }
+
+                public sealed class ActiveCourses;
+            }
+
+            namespace Sample
+            {
+                public sealed class CreateCourse;
+
+                [Decider]
+                public sealed class CourseDecider
+                {
+                    public static DecideResult Decide(Domain.CreateCourse command) => throw new NotImplementedException();
+                    public static DecideResult Decide(Domain.CreateCourse command, Domain.ActiveCourses state) => throw new NotImplementedException();
+                }
+            }
+            """;
+
+        var result = await ApplyImplementFixAsync(source, "CreateCourse, ActiveCourses");
+
+        var text = NormalizeNewLines(result.Text);
+        Assert.Contains(": IDecider<global::Domain.CreateCourse, ActiveCourses>", text, StringComparison.Ordinal);
+        Assert.Empty(result.RemainingDiagnostics);
+    }
+
+    static async Task AssertOnlyRemoveActionAsync(string source, bool requireCompilationSuccess = true)
+    {
+        using var workspace = new AdhocWorkspace();
+        var document = CreateDocument(workspace, source);
+        var diagnosis = Assert.Single(await GetDiagnosticsAsync(document, requireCompilationSuccess));
+        var actions = await GetActionsAsync(document, diagnosis);
+
+        var action = Assert.Single(actions);
+        Assert.Equal(DeciderAttributeCodeFixProvider.RemoveDeciderAttributeEquivalenceKey, action.EquivalenceKey);
+    }
+
+    static async Task<string> ApplyCodeActionAsync(Document document, CodeAction codeAction)
+    {
+        var operations = await codeAction.GetOperationsAsync(TestContext.Current.CancellationToken);
+        var changedSolution = operations.OfType<ApplyChangesOperation>().Single().ChangedSolution;
+        var changedDocument = changedSolution.GetDocument(document.Id)
+            ?? throw new InvalidOperationException("Fixed document was not found.");
+
+        return (await changedDocument.GetTextAsync(TestContext.Current.CancellationToken)).ToString();
+    }
+
     static Task<FixResult> ApplyFixAsync(string source) =>
         ApplyFixAsync(source, DeciderAttributeCodeFixProvider.AddDeciderAttributeEquivalenceKey);
 
@@ -615,8 +1259,16 @@ public sealed class DeciderAttributeCodeFixTests
         return actions;
     }
 
-    static Document CreateDocument(AdhocWorkspace workspace, string source)
+    static Document CreateDocument(AdhocWorkspace workspace, string source, bool includeFilinAbstractions = true)
     {
+        ImmutableArray<MetadataReference> metadataReferences = includeFilinAbstractions
+            ? GeneratorHarness.MetadataReferences
+            :
+            [
+                .. GeneratorHarness.MetadataReferences.Where(static reference =>
+                    reference is not PortableExecutableReference { FilePath: string path } ||
+                    !string.Equals(Path.GetFileName(path), "Filin.Abstractions.dll", StringComparison.OrdinalIgnoreCase))
+            ];
         var projectInfo = ProjectInfo.Create(
             ProjectId.CreateNewId(),
             VersionStamp.Create(),
@@ -627,7 +1279,7 @@ public sealed class DeciderAttributeCodeFixTests
                 OutputKind.DynamicallyLinkedLibrary,
                 nullableContextOptions: NullableContextOptions.Enable),
             parseOptions: new CSharpParseOptions(LanguageVersion.Preview),
-            metadataReferences: GeneratorHarness.MetadataReferences);
+            metadataReferences: metadataReferences);
         var project = workspace.AddProject(projectInfo);
 
         return workspace.AddDocument(project.Id, "TestSource.cs", SourceText.From(source));

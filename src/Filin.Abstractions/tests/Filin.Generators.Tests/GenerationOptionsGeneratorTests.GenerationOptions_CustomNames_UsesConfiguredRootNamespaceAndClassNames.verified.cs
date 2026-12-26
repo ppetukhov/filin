@@ -72,6 +72,7 @@ namespace Sample.Options
 {
     partial record CustomCommand
     {
+        [global::System.CodeDom.Compiler.GeneratedCodeAttribute("Filin.Generators", "<VERSION>"), global::System.ComponentModel.EditorBrowsableAttribute(global::System.ComponentModel.EditorBrowsableState.Never)]
         [global::System.Runtime.CompilerServices.MethodImplAttribute(global::System.Runtime.CompilerServices.MethodImplOptions.AggressiveInlining)]
         public global::Filin.Tags GetTags() => [$"custom:{Id}"];
     }

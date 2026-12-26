@@ -31,6 +31,39 @@ public sealed class QueryGeneratorTests
     }
 
     [Fact]
+    public void Query_EmptyQueryEventTypesOnly_GeneratesWildcardQuery()
+    {
+        const string source = """
+            using Filin;
+
+            namespace Sample.Queries;
+
+            [ProjectorId("projector-wildcard")]
+            [QueryEventTypes]
+            public sealed partial class ProjectorWithWildcard : IProjector<ProjectorWithWildcardState>
+            {
+                public static ProjectorWithWildcardState Project(DcbEventSequenced domainEvent, ProjectorWithWildcardState state) => throw new NotImplementedException();
+                public static ProjectorWithWildcardState Project(DcbEventSequenced domainEvent) => throw new NotImplementedException();
+            }
+
+            [ProjectorId("projector-explicit-wildcard")]
+            [QueryEventTypes(0)]
+            public sealed partial class ProjectorWithExplicitWildcard : IProjector<ProjectorWithExplicitWildcardState>
+            {
+                public static ProjectorWithExplicitWildcardState Project(DcbEventSequenced domainEvent, ProjectorWithExplicitWildcardState state) => throw new NotImplementedException();
+                public static ProjectorWithExplicitWildcardState Project(DcbEventSequenced domainEvent) => throw new NotImplementedException();
+            }
+
+            public sealed record ProjectorWithWildcardState;
+            public sealed record ProjectorWithExplicitWildcardState;
+            """;
+
+        var result = GeneratorTestHelper.RunAndAssertCompiles(source);
+
+        GeneratorTestHelper.VerifySources(result);
+    }
+
+    [Fact]
     public void Query_TagsAndEventTypes_GeneratesQueryItems()
     {
         const string source = """

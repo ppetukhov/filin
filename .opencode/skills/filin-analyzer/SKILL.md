@@ -35,13 +35,13 @@ A good message answers both questions: what is wrong and what should be done.
 Every public diagnostic descriptor must set:
 
 - `description` — a localized explanation of why the rule exists and what problem it prevents.
-- `helpLinkUri` — an absolute link to the rule documentation page. In Filin, link to `https://github.com/ppetukhov/filin/blob/main/docs/en/analyzer-rules.md#<lowercase-rule-id>`, for example `#filin002`.
+- `helpLinkUri` — an absolute link to the rule documentation page. In Filin, link to `https://github.com/ppetukhov/filin/blob/main/docs/en/analyzer-rules.md#<lowercase-rule-id>`, for example `#filin201`.
 
 The link makes the diagnostic ID clickable in Visual Studio and Rider. When adding a rule, add its section to both `docs/en/analyzer-rules.md` and `docs/ru/analyzer-rules.md`.
 
 ## 4. Choose category and severity
 
-- `category`: use a standard developer-facing Roslyn category: `Design`, `Usage`, `Performance`, `Security`, `Reliability`, `Maintainability`, `Style`, or `Naming`. Do not invent a unique category for each rule. Filin contract rules currently use `Usage`.
+- `category`: use a standard developer-facing Roslyn category: `Design`, `Usage`, `Performance`, `Security`, `Reliability`, `Maintainability`, `Style`, or `Naming`. Do not invent custom categories such as `Filin.*` or a unique category for each rule. Choose by meaning: domain design errors (decider/projector contracts, event type catalog, query selection, tags) use `Design`; source-generation mechanics use `Usage`; identifier naming constraints use `Naming`. The category is independent of the ID block.
 - `defaultSeverity`:
   - `Error` only when the code is guaranteed to fail at runtime or cause a security leak.
   - `Warning` for potential bugs, performance problems, or broken API/source-generation contracts.
@@ -73,16 +73,16 @@ internal static readonly DiagnosticDescriptor UseVarRule = new(
     defaultSeverity: DiagnosticSeverity.Info,
     isEnabledByDefault: true,
     description: Localize("UseVarDescription"),
-    helpLinkUri: "https://github.com/ppetukhov/filin/blob/main/docs/en/analyzer-rules.md#filin004");
+    helpLinkUri: "https://github.com/ppetukhov/filin/blob/main/docs/en/analyzer-rules.md#filin201");
 ```
 
 ## Filin workflow for analyzer and code fix changes
 
-1. Add or reuse the diagnostic ID constant in `src/Filin.Abstractions/gen/Filin.Generators/DiagnosticDescriptors.cs`. IDs are defined once there and shared with `Filin.CodeFixes` and tests; do not duplicate string literals.
+1. Add or reuse the diagnostic ID constant in `src/Filin.Abstractions/gen/Filin.Generators/DiagnosticDescriptors.cs`. IDs are defined once there and shared with `Filin.CodeFixes` and tests; do not duplicate string literals. Allocate a new ID from the block of its topic group documented in `docs/*/analyzer-rules.md`: `1xx` source generation and partial types, `2xx` decider/projector type contracts, `3xx` event types, `4xx` query selection and query tags, `5xx` command/query/projector tags, `6xx`–`9xx` reserved. Use the next free number in the block; `FILINx00` is never used and removed numbers are not reused. When adding a new topic group, update the block table in both docs files and here.
 2. Define the descriptor in `DiagnosticDescriptors` with localized title, messageFormat, and description, a standard category, severity, and helpLinkUri.
 3. Add all localized strings to both `Resources.resx` and `Resources.ru.resx`; keep placeholders consistent.
 4. Register the rule in `src/Filin.Abstractions/gen/Filin.Generators/AnalyzerReleases.Unshipped.md`.
-5. Add a section for the rule to `docs/en/analyzer-rules.md` and `docs/ru/analyzer-rules.md`, and link the page from `docs/en/README.md` and `docs/ru/README.md` when adding a new docs page.
+5. Add a section for the rule to `docs/en/analyzer-rules.md` and `docs/ru/analyzer-rules.md`, and link the page from `docs/en/README.md` and `docs/ru/README.md` when adding a new docs page. When adding or changing a contract rule, also update the analyzer contract notes in root `AGENTS.md`.
 6. Keep analyzers stateless and efficient: configure generated-code analysis with `GeneratedCodeAnalysisFlags.None`, enable concurrent execution, compare symbols with `SymbolEqualityComparer.Default`, and compare by `OriginalDefinition` for generic interfaces.
 7. Put code fixes in `src/Filin.Abstractions/gen/Filin.CodeFixes/`:
    - the project references `Filin.Generators` and accesses internals through `InternalsVisibleTo`;
@@ -103,7 +103,7 @@ internal static readonly DiagnosticDescriptor UseVarRule = new(
 - [ ] `messageFormat` describes the problem and the fix, quotes identifiers, and ends with a period.
 - [ ] `description` explains the rule and is localized.
 - [ ] `helpLinkUri` points to an existing docs anchor.
-- [ ] `category` is a standard Roslyn category.
+- [ ] `category` is a standard Roslyn category, and the ID belongs to the block of the rule's topic group.
 - [ ] `defaultSeverity` matches the impact of the rule.
 - [ ] `LocalizableResourceString` is used for title, messageFormat, and description.
 - [ ] English and Russian resources are both updated and placeholders match.

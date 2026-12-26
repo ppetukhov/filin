@@ -9,4 +9,4 @@ namespace LibraryLoans.ReadModels;
 /// <param name="MemberId">The unique identifier of the member returning the copy.</param>
 public sealed partial record ReturnCopy(
     [EventTag("copy")] CopyId CopyId,
-    [EventTag("member")] MemberId MemberId) : ICommand<ReturnCopyState>;
+    MemberId MemberId) : ICommand<ReturnCopyState>;

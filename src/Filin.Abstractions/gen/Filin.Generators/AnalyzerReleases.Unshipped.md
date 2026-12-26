@@ -5,6 +5,19 @@
 
 Rule ID | Category | Severity | Notes
 --------|----------|----------|-------
-FILIN001 | Usage | Warning | MissingPartialModifier
-FILIN002 | Usage | Warning | MissingDeciderAttribute
-FILIN003 | Usage | Warning | MissingDeciderInterface
+FILIN101 | Usage | Warning | MissingPartialModifier
+FILIN201 | Usage | Warning | MissingDeciderAttribute
+FILIN202 | Usage | Warning | MissingDeciderInterface
+FILIN203 | Usage | Warning | MissingProjectorIdAttribute
+FILIN204 | Usage | Warning | MissingProjectorInterface
+FILIN205 | Naming | Warning | InvalidProjectorName
+FILIN301 | Design | Warning | UnknownQueryEventType
+FILIN302 | Naming | Warning | InvalidEventTypeName
+FILIN303 | Design | Warning | UnusedEventType
+FILIN304 | Design | Warning | DuplicateEventType
+FILIN401 | Design | Warning | UnmatchedQueryTagParameter
+FILIN402 | Design | Warning | UnmatchedQueryTag
+FILIN403 | Usage | Warning | MissingQueryEventTypes
+FILIN404 | Usage | Warning | MissingProjectorQueryEventTypes
+FILIN501 | Design | Warning | UnusedCommandQueryEventTag
+FILIN502 | Naming | Warning | InvalidTagName

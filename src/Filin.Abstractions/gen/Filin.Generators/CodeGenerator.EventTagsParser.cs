@@ -128,7 +128,7 @@ partial class CodeGenerator
                             string.Equals(xMember.TargetType.IdentifierCompatibleSubstring, yMember.TargetType.IdentifierCompatibleSubstring, StringComparison.Ordinal),
                     (EventTagMember, _) => false,
                     (_, EventTagMember) => false,
-                    _ => string.Equals(x.TargetType.IdentifierCompatibleSubstring, x.TargetType.IdentifierCompatibleSubstring, StringComparison.Ordinal)
+                    _ => string.Equals(x.TargetType.IdentifierCompatibleSubstring, y.TargetType.IdentifierCompatibleSubstring, StringComparison.Ordinal)
                 };
 
             public int GetHashCode(EventTag obj)

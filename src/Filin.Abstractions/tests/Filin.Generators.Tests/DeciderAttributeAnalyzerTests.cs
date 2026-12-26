@@ -271,9 +271,9 @@ public sealed class DeciderAttributeAnalyzerTests
     }
 
     [Theory]
-    [InlineData("ru", "[Decider] требует реализации IDecider", "Тип 'Sample.NotADecider' помечен атрибутом [Decider], но не реализует Filin.IDecider<TCommand, TState>. Реализуйте интерфейс или удалите атрибут.", "Filin.DeciderAttribute помечает тип как decider; такой тип должен реализовывать Filin.IDecider<TCommand, TState>.")]
-    [InlineData("en", "[Decider] requires IDecider implementation", "Type 'Sample.NotADecider' is marked with [Decider] but does not implement Filin.IDecider<TCommand, TState>. Implement the interface or remove the attribute.", "Filin.DeciderAttribute marks a type as a decider; the annotated type must implement Filin.IDecider<TCommand, TState>.")]
-    [InlineData("de", "[Decider] requires IDecider implementation", "Type 'Sample.NotADecider' is marked with [Decider] but does not implement Filin.IDecider<TCommand, TState>. Implement the interface or remove the attribute.", "Filin.DeciderAttribute marks a type as a decider; the annotated type must implement Filin.IDecider<TCommand, TState>.")]
+    [InlineData("ru", "[Decider] требует реализации IDecider", "Тип 'Sample.NotADecider' помечен атрибутом [Decider], но не реализует Filin.IDecider<TCommand, TState>. Реализуйте интерфейс или удалите [Decider].", "Filin.DeciderAttribute помечает тип как decider; такой тип должен реализовывать Filin.IDecider<TCommand, TState>.")]
+    [InlineData("en", "[Decider] requires an IDecider implementation", "Type 'Sample.NotADecider' has [Decider] but does not implement Filin.IDecider<TCommand, TState>. Implement the interface or remove [Decider].", "Filin.DeciderAttribute marks a type as a decider; the annotated type must implement Filin.IDecider<TCommand, TState>.")]
+    [InlineData("de", "[Decider] requires an IDecider implementation", "Type 'Sample.NotADecider' has [Decider] but does not implement Filin.IDecider<TCommand, TState>. Implement the interface or remove [Decider].", "Filin.DeciderAttribute marks a type as a decider; the annotated type must implement Filin.IDecider<TCommand, TState>.")]
     public async Task MissingInterfaceDiagnostic_IsLocalizedWithEnglishFallback(
         string cultureName,
         string expectedTitle,
@@ -299,9 +299,9 @@ public sealed class DeciderAttributeAnalyzerTests
     }
 
     [Theory]
-    [InlineData("ru", "Реализация IDecider требует [Decider]", "Тип 'Sample.CreateCourseDecider' реализует Filin.IDecider<TCommand, TState>, но не помечен атрибутом [Decider]. Добавьте атрибут, чтобы генератор кода мог обнаружить этот тип.", "Генератор кода обнаруживает decider-типы только через Filin.DeciderAttribute; добавьте атрибут, чтобы реализация попала в сгенерированный манифест decider-типов.")]
-    [InlineData("en", "IDecider implementations require [Decider]", "Type 'Sample.CreateCourseDecider' implements Filin.IDecider<TCommand, TState> but is not marked with [Decider]. Add the attribute so the source generator can discover it.", "The source generator discovers deciders only through Filin.DeciderAttribute; add the attribute so the implementation is included in the generated decider manifest.")]
-    [InlineData("de", "IDecider implementations require [Decider]", "Type 'Sample.CreateCourseDecider' implements Filin.IDecider<TCommand, TState> but is not marked with [Decider]. Add the attribute so the source generator can discover it.", "The source generator discovers deciders only through Filin.DeciderAttribute; add the attribute so the implementation is included in the generated decider manifest.")]
+    [InlineData("ru", "Реализации IDecider не хватает [Decider]", "Тип 'Sample.CreateCourseDecider' реализует Filin.IDecider<TCommand, TState>, но не помечен атрибутом [Decider]. Добавьте [Decider], чтобы генератор кода мог обнаружить этот тип.", "Генератор кода обнаруживает decider-типы только через Filin.DeciderAttribute; добавьте атрибут, чтобы реализация попала в сгенерированный манифест decider-типов.")]
+    [InlineData("en", "IDecider is missing [Decider]", "Type 'Sample.CreateCourseDecider' implements Filin.IDecider<TCommand, TState> but is missing [Decider]. Add [Decider] so the source generator can discover it.", "The source generator discovers deciders only through Filin.DeciderAttribute; add the attribute so the implementation is included in the generated decider manifest.")]
+    [InlineData("de", "IDecider is missing [Decider]", "Type 'Sample.CreateCourseDecider' implements Filin.IDecider<TCommand, TState> but is missing [Decider]. Add [Decider] so the source generator can discover it.", "The source generator discovers deciders only through Filin.DeciderAttribute; add the attribute so the implementation is included in the generated decider manifest.")]
     public async Task Diagnostic_IsLocalizedWithEnglishFallback(
         string cultureName,
         string expectedTitle,
@@ -348,11 +348,11 @@ public sealed class DeciderAttributeAnalyzerTests
     [Fact]
     public void DiagnosticDescriptors_HaveMetadataAndHelpLinks()
     {
-        var descriptors = new (DiagnosticDescriptor Descriptor, string HelpLinkUri)[]
+        var descriptors = new (DiagnosticDescriptor Descriptor, string HelpLinkUri, string Category)[]
         {
-            (DiagnosticDescriptors.MissingPartialModifier, "https://github.com/ppetukhov/filin/blob/main/docs/en/analyzer-rules.md#filin001"),
-            (DiagnosticDescriptors.MissingDeciderAttribute, "https://github.com/ppetukhov/filin/blob/main/docs/en/analyzer-rules.md#filin002"),
-            (DiagnosticDescriptors.MissingDeciderInterface, "https://github.com/ppetukhov/filin/blob/main/docs/en/analyzer-rules.md#filin003")
+            (DiagnosticDescriptors.MissingPartialModifier, "https://github.com/ppetukhov/filin/blob/main/docs/en/analyzer-rules.md#filin101", "Usage"),
+            (DiagnosticDescriptors.MissingDeciderAttribute, "https://github.com/ppetukhov/filin/blob/main/docs/en/analyzer-rules.md#filin201", "Usage"),
+            (DiagnosticDescriptors.MissingDeciderInterface, "https://github.com/ppetukhov/filin/blob/main/docs/en/analyzer-rules.md#filin202", "Usage")
         };
         var invariantCulture = CultureInfo.InvariantCulture;
 
@@ -360,9 +360,9 @@ public sealed class DeciderAttributeAnalyzerTests
             [DiagnosticDescriptors.MissingPartialModifierId, DiagnosticDescriptors.MissingDeciderAttributeId, DiagnosticDescriptors.MissingDeciderInterfaceId],
             descriptors.Select(static item => item.Descriptor.Id).ToArray());
 
-        foreach (var (descriptor, helpLinkUri) in descriptors)
+        foreach (var (descriptor, helpLinkUri, category) in descriptors)
         {
-            Assert.Equal("Usage", descriptor.Category);
+            Assert.Equal(category, descriptor.Category);
             Assert.Equal(DiagnosticSeverity.Warning, descriptor.DefaultSeverity);
             Assert.False(string.IsNullOrWhiteSpace(descriptor.Description.ToString(invariantCulture)));
             Assert.Equal(helpLinkUri, descriptor.HelpLinkUri);

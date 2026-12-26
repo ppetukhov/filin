@@ -58,7 +58,7 @@ The **Filin** library resolves this fundamental challenge using **Dynamic Consis
 Commands and events declare affected domain tags via attributes:
 ```csharp
 public sealed partial record PlaceOrder(
-    [EventTag("orderId")] OrderId OrderId,
+    OrderId OrderId,
     [EventTag("idempotencyToken")] IdempotencyToken IdempotencyToken,
     string CustomerName) : ICommand<OrderPlacementState>;
 ```

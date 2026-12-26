@@ -93,9 +93,24 @@ static class Constants
     public const string IWithQueryTagsFullName = "global::Filin.IWithQueryTags";
 
     /// <summary>
+    /// Value is <c>Filin.IProjector`1</c>.
+    /// </summary>
+    public const string IProjectorMetadataName = "Filin.IProjector`1";
+
+    /// <summary>
     /// Value is <c>global::Filin.IProjector`1</c>.
     /// </summary>
     public const string IProjectorFullName = "global::Filin.IProjector`1";
+
+    /// <summary>
+    /// Value is <c>Filin.ICommand`1</c>.
+    /// </summary>
+    public const string ICommandMetadataName = "Filin.ICommand`1";
+
+    /// <summary>
+    /// Value is <c>Filin.IQuery`1</c>.
+    /// </summary>
+    public const string IQueryMetadataName = "Filin.IQuery`1";
 
     /// <summary>
     /// Value is <c>Filin.QueryEventTypesAttribute</c>.

@@ -45,7 +45,7 @@
 
 ```csharp
 public sealed partial record PlaceOrder(
-    [EventTag("orderId")] OrderId OrderId,
+    OrderId OrderId,
     [EventTag("idempotencyToken")] IdempotencyToken IdempotencyToken,
     string CustomerName) : ICommand<OrderPlacementState>;
 ```

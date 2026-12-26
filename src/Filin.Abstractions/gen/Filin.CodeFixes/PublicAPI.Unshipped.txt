@@ -9,3 +9,63 @@ Filin.CodeFixes.DeciderAttributeCodeFixProvider.DeciderAttributeCodeFixProvider(
 override Filin.CodeFixes.DeciderAttributeCodeFixProvider.FixableDiagnosticIds.get -> System.Collections.Immutable.ImmutableArray<string!>
 override Filin.CodeFixes.DeciderAttributeCodeFixProvider.GetFixAllProvider() -> Microsoft.CodeAnalysis.CodeFixes.FixAllProvider!
 override Filin.CodeFixes.DeciderAttributeCodeFixProvider.RegisterCodeFixesAsync(Microsoft.CodeAnalysis.CodeFixes.CodeFixContext context) -> System.Threading.Tasks.Task!
+Filin.CodeFixes.ProjectorIdCodeFixProvider
+Filin.CodeFixes.ProjectorIdCodeFixProvider.ProjectorIdCodeFixProvider() -> void
+override Filin.CodeFixes.ProjectorIdCodeFixProvider.FixableDiagnosticIds.get -> System.Collections.Immutable.ImmutableArray<string!>
+override Filin.CodeFixes.ProjectorIdCodeFixProvider.GetFixAllProvider() -> Microsoft.CodeAnalysis.CodeFixes.FixAllProvider!
+override Filin.CodeFixes.ProjectorIdCodeFixProvider.RegisterCodeFixesAsync(Microsoft.CodeAnalysis.CodeFixes.CodeFixContext context) -> System.Threading.Tasks.Task!
+Filin.CodeFixes.QueryEventTypesCodeFixProvider
+Filin.CodeFixes.QueryEventTypesCodeFixProvider.QueryEventTypesCodeFixProvider() -> void
+override Filin.CodeFixes.QueryEventTypesCodeFixProvider.FixableDiagnosticIds.get -> System.Collections.Immutable.ImmutableArray<string!>
+override Filin.CodeFixes.QueryEventTypesCodeFixProvider.GetFixAllProvider() -> Microsoft.CodeAnalysis.CodeFixes.FixAllProvider!
+override Filin.CodeFixes.QueryEventTypesCodeFixProvider.RegisterCodeFixesAsync(Microsoft.CodeAnalysis.CodeFixes.CodeFixContext context) -> System.Threading.Tasks.Task!
+Filin.CodeFixes.InvalidEventTypeNameCodeFixProvider
+Filin.CodeFixes.InvalidEventTypeNameCodeFixProvider.InvalidEventTypeNameCodeFixProvider() -> void
+override Filin.CodeFixes.InvalidEventTypeNameCodeFixProvider.FixableDiagnosticIds.get -> System.Collections.Immutable.ImmutableArray<string!>
+override Filin.CodeFixes.InvalidEventTypeNameCodeFixProvider.GetFixAllProvider() -> Microsoft.CodeAnalysis.CodeFixes.FixAllProvider!
+override Filin.CodeFixes.InvalidEventTypeNameCodeFixProvider.RegisterCodeFixesAsync(Microsoft.CodeAnalysis.CodeFixes.CodeFixContext context) -> System.Threading.Tasks.Task!
+Filin.CodeFixes.UnusedEventTypeCodeFixProvider
+Filin.CodeFixes.UnusedEventTypeCodeFixProvider.UnusedEventTypeCodeFixProvider() -> void
+override Filin.CodeFixes.UnusedEventTypeCodeFixProvider.FixableDiagnosticIds.get -> System.Collections.Immutable.ImmutableArray<string!>
+override Filin.CodeFixes.UnusedEventTypeCodeFixProvider.GetFixAllProvider() -> Microsoft.CodeAnalysis.CodeFixes.FixAllProvider!
+override Filin.CodeFixes.UnusedEventTypeCodeFixProvider.RegisterCodeFixesAsync(Microsoft.CodeAnalysis.CodeFixes.CodeFixContext context) -> System.Threading.Tasks.Task!
+Filin.CodeFixes.DuplicateEventTypeCodeFixProvider
+Filin.CodeFixes.DuplicateEventTypeCodeFixProvider.DuplicateEventTypeCodeFixProvider() -> void
+override Filin.CodeFixes.DuplicateEventTypeCodeFixProvider.FixableDiagnosticIds.get -> System.Collections.Immutable.ImmutableArray<string!>
+override Filin.CodeFixes.DuplicateEventTypeCodeFixProvider.GetFixAllProvider() -> Microsoft.CodeAnalysis.CodeFixes.FixAllProvider!
+override Filin.CodeFixes.DuplicateEventTypeCodeFixProvider.RegisterCodeFixesAsync(Microsoft.CodeAnalysis.CodeFixes.CodeFixContext context) -> System.Threading.Tasks.Task!
+Filin.CodeFixes.QueryTagParametersCodeFixProvider
+Filin.CodeFixes.QueryTagParametersCodeFixProvider.QueryTagParametersCodeFixProvider() -> void
+override Filin.CodeFixes.QueryTagParametersCodeFixProvider.FixableDiagnosticIds.get -> System.Collections.Immutable.ImmutableArray<string!>
+override Filin.CodeFixes.QueryTagParametersCodeFixProvider.GetFixAllProvider() -> Microsoft.CodeAnalysis.CodeFixes.FixAllProvider!
+override Filin.CodeFixes.QueryTagParametersCodeFixProvider.RegisterCodeFixesAsync(Microsoft.CodeAnalysis.CodeFixes.CodeFixContext context) -> System.Threading.Tasks.Task!
+Filin.CodeFixes.QueryTagsCodeFixProvider
+Filin.CodeFixes.QueryTagsCodeFixProvider.QueryTagsCodeFixProvider() -> void
+override Filin.CodeFixes.QueryTagsCodeFixProvider.FixableDiagnosticIds.get -> System.Collections.Immutable.ImmutableArray<string!>
+override Filin.CodeFixes.QueryTagsCodeFixProvider.GetFixAllProvider() -> Microsoft.CodeAnalysis.CodeFixes.FixAllProvider!
+override Filin.CodeFixes.QueryTagsCodeFixProvider.RegisterCodeFixesAsync(Microsoft.CodeAnalysis.CodeFixes.CodeFixContext context) -> System.Threading.Tasks.Task!
+Filin.CodeFixes.MissingQueryEventTypesCodeFixProvider
+Filin.CodeFixes.MissingQueryEventTypesCodeFixProvider.MissingQueryEventTypesCodeFixProvider() -> void
+override Filin.CodeFixes.MissingQueryEventTypesCodeFixProvider.FixableDiagnosticIds.get -> System.Collections.Immutable.ImmutableArray<string!>
+override Filin.CodeFixes.MissingQueryEventTypesCodeFixProvider.GetFixAllProvider() -> Microsoft.CodeAnalysis.CodeFixes.FixAllProvider!
+override Filin.CodeFixes.MissingQueryEventTypesCodeFixProvider.RegisterCodeFixesAsync(Microsoft.CodeAnalysis.CodeFixes.CodeFixContext context) -> System.Threading.Tasks.Task!
+Filin.CodeFixes.MissingProjectorQueryEventTypesCodeFixProvider
+Filin.CodeFixes.MissingProjectorQueryEventTypesCodeFixProvider.MissingProjectorQueryEventTypesCodeFixProvider() -> void
+override Filin.CodeFixes.MissingProjectorQueryEventTypesCodeFixProvider.FixableDiagnosticIds.get -> System.Collections.Immutable.ImmutableArray<string!>
+override Filin.CodeFixes.MissingProjectorQueryEventTypesCodeFixProvider.GetFixAllProvider() -> Microsoft.CodeAnalysis.CodeFixes.FixAllProvider!
+override Filin.CodeFixes.MissingProjectorQueryEventTypesCodeFixProvider.RegisterCodeFixesAsync(Microsoft.CodeAnalysis.CodeFixes.CodeFixContext context) -> System.Threading.Tasks.Task!
+Filin.CodeFixes.UnusedCommandQueryEventTagCodeFixProvider
+Filin.CodeFixes.UnusedCommandQueryEventTagCodeFixProvider.UnusedCommandQueryEventTagCodeFixProvider() -> void
+override Filin.CodeFixes.UnusedCommandQueryEventTagCodeFixProvider.FixableDiagnosticIds.get -> System.Collections.Immutable.ImmutableArray<string!>
+override Filin.CodeFixes.UnusedCommandQueryEventTagCodeFixProvider.GetFixAllProvider() -> Microsoft.CodeAnalysis.CodeFixes.FixAllProvider!
+override Filin.CodeFixes.UnusedCommandQueryEventTagCodeFixProvider.RegisterCodeFixesAsync(Microsoft.CodeAnalysis.CodeFixes.CodeFixContext context) -> System.Threading.Tasks.Task!
+Filin.CodeFixes.InvalidTagNameCodeFixProvider
+Filin.CodeFixes.InvalidTagNameCodeFixProvider.InvalidTagNameCodeFixProvider() -> void
+override Filin.CodeFixes.InvalidTagNameCodeFixProvider.FixableDiagnosticIds.get -> System.Collections.Immutable.ImmutableArray<string!>
+override Filin.CodeFixes.InvalidTagNameCodeFixProvider.GetFixAllProvider() -> Microsoft.CodeAnalysis.CodeFixes.FixAllProvider!
+override Filin.CodeFixes.InvalidTagNameCodeFixProvider.RegisterCodeFixesAsync(Microsoft.CodeAnalysis.CodeFixes.CodeFixContext context) -> System.Threading.Tasks.Task!
+Filin.CodeFixes.InvalidProjectorNameCodeFixProvider
+Filin.CodeFixes.InvalidProjectorNameCodeFixProvider.InvalidProjectorNameCodeFixProvider() -> void
+override Filin.CodeFixes.InvalidProjectorNameCodeFixProvider.FixableDiagnosticIds.get -> System.Collections.Immutable.ImmutableArray<string!>
+override Filin.CodeFixes.InvalidProjectorNameCodeFixProvider.GetFixAllProvider() -> Microsoft.CodeAnalysis.CodeFixes.FixAllProvider!
+override Filin.CodeFixes.InvalidProjectorNameCodeFixProvider.RegisterCodeFixesAsync(Microsoft.CodeAnalysis.CodeFixes.CodeFixContext context) -> System.Threading.Tasks.Task!

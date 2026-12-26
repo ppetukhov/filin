@@ -12,5 +12,5 @@ namespace BikeRental.UseCases;
 /// <param name="Damaged">A value indicating whether the returned bike is damaged.</param>
 public sealed partial record ReturnBike(
     [EventTag("bike")] BikeId BikeId,
-    [EventTag("member")] MemberId MemberId,
+    MemberId MemberId,
     bool Damaged) : ICommand<ReturnBikeState>;

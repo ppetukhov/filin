@@ -70,4 +70,91 @@
   <data name="ImplementDeciderInterfaceTitleFormat" xml:space="preserve">
     <value>Implement IDecider&lt;{0}, {1}&gt;</value>
   </data>
+  <data name="AddProjectorIdAttributeTitle" xml:space="preserve">
+    <value>Add [ProjectorId] attribute</value>
+  </data>
+  <data name="RemoveProjectorIdAttributeTitle" xml:space="preserve">
+    <value>Remove [ProjectorId] attribute</value>
+  </data>
+  <data name="ImplementProjectorInterfaceTitleFormat" xml:space="preserve">
+    <value>Implement IProjector&lt;{0}&gt;</value>
+  </data>
+  <data name="RemoveQueryEventTypeTitle" xml:space="preserve">
+    <value>Remove invalid event type from [QueryEventTypes]</value>
+  </data>
+  <data name="ReplaceQueryEventTypeTitleFormat" xml:space="preserve">
+    <value>Use event type '{0}'</value>
+  </data>
+  <data name="RemoveEventTypeAttributeTitle" xml:space="preserve">
+    <value>Remove [EventType] attribute</value>
+  </data>
+  <data name="MoveEventTypeVersionToArgumentTitle" xml:space="preserve">
+    <value>Move version to the [EventType] argument</value>
+  </data>
+  <data name="IncreaseEventTypeVersionTitleFormat" xml:space="preserve">
+    <value>Increase version to {0}</value>
+  </data>
+  <data name="IncreaseEventTypeVersionsFixAllTitle" xml:space="preserve">
+    <value>Increase duplicate event type versions</value>
+  </data>
+  <data name="RemoveQueryTagParameterTitle" xml:space="preserve">
+    <value>Remove unmatched tag parameter from [QueryTagParameters]</value>
+  </data>
+  <data name="RemoveQueryTagTitle" xml:space="preserve">
+    <value>Remove unmatched tag from [QueryTags]</value>
+  </data>
+  <data name="AddQueryEventTypesTitleFormat" xml:space="preserve">
+    <value>Add [QueryEventTypes({0})] to allow any event type</value>
+  </data>
+  <data name="ChangeQueryIdTitleFormat" xml:space="preserve">
+    <value>Use existing query id {0}</value>
+  </data>
+  <data name="RemoveQueryAttributeTitleFormat" xml:space="preserve">
+    <value>Remove [{0}]</value>
+  </data>
+  <data name="AddProjectorQueryEventTypesTitle" xml:space="preserve">
+    <value>Add [QueryEventTypes] to allow any event type</value>
+  </data>
+  <data name="AddQueryEventTypesFixAllTitle" xml:space="preserve">
+    <value>Add [QueryEventTypes] attributes to allow any event type</value>
+  </data>
+  <data name="ChangeQueryIdFixAllTitleFormat" xml:space="preserve">
+    <value>Use existing query id {0}</value>
+  </data>
+  <data name="RemoveQueryAttributeFixAllTitle" xml:space="preserve">
+    <value>Remove query attributes without matching [QueryEventTypes]</value>
+  </data>
+  <data name="RemoveEventTagTitle" xml:space="preserve">
+    <value>Remove [EventTag] attribute</value>
+  </data>
+  <data name="ReplaceEventTagTitleFormat" xml:space="preserve">
+    <value>Use projector tag '{0}'</value>
+  </data>
+  <data name="ReplaceInvalidTagTitleFormat" xml:space="preserve">
+    <value>Replace with tag '{0}'</value>
+  </data>
+  <data name="ReplaceInvalidTagsFixAllTitle" xml:space="preserve">
+    <value>Replace invalid tags with sanitized names</value>
+  </data>
+  <data name="RemoveInvalidEventTagTitle" xml:space="preserve">
+    <value>Remove [EventTag] attribute</value>
+  </data>
+  <data name="RemoveInvalidQueryTagTitle" xml:space="preserve">
+    <value>Remove invalid tag from [QueryTags]</value>
+  </data>
+  <data name="RemoveInvalidQueryTagParameterTitle" xml:space="preserve">
+    <value>Remove invalid tag parameter from [QueryTagParameters]</value>
+  </data>
+  <data name="RemoveInvalidTagFromTitle" xml:space="preserve">
+    <value>Remove From argument from [QueryTagParameters]</value>
+  </data>
+  <data name="ReplaceInvalidProjectorNameTitleFormat" xml:space="preserve">
+    <value>Replace with projector name '{0}'</value>
+  </data>
+  <data name="RemoveInvalidProjectorIdTitle" xml:space="preserve">
+    <value>Remove [ProjectorId] attribute</value>
+  </data>
+  <data name="MoveProjectorVersionToArgumentTitle" xml:space="preserve">
+    <value>Move version to the [ProjectorId] argument</value>
+  </data>
 </root>

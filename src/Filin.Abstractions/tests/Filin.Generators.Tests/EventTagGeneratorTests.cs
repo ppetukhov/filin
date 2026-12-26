@@ -240,7 +240,7 @@ public sealed class EventTagGeneratorTests
         var result = GeneratorHarness.Run(source);
 
         var diagnostic = Assert.Single(result.Diagnostics);
-        Assert.Equal("FILIN001", diagnostic.Id);
+        Assert.Equal("FILIN101", diagnostic.Id);
         Assert.Empty(result.Sources);
     }
 

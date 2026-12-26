@@ -11,6 +11,6 @@ namespace PreventRecordDuplication.UseCases;
 /// <param name="IdempotencyToken">The idempotency token to prevent duplicate submissions.</param>
 /// <param name="CustomerName">The name of the customer placing the order.</param>
 public sealed partial record PlaceOrder(
-    [EventTag("orderId")] OrderId OrderId,
+    OrderId OrderId,
     [EventTag("idempotencyToken")] IdempotencyToken IdempotencyToken,
     string CustomerName) : ICommand<OrderPlacementState>;

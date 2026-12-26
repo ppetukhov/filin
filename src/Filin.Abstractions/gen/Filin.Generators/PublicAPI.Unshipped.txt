@@ -3,3 +3,51 @@ Filin.Generators.DeciderAttributeAnalyzer
 Filin.Generators.DeciderAttributeAnalyzer.DeciderAttributeAnalyzer() -> void
 override Filin.Generators.DeciderAttributeAnalyzer.Initialize(Microsoft.CodeAnalysis.Diagnostics.AnalysisContext! context) -> void
 override Filin.Generators.DeciderAttributeAnalyzer.SupportedDiagnostics.get -> System.Collections.Immutable.ImmutableArray<Microsoft.CodeAnalysis.DiagnosticDescriptor!>
+Filin.Generators.EventTypeDeclarationAnalyzer
+Filin.Generators.EventTypeDeclarationAnalyzer.EventTypeDeclarationAnalyzer() -> void
+override Filin.Generators.EventTypeDeclarationAnalyzer.Initialize(Microsoft.CodeAnalysis.Diagnostics.AnalysisContext! context) -> void
+override Filin.Generators.EventTypeDeclarationAnalyzer.SupportedDiagnostics.get -> System.Collections.Immutable.ImmutableArray<Microsoft.CodeAnalysis.DiagnosticDescriptor!>
+Filin.Generators.ProjectorIdAttributeAnalyzer
+Filin.Generators.ProjectorIdAttributeAnalyzer.ProjectorIdAttributeAnalyzer() -> void
+override Filin.Generators.ProjectorIdAttributeAnalyzer.Initialize(Microsoft.CodeAnalysis.Diagnostics.AnalysisContext! context) -> void
+override Filin.Generators.ProjectorIdAttributeAnalyzer.SupportedDiagnostics.get -> System.Collections.Immutable.ImmutableArray<Microsoft.CodeAnalysis.DiagnosticDescriptor!>
+Filin.Generators.QueryEventTypesAnalyzer
+Filin.Generators.QueryEventTypesAnalyzer.QueryEventTypesAnalyzer() -> void
+override Filin.Generators.QueryEventTypesAnalyzer.Initialize(Microsoft.CodeAnalysis.Diagnostics.AnalysisContext! context) -> void
+override Filin.Generators.QueryEventTypesAnalyzer.SupportedDiagnostics.get -> System.Collections.Immutable.ImmutableArray<Microsoft.CodeAnalysis.DiagnosticDescriptor!>
+Filin.Generators.UnusedEventTypeAnalyzer
+Filin.Generators.UnusedEventTypeAnalyzer.UnusedEventTypeAnalyzer() -> void
+override Filin.Generators.UnusedEventTypeAnalyzer.Initialize(Microsoft.CodeAnalysis.Diagnostics.AnalysisContext! context) -> void
+override Filin.Generators.UnusedEventTypeAnalyzer.SupportedDiagnostics.get -> System.Collections.Immutable.ImmutableArray<Microsoft.CodeAnalysis.DiagnosticDescriptor!>
+Filin.Generators.DuplicateEventTypeAnalyzer
+Filin.Generators.DuplicateEventTypeAnalyzer.DuplicateEventTypeAnalyzer() -> void
+override Filin.Generators.DuplicateEventTypeAnalyzer.Initialize(Microsoft.CodeAnalysis.Diagnostics.AnalysisContext! context) -> void
+override Filin.Generators.DuplicateEventTypeAnalyzer.SupportedDiagnostics.get -> System.Collections.Immutable.ImmutableArray<Microsoft.CodeAnalysis.DiagnosticDescriptor!>
+Filin.Generators.QueryTagParametersAnalyzer
+Filin.Generators.QueryTagParametersAnalyzer.QueryTagParametersAnalyzer() -> void
+override Filin.Generators.QueryTagParametersAnalyzer.Initialize(Microsoft.CodeAnalysis.Diagnostics.AnalysisContext! context) -> void
+override Filin.Generators.QueryTagParametersAnalyzer.SupportedDiagnostics.get -> System.Collections.Immutable.ImmutableArray<Microsoft.CodeAnalysis.DiagnosticDescriptor!>
+Filin.Generators.QueryTagsAnalyzer
+Filin.Generators.QueryTagsAnalyzer.QueryTagsAnalyzer() -> void
+override Filin.Generators.QueryTagsAnalyzer.Initialize(Microsoft.CodeAnalysis.Diagnostics.AnalysisContext! context) -> void
+override Filin.Generators.QueryTagsAnalyzer.SupportedDiagnostics.get -> System.Collections.Immutable.ImmutableArray<Microsoft.CodeAnalysis.DiagnosticDescriptor!>
+Filin.Generators.MissingQueryEventTypesAnalyzer
+Filin.Generators.MissingQueryEventTypesAnalyzer.MissingQueryEventTypesAnalyzer() -> void
+override Filin.Generators.MissingQueryEventTypesAnalyzer.Initialize(Microsoft.CodeAnalysis.Diagnostics.AnalysisContext! context) -> void
+override Filin.Generators.MissingQueryEventTypesAnalyzer.SupportedDiagnostics.get -> System.Collections.Immutable.ImmutableArray<Microsoft.CodeAnalysis.DiagnosticDescriptor!>
+Filin.Generators.MissingProjectorQueryEventTypesAnalyzer
+Filin.Generators.MissingProjectorQueryEventTypesAnalyzer.MissingProjectorQueryEventTypesAnalyzer() -> void
+override Filin.Generators.MissingProjectorQueryEventTypesAnalyzer.Initialize(Microsoft.CodeAnalysis.Diagnostics.AnalysisContext! context) -> void
+override Filin.Generators.MissingProjectorQueryEventTypesAnalyzer.SupportedDiagnostics.get -> System.Collections.Immutable.ImmutableArray<Microsoft.CodeAnalysis.DiagnosticDescriptor!>
+Filin.Generators.UnusedCommandQueryEventTagAnalyzer
+Filin.Generators.UnusedCommandQueryEventTagAnalyzer.UnusedCommandQueryEventTagAnalyzer() -> void
+override Filin.Generators.UnusedCommandQueryEventTagAnalyzer.Initialize(Microsoft.CodeAnalysis.Diagnostics.AnalysisContext! context) -> void
+override Filin.Generators.UnusedCommandQueryEventTagAnalyzer.SupportedDiagnostics.get -> System.Collections.Immutable.ImmutableArray<Microsoft.CodeAnalysis.DiagnosticDescriptor!>
+Filin.Generators.InvalidTagNameAnalyzer
+Filin.Generators.InvalidTagNameAnalyzer.InvalidTagNameAnalyzer() -> void
+override Filin.Generators.InvalidTagNameAnalyzer.Initialize(Microsoft.CodeAnalysis.Diagnostics.AnalysisContext! context) -> void
+override Filin.Generators.InvalidTagNameAnalyzer.SupportedDiagnostics.get -> System.Collections.Immutable.ImmutableArray<Microsoft.CodeAnalysis.DiagnosticDescriptor!>
+Filin.Generators.InvalidProjectorNameAnalyzer
+Filin.Generators.InvalidProjectorNameAnalyzer.InvalidProjectorNameAnalyzer() -> void
+override Filin.Generators.InvalidProjectorNameAnalyzer.Initialize(Microsoft.CodeAnalysis.Diagnostics.AnalysisContext! context) -> void
+override Filin.Generators.InvalidProjectorNameAnalyzer.SupportedDiagnostics.get -> System.Collections.Immutable.ImmutableArray<Microsoft.CodeAnalysis.DiagnosticDescriptor!>

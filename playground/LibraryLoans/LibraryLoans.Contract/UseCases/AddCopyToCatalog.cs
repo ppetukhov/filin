@@ -11,4 +11,4 @@ namespace LibraryLoans.UseCases;
 /// <param name="BookId">The unique identifier of the book title/work.</param>
 public sealed partial record AddCopyToCatalog(
     [EventTag("copy")] CopyId CopyId,
-    [EventTag("book")] BookId BookId) : ICommand<AddCopyState>;
+    BookId BookId) : ICommand<AddCopyState>;

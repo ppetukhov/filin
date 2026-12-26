@@ -43,16 +43,18 @@ partial class CodeGenerator
                     {
                         ct.ThrowIfCancellationRequested();
 
-                        var eventTypeName = attr.ConstructorArguments[0].Value is string str ? str.Trim() : string.Empty;
+                        var eventTypeName = attr.ConstructorArguments[0].Value as string;
+                        var versionSpecified = attr.ConstructorArguments.Length > 1;
 
-                        if (string.IsNullOrEmpty(eventTypeName))
+                        if (eventTypeName is null ||
+                            !EventTypeNameValidation.IsValidEventTypeName(eventTypeName, versionSpecified))
                         {
                             continue;
                         }
 
                         var version = 0u;
 
-                        if (attr.ConstructorArguments.Length > 1)
+                        if (versionSpecified)
                         {
                             version = (uint)attr.ConstructorArguments[1].Value!;
                         }

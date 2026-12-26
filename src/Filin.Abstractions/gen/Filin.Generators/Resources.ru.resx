@@ -68,10 +68,10 @@
     <value>Генератор кода добавляет члены типам, реализующим IWithQueryTags, и типам с атрибутами проекторов и запросов Filin. Отметьте такие типы и объемлющие их типы как partial, чтобы генератор мог добавить эти члены.</value>
   </data>
   <data name="MissingDeciderAttributeTitle" xml:space="preserve">
-    <value>Реализация IDecider требует [Decider]</value>
+    <value>Реализации IDecider не хватает [Decider]</value>
   </data>
   <data name="MissingDeciderAttributeMessageFormat" xml:space="preserve">
-    <value>Тип '{0}' реализует Filin.IDecider&lt;TCommand, TState&gt;, но не помечен атрибутом [Decider]. Добавьте атрибут, чтобы генератор кода мог обнаружить этот тип.</value>
+    <value>Тип '{0}' реализует Filin.IDecider&lt;TCommand, TState&gt;, но не помечен атрибутом [Decider]. Добавьте [Decider], чтобы генератор кода мог обнаружить этот тип.</value>
   </data>
   <data name="MissingDeciderAttributeDescription" xml:space="preserve">
     <value>Генератор кода обнаруживает decider-типы только через Filin.DeciderAttribute; добавьте атрибут, чтобы реализация попала в сгенерированный манифест decider-типов.</value>
@@ -80,9 +80,126 @@
     <value>[Decider] требует реализации IDecider</value>
   </data>
   <data name="MissingDeciderInterfaceMessageFormat" xml:space="preserve">
-    <value>Тип '{0}' помечен атрибутом [Decider], но не реализует Filin.IDecider&lt;TCommand, TState&gt;. Реализуйте интерфейс или удалите атрибут.</value>
+    <value>Тип '{0}' помечен атрибутом [Decider], но не реализует Filin.IDecider&lt;TCommand, TState&gt;. Реализуйте интерфейс или удалите [Decider].</value>
   </data>
   <data name="MissingDeciderInterfaceDescription" xml:space="preserve">
     <value>Filin.DeciderAttribute помечает тип как decider; такой тип должен реализовывать Filin.IDecider&lt;TCommand, TState&gt;.</value>
+  </data>
+  <data name="MissingProjectorIdAttributeTitle" xml:space="preserve">
+    <value>Реализации IProjector не хватает [ProjectorId]</value>
+  </data>
+  <data name="MissingProjectorIdAttributeMessageFormat" xml:space="preserve">
+    <value>Тип '{0}' реализует Filin.IProjector&lt;TState&gt;, но не помечен атрибутом [ProjectorId]. Добавьте [ProjectorId("...")], чтобы генератор кода мог обнаружить проектор.</value>
+  </data>
+  <data name="MissingProjectorIdAttributeDescription" xml:space="preserve">
+    <value>Генератор кода обнаруживает проекторы через Filin.ProjectorIdAttribute; добавьте атрибут, чтобы реализация получила сгенерированное свойство ProjectorId.</value>
+  </data>
+  <data name="MissingProjectorInterfaceTitle" xml:space="preserve">
+    <value>[ProjectorId] требует реализации IProjector</value>
+  </data>
+  <data name="MissingProjectorInterfaceMessageFormat" xml:space="preserve">
+    <value>Тип '{0}' помечен атрибутом [ProjectorId], но не реализует Filin.IProjector&lt;TState&gt;. Реализуйте интерфейс или удалите [ProjectorId].</value>
+  </data>
+  <data name="MissingProjectorInterfaceDescription" xml:space="preserve">
+    <value>Filin.ProjectorIdAttribute помечает тип как проектор; такой тип должен реализовывать Filin.IProjector&lt;TState&gt;.</value>
+  </data>
+  <data name="UnknownQueryEventTypeTitle" xml:space="preserve">
+    <value>Неизвестный тип события в [QueryEventTypes]</value>
+  </data>
+  <data name="UnknownQueryEventTypeMessageFormat" xml:space="preserve">
+    <value>Тип события '{0}' не объявлен атрибутом [EventType]. Объявленные варианты: {1}. Укажите объявленное имя типа события или удалите значение из [QueryEventTypes].</value>
+  </data>
+  <data name="UnknownQueryEventTypeDescription" xml:space="preserve">
+    <value>Filin сопоставляет значения [QueryEventTypes] с каноническими именами типов событий. Событие версии 0 использует имя без суффикса, а ненулевая версия — форму 'Name@Version'; необъявленное имя или версия создают запрос, который не сможет сопоставить событие.</value>
+  </data>
+  <data name="InvalidEventTypeNameTitle" xml:space="preserve">
+    <value>Некорректное имя типа события</value>
+  </data>
+  <data name="InvalidEventTypeNameMessageFormat" xml:space="preserve">
+    <value>Имя типа события '{0}' некорректно. Имя должно быть непустым, не начинаться и не заканчиваться пробельным символом, содержать хотя бы один непробельный символ и не содержать управляющие или невидимые форматирующие символы и разделители строк и абзацев; видимые пробелы допустимы только внутри имени; в [EventType] имя, оканчивающееся на '@&lt;цифры&gt;', требует аргумента версии.</value>
+  </data>
+  <data name="InvalidEventTypeNameDescription" xml:space="preserve">
+    <value>Filin использует имена типов событий как канонические идентификаторы в [EventType] и [QueryEventTypes]. Имена могут содержать видимые пробельные символы Unicode категории Zs и '@' только внутри имени: они должны содержать хотя бы один непробельный символ, не начинаться и не заканчиваться пробельным символом и не могут содержать управляющие символы, форматирующие символы Unicode и разделители строк и абзацев. В [EventType] имя, оканчивающееся на '@' с последующими цифрами, неоднозначно с формой Name@Version, поэтому версию нужно указывать аргументом атрибута.</value>
+  </data>
+  <data name="InvalidProjectorNameTitle" xml:space="preserve">
+    <value>Некорректное имя проектора</value>
+  </data>
+  <data name="InvalidProjectorNameMessageFormat" xml:space="preserve">
+    <value>Имя проектора '{0}' некорректно. Имя должно быть непустым, не начинаться и не заканчиваться пробельным символом, содержать хотя бы один непробельный символ и не содержать управляющие или невидимые форматирующие символы и разделители строк и абзацев; видимые пробелы допустимы только внутри имени; имя, оканчивающееся на '@&lt;цифры&gt;', требует аргумента версии.</value>
+  </data>
+  <data name="InvalidProjectorNameDescription" xml:space="preserve">
+    <value>Filin использует имена [ProjectorId] как канонические идентификаторы проекторов. Имена могут содержать видимые пробельные символы Unicode категории Zs и '@' только внутри имени: они должны содержать хотя бы один непробельный символ, не начинаться и не заканчиваться пробельным символом и не могут содержать управляющие символы, форматирующие символы Unicode и разделители строк и абзацев. Имя, оканчивающееся на '@' с последующими цифрами, неоднозначно с формой Name@Version, поэтому версию нужно указывать аргументом атрибута.</value>
+  </data>
+  <data name="InvalidTagNameTitle" xml:space="preserve">
+    <value>Некорректное имя тега</value>
+  </data>
+  <data name="InvalidTagNameMessageFormat" xml:space="preserve">
+    <value>Имя тега '{0}' некорректно. Тег должен быть непустым, не начинаться и не заканчиваться пробельным символом, содержать хотя бы один непробельный символ и не заканчиваться на ':'; он не должен содержать управляющие или невидимые форматирующие символы и разделители строк и абзацев, а видимые пробелы допустимы только внутри тега.</value>
+  </data>
+  <data name="InvalidTagNameDescription" xml:space="preserve">
+    <value>Filin использует значения [EventTag], [QueryTags] и [QueryTagParameters] как имена и префиксы тегов. Теги могут содержать видимые пробельные символы Unicode категории Zs только внутри значения, должны содержать хотя бы один непробельный символ, не начинаться и не заканчиваться пробельным символом и не могут содержать управляющие символы, форматирующие символы Unicode и разделители строк и абзацев. Тег не должен заканчиваться на ':', потому что Filin сам добавляет ':' как разделитель между префиксом тега и его значением; завершающее ':' создаёт пустой суффикс или двойной разделитель.</value>
+  </data>
+  <data name="UnusedEventTypeTitle" xml:space="preserve">
+    <value>Тип события не выбирается запросами</value>
+  </data>
+  <data name="UnusedEventTypeMessageFormat" xml:space="preserve">
+    <value>Тип события '{0}' не выбирается ни одним [QueryEventTypes] в текущей компиляции или её ссылках. Добавьте его в запрос или удалите атрибут [EventType].</value>
+  </data>
+  <data name="UnusedEventTypeDescription" xml:space="preserve">
+    <value>Filin сопоставляет значения [QueryEventTypes] с каноническими именами типов событий с учётом их версии. Тип события, на который не ссылается ни один запрос, никогда не будет выбран сгенерированными запросами; укажите его каноническое имя в [QueryEventTypes] или удалите атрибут [EventType].</value>
+  </data>
+  <data name="DuplicateEventTypeTitle" xml:space="preserve">
+    <value>Дублирующийся тип события</value>
+  </data>
+  <data name="DuplicateEventTypeMessageFormat" xml:space="preserve">
+    <value>Тип события '{0}' объявлен более одного раза. Увеличьте версию этого объявления до {1} или удалите дублирующий атрибут [EventType].</value>
+  </data>
+  <data name="DuplicateEventTypeDescription" xml:space="preserve">
+    <value>EventTypeAttribute определяет события по имени и версии, и их сочетание должно быть уникальным в пределах домена. Повторные объявления с одним каноническим именем делают полезную нагрузку событий неоднозначной; увеличьте версию одного объявления, чтобы каждый тип события был уникальным.</value>
+  </data>
+  <data name="UnmatchedQueryTagParameterTitle" xml:space="preserve">
+    <value>[QueryTagParameters] не соответствует тегам событий</value>
+  </data>
+  <data name="UnmatchedQueryTagParameterMessageFormat" xml:space="preserve">
+    <value>Параметр тега '{0}' не соответствует ни одному [EventTag] у типов событий, выбранных для запроса с идентификатором {1} (по умолчанию 0). Доступные параметры тегов: {2}. Удалите параметр или добавьте подходящий [EventTag].</value>
+  </data>
+  <data name="UnmatchedQueryTagParameterDescription" xml:space="preserve">
+    <value>Filin сопоставляет [QueryTagParameters] с тегами, которые могут создавать выбранные типы событий. Параметр, не соответствующий ни одному тегу, не сможет выбрать эти события и сделает границу запроса неэффективной.</value>
+  </data>
+  <data name="UnmatchedQueryTagTitle" xml:space="preserve">
+    <value>[QueryTags] не соответствует тегам событий</value>
+  </data>
+  <data name="UnmatchedQueryTagMessageFormat" xml:space="preserve">
+    <value>Тег запроса '{0}' не может быть создан ни одним [EventTag] у типов событий, выбранных для запроса с идентификатором {1} (по умолчанию 0). Доступные теги событий: {2}. Удалите тег или добавьте подходящий [EventTag].</value>
+  </data>
+  <data name="UnmatchedQueryTagDescription" xml:space="preserve">
+    <value>Filin сравнивает [QueryTags] с полными тегами событий. Литеральный тег должен совпадать с фиксированным [EventTag] типа события или с возможным тегом вида 'tag:value', создаваемым [EventTag] на свойстве или параметре.</value>
+  </data>
+  <data name="MissingQueryEventTypesTitle" xml:space="preserve">
+    <value>[QueryEventTypes] не объявлен для идентификатора запроса</value>
+  </data>
+  <data name="MissingQueryEventTypesMessageFormat" xml:space="preserve">
+    <value>{0} использует идентификатор запроса {1}, но у типа '{2}' нет соответствующего [QueryEventTypes({1})]. Существующие идентификаторы: {3}. Добавьте [QueryEventTypes({1})], чтобы разрешить любой тип события, используйте существующий идентификатор или удалите атрибут.</value>
+  </data>
+  <data name="MissingQueryEventTypesDescription" xml:space="preserve">
+    <value>[QueryTags] и [QueryTagParameters] относятся к объявлению запроса, которое определяется идентификатором запроса. Без соответствующего атрибута [QueryEventTypes] у запроса нет объявленного набора типов событий; пустой список в [QueryEventTypes] означает, что разрешён любой тип события.</value>
+  </data>
+  <data name="MissingProjectorQueryEventTypesTitle" xml:space="preserve">
+    <value>Проектор требует [QueryEventTypes]</value>
+  </data>
+  <data name="MissingProjectorQueryEventTypesMessageFormat" xml:space="preserve">
+    <value>Тип '{0}' реализует Filin.IProjector&lt;TState&gt;, но не имеет атрибута [QueryEventTypes]. Добавьте пустой [QueryEventTypes], чтобы разрешить любой тип события.</value>
+  </data>
+  <data name="MissingProjectorQueryEventTypesDescription" xml:space="preserve">
+    <value>[QueryEventTypes] определяет, какие типы событий выбирает запрос проектора. Без [QueryEventTypes] у проектора нет объявленного набора типов событий; пустой атрибут [QueryEventTypes] разрешает любой тип события.</value>
+  </data>
+  <data name="UnusedCommandQueryEventTagTitle" xml:space="preserve">
+    <value>Тег [EventTag] игнорируется проектором</value>
+  </data>
+  <data name="UnusedCommandQueryEventTagMessageFormat" xml:space="preserve">
+    <value>[EventTag("{0}")] у '{1}' игнорируется: проектор '{2}' не читает его через [QueryTagParameters]. Используемые теги: {3}. Замените тег на используемый или удалите [EventTag].</value>
+  </data>
+  <data name="UnusedCommandQueryEventTagDescription" xml:space="preserve">
+    <value>[QueryTagParameters] определяет, какие теги проектор читает из Tags для построения запроса. [EventTag] у команды или запроса, который не используется как параметр тега ни в одном подходящем IProjector&lt;TState&gt;, добавляет лишний или неверный тег границы согласованности; удалите или замените его.</value>
   </data>
 </root>

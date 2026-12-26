@@ -7,18 +7,18 @@ namespace Filin;
 public static partial class EventTypeToDcbEventExtensions
 {
     [global::System.Runtime.CompilerServices.MethodImplAttribute(global::System.Runtime.CompilerServices.MethodImplOptions.AggressiveInlining)]
-    public static global::Filin.DcbEvent ToDcbEvent(this global::Sample.Events.SpecialNameEvent evt, global::Filin.IWithQueryTags command) => evt.ToDcbEvent(command.GetTags());
+    public static global::Filin.DcbEvent ToDcbEvent(this global::Sample.Events.CourseCreated evt, global::Filin.IWithQueryTags command) => evt.ToDcbEvent(command.GetTags());
     [global::System.Runtime.CompilerServices.MethodImplAttribute(global::System.Runtime.CompilerServices.MethodImplOptions.AggressiveInlining)]
-    public static global::Filin.DcbEvent ToDcbEvent(this global::Sample.Events.SpecialNameEvent evt, global::Filin.Tags tags) => new global::Filin.DcbEvent
+    public static global::Filin.DcbEvent ToDcbEvent(this global::Sample.Events.CourseCreated evt, global::Filin.Tags tags) => new global::Filin.DcbEvent
     {
         EventType = evt.GetEventType(),
         Tags = tags,
         Payload = evt
     };
     [global::System.Runtime.CompilerServices.MethodImplAttribute(global::System.Runtime.CompilerServices.MethodImplOptions.AggressiveInlining)]
-    public static global::Filin.DcbEvent ToDcbEvent(this global::Sample.Events.TrimmedEvent evt, global::Filin.IWithQueryTags command) => evt.ToDcbEvent(command.GetTags());
+    public static global::Filin.DcbEvent ToDcbEvent(this global::Sample.Events.SpecialNameEvent evt, global::Filin.IWithQueryTags command) => evt.ToDcbEvent(command.GetTags());
     [global::System.Runtime.CompilerServices.MethodImplAttribute(global::System.Runtime.CompilerServices.MethodImplOptions.AggressiveInlining)]
-    public static global::Filin.DcbEvent ToDcbEvent(this global::Sample.Events.TrimmedEvent evt, global::Filin.Tags tags) => new global::Filin.DcbEvent
+    public static global::Filin.DcbEvent ToDcbEvent(this global::Sample.Events.SpecialNameEvent evt, global::Filin.Tags tags) => new global::Filin.DcbEvent
     {
         EventType = evt.GetEventType(),
         Tags = tags,
@@ -35,7 +35,7 @@ public static partial class EventTypeToDcbEventExtensions
 file static class EventTypesGenerated
 {
     internal static readonly global::Filin.EventType _2026_Course_Created = "2026-Course.Created";
-    internal static readonly global::Filin.EventType TrimmedEvent = "TrimmedEvent";
+    internal static readonly global::Filin.EventType Course_Created = "Course Created";
 }
 
 namespace Filin
@@ -44,9 +44,9 @@ namespace Filin
     public static partial class EventTypeExtensions
     {
         [global::System.Runtime.CompilerServices.MethodImplAttribute(global::System.Runtime.CompilerServices.MethodImplOptions.AggressiveInlining)]
-        public static global::Filin.EventType GetEventType(this global::Sample.Events.SpecialNameEvent _) => EventTypesGenerated._2026_Course_Created;
+        public static global::Filin.EventType GetEventType(this global::Sample.Events.CourseCreated _) => EventTypesGenerated.Course_Created;
         [global::System.Runtime.CompilerServices.MethodImplAttribute(global::System.Runtime.CompilerServices.MethodImplOptions.AggressiveInlining)]
-        public static global::Filin.EventType GetEventType(this global::Sample.Events.TrimmedEvent _) => EventTypesGenerated.TrimmedEvent;
+        public static global::Filin.EventType GetEventType(this global::Sample.Events.SpecialNameEvent _) => EventTypesGenerated._2026_Course_Created;
     }
 }
 
@@ -58,7 +58,7 @@ namespace Filin.Configuration
         protected override void ConfigureInner(global::Filin.Configuration.TypeManifestOptions options)
         {
             options.EventTypes.Add(EventTypesGenerated._2026_Course_Created, typeof(global::Sample.Events.SpecialNameEvent));
-            options.EventTypes.Add(EventTypesGenerated.TrimmedEvent, typeof(global::Sample.Events.TrimmedEvent));
+            options.EventTypes.Add(EventTypesGenerated.Course_Created, typeof(global::Sample.Events.CourseCreated));
         }
     }
 }
