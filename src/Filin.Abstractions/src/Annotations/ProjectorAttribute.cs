@@ -6,7 +6,7 @@ namespace Filin;
 /// <param name="name">The unique name of the projector.</param>
 /// <param name="version">The version of the projector projection logic.</param>
 [AttributeUsage(AttributeTargets.Class | AttributeTargets.Struct, Inherited = false, AllowMultiple = false)]
-public sealed class ProjectorIdAttribute(string name, uint version) : Attribute
+public sealed class ProjectorAttribute(string name, uint version) : Attribute
 {
     /// <summary>
     /// Gets the unique name of the projector.
@@ -20,8 +20,8 @@ public sealed class ProjectorIdAttribute(string name, uint version) : Attribute
     public uint Version => version;
 
     /// <summary>
-    /// Initializes a new instance of the <see cref="ProjectorIdAttribute"/> class with a default version of 0.
+    /// Initializes a new instance of the <see cref="ProjectorAttribute"/> class with a default version of 0.
     /// </summary>
     /// <param name="name">The unique name of the projector.</param>
-    public ProjectorIdAttribute(string name) : this(name, 0) { }
+    public ProjectorAttribute(string name) : this(name, 0) { }
 }

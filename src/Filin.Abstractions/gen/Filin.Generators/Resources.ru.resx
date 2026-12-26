@@ -85,23 +85,23 @@
   <data name="MissingDeciderInterfaceDescription" xml:space="preserve">
     <value>Filin.DeciderAttribute помечает тип как decider; такой тип должен реализовывать Filin.IDecider&lt;TCommand, TState&gt;.</value>
   </data>
-  <data name="MissingProjectorIdAttributeTitle" xml:space="preserve">
-    <value>Реализации IProjector не хватает [ProjectorId]</value>
+  <data name="MissingProjectorAttributeTitle" xml:space="preserve">
+    <value>Реализации IProjector не хватает [Projector]</value>
   </data>
-  <data name="MissingProjectorIdAttributeMessageFormat" xml:space="preserve">
-    <value>Тип '{0}' реализует Filin.IProjector&lt;TState&gt;, но не помечен атрибутом [ProjectorId]. Добавьте [ProjectorId("...")], чтобы генератор кода мог обнаружить проектор.</value>
+  <data name="MissingProjectorAttributeMessageFormat" xml:space="preserve">
+    <value>Тип '{0}' реализует Filin.IProjector&lt;TState&gt;, но не помечен атрибутом [Projector]. Добавьте [Projector("...")], чтобы генератор кода мог обнаружить проектор.</value>
   </data>
-  <data name="MissingProjectorIdAttributeDescription" xml:space="preserve">
-    <value>Генератор кода обнаруживает проекторы через Filin.ProjectorIdAttribute; добавьте атрибут, чтобы реализация получила сгенерированное свойство ProjectorId.</value>
+  <data name="MissingProjectorAttributeDescription" xml:space="preserve">
+    <value>Генератор кода обнаруживает проекторы через Filin.ProjectorAttribute; добавьте атрибут, чтобы реализация получила сгенерированное свойство ProjectorId.</value>
   </data>
   <data name="MissingProjectorInterfaceTitle" xml:space="preserve">
-    <value>[ProjectorId] требует реализации IProjector</value>
+    <value>[Projector] требует реализации IProjector</value>
   </data>
   <data name="MissingProjectorInterfaceMessageFormat" xml:space="preserve">
-    <value>Тип '{0}' помечен атрибутом [ProjectorId], но не реализует Filin.IProjector&lt;TState&gt;. Реализуйте интерфейс или удалите [ProjectorId].</value>
+    <value>Тип '{0}' помечен атрибутом [Projector], но не реализует Filin.IProjector&lt;TState&gt;. Реализуйте интерфейс или удалите [Projector].</value>
   </data>
   <data name="MissingProjectorInterfaceDescription" xml:space="preserve">
-    <value>Filin.ProjectorIdAttribute помечает тип как проектор; такой тип должен реализовывать Filin.IProjector&lt;TState&gt;.</value>
+    <value>Filin.ProjectorAttribute помечает тип как проектор; такой тип должен реализовывать Filin.IProjector&lt;TState&gt;.</value>
   </data>
   <data name="UnknownQueryEventTypeTitle" xml:space="preserve">
     <value>Неизвестный тип события в [QueryEventTypes]</value>
@@ -128,7 +128,7 @@
     <value>Имя проектора '{0}' некорректно. Имя должно быть непустым, не начинаться и не заканчиваться пробельным символом, содержать хотя бы один непробельный символ и не содержать управляющие или невидимые форматирующие символы и разделители строк и абзацев; видимые пробелы допустимы только внутри имени; имя, оканчивающееся на '@&lt;цифры&gt;', требует аргумента версии.</value>
   </data>
   <data name="InvalidProjectorNameDescription" xml:space="preserve">
-    <value>Filin использует имена [ProjectorId] как канонические идентификаторы проекторов. Имена могут содержать видимые пробельные символы Unicode категории Zs и '@' только внутри имени: они должны содержать хотя бы один непробельный символ, не начинаться и не заканчиваться пробельным символом и не могут содержать управляющие символы, форматирующие символы Unicode и разделители строк и абзацев. Имя, оканчивающееся на '@' с последующими цифрами, неоднозначно с формой Name@Version, поэтому версию нужно указывать аргументом атрибута.</value>
+    <value>Filin использует имена [Projector] как канонические идентификаторы проекторов. Имена могут содержать видимые пробельные символы Unicode категории Zs и '@' только внутри имени: они должны содержать хотя бы один непробельный символ, не начинаться и не заканчиваться пробельным символом и не могут содержать управляющие символы, форматирующие символы Unicode и разделители строк и абзацев. Имя, оканчивающееся на '@' с последующими цифрами, неоднозначно с формой Name@Version, поэтому версию нужно указывать аргументом атрибута.</value>
   </data>
   <data name="InvalidTagNameTitle" xml:space="preserve">
     <value>Некорректное имя тега</value>

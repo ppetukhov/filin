@@ -25,7 +25,7 @@ public sealed class InvalidProjectorNameCodeFixTests
 
             namespace Sample;
 
-            [ProjectorId("{{rawName}}")]
+            [Projector("{{rawName}}")]
             public sealed class KnownProjector;
             """;
 
@@ -33,12 +33,12 @@ public sealed class InvalidProjectorNameCodeFixTests
             source,
             InvalidProjectorNameCodeFixProvider.ReplaceInvalidProjectorNameEquivalenceKey);
 
-        Assert.Contains($"[ProjectorId(\"{expectedName}\")]", NormalizeNewLines(result.Text), StringComparison.Ordinal);
+        Assert.Contains($"[Projector(\"{expectedName}\")]", NormalizeNewLines(result.Text), StringComparison.Ordinal);
         Assert.Empty(result.RemainingDiagnostics);
     }
 
     [Fact]
-    public async Task RemoveInvalidProjectorId_RemovesOnlyAttributeAndPreservesOtherAttributesAndDocumentation()
+    public async Task RemoveInvalidProjectorAttribute_RemovesOnlyAttributeAndPreservesOtherAttributesAndDocumentation()
     {
         const string source = """
             using System;
@@ -50,16 +50,16 @@ public sealed class InvalidProjectorNameCodeFixTests
             /// A projector.
             /// </summary>
             [Obsolete]
-            [ProjectorId("   ")]
+            [Projector("   ")]
             public sealed class KnownProjector;
             """;
 
         var result = await ApplyFixAsync(
             source,
-            InvalidProjectorNameCodeFixProvider.RemoveProjectorIdAttributeEquivalenceKey);
+            InvalidProjectorNameCodeFixProvider.RemoveProjectorAttributeEquivalenceKey);
 
         var text = NormalizeNewLines(result.Text);
-        Assert.DoesNotContain("[ProjectorId", text, StringComparison.Ordinal);
+        Assert.DoesNotContain("[Projector", text, StringComparison.Ordinal);
         Assert.Contains("/// A projector.\n/// </summary>\n[Obsolete]\npublic sealed class KnownProjector", text, StringComparison.Ordinal);
         Assert.Empty(result.RemainingDiagnostics);
     }
@@ -72,7 +72,7 @@ public sealed class InvalidProjectorNameCodeFixTests
 
             namespace Sample;
 
-            [ProjectorId("")]
+            [Projector("")]
             public sealed class KnownProjector;
             """;
 
@@ -82,7 +82,7 @@ public sealed class InvalidProjectorNameCodeFixTests
         var actions = await GetActionsAsync(document, diagnostic);
 
         var action = Assert.Single(actions);
-        Assert.Equal(InvalidProjectorNameCodeFixProvider.RemoveProjectorIdAttributeEquivalenceKey, action.EquivalenceKey);
+        Assert.Equal(InvalidProjectorNameCodeFixProvider.RemoveProjectorAttributeEquivalenceKey, action.EquivalenceKey);
     }
 
     [Fact]
@@ -93,7 +93,7 @@ public sealed class InvalidProjectorNameCodeFixTests
 
             namespace Sample;
 
-            [ProjectorId("Known@1")]
+            [Projector("Known@1")]
             public sealed class KnownProjector;
             """;
 
@@ -103,7 +103,7 @@ public sealed class InvalidProjectorNameCodeFixTests
         var actions = await GetActionsAsync(document, diagnostic);
 
         Assert.Equal(2, actions.Count);
-        Assert.Contains(actions, static action => action.EquivalenceKey == InvalidProjectorNameCodeFixProvider.RemoveProjectorIdAttributeEquivalenceKey);
+        Assert.Contains(actions, static action => action.EquivalenceKey == InvalidProjectorNameCodeFixProvider.RemoveProjectorAttributeEquivalenceKey);
         Assert.Contains(actions, static action => action.EquivalenceKey == InvalidProjectorNameCodeFixProvider.MoveProjectorVersionToArgumentEquivalenceKey);
     }
 
@@ -115,7 +115,7 @@ public sealed class InvalidProjectorNameCodeFixTests
 
             namespace Sample;
 
-            [ProjectorId("Known@1")]
+            [Projector("Known@1")]
             public sealed class KnownProjector;
             """;
 
@@ -123,7 +123,7 @@ public sealed class InvalidProjectorNameCodeFixTests
             source,
             InvalidProjectorNameCodeFixProvider.MoveProjectorVersionToArgumentEquivalenceKey);
 
-        Assert.Contains("[ProjectorId(\"Known\", 1)]", NormalizeNewLines(result.Text), StringComparison.Ordinal);
+        Assert.Contains("[Projector(\"Known\", 1)]", NormalizeNewLines(result.Text), StringComparison.Ordinal);
         Assert.Empty(result.RemainingDiagnostics);
     }
 
@@ -135,7 +135,7 @@ public sealed class InvalidProjectorNameCodeFixTests
 
             namespace Sample;
 
-            [ProjectorId(name: "Known@1")]
+            [Projector(name: "Known@1")]
             public sealed class KnownProjector;
             """;
 
@@ -143,7 +143,7 @@ public sealed class InvalidProjectorNameCodeFixTests
             source,
             InvalidProjectorNameCodeFixProvider.MoveProjectorVersionToArgumentEquivalenceKey);
 
-        Assert.Contains("[ProjectorId(name: \"Known\", version: 1)]", NormalizeNewLines(result.Text), StringComparison.Ordinal);
+        Assert.Contains("[Projector(name: \"Known\", version: 1)]", NormalizeNewLines(result.Text), StringComparison.Ordinal);
         Assert.Empty(result.RemainingDiagnostics);
     }
 
@@ -155,7 +155,7 @@ public sealed class InvalidProjectorNameCodeFixTests
 
             namespace Sample;
 
-            [ProjectorId("Known@1", 0)]
+            [Projector("Known@1", 0)]
             public sealed class KnownProjector;
             """;
 
@@ -176,9 +176,9 @@ public sealed class InvalidProjectorNameCodeFixTests
     }
 
     [Theory]
-    [InlineData("ru", "Удалить атрибут [ProjectorId]", "Заменить на имя проектора 'Known'", "Перенести версию в аргумент [ProjectorId]")]
-    [InlineData("en", "Remove [ProjectorId] attribute", "Replace with projector name 'Known'", "Move version to the [ProjectorId] argument")]
-    [InlineData("de", "Remove [ProjectorId] attribute", "Replace with projector name 'Known'", "Move version to the [ProjectorId] argument")]
+    [InlineData("ru", "Удалить атрибут [Projector]", "Заменить на имя проектора 'Known'", "Перенести версию в аргумент [Projector]")]
+    [InlineData("en", "Remove [Projector] attribute", "Replace with projector name 'Known'", "Move version to the [Projector] argument")]
+    [InlineData("de", "Remove [Projector] attribute", "Replace with projector name 'Known'", "Move version to the [Projector] argument")]
     public void FixTitles_AreLocalizedWithEnglishFallback(
         string cultureName,
         string expectedRemoveTitle,
@@ -191,7 +191,7 @@ public sealed class InvalidProjectorNameCodeFixTests
         {
             CultureInfo.CurrentUICulture = CultureInfo.GetCultureInfo(cultureName);
 
-            Assert.Equal(expectedRemoveTitle, Localization.RemoveInvalidProjectorIdTitle);
+            Assert.Equal(expectedRemoveTitle, Localization.RemoveInvalidProjectorAttributeTitle);
             Assert.Equal(expectedReplaceTitle, Localization.GetReplaceInvalidProjectorNameTitle("Known"));
             Assert.Equal(expectedMoveTitle, Localization.MoveProjectorVersionToArgumentTitle);
         }
@@ -209,10 +209,10 @@ public sealed class InvalidProjectorNameCodeFixTests
 
             namespace Sample;
 
-            [ProjectorId(" First ")]
+            [Projector(" First ")]
             public sealed class FirstProjector;
 
-            [ProjectorId("Second\u200B")]
+            [Projector("Second\u200B")]
             public sealed class SecondProjector;
             """;
 
@@ -229,8 +229,8 @@ public sealed class InvalidProjectorNameCodeFixTests
             diagnostics);
         var text = NormalizeNewLines((await changedDocument.GetTextAsync(TestContext.Current.CancellationToken)).ToString());
 
-        Assert.Contains("[ProjectorId(\"First\")]", text, StringComparison.Ordinal);
-        Assert.Contains("[ProjectorId(\"Second\")]", text, StringComparison.Ordinal);
+        Assert.Contains("[Projector(\"First\")]", text, StringComparison.Ordinal);
+        Assert.Contains("[Projector(\"Second\")]", text, StringComparison.Ordinal);
         Assert.Empty(await GetDiagnosticsAsync(changedDocument));
     }
 

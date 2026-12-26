@@ -7,19 +7,19 @@ namespace Filin.Generators;
 
 /// <summary>
 /// Reports mismatches between types implementing <c>Filin.IProjector&lt;TState&gt;</c>
-/// and the presence of the <c>[ProjectorId]</c> attribute.
+/// and the presence of the <c>[Projector]</c> attribute.
 /// </summary>
 #pragma warning disable RS1038
 [DiagnosticAnalyzer(LanguageNames.CSharp)]
 #pragma warning restore RS1038
-public sealed class ProjectorIdAttributeAnalyzer : DiagnosticAnalyzer
+public sealed class ProjectorAttributeAnalyzer : DiagnosticAnalyzer
 {
     const string IProjectorMetadataName = "Filin.IProjector`1";
-    const string ProjectorIdAttributeMetadataName = "Filin.ProjectorIdAttribute";
+    const string ProjectorAttributeMetadataName = "Filin.ProjectorAttribute";
 
     /// <inheritdoc/>
     public override ImmutableArray<DiagnosticDescriptor> SupportedDiagnostics =>
-        [DiagnosticDescriptors.MissingProjectorIdAttribute, DiagnosticDescriptors.MissingProjectorInterface];
+        [DiagnosticDescriptors.MissingProjectorAttribute, DiagnosticDescriptors.MissingProjectorInterface];
 
     /// <inheritdoc/>
     public override void Initialize(AnalysisContext context)
@@ -34,20 +34,20 @@ public sealed class ProjectorIdAttributeAnalyzer : DiagnosticAnalyzer
         context.RegisterCompilationStartAction(static context =>
         {
             var projectorType = context.Compilation.GetTypeByMetadataName(IProjectorMetadataName);
-            var projectorIdAttribute = context.Compilation.GetTypeByMetadataName(ProjectorIdAttributeMetadataName);
+            var projectorAttribute = context.Compilation.GetTypeByMetadataName(ProjectorAttributeMetadataName);
 
-            if (projectorType is null || projectorIdAttribute is null)
+            if (projectorType is null || projectorAttribute is null)
             {
                 return;
             }
 
             context.RegisterSymbolAction(
-                symbolContext => AnalyzeSymbol(symbolContext, projectorType, projectorIdAttribute),
+                symbolContext => AnalyzeSymbol(symbolContext, projectorType, projectorAttribute),
                 SymbolKind.NamedType);
         });
     }
 
-    static void AnalyzeSymbol(SymbolAnalysisContext context, INamedTypeSymbol projectorType, INamedTypeSymbol projectorIdAttribute)
+    static void AnalyzeSymbol(SymbolAnalysisContext context, INamedTypeSymbol projectorType, INamedTypeSymbol projectorAttribute)
     {
         if (context.Symbol is not INamedTypeSymbol symbol ||
             symbol.TypeKind is not (TypeKind.Class or TypeKind.Struct))
@@ -56,16 +56,16 @@ public sealed class ProjectorIdAttributeAnalyzer : DiagnosticAnalyzer
         }
 
         var implementsProjector = ImplementsProjector(symbol, projectorType);
-        var projectorIdAttributeData = FindProjectorIdAttribute(symbol, projectorIdAttribute);
+        var projectorAttributeData = FindProjectorAttribute(symbol, projectorAttribute);
 
-        if (implementsProjector && projectorIdAttributeData is null)
+        if (implementsProjector && projectorAttributeData is null)
         {
             var location = symbol.Locations.FirstOrDefault(static x => x.IsInSource);
 
             if (location is not null)
             {
                 context.ReportDiagnostic(Diagnostic.Create(
-                    DiagnosticDescriptors.MissingProjectorIdAttribute,
+                    DiagnosticDescriptors.MissingProjectorAttribute,
                     location,
                     symbol.ToDisplayString()));
             }
@@ -73,9 +73,9 @@ public sealed class ProjectorIdAttributeAnalyzer : DiagnosticAnalyzer
             return;
         }
 
-        if (!implementsProjector && projectorIdAttributeData is not null)
+        if (!implementsProjector && projectorAttributeData is not null)
         {
-            var location = projectorIdAttributeData.ApplicationSyntaxReference?
+            var location = projectorAttributeData.ApplicationSyntaxReference?
                 .GetSyntax(context.CancellationToken)
                 .GetLocation();
 
@@ -109,11 +109,11 @@ public sealed class ProjectorIdAttributeAnalyzer : DiagnosticAnalyzer
         return false;
     }
 
-    static AttributeData? FindProjectorIdAttribute(INamedTypeSymbol symbol, INamedTypeSymbol projectorIdAttribute)
+    static AttributeData? FindProjectorAttribute(INamedTypeSymbol symbol, INamedTypeSymbol projectorAttribute)
     {
         foreach (var attribute in symbol.GetAttributes())
         {
-            if (SymbolEqualityComparer.Default.Equals(attribute.AttributeClass, projectorIdAttribute))
+            if (SymbolEqualityComparer.Default.Equals(attribute.AttributeClass, projectorAttribute))
             {
                 return attribute;
             }

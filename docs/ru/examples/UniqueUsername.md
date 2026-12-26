@@ -98,7 +98,7 @@ sealed class RegisterAccountDecider : IDecider<RegisterAccount, UsernameState>
 - **`UsernameChangeStateProjector`** объединяет события текущего и нового ника:
 
 ```csharp
-[ProjectorId("UsernameChangeStateProjector")]
+[Projector("UsernameChangeStateProjector")]
 [QueryEventTypes(1, "AccountRegistered", "AccountClosed", "UsernameClaimed", "UsernameReleased")]
 [QueryTagParameters(1, "username")]
 [QueryEventTypes(2, "AccountRegistered", "AccountClosed", "UsernameClaimed", "UsernameReleased")]

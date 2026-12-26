@@ -11,8 +11,8 @@ Filin поставляет анализаторы Roslyn для source generatio
 | [FILIN101](#filin101) | Типы с генерируемыми членами должны быть partial | Генерация | `Usage` | Добавить `partial` |
 | [FILIN201](#filin201) | Реализации IDecider не хватает `[Decider]` | Контракты типов | `Usage` | Добавить `[Decider]` |
 | [FILIN202](#filin202) | `[Decider]` требует реализации `IDecider` | Контракты типов | `Usage` | Реализовать `IDecider` или удалить атрибут |
-| [FILIN203](#filin203) | Реализации IProjector не хватает `[ProjectorId]` | Контракты типов | `Usage` | Добавить `[ProjectorId]` |
-| [FILIN204](#filin204) | `[ProjectorId]` требует реализации `IProjector` | Контракты типов | `Usage` | Реализовать `IProjector` или удалить атрибут |
+| [FILIN203](#filin203) | Реализации IProjector не хватает `[Projector]` | Контракты типов | `Usage` | Добавить `[Projector]` |
+| [FILIN204](#filin204) | `[Projector]` требует реализации `IProjector` | Контракты типов | `Usage` | Реализовать `IProjector` или удалить атрибут |
 | [FILIN205](#filin205) | Некорректное имя проектора | Контракты типов | `Naming` | Удалить или заменить имя |
 | [FILIN301](#filin301) | Неизвестный тип события в `[QueryEventTypes]` | Типы событий | `Design` | Удалить или заменить значение |
 | [FILIN302](#filin302) | Некорректное имя типа события | Типы событий | `Naming` | Удалить или заменить имя |
@@ -67,7 +67,7 @@ dotnet_analyzer_diagnostic.category-Naming.severity = suggestion
 
 - реализует `Filin.IWithQueryTags` или производный интерфейс, например `ICommand<TState>`, и не имеет реализации `GetTags()`;
 - использует `[QueryEventTypes]`, `[QueryTags]` или `[QueryTagParameters]` со значениями, для которых создаются query-члены;
-- реализует `IProjector` и использует `[ProjectorId]` с непустым именем проектора.
+- реализует `IProjector` и использует `[Projector]` с непустым именем проектора.
 
 ### Как исправить
 
@@ -155,7 +155,7 @@ public sealed class CreateCourseDecider : IDecider<CreateCourse, ActiveCourses>
 
 ## FILIN203
 
-**Название:** Реализации IProjector не хватает [ProjectorId]
+**Название:** Реализации IProjector не хватает [Projector]
 
 **Категория:** `Usage`
 
@@ -163,11 +163,11 @@ public sealed class CreateCourseDecider : IDecider<CreateCourse, ActiveCourses>
 
 ### Причина
 
-Класс или структура реализует `Filin.IProjector<TState>`, но не помечен `Filin.ProjectorIdAttribute`. Генератор кода обнаруживает проекторы через этот атрибут, поэтому без него реализация не получит сгенерированное свойство `ProjectorId`.
+Класс или структура реализует `Filin.IProjector<TState>`, но не помечен `Filin.ProjectorAttribute`. Генератор кода обнаруживает проекторы через этот атрибут, поэтому без него реализация не получит сгенерированное свойство `ProjectorId`.
 
 ### Как исправить
 
-Добавьте `[ProjectorId("...")]` к типу проектора, заменив placeholder на уникальное имя проектора. Code fix добавляет атрибут и выводит имя по умолчанию из имени типа, удаляя завершающий `Projector`, а затем завершающий `State`; например, `CreateCourseProjector` превращается в `[ProjectorId("CreateCourse")]`. Существующие атрибуты и документация сохраняются.
+Добавьте `[Projector("...")]` к типу проектора, заменив placeholder на уникальное имя проектора. Code fix добавляет атрибут и выводит имя по умолчанию из имени типа, удаляя завершающий `Projector`, а затем завершающий `State`; например, `CreateCourseProjector` превращается в `[Projector("CreateCourse")]`. Существующие атрибуты и документация сохраняются.
 
 Неправильно:
 
@@ -180,7 +180,7 @@ public sealed partial class CreateCourseProjector : IProjector<CreateCourseState
 Правильно:
 
 ```csharp
-[ProjectorId("CreateCourse")]
+[Projector("CreateCourse")]
 public sealed partial class CreateCourseProjector : IProjector<CreateCourseState>
 {
 }
@@ -188,7 +188,7 @@ public sealed partial class CreateCourseProjector : IProjector<CreateCourseState
 
 ## FILIN204
 
-**Название:** [ProjectorId] требует реализации IProjector
+**Название:** [Projector] требует реализации IProjector
 
 **Категория:** `Usage`
 
@@ -196,23 +196,23 @@ public sealed partial class CreateCourseProjector : IProjector<CreateCourseState
 
 ### Причина
 
-Класс или структура помечены `[ProjectorId]`, но не реализуют `Filin.IProjector<TState>`. Атрибут без реализации интерфейса создаёт вводящее в заблуждение объявление проектора.
+Класс или структура помечены `[Projector]`, но не реализуют `Filin.IProjector<TState>`. Атрибут без реализации интерфейса создаёт вводящее в заблуждение объявление проектора.
 
 ### Как исправить
 
-Удалите `[ProjectorId]`, если тип не является проектором, или реализуйте `IProjector<TState>` с требуемыми статическими методами проекции. Code fix умеет удалить атрибут или, когда корректный статический метод `Project` однозначно задаёт тип состояния, добавить интерфейс: однопараметрический `Project(DcbEventSequenced)` выводит состояние из возвращаемого типа, а двухпараметрический `Project(DcbEventSequenced, TState)` требует совпадения параметра состояния и возвращаемого типа.
+Удалите `[Projector]`, если тип не является проектором, или реализуйте `IProjector<TState>` с требуемыми статическими методами проекции. Code fix умеет удалить атрибут или, когда корректный статический метод `Project` однозначно задаёт тип состояния, добавить интерфейс: однопараметрический `Project(DcbEventSequenced)` выводит состояние из возвращаемого типа, а двухпараметрический `Project(DcbEventSequenced, TState)` требует совпадения параметра состояния и возвращаемого типа.
 
 Неправильно:
 
 ```csharp
-[ProjectorId("CreateCourse")]
+[Projector("CreateCourse")]
 public sealed class CreateCourseProjector;
 ```
 
 Правильно:
 
 ```csharp
-[ProjectorId("CreateCourse")]
+[Projector("CreateCourse")]
 public sealed partial class CreateCourseProjector : IProjector<CreateCourseState>
 {
     public static CreateCourseState Project(DcbEventSequenced domainEvent) => ...;
@@ -231,35 +231,35 @@ public sealed partial class CreateCourseProjector : IProjector<CreateCourseState
 
 ### Причина
 
-Имя проектора в `[ProjectorId]` равно `null`, пустое или содержит только пробелы; начинается или заканчивается пробельным символом; содержит управляющий символ (`\t`, `\r`, `\n` и подобные); содержит невидимый форматирующий символ Unicode, например пробел нулевой ширины; или содержит разделитель строк или абзацев (`U+2028`, `U+2029`). Видимые пробельные символы Unicode категории `Zs` (например, обычный пробел или NBSP) допустимы только внутри имени, между непробельными символами. Символ `@` допустим внутри имени, кроме случая, когда имя оканчивается на `@` с последующими цифрами (например, `"CreateCourse@1"`) и аргумент версии атрибута не указан: такое имя дублирует каноническую форму `Name@Version`.
+Имя проектора в `[Projector]` равно `null`, пустое или содержит только пробелы; начинается или заканчивается пробельным символом; содержит управляющий символ (`\t`, `\r`, `\n` и подобные); содержит невидимый форматирующий символ Unicode, например пробел нулевой ширины; или содержит разделитель строк или абзацев (`U+2028`, `U+2029`). Видимые пробельные символы Unicode категории `Zs` (например, обычный пробел или NBSP) допустимы только внутри имени, между непробельными символами. Символ `@` допустим внутри имени, кроме случая, когда имя оканчивается на `@` с последующими цифрами (например, `"CreateCourse@1"`) и аргумент версии атрибута не указан: такое имя дублирует каноническую форму `Name@Version`.
 
 ### Как исправить
 
-Удалите недопустимые символы из имени и обрежьте пробелы по краям. Code fix может заменить некорректное имя очищенным, удалить атрибут `[ProjectorId]`, если валидное имя получить нельзя, или, если имя оканчивается на `@<цифры>` и версия не указана, перенести версию в аргумент `[ProjectorId]`.
+Удалите недопустимые символы из имени и обрежьте пробелы по краям. Code fix может заменить некорректное имя очищенным, удалить атрибут `[Projector]`, если валидное имя получить нельзя, или, если имя оканчивается на `@<цифры>` и версия не указана, перенести версию в аргумент `[Projector]`.
 
 Неправильно:
 
 ```csharp
-[ProjectorId("   ")]
+[Projector("   ")]
 public sealed partial class EmptyProjector : IProjector<EmptyState>;
 
-[ProjectorId(" CreateCourse ")]
+[Projector(" CreateCourse ")]
 public sealed partial class PaddedProjector : IProjector<CreateCourseState>;
 
-[ProjectorId("CreateCourse@1")]
+[Projector("CreateCourse@1")]
 public sealed partial class VersionedProjector : IProjector<CreateCourseState>;
 ```
 
 Правильно:
 
 ```csharp
-[ProjectorId("Create Course")]
+[Projector("Create Course")]
 public sealed partial class CreateCourseProjector : IProjector<CreateCourseState>;
 
-[ProjectorId("CreateCourse", 1)]
+[Projector("CreateCourse", 1)]
 public sealed partial class CreateCourseV1Projector : IProjector<CreateCourseState>;
 
-[ProjectorId("Course@Created")]
+[Projector("Course@Created")]
 public sealed partial class CourseAtCreatedProjector : IProjector<CreateCourseState>;
 ```
 
@@ -548,14 +548,14 @@ public sealed class Projector;
 Неправильно:
 
 ```csharp
-[ProjectorId("CreateCourse")]
+[Projector("CreateCourse")]
 public sealed partial class CreateCourseProjector : IProjector<CreateCourseState>;
 ```
 
 Правильно:
 
 ```csharp
-[ProjectorId("CreateCourse")]
+[Projector("CreateCourse")]
 [QueryEventTypes]
 public sealed partial class CreateCourseProjector : IProjector<CreateCourseState>;
 ```

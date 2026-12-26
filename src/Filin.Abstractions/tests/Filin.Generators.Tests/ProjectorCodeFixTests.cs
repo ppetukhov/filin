@@ -12,7 +12,7 @@ using Microsoft.CodeAnalysis.Text;
 
 namespace Filin.Generators.Tests;
 
-public sealed class ProjectorIdCodeFixTests
+public sealed class ProjectorCodeFixTests
 {
     const string ProjectorMembers = """
         public static ProjectorId ProjectorId => new("CreateCourse");
@@ -45,8 +45,8 @@ public sealed class ProjectorIdCodeFixTests
 
         var result = await ApplyFixAsync(source);
 
-        Assert.Contains("[ProjectorId(\"CreateCourse\")]\npublic sealed partial class CreateCourseStateProjector", NormalizeNewLines(result.Text), StringComparison.Ordinal);
-        Assert.DoesNotContain("[Filin.ProjectorId", result.Text, StringComparison.Ordinal);
+        Assert.Contains("[Projector(\"CreateCourse\")]\npublic sealed partial class CreateCourseStateProjector", NormalizeNewLines(result.Text), StringComparison.Ordinal);
+        Assert.DoesNotContain("[Filin.Projector", result.Text, StringComparison.Ordinal);
         Assert.Empty(result.RemainingDiagnostics);
     }
 
@@ -76,7 +76,7 @@ public sealed class ProjectorIdCodeFixTests
 
         var result = await ApplyFixAsync(source);
 
-        Assert.Contains("[Filin.ProjectorId(\"CreateCourse\")]\npublic sealed partial class CreateCourseProjector", NormalizeNewLines(result.Text), StringComparison.Ordinal);
+        Assert.Contains("[Filin.Projector(\"CreateCourse\")]\npublic sealed partial class CreateCourseProjector", NormalizeNewLines(result.Text), StringComparison.Ordinal);
         Assert.Empty(result.RemainingDiagnostics);
     }
 
@@ -104,7 +104,7 @@ public sealed class ProjectorIdCodeFixTests
         var result = await ApplyFixAsync(source);
 
         var normalized = NormalizeNewLines(result.Text);
-        Assert.Contains("/// Projects course state.\n/// </summary>\n[Obsolete]\n[ProjectorId(\"CreateCourse\")]\npublic sealed partial class CreateCourseProjector", normalized, StringComparison.Ordinal);
+        Assert.Contains("/// Projects course state.\n/// </summary>\n[Obsolete]\n[Projector(\"CreateCourse\")]\npublic sealed partial class CreateCourseProjector", normalized, StringComparison.Ordinal);
         Assert.Empty(result.RemainingDiagnostics);
     }
 
@@ -131,7 +131,7 @@ public sealed class ProjectorIdCodeFixTests
         var result = await ApplyFixAsync(source);
 
         var normalized = NormalizeNewLines(result.Text);
-        Assert.Contains("    [ProjectorId(\"CreateCourse\")]\n    public sealed record CreateCourseProjector", normalized, StringComparison.Ordinal);
+        Assert.Contains("    [Projector(\"CreateCourse\")]\n    public sealed record CreateCourseProjector", normalized, StringComparison.Ordinal);
         Assert.Empty(result.RemainingDiagnostics);
     }
 
@@ -163,14 +163,14 @@ public sealed class ProjectorIdCodeFixTests
 
         Assert.Equal(2, diagnostics.Length);
 
-        var provider = new ProjectorIdCodeFixProvider();
+        var provider = new ProjectorCodeFixProvider();
         var fixAllProvider = provider.GetFixAllProvider();
         var fixAllContext = new FixAllContext(
             document,
             provider,
             FixAllScope.Document,
-            ProjectorIdCodeFixProvider.AddProjectorIdAttributeEquivalenceKey,
-            [DiagnosticDescriptors.MissingProjectorIdAttributeId],
+            ProjectorCodeFixProvider.AddProjectorAttributeEquivalenceKey,
+            [DiagnosticDescriptors.MissingProjectorAttributeId],
             new DocumentDiagnosticProvider(diagnostics),
             TestContext.Current.CancellationToken);
         var codeAction = await fixAllProvider.GetFixAsync(fixAllContext);
@@ -182,8 +182,8 @@ public sealed class ProjectorIdCodeFixTests
         var changedDocument = changedSolution.GetDocument(document.Id)!;
         var text = NormalizeNewLines((await changedDocument.GetTextAsync(TestContext.Current.CancellationToken)).ToString());
 
-        Assert.Contains("[ProjectorId(\"CreateCourse\")]", text, StringComparison.Ordinal);
-        Assert.Contains("[ProjectorId(\"RenameCourse\")]", text, StringComparison.Ordinal);
+        Assert.Contains("[Projector(\"CreateCourse\")]", text, StringComparison.Ordinal);
+        Assert.Contains("[Projector(\"RenameCourse\")]", text, StringComparison.Ordinal);
     }
 
     [Fact]
@@ -197,20 +197,20 @@ public sealed class ProjectorIdCodeFixTests
             /// <summary>
             /// Not a projector.
             /// </summary>
-            [ProjectorId("CreateCourse")]
+            [Projector("CreateCourse")]
             public sealed class NotAProjector;
             """;
 
-        var result = await ApplyFixAsync(source, ProjectorIdCodeFixProvider.RemoveProjectorIdAttributeEquivalenceKey);
+        var result = await ApplyFixAsync(source, ProjectorCodeFixProvider.RemoveProjectorAttributeEquivalenceKey);
 
         var normalized = NormalizeNewLines(result.Text);
-        Assert.DoesNotContain("[ProjectorId", normalized, StringComparison.Ordinal);
+        Assert.DoesNotContain("[Projector", normalized, StringComparison.Ordinal);
         Assert.Contains("/// Not a projector.\n/// </summary>\npublic sealed class NotAProjector;", normalized, StringComparison.Ordinal);
         Assert.Empty(result.RemainingDiagnostics);
     }
 
     [Fact]
-    public async Task RemoveFix_RemovesOnlyProjectorIdFromAttributeList()
+    public async Task RemoveFix_RemovesOnlyProjectorFromAttributeList()
     {
         const string source = """
             using System;
@@ -218,14 +218,14 @@ public sealed class ProjectorIdCodeFixTests
 
             namespace Sample;
 
-            [Obsolete, ProjectorId("CreateCourse")]
+            [Obsolete, Projector("CreateCourse")]
             public sealed class NotAProjector;
             """;
 
-        var result = await ApplyFixAsync(source, ProjectorIdCodeFixProvider.RemoveProjectorIdAttributeEquivalenceKey);
+        var result = await ApplyFixAsync(source, ProjectorCodeFixProvider.RemoveProjectorAttributeEquivalenceKey);
 
         Assert.Contains("[Obsolete]", NormalizeNewLines(result.Text), StringComparison.Ordinal);
-        Assert.DoesNotContain("ProjectorId", result.Text, StringComparison.Ordinal);
+        Assert.DoesNotContain("[Projector", NormalizeNewLines(result.Text), StringComparison.Ordinal);
         Assert.Empty(result.RemainingDiagnostics);
     }
 
@@ -238,7 +238,7 @@ public sealed class ProjectorIdCodeFixTests
 
             namespace Sample;
 
-            [ProjectorId("CreateCourse")]
+            [Projector("CreateCourse")]
             public sealed class CreateCourseProjector
             {
                 public static ProjectorId ProjectorId => new("CreateCourse");
@@ -270,7 +270,7 @@ public sealed class ProjectorIdCodeFixTests
 
             namespace Sample;
 
-            [ProjectorId("CreateCourse")]
+            [Projector("CreateCourse")]
             public sealed class CreateCourseProjector
             {
                 public static CourseState Project(DcbEventSequenced domainEvent) => throw new NotImplementedException();
@@ -293,7 +293,7 @@ public sealed class ProjectorIdCodeFixTests
 
             namespace Sample;
 
-            [ProjectorId("CreateCourse")]
+            [Projector("CreateCourse")]
             public sealed class CreateCourseProjector
             {
                 public static CourseState Project(DcbEventSequenced domainEvent, CourseState state) => throw new NotImplementedException();
@@ -316,7 +316,7 @@ public sealed class ProjectorIdCodeFixTests
 
             namespace Sample;
 
-            [ProjectorId("CreateCourse")]
+            [Projector("CreateCourse")]
             public sealed class CreateCourseProjector
             {
                 public static CourseState Project(DcbEventSequenced domainEvent, CourseState state, int extra) => throw new NotImplementedException();
@@ -331,7 +331,7 @@ public sealed class ProjectorIdCodeFixTests
         var actions = await GetActionsAsync(document, diagnostic);
 
         Assert.Single(actions);
-        Assert.Equal(ProjectorIdCodeFixProvider.RemoveProjectorIdAttributeEquivalenceKey, actions[0].EquivalenceKey);
+        Assert.Equal(ProjectorCodeFixProvider.RemoveProjectorAttributeEquivalenceKey, actions[0].EquivalenceKey);
     }
 
     [Fact]
@@ -343,7 +343,7 @@ public sealed class ProjectorIdCodeFixTests
 
             namespace Sample;
 
-            [ProjectorId("CreateCourse")]
+            [Projector("CreateCourse")]
             public sealed class CreateCourseProjector
             {
                 public static FirstState Project(DcbEventSequenced domainEvent) => throw new NotImplementedException();
@@ -377,7 +377,7 @@ public sealed class ProjectorIdCodeFixTests
 
             public interface IProjector<T>;
 
-            [ProjectorId("CreateCourse")]
+            [Projector("CreateCourse")]
             public sealed class CreateCourseProjector
             {
                 public static ProjectorId ProjectorId => new("CreateCourse");
@@ -411,7 +411,7 @@ public sealed class ProjectorIdCodeFixTests
 
             public interface IMarker;
 
-            [ProjectorId("CreateCourse")]
+            [Projector("CreateCourse")]
             public sealed class CreateCourseProjector : IMarker
             {
                 public static ProjectorId ProjectorId => new("CreateCourse");
@@ -442,7 +442,7 @@ public sealed class ProjectorIdCodeFixTests
 
             namespace Sample;
 
-            public sealed class ProjectorIdAttribute(string name) : Attribute
+            public sealed class ProjectorAttribute(string name) : Attribute
             {
                 public string Name => name;
             }
@@ -467,7 +467,7 @@ public sealed class ProjectorIdCodeFixTests
 
         var result = await ApplyFixAsync(source);
 
-        Assert.Contains("[global::Filin.ProjectorId(\"CreateCourse\")]\npublic sealed partial class CreateCourseProjector", NormalizeNewLines(result.Text), StringComparison.Ordinal);
+        Assert.Contains("[global::Filin.Projector(\"CreateCourse\")]\npublic sealed partial class CreateCourseProjector", NormalizeNewLines(result.Text), StringComparison.Ordinal);
         Assert.Empty(result.RemainingDiagnostics);
     }
 
@@ -483,7 +483,7 @@ public sealed class ProjectorIdCodeFixTests
 
             public sealed class Filin;
 
-            [global::Filin.ProjectorId("CreateCourse")]
+            [global::Filin.Projector("CreateCourse")]
             public sealed class CreateCourseProjector
             {
                 public static global::Filin.ProjectorId ProjectorId => new("CreateCourse");
@@ -523,7 +523,7 @@ public sealed class ProjectorIdCodeFixTests
             {
                 public sealed record CourseState;
 
-                [ProjectorId("CreateCourse")]
+                [Projector("CreateCourse")]
                 public sealed class CreateCourseProjector
                 {
                     public static ProjectorId ProjectorId => new("CreateCourse");
@@ -562,7 +562,7 @@ public sealed class ProjectorIdCodeFixTests
 
             namespace Sample;
 
-            [ProjectorId("CreateCourse")]
+            [Projector("CreateCourse")]
             public sealed class CreateCourseProjector
             {
                 private static CourseState _state = null!;
@@ -581,7 +581,7 @@ public sealed class ProjectorIdCodeFixTests
         var actions = await GetActionsAsync(document, diagnostic);
 
         Assert.Single(actions);
-        Assert.Equal(ProjectorIdCodeFixProvider.RemoveProjectorIdAttributeEquivalenceKey, actions[0].EquivalenceKey);
+        Assert.Equal(ProjectorCodeFixProvider.RemoveProjectorAttributeEquivalenceKey, actions[0].EquivalenceKey);
     }
 
     [Fact]
@@ -593,7 +593,7 @@ public sealed class ProjectorIdCodeFixTests
 
             namespace Sample;
 
-            [ProjectorId("CreateCourse")]
+            [Projector("CreateCourse")]
             public sealed class CreateCourseProjector
             {
                 public static CourseState Project(DcbEventSequenced domainEvent) => throw new NotImplementedException();
@@ -617,9 +617,9 @@ public sealed class ProjectorIdCodeFixTests
     }
 
     [Theory]
-    [InlineData("ru", "Добавить атрибут [ProjectorId]", "Удалить атрибут [ProjectorId]", "Реализовать IProjector<CourseState>")]
-    [InlineData("en", "Add [ProjectorId] attribute", "Remove [ProjectorId] attribute", "Implement IProjector<CourseState>")]
-    [InlineData("de", "Add [ProjectorId] attribute", "Remove [ProjectorId] attribute", "Implement IProjector<CourseState>")]
+    [InlineData("ru", "Добавить атрибут [Projector]", "Удалить атрибут [Projector]", "Реализовать IProjector<CourseState>")]
+    [InlineData("en", "Add [Projector] attribute", "Remove [Projector] attribute", "Implement IProjector<CourseState>")]
+    [InlineData("de", "Add [Projector] attribute", "Remove [Projector] attribute", "Implement IProjector<CourseState>")]
     public void CodeFixTitles_AreLocalizedWithEnglishFallback(
         string cultureName,
         string expectedAddTitle,
@@ -632,8 +632,8 @@ public sealed class ProjectorIdCodeFixTests
         {
             CultureInfo.CurrentUICulture = CultureInfo.GetCultureInfo(cultureName);
 
-            Assert.Equal(expectedAddTitle, Localization.AddProjectorIdAttributeTitle);
-            Assert.Equal(expectedRemoveTitle, Localization.RemoveProjectorIdAttributeTitle);
+            Assert.Equal(expectedAddTitle, Localization.AddProjectorAttributeTitle);
+            Assert.Equal(expectedRemoveTitle, Localization.RemoveProjectorAttributeTitle);
             Assert.Equal(expectedImplementTitle, Localization.GetImplementProjectorInterfaceTitle("CourseState"));
         }
         finally
@@ -643,7 +643,7 @@ public sealed class ProjectorIdCodeFixTests
     }
 
     static Task<FixResult> ApplyFixAsync(string source) =>
-        ApplyFixAsync(source, ProjectorIdCodeFixProvider.AddProjectorIdAttributeEquivalenceKey);
+        ApplyFixAsync(source, ProjectorCodeFixProvider.AddProjectorAttributeEquivalenceKey);
 
     static async Task<FixResult> ApplyImplementFixAsync(
         string source,
@@ -656,7 +656,7 @@ public sealed class ProjectorIdCodeFixTests
         return await ApplyFixAsync(
             document,
             action =>
-                action.EquivalenceKey?.StartsWith(ProjectorIdCodeFixProvider.ImplementProjectorInterfaceEquivalenceKeyPrefix, StringComparison.Ordinal) == true &&
+                action.EquivalenceKey?.StartsWith(ProjectorCodeFixProvider.ImplementProjectorInterfaceEquivalenceKeyPrefix, StringComparison.Ordinal) == true &&
                 action.Title.Contains(expectedTitle, StringComparison.Ordinal),
             requireCompilationSuccessAfterFix);
     }
@@ -697,7 +697,7 @@ public sealed class ProjectorIdCodeFixTests
             (action, _) => actions.Add(action),
             TestContext.Current.CancellationToken);
 
-        await new ProjectorIdCodeFixProvider().RegisterCodeFixesAsync(codeFixContext);
+        await new ProjectorCodeFixProvider().RegisterCodeFixesAsync(codeFixContext);
 
         return actions;
     }
@@ -732,13 +732,13 @@ public sealed class ProjectorIdCodeFixTests
         }
 
         var diagnostics = await compilation
-            .WithAnalyzers([new ProjectorIdAttributeAnalyzer()])
+            .WithAnalyzers([new ProjectorAttributeAnalyzer()])
             .GetAnalyzerDiagnosticsAsync();
 
         return
         [
             .. diagnostics.Where(static diagnostic =>
-                diagnostic.Id is DiagnosticDescriptors.MissingProjectorIdAttributeId or DiagnosticDescriptors.MissingProjectorInterfaceId)
+                diagnostic.Id is DiagnosticDescriptors.MissingProjectorAttributeId or DiagnosticDescriptors.MissingProjectorInterfaceId)
         ];
     }
 

@@ -16,46 +16,46 @@ public sealed class InvalidProjectorNameAnalyzerTests
 
             namespace Sample;
 
-            [ProjectorId("")]
+            [Projector("")]
             public sealed class EmptyProjector;
 
-            [ProjectorId("   ")]
+            [Projector("   ")]
             public sealed class WhitespaceOnlyProjector;
 
-            [ProjectorId(" Leading")]
+            [Projector(" Leading")]
             public sealed class LeadingWhitespaceProjector;
 
-            [ProjectorId("Trailing ")]
+            [Projector("Trailing ")]
             public sealed class TrailingWhitespaceProjector;
 
-            [ProjectorId("Internal Name")]
+            [Projector("Internal Name")]
             public sealed class InternalWhitespaceProjector;
 
-            [ProjectorId("Internal\tName", 1)]
+            [Projector("Internal\tName", 1)]
             public sealed class InternalTabProjector;
 
-            [ProjectorId("Invalid\u200BName")]
+            [Projector("Invalid\u200BName")]
             public sealed class FormatCharacterProjector;
 
-            [ProjectorId("Invalid\u2028Name")]
+            [Projector("Invalid\u2028Name")]
             public sealed class LineSeparatorProjector;
 
-            [ProjectorId("Versioned@1")]
+            [Projector("Versioned@1")]
             public sealed class VersionSuffixWithoutVersionProjector;
 
-            [ProjectorId("Versioned@1", 0)]
+            [Projector("Versioned@1", 0)]
             public sealed class VersionedWithZeroVersionProjector;
 
-            [ProjectorId("Versioned@1", version: 1)]
+            [Projector("Versioned@1", version: 1)]
             public sealed class VersionedWithNamedVersionProjector;
 
-            [ProjectorId(version: 1, name: "Invalid\tName")]
+            [Projector(version: 1, name: "Invalid\tName")]
             public sealed class InvalidNamedArgumentsProjector;
 
-            [ProjectorId("At@Allowed")]
+            [Projector("At@Allowed")]
             public sealed class AtCharacterProjector;
 
-            [ProjectorId("Valid")]
+            [Projector("Valid")]
             public sealed class ValidProjector;
             """;
 
@@ -79,10 +79,10 @@ public sealed class InvalidProjectorNameAnalyzerTests
                 public const string Invalid = "Bad\tName";
             }
 
-            [ProjectorId(Names.Invalid)]
+            [Projector(Names.Invalid)]
             public sealed class ConstantProjector;
 
-            [ProjectorId(null)]
+            [Projector(null)]
             public sealed class NullProjector;
             """;
 
@@ -94,7 +94,7 @@ public sealed class InvalidProjectorNameAnalyzerTests
     }
 
     [Fact]
-    public async Task ForeignProjectorIdAttributeWithSameName_IsIgnored()
+    public async Task ForeignProjectorAttributeWithSameName_IsIgnored()
     {
         const string source = """
             using System;
@@ -102,12 +102,12 @@ public sealed class InvalidProjectorNameAnalyzerTests
             namespace Other
             {
                 [AttributeUsage(AttributeTargets.Class)]
-                public sealed class ProjectorIdAttribute(string name) : Attribute;
+                public sealed class ProjectorAttribute(string name) : Attribute;
             }
 
             namespace Sample
             {
-                [Other.ProjectorId("Bad\tName")]
+                [Other.Projector("Bad\tName")]
                 public sealed class NotAProjector;
             }
             """;
@@ -116,9 +116,9 @@ public sealed class InvalidProjectorNameAnalyzerTests
     }
 
     [Theory]
-    [InlineData("ru", "Некорректное имя проектора", "Имя проектора 'Bad@1' некорректно. Имя должно быть непустым, не начинаться и не заканчиваться пробельным символом, содержать хотя бы один непробельный символ и не содержать управляющие или невидимые форматирующие символы и разделители строк и абзацев; видимые пробелы допустимы только внутри имени; имя, оканчивающееся на '@<цифры>', требует аргумента версии.", "Filin использует имена [ProjectorId] как канонические идентификаторы проекторов. Имена могут содержать видимые пробельные символы Unicode категории Zs и '@' только внутри имени: они должны содержать хотя бы один непробельный символ, не начинаться и не заканчиваться пробельным символом и не могут содержать управляющие символы, форматирующие символы Unicode и разделители строк и абзацев. Имя, оканчивающееся на '@' с последующими цифрами, неоднозначно с формой Name@Version, поэтому версию нужно указывать аргументом атрибута.")]
-    [InlineData("en", "Invalid projector name", "Projector name 'Bad@1' is invalid. Names must be non-empty, must not start or end with whitespace, contain a non-whitespace character, and must not contain control or invisible formatting characters or line/paragraph separators; printable spaces are allowed only inside a name; a name ending with '@<digits>' requires a version argument.", "Filin uses [ProjectorId] names as canonical projector identifiers. Names may contain printable Unicode space separators (category Zs) and '@' only inside the name: they must contain at least one non-whitespace character, must not start or end with whitespace, and cannot contain control characters, Unicode formatting characters, or line and paragraph separators. A name ending with '@' followed by digits is ambiguous with the Name@Version form and requires the version to be supplied as the attribute argument.")]
-    [InlineData("de", "Invalid projector name", "Projector name 'Bad@1' is invalid. Names must be non-empty, must not start or end with whitespace, contain a non-whitespace character, and must not contain control or invisible formatting characters or line/paragraph separators; printable spaces are allowed only inside a name; a name ending with '@<digits>' requires a version argument.", "Filin uses [ProjectorId] names as canonical projector identifiers. Names may contain printable Unicode space separators (category Zs) and '@' only inside the name: they must contain at least one non-whitespace character, must not start or end with whitespace, and cannot contain control characters, Unicode formatting characters, or line and paragraph separators. A name ending with '@' followed by digits is ambiguous with the Name@Version form and requires the version to be supplied as the attribute argument.")]
+    [InlineData("ru", "Некорректное имя проектора", "Имя проектора 'Bad@1' некорректно. Имя должно быть непустым, не начинаться и не заканчиваться пробельным символом, содержать хотя бы один непробельный символ и не содержать управляющие или невидимые форматирующие символы и разделители строк и абзацев; видимые пробелы допустимы только внутри имени; имя, оканчивающееся на '@<цифры>', требует аргумента версии.", "Filin использует имена [Projector] как канонические идентификаторы проекторов. Имена могут содержать видимые пробельные символы Unicode категории Zs и '@' только внутри имени: они должны содержать хотя бы один непробельный символ, не начинаться и не заканчиваться пробельным символом и не могут содержать управляющие символы, форматирующие символы Unicode и разделители строк и абзацев. Имя, оканчивающееся на '@' с последующими цифрами, неоднозначно с формой Name@Version, поэтому версию нужно указывать аргументом атрибута.")]
+    [InlineData("en", "Invalid projector name", "Projector name 'Bad@1' is invalid. Names must be non-empty, must not start or end with whitespace, contain a non-whitespace character, and must not contain control or invisible formatting characters or line/paragraph separators; printable spaces are allowed only inside a name; a name ending with '@<digits>' requires a version argument.", "Filin uses [Projector] names as canonical projector identifiers. Names may contain printable Unicode space separators (category Zs) and '@' only inside the name: they must contain at least one non-whitespace character, must not start or end with whitespace, and cannot contain control characters, Unicode formatting characters, or line and paragraph separators. A name ending with '@' followed by digits is ambiguous with the Name@Version form and requires the version to be supplied as the attribute argument.")]
+    [InlineData("de", "Invalid projector name", "Projector name 'Bad@1' is invalid. Names must be non-empty, must not start or end with whitespace, contain a non-whitespace character, and must not contain control or invisible formatting characters or line/paragraph separators; printable spaces are allowed only inside a name; a name ending with '@<digits>' requires a version argument.", "Filin uses [Projector] names as canonical projector identifiers. Names may contain printable Unicode space separators (category Zs) and '@' only inside the name: they must contain at least one non-whitespace character, must not start or end with whitespace, and cannot contain control characters, Unicode formatting characters, or line and paragraph separators. A name ending with '@' followed by digits is ambiguous with the Name@Version form and requires the version to be supplied as the attribute argument.")]
     public async Task Diagnostic_IsLocalizedWithEnglishFallback(
         string cultureName,
         string expectedTitle,
@@ -130,7 +130,7 @@ public sealed class InvalidProjectorNameAnalyzerTests
 
             namespace Sample;
 
-            [ProjectorId("Bad@1")]
+            [Projector("Bad@1")]
             public sealed class InvalidProjector;
             """;
 

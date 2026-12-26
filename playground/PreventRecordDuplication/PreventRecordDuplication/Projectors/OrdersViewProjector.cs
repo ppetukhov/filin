@@ -10,7 +10,7 @@ namespace PreventRecordDuplication.Projectors;
 /// <summary>
 /// Projector that builds the collection view of all placed orders in the system.
 /// </summary>
-[ProjectorId("PreventDupOrdersViewProjector")]
+[Projector("PreventDupOrdersViewProjector")]
 [QueryEventTypes("pOrderPlaced")]
 sealed partial class OrdersViewProjector : IProjector<OrdersView>
 {

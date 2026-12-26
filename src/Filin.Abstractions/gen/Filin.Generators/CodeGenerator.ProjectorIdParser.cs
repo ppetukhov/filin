@@ -13,7 +13,7 @@ partial class CodeGenerator
     {
         internal static IncrementalValuesProvider<ProjectorId> ParseEventTags(SyntaxValueProvider syntaxValueProvider)
             => syntaxValueProvider.ForAttributeWithMetadataName(
-                Constants.ProjectorIdAttribute,
+                Constants.ProjectorAttribute,
                 predicate: static (node, ct) =>
                 {
                     ct.ThrowIfCancellationRequested();

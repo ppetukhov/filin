@@ -10,13 +10,13 @@ using Microsoft.CodeAnalysis.CSharp.Syntax;
 
 namespace Filin.Generators.Tests;
 
-public sealed class ProjectorIdCodeFixGuardTests
+public sealed class ProjectorCodeFixGuardTests
 {
     [Fact]
     public void FixableDiagnosticIds_MatchesAnalyzerSupportedDiagnostics()
     {
-        var provider = new ProjectorIdCodeFixProvider();
-        var analyzer = new ProjectorIdAttributeAnalyzer();
+        var provider = new ProjectorCodeFixProvider();
+        var analyzer = new ProjectorAttributeAnalyzer();
         ImmutableArray<string> analyzerDiagnosticIds = [.. analyzer.SupportedDiagnostics.Select(static diagnostic => diagnostic.Id)];
 
         Assert.Equal(provider.FixableDiagnosticIds, analyzerDiagnosticIds);
@@ -36,7 +36,7 @@ public sealed class ProjectorIdCodeFixGuardTests
         var root = await GetRootAsync(document);
         var diagnostic = await CodeFixTestHelper.CreateDiagnosticAsync(
             document,
-            DiagnosticDescriptors.MissingProjectorIdAttributeId,
+            DiagnosticDescriptors.MissingProjectorAttributeId,
             root.GetFirstToken().Span);
         var actions = await GetActionsAsync(document, diagnostic);
 
@@ -51,7 +51,7 @@ public sealed class ProjectorIdCodeFixGuardTests
 
             namespace Sample;
 
-            [ProjectorId("Known")]
+            [Projector("Known")]
             public sealed class NotAProjector;
             """;
 
@@ -105,7 +105,7 @@ public sealed class ProjectorIdCodeFixGuardTests
     [InlineData("StateProjector", "")]
     public void GetProjectorName_TrimsProjectorAndStateSuffixes(string typeName, string expectedName)
     {
-        Assert.Equal(expectedName, ProjectorIdCodeFixProvider.GetProjectorName(typeName));
+        Assert.Equal(expectedName, ProjectorCodeFixProvider.GetProjectorName(typeName));
     }
 
     [Fact]
@@ -119,13 +119,13 @@ public sealed class ProjectorIdCodeFixGuardTests
         var dummyType = compilation.GetTypeByMetadataName("Sample.Dummy")
             ?? throw new InvalidOperationException("Dummy type was not found.");
 
-        var candidates = ProjectorIdCodeFixProvider.FindProjectorInterfaceCandidates(dummyType, compilation);
+        var candidates = ProjectorCodeFixProvider.FindProjectorInterfaceCandidates(dummyType, compilation);
 
         Assert.Empty(candidates);
     }
 
     [Fact]
-    public void GetAttributeName_ReturnsGlobalName_WhenProjectorIdMetadataIsMissing()
+    public void GetAttributeName_ReturnsGlobalName_WhenProjectorAttributeMetadataIsMissing()
     {
         var compilation = CreateCompilationWithoutFilinAbstractions("""
             namespace Sample;
@@ -136,9 +136,9 @@ public sealed class ProjectorIdCodeFixGuardTests
         var declaration = tree.GetRoot(TestContext.Current.CancellationToken).DescendantNodes().OfType<TypeDeclarationSyntax>().Single();
         var semanticModel = compilation.GetSemanticModel(tree);
 
-        var attributeName = ProjectorIdCodeFixProvider.GetAttributeName(semanticModel, declaration);
+        var attributeName = ProjectorCodeFixProvider.GetAttributeName(semanticModel, declaration);
 
-        Assert.Equal("global::Filin.ProjectorId", attributeName);
+        Assert.Equal("global::Filin.Projector", attributeName);
     }
 
     [Fact]
@@ -157,7 +157,7 @@ public sealed class ProjectorIdCodeFixGuardTests
         var stateType = compilation.GetTypeByMetadataName("Sample.CourseState")
             ?? throw new InvalidOperationException("State type was not found.");
 
-        var interfaceName = ProjectorIdCodeFixProvider.GetProjectorInterfaceName(
+        var interfaceName = ProjectorCodeFixProvider.GetProjectorInterfaceName(
             semanticModel,
             declaration.SpanStart,
             stateType);
@@ -200,7 +200,7 @@ public sealed class ProjectorIdCodeFixGuardTests
             (action, _) => actions.Add(action),
             TestContext.Current.CancellationToken);
 
-        await new ProjectorIdCodeFixProvider().RegisterCodeFixesAsync(codeFixContext);
+        await new ProjectorCodeFixProvider().RegisterCodeFixesAsync(codeFixContext);
 
         return actions;
     }

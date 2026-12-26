@@ -10,7 +10,7 @@ public sealed class ProjectorIdGeneratorTests
 
             namespace Sample.Projectors;
 
-            [ProjectorId("some-projector")]
+            [Projector("some-projector")]
             public sealed partial class SomeProjector : IProjector<SomeState>
             {
                 public static ProjectionId GetProjectionId(Tags tags) => throw new NotImplementedException();
@@ -19,7 +19,7 @@ public sealed class ProjectorIdGeneratorTests
                 public static SomeState Project(DcbEventSequenced domainEvent) => throw new NotImplementedException();
             }
 
-            [ProjectorId("some-projector-with-default-version", 0)]
+            [Projector("some-projector-with-default-version", 0)]
             public sealed partial class SomeProjectorWithDefaultVersion : IProjector<SomeDefaultVersionState>
             {
                 public static ProjectionId GetProjectionId(Tags tags) => throw new NotImplementedException();
@@ -28,7 +28,7 @@ public sealed class ProjectorIdGeneratorTests
                 public static SomeDefaultVersionState Project(DcbEventSequenced domainEvent) => throw new NotImplementedException();
             }
 
-            [ProjectorId("  some-projector-trimmed  ", 7)]
+            [Projector("  some-projector-trimmed  ", 7)]
             public sealed partial class SomeProjectorTrimmed : IProjector<SomeTrimmedState>
             {
                 public static ProjectionId GetProjectionId(Tags tags) => throw new NotImplementedException();
@@ -37,7 +37,7 @@ public sealed class ProjectorIdGeneratorTests
                 public static SomeTrimmedState Project(DcbEventSequenced domainEvent) => throw new NotImplementedException();
             }
 
-            [ProjectorId("some-projector", 2025_05)]
+            [Projector("some-projector", 2025_05)]
             public sealed partial record SomeProjectorV2025_05 : IProjector<SomeV2025_05State>
             {
                 public static ProjectionId GetProjectionId(Tags tags) => throw new NotImplementedException();
@@ -50,7 +50,7 @@ public sealed class ProjectorIdGeneratorTests
             {
                 internal static partial class V0
                 {
-                    [ProjectorId("some-nested-projector")]
+                    [Projector("some-nested-projector")]
                     internal sealed partial record SomeNestedProjector : IProjector<SomeNestedState>
                     {
                         public static ProjectionId GetProjectionId(Tags tags) => throw new NotImplementedException();
@@ -81,7 +81,7 @@ public sealed class ProjectorIdGeneratorTests
 
             namespace Sample.Projectors;
 
-            [ProjectorId("not-a-projector")]
+            [Projector("not-a-projector")]
             public sealed class NotAProjector;
             """;
 
@@ -99,7 +99,7 @@ public sealed class ProjectorIdGeneratorTests
 
             namespace Sample.Projectors;
 
-            [ProjectorId("   ")]
+            [Projector("   ")]
             public sealed partial class EmptyNameProjector : IProjector<EmptyNameState>
             {
                 public static ProjectorId ProjectorId => new("manual");

@@ -9,7 +9,7 @@ using static LibraryLoans.DomainEvents;
 
 namespace LibraryLoans.Projectors;
 
-[ProjectorId("BooksViewProjector")]
+[Projector("BooksViewProjector")]
 [QueryEventTypes(1, "CopyAddedToCatalog", "BookReserved", "ReservationCancelled")]
 sealed partial class BooksViewProjector : IProjector<BooksView>
 {

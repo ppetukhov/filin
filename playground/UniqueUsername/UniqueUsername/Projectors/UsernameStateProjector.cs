@@ -8,7 +8,7 @@ using static UniqueUsername.DomainEvents;
 namespace UniqueUsername.Projectors;
 
 /// <inheritdoc cref="IProjector{UsernameState}"/>
-[ProjectorId("UsernameState")]
+[Projector("UsernameState")]
 [QueryEventTypes("AccountRegistered", "AccountClosed", "UsernameClaimed", "UsernameReleased")]
 [QueryTagParameters("username")]
 sealed partial class UsernameStateProjector : IProjector<UsernameState>

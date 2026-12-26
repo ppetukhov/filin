@@ -9,7 +9,7 @@ using static LibraryLoans.DomainEvents;
 
 namespace LibraryLoans.Projectors;
 
-[ProjectorId("LendCopyStateProjector")]
+[Projector("LendCopyStateProjector")]
 [QueryEventTypes(1, "CopyAddedToCatalog", "CopyLent", "CopyReturned")]
 [QueryTagParameters(1, "copy")]
 [QueryEventTypes(2, "CopyLent", "CopyReturned", "MemberSuspended", "MemberReinstated")]

@@ -7,7 +7,7 @@ using static LibraryLoans.DomainEvents;
 
 namespace LibraryLoans.Projectors;
 
-[ProjectorId("ReturnCopyStateProjector")]
+[Projector("ReturnCopyStateProjector")]
 [QueryEventTypes(1, "CopyLent", "CopyReturned")]
 [QueryTagParameters(1, "copy")]
 sealed partial class ReturnCopyStateProjector : IProjector<ReturnCopyState>

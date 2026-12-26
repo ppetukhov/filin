@@ -11,8 +11,8 @@ Filin ships Roslyn analyzers for source generation, type contracts, event types,
 | [FILIN101](#filin101) | Generated members require partial types | Generation | `Usage` | Add `partial` |
 | [FILIN201](#filin201) | IDecider is missing `[Decider]` | Type contracts | `Usage` | Add `[Decider]` |
 | [FILIN202](#filin202) | `[Decider]` requires an `IDecider` implementation | Type contracts | `Usage` | Implement `IDecider` or remove the attribute |
-| [FILIN203](#filin203) | IProjector is missing `[ProjectorId]` | Type contracts | `Usage` | Add `[ProjectorId]` |
-| [FILIN204](#filin204) | `[ProjectorId]` requires an `IProjector` implementation | Type contracts | `Usage` | Implement `IProjector` or remove the attribute |
+| [FILIN203](#filin203) | IProjector is missing `[Projector]` | Type contracts | `Usage` | Add `[Projector]` |
+| [FILIN204](#filin204) | `[Projector]` requires an `IProjector` implementation | Type contracts | `Usage` | Implement `IProjector` or remove the attribute |
 | [FILIN205](#filin205) | Invalid projector name | Type contracts | `Naming` | Remove or replace the name |
 | [FILIN301](#filin301) | Unknown event type in `[QueryEventTypes]` | Event types | `Design` | Remove or replace the value |
 | [FILIN302](#filin302) | Invalid event type name | Event types | `Naming` | Remove or replace the name |
@@ -67,7 +67,7 @@ The source generator needs to add members to a type or its containing types, but
 
 - implements `Filin.IWithQueryTags` or a derived interface such as `ICommand<TState>` and has no `GetTags()` implementation;
 - uses `[QueryEventTypes]`, `[QueryTags]`, or `[QueryTagParameters]` with values that produce generated query members;
-- implements `IProjector` and uses `[ProjectorId]` with a non-empty projector name.
+- implements `IProjector` and uses `[Projector]` with a non-empty projector name.
 
 ### How to fix
 
@@ -155,7 +155,7 @@ public sealed class CreateCourseDecider : IDecider<CreateCourse, ActiveCourses>
 
 ## FILIN203
 
-**Title:** IProjector is missing [ProjectorId]
+**Title:** IProjector is missing [Projector]
 
 **Category:** `Usage`
 
@@ -163,11 +163,11 @@ public sealed class CreateCourseDecider : IDecider<CreateCourse, ActiveCourses>
 
 ### Cause
 
-A class or struct implements `Filin.IProjector<TState>` but is not marked with `Filin.ProjectorIdAttribute`. The source generator discovers projectors through this attribute, so the implementation would otherwise not receive its generated `ProjectorId`.
+A class or struct implements `Filin.IProjector<TState>` but is not marked with `Filin.ProjectorAttribute`. The source generator discovers projectors through this attribute, so the implementation would otherwise not receive its generated `ProjectorId`.
 
 ### How to fix
 
-Add `[ProjectorId("...")]` to the projector type, replacing the placeholder with a unique projector name. The code fix adds the attribute and derives the default name from the type name by trimming a trailing `Projector` and then a trailing `State`, for example `CreateCourseProjector` becomes `[ProjectorId("CreateCourse")]`. Existing attributes and documentation are preserved.
+Add `[Projector("...")]` to the projector type, replacing the placeholder with a unique projector name. The code fix adds the attribute and derives the default name from the type name by trimming a trailing `Projector` and then a trailing `State`, for example `CreateCourseProjector` becomes `[Projector("CreateCourse")]`. Existing attributes and documentation are preserved.
 
 Incorrect:
 
@@ -180,7 +180,7 @@ public sealed partial class CreateCourseProjector : IProjector<CreateCourseState
 Correct:
 
 ```csharp
-[ProjectorId("CreateCourse")]
+[Projector("CreateCourse")]
 public sealed partial class CreateCourseProjector : IProjector<CreateCourseState>
 {
 }
@@ -188,7 +188,7 @@ public sealed partial class CreateCourseProjector : IProjector<CreateCourseState
 
 ## FILIN204
 
-**Title:** [ProjectorId] requires an IProjector implementation
+**Title:** [Projector] requires an IProjector implementation
 
 **Category:** `Usage`
 
@@ -196,23 +196,23 @@ public sealed partial class CreateCourseProjector : IProjector<CreateCourseState
 
 ### Cause
 
-A class or struct is marked with `[ProjectorId]` but does not implement `Filin.IProjector<TState>`. Declaring the attribute without implementing the interface creates a misleading projector declaration.
+A class or struct is marked with `[Projector]` but does not implement `Filin.IProjector<TState>`. Declaring the attribute without implementing the interface creates a misleading projector declaration.
 
 ### How to fix
 
-Remove `[ProjectorId]` from the type if it is not a projector, or implement `IProjector<TState>` with the required static projection methods. The code fix can remove the attribute or, when a valid static `Project` method determines the state type, add the interface: a single-parameter `Project(DcbEventSequenced)` infers the state from its return type, and a two-parameter `Project(DcbEventSequenced, TState)` requires the state parameter and return type to match.
+Remove `[Projector]` from the type if it is not a projector, or implement `IProjector<TState>` with the required static projection methods. The code fix can remove the attribute or, when a valid static `Project` method determines the state type, add the interface: a single-parameter `Project(DcbEventSequenced)` infers the state from its return type, and a two-parameter `Project(DcbEventSequenced, TState)` requires the state parameter and return type to match.
 
 Incorrect:
 
 ```csharp
-[ProjectorId("CreateCourse")]
+[Projector("CreateCourse")]
 public sealed class CreateCourseProjector;
 ```
 
 Correct:
 
 ```csharp
-[ProjectorId("CreateCourse")]
+[Projector("CreateCourse")]
 public sealed partial class CreateCourseProjector : IProjector<CreateCourseState>
 {
     public static CreateCourseState Project(DcbEventSequenced domainEvent) => ...;
@@ -231,35 +231,35 @@ public sealed partial class CreateCourseProjector : IProjector<CreateCourseState
 
 ### Cause
 
-A projector name in `[ProjectorId]` is `null`, empty, or contains only whitespace; starts or ends with a whitespace character; contains a control character (`\t`, `\r`, `\n`, and similar); contains an invisible Unicode formatting character such as a zero-width space; or contains a line or paragraph separator (`U+2028`, `U+2029`). Printable Unicode space separators (category `Zs`, for example a regular space or NBSP) are allowed only inside a name, between non-whitespace characters. The `@` character is allowed inside a name, except that a name ending with `@` followed by digits (for example `"CreateCourse@1"`) is invalid when the attribute version argument is omitted, because it duplicates the `Name@Version` canonical form.
+A projector name in `[Projector]` is `null`, empty, or contains only whitespace; starts or ends with a whitespace character; contains a control character (`\t`, `\r`, `\n`, and similar); contains an invisible Unicode formatting character such as a zero-width space; or contains a line or paragraph separator (`U+2028`, `U+2029`). Printable Unicode space separators (category `Zs`, for example a regular space or NBSP) are allowed only inside a name, between non-whitespace characters. The `@` character is allowed inside a name, except that a name ending with `@` followed by digits (for example `"CreateCourse@1"`) is invalid when the attribute version argument is omitted, because it duplicates the `Name@Version` canonical form.
 
 ### How to fix
 
-Remove invalid characters from the name and trim leading and trailing whitespace. The code fix can replace an invalid name with the sanitized name, remove the `[ProjectorId]` attribute when no valid name remains, or, when a name ends with `@<digits>` and no version argument is specified, move the version into the `[ProjectorId]` version argument.
+Remove invalid characters from the name and trim leading and trailing whitespace. The code fix can replace an invalid name with the sanitized name, remove the `[Projector]` attribute when no valid name remains, or, when a name ends with `@<digits>` and no version argument is specified, move the version into the `[Projector]` version argument.
 
 Incorrect:
 
 ```csharp
-[ProjectorId("   ")]
+[Projector("   ")]
 public sealed partial class EmptyProjector : IProjector<EmptyState>;
 
-[ProjectorId(" CreateCourse ")]
+[Projector(" CreateCourse ")]
 public sealed partial class PaddedProjector : IProjector<CreateCourseState>;
 
-[ProjectorId("CreateCourse@1")]
+[Projector("CreateCourse@1")]
 public sealed partial class VersionedProjector : IProjector<CreateCourseState>;
 ```
 
 Correct:
 
 ```csharp
-[ProjectorId("Create Course")]
+[Projector("Create Course")]
 public sealed partial class CreateCourseProjector : IProjector<CreateCourseState>;
 
-[ProjectorId("CreateCourse", 1)]
+[Projector("CreateCourse", 1)]
 public sealed partial class CreateCourseV1Projector : IProjector<CreateCourseState>;
 
-[ProjectorId("Course@Created")]
+[Projector("Course@Created")]
 public sealed partial class CourseAtCreatedProjector : IProjector<CreateCourseState>;
 ```
 
@@ -548,14 +548,14 @@ Add `[QueryEventTypes]` without arguments to allow any event type. The code fix 
 Incorrect:
 
 ```csharp
-[ProjectorId("CreateCourse")]
+[Projector("CreateCourse")]
 public sealed partial class CreateCourseProjector : IProjector<CreateCourseState>;
 ```
 
 Correct:
 
 ```csharp
-[ProjectorId("CreateCourse")]
+[Projector("CreateCourse")]
 [QueryEventTypes]
 public sealed partial class CreateCourseProjector : IProjector<CreateCourseState>;
 ```

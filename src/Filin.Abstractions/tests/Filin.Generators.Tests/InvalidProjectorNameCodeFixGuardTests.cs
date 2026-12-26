@@ -21,7 +21,7 @@ public sealed class InvalidProjectorNameCodeFixGuardTests
 
             namespace Sample;
 
-            [ProjectorId("   ")]
+            [Projector("   ")]
             public sealed class KnownProjector;
             """;
 
@@ -45,7 +45,7 @@ public sealed class InvalidProjectorNameCodeFixGuardTests
 
             public sealed class Container
             {
-                [ProjectorId("   ")]
+                [Projector("   ")]
                 public int Value { get; init; }
             }
             """;
@@ -90,7 +90,7 @@ public sealed class InvalidProjectorNameCodeFixGuardTests
 
             namespace Sample;
 
-            [ProjectorId(nameof(OtherProjector).ToLower())]
+            [Projector(nameof(OtherProjector).ToLower())]
             public sealed class OtherProjector;
             """;
 
@@ -101,7 +101,7 @@ public sealed class InvalidProjectorNameCodeFixGuardTests
         var actions = await GetActionsAsync(document, diagnostic);
 
         var action = Assert.Single(actions);
-        Assert.Equal(InvalidProjectorNameCodeFixProvider.RemoveProjectorIdAttributeEquivalenceKey, action.EquivalenceKey);
+        Assert.Equal(InvalidProjectorNameCodeFixProvider.RemoveProjectorAttributeEquivalenceKey, action.EquivalenceKey);
     }
 
     [Fact]
@@ -135,7 +135,7 @@ public sealed class InvalidProjectorNameCodeFixGuardTests
 
             namespace Sample;
 
-            [ProjectorId("Known@1")]
+            [Projector("Known@1")]
             public sealed class KnownProjector
             {
                 public int Value => 42;
@@ -198,7 +198,7 @@ public sealed class InvalidProjectorNameCodeFixGuardTests
     {
         var tree = await document.GetSyntaxTreeAsync(TestContext.Current.CancellationToken)
             ?? throw new InvalidOperationException("Syntax tree was not created.");
-        var attribute = CodeFixTestHelper.FindAttribute(tree, "ProjectorId");
+        var attribute = CodeFixTestHelper.FindAttribute(tree, "Projector");
 
         return attribute.ArgumentList?.Arguments[0].Expression.Span
             ?? throw new InvalidOperationException("Attribute argument was not found.");

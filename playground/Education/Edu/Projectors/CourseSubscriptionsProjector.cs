@@ -7,7 +7,7 @@ using static Edu.DomainEvents;
 
 namespace Edu.Projectors;
 
-[ProjectorId("CourseSubscriptions")]
+[Projector("CourseSubscriptions")]
 [QueryEventTypes("CourseCreated", "StudentSubscribed", "StudentUnsubscribed")]
 [QueryTagParameters("course")]
 sealed partial class CourseSubscriptionsProjector : IProjector<CourseSubscriptions>

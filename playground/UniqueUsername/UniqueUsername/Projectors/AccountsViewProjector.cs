@@ -10,7 +10,7 @@ using V1 = UniqueUsername.DomainEvents.V1;
 namespace UniqueUsername.Projectors;
 
 /// <inheritdoc cref="IProjector{AccountsView}"/>
-[ProjectorId("AccountsViewProjector")]
+[Projector("AccountsViewProjector")]
 [QueryEventTypes("AccountRegistered", "AccountClosed", "UsernameClaimed", "UsernameReleased")]
 sealed partial class AccountsViewProjector : IProjector<AccountsView>
 {

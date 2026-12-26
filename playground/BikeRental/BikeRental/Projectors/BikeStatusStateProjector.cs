@@ -7,7 +7,7 @@ using static BikeRental.DomainEvents;
 
 namespace BikeRental.Projectors;
 
-[ProjectorId("BikeStatusStateProjector")]
+[Projector("BikeStatusStateProjector")]
 [QueryEventTypes("BikeAddedToFleet", "BikeRented", "BikeReturned", "BikeSentToRepair", "BikeRepaired")]
 [QueryTagParameters("bike")]
 sealed partial class BikeStatusStateProjector : IProjector<BikeStatusState>

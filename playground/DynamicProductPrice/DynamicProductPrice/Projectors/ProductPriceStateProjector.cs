@@ -8,7 +8,7 @@ using static DynamicProductPrice.DomainEvents;
 
 namespace DynamicProductPrice.Projectors;
 
-[ProjectorId("DynProductPriceStateProjector")]
+[Projector("DynProductPriceStateProjector")]
 [QueryEventTypes("ProductDefined", "ProductPriceChanged")]
 [QueryTagParameters("product")]
 sealed partial class ProductPriceStateProjector : IProjector<ProductPriceState>

@@ -7,7 +7,7 @@ using static LibraryLoans.DomainEvents;
 
 namespace LibraryLoans.Projectors;
 
-[ProjectorId("MemberStatusStateProjector")]
+[Projector("MemberStatusStateProjector")]
 [QueryEventTypes(1, "MemberSuspended", "MemberReinstated")]
 [QueryTagParameters(1, "member")]
 sealed partial class MemberStatusStateProjector : IProjector<MemberStatusState>

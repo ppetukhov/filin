@@ -7,7 +7,7 @@ using static LibraryLoans.DomainEvents;
 
 namespace LibraryLoans.Projectors;
 
-[ProjectorId("CopyViewProjector")]
+[Projector("CopyViewProjector")]
 [QueryEventTypes(1, "CopyAddedToCatalog", "CopyLent", "CopyReturned", "LoanRenewed")]
 [QueryTagParameters(1, "copy")]
 sealed partial class CopyViewProjector : IProjector<CopyView>

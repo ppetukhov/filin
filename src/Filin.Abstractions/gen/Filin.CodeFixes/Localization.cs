@@ -25,11 +25,11 @@ static class Localization
         return string.Format(culture, format, commandTypeName, stateTypeName);
     }
 
-    internal static string AddProjectorIdAttributeTitle =>
-        GetString("AddProjectorIdAttributeTitle", "Add [ProjectorId] attribute");
+    internal static string AddProjectorAttributeTitle =>
+        GetString("AddProjectorAttributeTitle", "Add [Projector] attribute");
 
-    internal static string RemoveProjectorIdAttributeTitle =>
-        GetString("RemoveProjectorIdAttributeTitle", "Remove [ProjectorId] attribute");
+    internal static string RemoveProjectorAttributeTitle =>
+        GetString("RemoveProjectorAttributeTitle", "Remove [Projector] attribute");
 
     internal static string GetImplementProjectorInterfaceTitle(string stateTypeName)
     {
@@ -166,11 +166,11 @@ static class Localization
         return string.Format(culture, format, projectorName);
     }
 
-    internal static string RemoveInvalidProjectorIdTitle =>
-        GetString("RemoveInvalidProjectorIdTitle", "Remove [ProjectorId] attribute");
+    internal static string RemoveInvalidProjectorAttributeTitle =>
+        GetString("RemoveInvalidProjectorAttributeTitle", "Remove [Projector] attribute");
 
     internal static string MoveProjectorVersionToArgumentTitle =>
-        GetString("MoveProjectorVersionToArgumentTitle", "Move version to the [ProjectorId] argument");
+        GetString("MoveProjectorVersionToArgumentTitle", "Move version to the [Projector] argument");
 
     static string GetString(string resourceName, string fallback) =>
         ResourceManager.GetString(resourceName, CurrentCulture) ?? fallback;

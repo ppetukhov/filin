@@ -13,7 +13,7 @@
 ## Ключевые возможности
 
 * Определяет `IMediator`, `ICommand<TState>`, `IQuery<TProjection>`, `IProjector<TState>`, `IDecider<TCommand, TState>`, `IEventStore`, `IProjectionStore` и связанные примитивы.
-* Определяет атрибуты `[EventType]`, `[EventTag]`, `[QueryEventTypes]`, `[QueryTagParameters]`, `[QueryTags]`, `[ProjectorId]` и `[Decider]`.
+* Определяет атрибуты `[EventType]`, `[EventTag]`, `[QueryEventTypes]`, `[QueryTagParameters]`, `[QueryTags]`, `[Projector]` и `[Decider]`.
 * Предоставляет примитивы DCB: `DcbQuery`, `EventType`, `Tag`, `EventPosition`, `DcbEvent` и `DecideResult`.
 * Поставляет source generator как analyzer внутри этого пакета (это не отдельный NuGet-пакет).
 
@@ -47,7 +47,7 @@ public sealed partial record CreateCourse(
 * `Filin.IDecider<TCommand, TState>`
 * `Filin.Storage.IEventStore`
 * `Filin.Storage.IProjectionStore`
-* `Filin.EventTypeAttribute`, `Filin.EventTagAttribute`, `Filin.QueryEventTypesAttribute`, `Filin.QueryTagParametersAttribute`, `Filin.QueryTagsAttribute`, `Filin.ProjectorIdAttribute`, `Filin.DeciderAttribute`
+* `Filin.EventTypeAttribute`, `Filin.EventTagAttribute`, `Filin.QueryEventTypesAttribute`, `Filin.QueryTagParametersAttribute`, `Filin.QueryTagsAttribute`, `Filin.ProjectorAttribute`, `Filin.DeciderAttribute`
 * `Filin.DcbQuery`, `Filin.EventType`, `Filin.Tag`, `Filin.EventPosition`
 
 ## Дополнительная документация

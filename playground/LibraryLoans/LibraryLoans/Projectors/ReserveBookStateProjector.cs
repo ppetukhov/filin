@@ -7,7 +7,7 @@ using static LibraryLoans.DomainEvents;
 
 namespace LibraryLoans.Projectors;
 
-[ProjectorId("ReserveBookStateProjector")]
+[Projector("ReserveBookStateProjector")]
 [QueryEventTypes(1, "BookReserved", "ReservationCancelled")]
 [QueryTagParameters(1, "book")]
 sealed partial class ReserveBookStateProjector : IProjector<ReserveBookState>

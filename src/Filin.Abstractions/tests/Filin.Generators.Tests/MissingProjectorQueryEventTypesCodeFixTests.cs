@@ -89,7 +89,7 @@ public sealed class MissingProjectorQueryEventTypesCodeFixTests
             /// <summary>
             /// Projects courses.
             /// </summary>
-            [ProjectorId("CreateCourse")]
+            [Projector("CreateCourse")]
             [Obsolete]
             public sealed partial class CreateCourseProjector : IProjector<CourseState>
             {
@@ -103,7 +103,7 @@ public sealed class MissingProjectorQueryEventTypesCodeFixTests
         var normalized = QueryTagTestHelper.NormalizeNewLines(result.Text);
 
         Assert.Contains(
-            "/// Projects courses.\n/// </summary>\n[ProjectorId(\"CreateCourse\")]\n[Obsolete]\n[QueryEventTypes]\npublic sealed partial class CreateCourseProjector",
+            "/// Projects courses.\n/// </summary>\n[Projector(\"CreateCourse\")]\n[Obsolete]\n[QueryEventTypes]\npublic sealed partial class CreateCourseProjector",
             normalized,
             StringComparison.Ordinal);
         Assert.Empty(result.RemainingDiagnostics);

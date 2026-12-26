@@ -91,7 +91,7 @@ public static DecideResult Decide(RenewLoan command, RenewLoanState state)
 ### 3. Мультитеговые проекторы
 
 ```csharp
-[ProjectorId("RenewLoanStateProjector")]
+[Projector("RenewLoanStateProjector")]
 [QueryEventTypes(1, "CopyAddedToCatalog", "CopyLent", "CopyReturned", "LoanRenewed")]
 [QueryTagParameters(1, "copy")]
 [QueryEventTypes(2, "MemberSuspended", "MemberReinstated")]

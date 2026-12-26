@@ -77,7 +77,7 @@ public sealed record ActiveCourses
     public required ImmutableDictionary<Guid, string> Courses { get; init; }
 }
 
-[ProjectorId("SubscribeStudentToCourseProjector")]
+[Projector("SubscribeStudentToCourseProjector")]
 [QueryEventTypes(1, "CourseCreated")]
 [QueryEventTypes(2, "StudentRegistered", "StudentSubscribed")]
 [QueryTagParameters(1, "course")]
@@ -104,7 +104,7 @@ sealed partial class SubscribeStudentToCourseProjector : IProjector<StudentCours
         };
 }
 
-[ProjectorId("ActiveCoursesProjector")]
+[Projector("ActiveCoursesProjector")]
 [QueryEventTypes(1, "CourseCreated")]
 public sealed partial class ActiveCoursesProjector : IProjector<ActiveCourses>
 {

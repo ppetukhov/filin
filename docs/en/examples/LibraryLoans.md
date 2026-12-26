@@ -105,7 +105,7 @@ public static DecideResult Decide(RenewLoan command, RenewLoanState state)
 
 Projectors specify multi-level tag parameters to construct decision state across entities:
 ```csharp
-[ProjectorId("RenewLoanStateProjector")]
+[Projector("RenewLoanStateProjector")]
 [QueryEventTypes(1, "CopyAddedToCatalog", "CopyLent", "CopyReturned", "LoanRenewed")]
 [QueryTagParameters(1, "copy")]
 [QueryEventTypes(2, "MemberSuspended", "MemberReinstated")]

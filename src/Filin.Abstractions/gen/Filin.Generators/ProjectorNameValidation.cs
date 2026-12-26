@@ -1,7 +1,7 @@
 namespace Filin.Generators;
 
 /// <summary>
-/// Validates projector names used by <c>[ProjectorId]</c>.
+/// Validates projector names used by <c>[Projector]</c>.
 /// </summary>
 static class ProjectorNameValidation
 {

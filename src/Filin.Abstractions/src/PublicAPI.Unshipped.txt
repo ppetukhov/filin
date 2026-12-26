@@ -1,1 +1,11 @@
 #nullable enable
+Filin.ProjectorAttribute
+Filin.ProjectorAttribute.Name.get -> string!
+Filin.ProjectorAttribute.ProjectorAttribute(string! name) -> void
+Filin.ProjectorAttribute.ProjectorAttribute(string! name, uint version) -> void
+Filin.ProjectorAttribute.Version.get -> uint
+*REMOVED*Filin.ProjectorIdAttribute
+*REMOVED*Filin.ProjectorIdAttribute.Name.get -> string!
+*REMOVED*Filin.ProjectorIdAttribute.ProjectorIdAttribute(string! name) -> void
+*REMOVED*Filin.ProjectorIdAttribute.ProjectorIdAttribute(string! name, uint version) -> void
+*REMOVED*Filin.ProjectorIdAttribute.Version.get -> uint

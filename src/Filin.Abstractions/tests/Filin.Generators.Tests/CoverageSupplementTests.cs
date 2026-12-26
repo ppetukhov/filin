@@ -171,7 +171,7 @@ public sealed class CoverageSupplementTests
 
             namespace Sample;
 
-            [ProjectorId("projector-null-values")]
+            [Projector("projector-null-values")]
             [QueryEventTypes(1, null, "  ", "Known")]
             [QueryTags(1, null, "  ", "tag")]
             [QueryTagParameters(1, null, "  ", "param")]

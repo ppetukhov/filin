@@ -10,7 +10,7 @@ namespace InvoiceNumber;
 /// <summary>
 /// Projector maintaining state for allocating monotonic sequence numbers.
 /// </summary>
-[ProjectorId("CreateInvoiceStateProjector")]
+[Projector("CreateInvoiceStateProjector")]
 [QueryEventTypes(1, "InvoiceCreated")]
 [QueryTagParameters(1, "invoice")]
 [QueryEventTypes(2, "InvoiceCreated")]

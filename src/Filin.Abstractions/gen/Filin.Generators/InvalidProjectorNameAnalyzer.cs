@@ -8,7 +8,7 @@ using Microsoft.CodeAnalysis.Diagnostics;
 namespace Filin.Generators;
 
 /// <summary>
-/// Reports <c>[ProjectorId]</c> declarations whose projector name is invalid.
+/// Reports <c>[Projector]</c> declarations whose projector name is invalid.
 /// </summary>
 #pragma warning disable RS1038
 [DiagnosticAnalyzer(LanguageNames.CSharp)]
@@ -31,27 +31,27 @@ public sealed class InvalidProjectorNameAnalyzer : DiagnosticAnalyzer
         context.EnableConcurrentExecution();
         context.RegisterCompilationStartAction(static context =>
         {
-            var projectorIdAttribute = context.Compilation.GetTypeByMetadataName(Constants.ProjectorIdAttribute);
+            var projectorAttribute = context.Compilation.GetTypeByMetadataName(Constants.ProjectorAttribute);
 
-            if (projectorIdAttribute is null)
+            if (projectorAttribute is null)
             {
                 return;
             }
 
             context.RegisterSyntaxNodeAction(
-                syntaxContext => AnalyzeAttribute(syntaxContext, projectorIdAttribute),
+                syntaxContext => AnalyzeAttribute(syntaxContext, projectorAttribute),
                 SyntaxKind.Attribute);
         });
     }
 
-    static void AnalyzeAttribute(SyntaxNodeAnalysisContext context, INamedTypeSymbol projectorIdAttribute)
+    static void AnalyzeAttribute(SyntaxNodeAnalysisContext context, INamedTypeSymbol projectorAttribute)
     {
         var attribute = (AttributeSyntax)context.Node;
         var semanticModel = context.SemanticModel;
 
         if (attribute.ArgumentList is null ||
             semanticModel.GetSymbolInfo(attribute, context.CancellationToken).Symbol is not IMethodSymbol constructor ||
-            !SymbolEqualityComparer.Default.Equals(constructor.ContainingType, projectorIdAttribute))
+            !SymbolEqualityComparer.Default.Equals(constructor.ContainingType, projectorAttribute))
         {
             return;
         }

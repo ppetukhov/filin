@@ -7,7 +7,7 @@ using V1 = Edu.DomainEvents.V1;
 
 namespace Edu.Projectors;
 
-[ProjectorId("SubscribeStudentToCourseProjector")]
+[Projector("SubscribeStudentToCourseProjector")]
 [QueryEventTypes(1, "CourseCreated", "CourseCapacityChanged", "StudentSubscribed", "StudentUnsubscribed")]
 [QueryEventTypes(2, "StudentRegistered", "StudentSubscribed", "StudentUnsubscribed")]
 [QueryTagParameters(1, "course")]

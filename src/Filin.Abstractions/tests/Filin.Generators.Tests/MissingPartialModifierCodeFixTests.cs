@@ -44,7 +44,7 @@ public sealed class MissingPartialModifierCodeFixTests
 
             namespace Sample.Projectors;
 
-            [ProjectorId("some-projector")]
+            [Projector("some-projector")]
             public sealed class NonPartialProjector : IProjector<ProjectorState>
             {
                 public static ProjectionId GetProjectionId(Tags tags) => throw new NotImplementedException();
