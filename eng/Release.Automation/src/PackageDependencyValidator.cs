@@ -10,7 +10,9 @@ enum PackageValidationErrorKind
     PackageVersion,
     DependencyVersion,
     MissingTargetFrameworkGroup,
-    MissingTargetFrameworkAsset
+    MissingTargetFrameworkAsset,
+    MissingReadmeMetadata,
+    MissingReadmeFile
 }
 
 sealed record PackageValidationError(
@@ -33,6 +35,10 @@ sealed record PackageValidationError(
                 $"{PackageId} {PackageVersion}: missing dependency group for target framework {TargetFramework}",
             PackageValidationErrorKind.MissingTargetFrameworkAsset =>
                 $"{PackageId} {PackageVersion}: missing lib/{TargetFramework} assembly assets",
+            PackageValidationErrorKind.MissingReadmeMetadata =>
+                $"{PackageId} {PackageVersion}: missing readme metadata",
+            PackageValidationErrorKind.MissingReadmeFile =>
+                $"{PackageId} {PackageVersion}: missing README file '{Actual}'",
             _ => throw new InvalidOperationException($"Unsupported validation error kind '{Kind}'.")
         };
     }
@@ -94,6 +100,8 @@ static class PackageDependencyValidator
         var packageVersion = nuspec.GetVersion();
         var dependencyGroups = nuspec.GetDependencyGroups().ToImmutableList();
 
+        ValidateReadme(reader, packageId, packageVersion, nuspec.GetReadme(), errors);
+
         if (expectedVersions.TryGetValue(packageId, out var expectedPackageVersion)
             && !packageVersion.Equals(expectedPackageVersion))
         {
@@ -138,6 +146,44 @@ static class PackageDependencyValidator
                     $">= {expectedVersion.ToFullString()}",
                     PackageValidationErrorKind.DependencyVersion));
             }
+        }
+    }
+
+    static void ValidateReadme(
+        PackageArchiveReader reader,
+        string packageId,
+        NuGetVersion packageVersion,
+        string? readmePath,
+        ImmutableList<PackageValidationError>.Builder errors)
+    {
+        if (string.IsNullOrWhiteSpace(readmePath))
+        {
+            errors.Add(new PackageValidationError(
+                packageId,
+                packageVersion.ToFullString(),
+                TargetFramework: null,
+                DependencyId: null,
+                Actual: "(missing)",
+                Expected: "readme metadata",
+                PackageValidationErrorKind.MissingReadmeMetadata));
+
+            return;
+        }
+
+        var normalizedReadmePath = readmePath.Replace('\\', '/');
+        var hasReadmeFile = reader.GetFiles().Any(file =>
+            string.Equals(file.Replace('\\', '/'), normalizedReadmePath, StringComparison.OrdinalIgnoreCase));
+
+        if (!hasReadmeFile)
+        {
+            errors.Add(new PackageValidationError(
+                packageId,
+                packageVersion.ToFullString(),
+                TargetFramework: null,
+                DependencyId: null,
+                Actual: readmePath,
+                Expected: readmePath,
+                PackageValidationErrorKind.MissingReadmeFile));
         }
     }
 

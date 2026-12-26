@@ -24,11 +24,11 @@
     <Description>$(PackageDescription)</Description>
   </PropertyGroup>
 
-  <PropertyGroup Condition="'$(IsPackable)' == 'true' and Exists('README.md')">
+  <PropertyGroup Condition="'$(IsPackable)' == 'true' and Exists('$(MSBuildProjectDirectory)/README.md')">
     <PackageReadmeFile>README.md</PackageReadmeFile>
   </PropertyGroup>
 
-  <ItemGroup Condition="'$(IsPackable)' == 'true' and Exists('README.md')">
-    <None Include="README.md" Pack="true" PackagePath="\" />
+  <ItemGroup Condition="'$(IsPackable)' == 'true' and Exists('$(MSBuildProjectDirectory)/README.md')">
+    <None Include="$(MSBuildProjectDirectory)/README.md" Pack="true" PackagePath="\" />
   </ItemGroup>
 </Project>
