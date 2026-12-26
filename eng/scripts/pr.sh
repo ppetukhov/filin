@@ -317,7 +317,7 @@ analyze() {
     fi
 
     case "$path" in
-      .github/*|eng/*|Directory.Build.props|Directory.Build.targets|Directory.Packages.props|GeneratorProjects.targets|global.json|*.slnx|NuGet.config|Dockerfile|.dockerignore|docker-compose*.yml|build.sh|build.cmd)
+      .github/*|eng/*|Directory.Build.props|Directory.Build.targets|Directory.Packages.props|global.json|*.slnx|NuGet.config|.dockerignore|build.sh|build.cmd)
         C_BUILD_FILES=$((C_BUILD_FILES + 1))
         ;;
     esac
@@ -332,7 +332,7 @@ analyze() {
     esac
 
     case "$path" in
-      *IntegrationTests*|playground/Playground.Web.Tests/*|src/Filin.EventStore.Postgres/*|src/Filin.ProjectionStore.AdoNet/*|postgres/*|docker-compose*.yml|Dockerfile|playground/Playground.Web/*)
+      *IntegrationTests*|playground/Playground.Web.Tests/*|src/Filin.EventStore.Postgres/*|src/Filin.ProjectionStore.AdoNet/*|postgres/*|eng/docker/*|playground/Playground.Web/*)
         C_INTEGRATION_RELEVANT=true
         ;;
     esac
@@ -555,7 +555,7 @@ make_release_notes_content() {
   if [[ "$C_VERSIONS_CHANGED" == true || "$C_CHANGELOG_CHANGED" == true ]]; then
     local modified=""
     if [[ "$C_VERSIONS_CHANGED" == true ]]; then
-      modified="Versions.props"
+      modified="eng/Versions.props"
     fi
     if [[ "$C_CHANGELOG_CHANGED" == true ]]; then
       modified+="${modified:+, }CHANGELOG.md"
@@ -776,7 +776,7 @@ cmd_context() {
   if [[ "$C_CHANGELOG_CHANGED" == true ]]; then changelog_yes_no="yes"; fi
   if [[ "$C_DIAGNOSTICS_CHANGED" == true ]]; then diag_yes_no="yes"; fi
   if [[ "$C_INTEGRATION_RELEVANT" == true ]]; then integration_yes_no="yes"; fi
-  printf 'Versions.props modified: %s\n' "$versions_yes_no"
+  printf 'eng/Versions.props modified: %s\n' "$versions_yes_no"
   printf 'CHANGELOG.md modified: %s\n' "$changelog_yes_no"
   printf 'Analyzer diagnostic definitions/resources changed: %s\n' "$diag_yes_no"
   printf 'Test files changed: %d\n' "$C_TEST_FILES"
@@ -999,7 +999,7 @@ validate_body() {
   local current_section="" has_content=false empty_sections="" type_checked=false
   local meta_changed=""
   if [[ "$C_VERSIONS_CHANGED" == true ]]; then
-    meta_changed="Versions.props"
+    meta_changed="eng/Versions.props"
   fi
   if [[ "$C_CHANGELOG_CHANGED" == true ]]; then
     meta_changed+="${meta_changed:+, }CHANGELOG.md"

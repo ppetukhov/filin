@@ -17,7 +17,7 @@ static partial class VersionBumpProcessor
     const string IsPackableProperty = "IsPackable";
     const string GeneratePackageOnBuildProperty = "GeneratePackageOnBuild";
     const string TrueValue = "true";
-    const string DirectoryPackagesPropsFileName = "Directory.Packages.props";
+    const string DirectoryPackagesPropsFileName = "eng/msbuild/Packages.props";
 
     [GeneratedRegex(@"^[+-]\s*<PackageVersion\s+Include=""([^""]+)""", RegexOptions.IgnoreCase | RegexOptions.Multiline, "en-US")]
     private static partial Regex PackageVersionDiffRegex();
@@ -312,7 +312,7 @@ static partial class VersionBumpProcessor
 
     /// <summary>
     /// Checks if any packages referenced by the current project had their versions 
-    /// updated in Directory.Packages.props since the specified baseline tag.
+    /// updated in eng/msbuild/Packages.props since the specified baseline tag.
     /// </summary>
     static bool HasCentralPackageChanges(
         AbsolutePath rootDirectory,
@@ -320,7 +320,7 @@ static partial class VersionBumpProcessor
         string? baselineTag,
         ILogger logger)
     {
-        // 1. Fetch git diff for Directory.Packages.props
+        // 1. Fetch git diff for eng/msbuild/Packages.props
         var diffOutput = GitTasksHelper.GitDiff(rootDirectory, (RelativePath)DirectoryPackagesPropsFileName, baselineTag);
 
         if (diffOutput.Count == 0)

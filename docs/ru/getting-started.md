@@ -327,11 +327,11 @@ sealed partial class ActiveCoursesProjector : IProjector<ActiveCourses>
 
 ## Запуск sample локально
 
-Из корня репозитория запустите базу из корневого Compose-файла и sample:
+Из корня репозитория запустите базу из Compose-файла в `eng/docker` и sample:
 
 ```bash
 cp .env.example .env
-docker compose -p filin-quickstart up -d --build db
+docker compose --env-file .env -f eng/docker/docker-compose.yml -p filin-quickstart up -d --build db
 dotnet run --project samples/QuickStart/QuickStart.Web
 ```
 

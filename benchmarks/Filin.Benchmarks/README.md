@@ -21,13 +21,14 @@ dotnet run --project benchmarks/Filin.Benchmarks -c Release -- --filter '*Comman
 Start a dedicated PostgreSQL instance from the repository Compose file:
 
 ```bash
-docker compose -p filin-benchmarks up -d --build db
+cp .env.example .env
+docker compose --env-file .env -f eng/docker/docker-compose.yml -p filin-benchmarks up -d --build db
 ```
 
 Connection strings default to the Compose development users and can be overridden with `FILIN_EVENTSTORE_CONNECTION` and `FILIN_PROJECTIONSTORE_CONNECTION`. Use a fresh volume for clean measurements:
 
 ```bash
-docker compose -p filin-benchmarks down -v
+docker compose --env-file .env -f eng/docker/docker-compose.yml -p filin-benchmarks down -v
 ```
 
 You can also trigger the manual **Benchmarks** GitHub Actions workflow (`workflow_dispatch`), which runs the same scenario in CI and uploads JSON and logs as artifacts.

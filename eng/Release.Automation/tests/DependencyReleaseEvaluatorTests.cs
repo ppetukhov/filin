@@ -30,7 +30,7 @@ public class DependencyReleaseEvaluatorTests
 
         // Act
         var result = DependencyReleaseEvaluator.HaveAnyDependenciesUpdatedSinceBaseline(
-            versionsPropsFile: (RelativePath)"Versions.props",
+            versionsPropsFile: (RelativePath)"eng/Versions.props",
             ctx: ctx,
             contexts: contexts);
 
@@ -57,7 +57,7 @@ public class DependencyReleaseEvaluatorTests
 
         // Act
         var result = DependencyReleaseEvaluator.HaveAnyDependenciesUpdatedSinceBaseline(
-            versionsPropsFile: (RelativePath)"Versions.props",
+            versionsPropsFile: (RelativePath)"eng/Versions.props",
             ctx: ctx,
             contexts: contexts);
 
@@ -79,7 +79,7 @@ public class DependencyReleaseEvaluatorTests
               </PropertyGroup>
             </Project>
             """;
-        await ws.CreateFileCommitWithTagsAsync("Versions.props", baselineVersionsXml, "MainApp-v1.0.0");
+        await ws.CreateFileCommitWithTagsAsync("eng/Versions.props", baselineVersionsXml, "MainApp-v1.0.0");
 
         _ = await ws.CreateTextFileAsync("src/CoreLib/CoreLib.csproj", "<Project Sdk=\"Microsoft.NET.Sdk\" />");
         _ = await ws.CreateTextFileAsync("src/App/MainApp.csproj", "<Project Sdk=\"Microsoft.NET.Sdk\" />");
@@ -102,7 +102,7 @@ public class DependencyReleaseEvaluatorTests
 
         // Act
         var result = DependencyReleaseEvaluator.HaveAnyDependenciesUpdatedSinceBaseline(
-            versionsPropsFile: (RelativePath)"Versions.props",
+            versionsPropsFile: (RelativePath)"eng/Versions.props",
             ctx: appCtx,
             contexts: contexts);
 
@@ -132,7 +132,7 @@ public class DependencyReleaseEvaluatorTests
               </PropertyGroup>
             </Project>
             """;
-        await ws.CreateFileCommitWithTagsAsync("Versions.props", baselineVersionsXml, "MainApp-v1.0.0");
+        await ws.CreateFileCommitWithTagsAsync("eng/Versions.props", baselineVersionsXml, "MainApp-v1.0.0");
 
         _ = await ws.CreateTextFileAsync("src/CoreLib/CoreLib.csproj", "<Project Sdk=\"Microsoft.NET.Sdk\" />");
         _ = await ws.CreateTextFileAsync("src/App/MainApp.csproj", "<Project Sdk=\"Microsoft.NET.Sdk\" />");
@@ -162,7 +162,7 @@ public class DependencyReleaseEvaluatorTests
 
         // Act
         var result = DependencyReleaseEvaluator.HaveAnyDependenciesUpdatedSinceBaseline(
-            versionsPropsFile: (RelativePath)"Versions.props",
+            versionsPropsFile: (RelativePath)"eng/Versions.props",
             ctx: appCtx,
             contexts: contexts);
 
@@ -181,7 +181,7 @@ public class DependencyReleaseEvaluatorTests
 
         // Commit invalid XML in Versions.props at baseline tag
         var invalidXml = "<Project><PropertyGroup>Corrupted XML Content";
-        await ws.CreateFileCommitWithTagsAsync("Versions.props", invalidXml, "MainApp-v1.0.0");
+        await ws.CreateFileCommitWithTagsAsync("eng/Versions.props", invalidXml, "MainApp-v1.0.0");
 
         _ = await ws.CreateTextFileAsync("src/CoreLib/CoreLib.csproj", "<Project Sdk=\"Microsoft.NET.Sdk\" />");
         _ = await ws.CreateTextFileAsync("src/App/MainApp.csproj", "<Project Sdk=\"Microsoft.NET.Sdk\" />");
@@ -208,7 +208,7 @@ public class DependencyReleaseEvaluatorTests
 
         // Act
         var result = DependencyReleaseEvaluator.HaveAnyDependenciesUpdatedSinceBaseline(
-            versionsPropsFile: (RelativePath)"Versions.props",
+            versionsPropsFile: (RelativePath)"eng/Versions.props",
             ctx: appCtx,
             contexts: contexts);
 
@@ -231,7 +231,7 @@ public class DependencyReleaseEvaluatorTests
               </PropertyGroup>
             </Project>
             """;
-        await ws.CreateFileCommitWithTagsAsync("Versions.props", baselineVersionsXml, "MainApp-v1.0.0");
+        await ws.CreateFileCommitWithTagsAsync("eng/Versions.props", baselineVersionsXml, "MainApp-v1.0.0");
 
         _ = await ws.CreateTextFileAsync("src/CoreLib/CoreLib.csproj", "<Project Sdk=\"Microsoft.NET.Sdk\" />");
         _ = await ws.CreateTextFileAsync("src/App/MainApp.csproj", "<Project Sdk=\"Microsoft.NET.Sdk\" />");
@@ -258,7 +258,7 @@ public class DependencyReleaseEvaluatorTests
 
         // Act
         var result = DependencyReleaseEvaluator.HaveAnyDependenciesUpdatedSinceBaseline(
-            versionsPropsFile: (RelativePath)"Versions.props",
+            versionsPropsFile: (RelativePath)"eng/Versions.props",
             ctx: appCtx,
             contexts: contexts);
 
@@ -281,7 +281,7 @@ public class DependencyReleaseEvaluatorTests
               </PropertyGroup>
             </Project>
             """;
-        await ws.CreateFileCommitWithTagsAsync("Versions.props", baselineVersionsXml, "MainApp-v1.0.0");
+        await ws.CreateFileCommitWithTagsAsync("eng/Versions.props", baselineVersionsXml, "MainApp-v1.0.0");
 
         _ = await ws.CreateTextFileAsync("src/CoreLib/CoreLib.csproj", "<Project Sdk=\"Microsoft.NET.Sdk\" />");
         _ = await ws.CreateTextFileAsync("src/App/MainApp.csproj", "<Project Sdk=\"Microsoft.NET.Sdk\" />");
@@ -309,7 +309,7 @@ public class DependencyReleaseEvaluatorTests
 
         // Act
         var result = DependencyReleaseEvaluator.HaveAnyDependenciesUpdatedSinceBaseline(
-            versionsPropsFile: (RelativePath)"Versions.props",
+            versionsPropsFile: (RelativePath)"eng/Versions.props",
             ctx: appCtx,
             contexts: contexts);
 
@@ -333,7 +333,7 @@ public class DependencyReleaseEvaluatorTests
               </PropertyGroup>
             </Project>
             """;
-        await ws.CreateFileCommitWithTagsAsync("Versions.props", baselineVersionsXml, "MainApp-v1.0.0");
+        await ws.CreateFileCommitWithTagsAsync("eng/Versions.props", baselineVersionsXml, "MainApp-v1.0.0");
 
         _ = await ws.CreateTextFileAsync("src/CoreLib/CoreLib.csproj", "<Project Sdk=\"Microsoft.NET.Sdk\" />");
         _ = await ws.CreateTextFileAsync("src/UtilLib/UtilLib.csproj", "<Project Sdk=\"Microsoft.NET.Sdk\" />");
@@ -373,7 +373,7 @@ public class DependencyReleaseEvaluatorTests
 
         // Act
         var result = DependencyReleaseEvaluator.HaveAnyDependenciesUpdatedSinceBaseline(
-            versionsPropsFile: (RelativePath)"Versions.props",
+            versionsPropsFile: (RelativePath)"eng/Versions.props",
             ctx: appCtx,
             contexts: contexts);
 

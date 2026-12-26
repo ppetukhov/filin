@@ -92,14 +92,17 @@ static partial class GitTasksHelper
     }
 
     public static IReadOnlyCollection<Output> GitShow(AbsolutePath rootDirectory, RelativePath relativePath, string tagName) =>
-        GitTasks.Git($"show \"{tagName}:{relativePath}\"", rootDirectory, logInvocation: false, logOutput: false);
+        GitTasks.Git($"show \"{tagName}:{ToGitPath(relativePath)}\"", rootDirectory, logInvocation: false, logOutput: false);
 
     public static IReadOnlyCollection<Output> GitDiff(AbsolutePath rootDirectory, RelativePath relativePath, string? baselineTag)
     {
         var range = GetRange(baselineTag);
 
-        return GitTasks.Git($"diff -U0 {range} -- \"{relativePath}\"", rootDirectory, logInvocation: false, logOutput: false);
+        return GitTasks.Git($"diff -U0 {range} -- \"{ToGitPath(relativePath)}\"", rootDirectory, logInvocation: false, logOutput: false);
     }
+
+    static string ToGitPath(RelativePath relativePath) =>
+        relativePath.ToString().Replace('\\', '/');
 
     public static bool DoesGitTagExist(AbsolutePath rootDirectory, string tagName)
     {
