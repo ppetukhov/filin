@@ -13,6 +13,9 @@
 !.opencode/skills/filin-analyzer/
 .opencode/skills/filin-analyzer/*
 !.opencode/skills/filin-analyzer/SKILL.md
+!.opencode/skills/filin-pr/
+.opencode/skills/filin-pr/*
+!.opencode/skills/filin-pr/SKILL.md
 .claude/
 !.claude/settings.json
 .cursor/
