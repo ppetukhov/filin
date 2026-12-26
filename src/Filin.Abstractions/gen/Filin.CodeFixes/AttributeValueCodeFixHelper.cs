@@ -57,23 +57,52 @@ static class AttributeValueCodeFixHelper
     {
         newRoot = null;
 
-        if (attribute.Parent is not AttributeListSyntax attributeList ||
-            attributeList.Parent is not TypeDeclarationSyntax declaration)
+        if (attribute.Parent is not AttributeListSyntax attributeList)
+        {
+            return false;
+        }
+
+        if (attributeList.Parent is MemberDeclarationSyntax declaration)
+        {
+            if (attributeList.Attributes.Count == 1)
+            {
+                var updatedDeclaration = declaration.WithAttributeLists(declaration.AttributeLists.Remove(attributeList));
+
+                if (declaration.AttributeLists.Count > 0 && declaration.AttributeLists[0] == attributeList)
+                {
+                    updatedDeclaration = updatedDeclaration.WithLeadingTrivia(attributeList.GetLeadingTrivia());
+                }
+
+                updatedDeclaration = updatedDeclaration.WithAdditionalAnnotations(Formatter.Annotation);
+                newRoot = root.ReplaceNode(declaration, updatedDeclaration);
+            }
+            else
+            {
+                var updatedList = attributeList
+                    .WithAttributes(attributeList.Attributes.Remove(attribute))
+                    .WithAdditionalAnnotations(Formatter.Annotation);
+                newRoot = root.ReplaceNode(attributeList, updatedList);
+            }
+
+            return true;
+        }
+
+        if (attributeList.Parent is not ParameterSyntax parameter)
         {
             return false;
         }
 
         if (attributeList.Attributes.Count == 1)
         {
-            var updatedDeclaration = declaration.WithAttributeLists(declaration.AttributeLists.Remove(attributeList));
+            var updatedParameter = parameter.WithAttributeLists(parameter.AttributeLists.Remove(attributeList));
 
-            if (declaration.AttributeLists.Count > 0 && declaration.AttributeLists[0] == attributeList)
+            if (parameter.AttributeLists.Count > 0 && parameter.AttributeLists[0] == attributeList)
             {
-                updatedDeclaration = updatedDeclaration.WithLeadingTrivia(attributeList.GetLeadingTrivia());
+                updatedParameter = updatedParameter.WithLeadingTrivia(attributeList.GetLeadingTrivia());
             }
 
-            updatedDeclaration = updatedDeclaration.WithAdditionalAnnotations(Formatter.Annotation);
-            newRoot = root.ReplaceNode(declaration, updatedDeclaration);
+            updatedParameter = updatedParameter.WithAdditionalAnnotations(Formatter.Annotation);
+            newRoot = root.ReplaceNode(parameter, updatedParameter);
         }
         else
         {

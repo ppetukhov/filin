@@ -26,7 +26,8 @@ public sealed class DiagnosticDescriptorContractTests
         (DiagnosticDescriptors.UnmatchedQueryTag, "4", "Design"),
         (DiagnosticDescriptors.MissingQueryEventTypes, "4", "Usage"),
         (DiagnosticDescriptors.MissingProjectorQueryEventTypes, "4", "Usage"),
-        (DiagnosticDescriptors.UnusedCommandQueryEventTag, "5", "Design")
+        (DiagnosticDescriptors.UnusedCommandQueryEventTag, "5", "Design"),
+        (DiagnosticDescriptors.InvalidTagName, "5", "Naming")
     ];
 
     static readonly HashSet<string> StandardCategories =

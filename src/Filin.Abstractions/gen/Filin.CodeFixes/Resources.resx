@@ -130,4 +130,22 @@
   <data name="ReplaceEventTagTitleFormat" xml:space="preserve">
     <value>Use projector tag '{0}'</value>
   </data>
+  <data name="ReplaceInvalidTagTitleFormat" xml:space="preserve">
+    <value>Replace with tag '{0}'</value>
+  </data>
+  <data name="ReplaceInvalidTagsFixAllTitle" xml:space="preserve">
+    <value>Replace invalid tags with sanitized names</value>
+  </data>
+  <data name="RemoveInvalidEventTagTitle" xml:space="preserve">
+    <value>Remove [EventTag] attribute</value>
+  </data>
+  <data name="RemoveInvalidQueryTagTitle" xml:space="preserve">
+    <value>Remove invalid tag from [QueryTags]</value>
+  </data>
+  <data name="RemoveInvalidQueryTagParameterTitle" xml:space="preserve">
+    <value>Remove invalid tag parameter from [QueryTagParameters]</value>
+  </data>
+  <data name="RemoveInvalidTagFromTitle" xml:space="preserve">
+    <value>Remove From argument from [QueryTagParameters]</value>
+  </data>
 </root>

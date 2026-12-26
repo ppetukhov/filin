@@ -130,4 +130,22 @@
   <data name="ReplaceEventTagTitleFormat" xml:space="preserve">
     <value>Использовать тег проектора '{0}'</value>
   </data>
+  <data name="ReplaceInvalidTagTitleFormat" xml:space="preserve">
+    <value>Заменить на тег '{0}'</value>
+  </data>
+  <data name="ReplaceInvalidTagsFixAllTitle" xml:space="preserve">
+    <value>Заменить некорректные теги очищенными именами</value>
+  </data>
+  <data name="RemoveInvalidEventTagTitle" xml:space="preserve">
+    <value>Удалить атрибут [EventTag]</value>
+  </data>
+  <data name="RemoveInvalidQueryTagTitle" xml:space="preserve">
+    <value>Удалить некорректный тег из [QueryTags]</value>
+  </data>
+  <data name="RemoveInvalidQueryTagParameterTitle" xml:space="preserve">
+    <value>Удалить некорректный параметр тега из [QueryTagParameters]</value>
+  </data>
+  <data name="RemoveInvalidTagFromTitle" xml:space="preserve">
+    <value>Удалить аргумент From из [QueryTagParameters]</value>
+  </data>
 </root>

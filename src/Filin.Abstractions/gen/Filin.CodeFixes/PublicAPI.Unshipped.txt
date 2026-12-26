@@ -59,3 +59,8 @@ Filin.CodeFixes.UnusedCommandQueryEventTagCodeFixProvider.UnusedCommandQueryEven
 override Filin.CodeFixes.UnusedCommandQueryEventTagCodeFixProvider.FixableDiagnosticIds.get -> System.Collections.Immutable.ImmutableArray<string!>
 override Filin.CodeFixes.UnusedCommandQueryEventTagCodeFixProvider.GetFixAllProvider() -> Microsoft.CodeAnalysis.CodeFixes.FixAllProvider!
 override Filin.CodeFixes.UnusedCommandQueryEventTagCodeFixProvider.RegisterCodeFixesAsync(Microsoft.CodeAnalysis.CodeFixes.CodeFixContext context) -> System.Threading.Tasks.Task!
+Filin.CodeFixes.InvalidTagNameCodeFixProvider
+Filin.CodeFixes.InvalidTagNameCodeFixProvider.InvalidTagNameCodeFixProvider() -> void
+override Filin.CodeFixes.InvalidTagNameCodeFixProvider.FixableDiagnosticIds.get -> System.Collections.Immutable.ImmutableArray<string!>
+override Filin.CodeFixes.InvalidTagNameCodeFixProvider.GetFixAllProvider() -> Microsoft.CodeAnalysis.CodeFixes.FixAllProvider!
+override Filin.CodeFixes.InvalidTagNameCodeFixProvider.RegisterCodeFixesAsync(Microsoft.CodeAnalysis.CodeFixes.CodeFixContext context) -> System.Threading.Tasks.Task!

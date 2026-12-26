@@ -22,6 +22,7 @@ Filin поставляет анализаторы Roslyn для source generatio
 | [FILIN403](#filin403) | `[QueryEventTypes]` не объявлен для идентификатора запроса | Запросы | `Usage` | Добавить, изменить id или удалить |
 | [FILIN404](#filin404) | Проектор требует `[QueryEventTypes]` | Запросы | `Usage` | Добавить `[QueryEventTypes]` |
 | [FILIN501](#filin501) | Тег `[EventTag]` игнорируется проектором | Теги | `Design` | Удалить или заменить тег |
+| [FILIN502](#filin502) | Некорректное имя тега | Теги | `Naming` | Удалить или заменить тег |
 
 ## ID правил и категории
 
@@ -554,4 +555,46 @@ public sealed partial record CreateCourse(
 
 [QueryTagParameters("course")]
 public sealed partial class CreateCourseProjector : IProjector<CreateCourseState>;
+```
+
+## FILIN502
+
+**Название:** Некорректное имя тега
+
+**Категория:** `Naming`
+
+**Уровень:** `Warning`
+
+### Причина
+
+Значение тега в `[EventTag]`, `[QueryTags]`, `[QueryTagParameters]` или свойстве `From` атрибута `[QueryTagParameters]` равно `null`, пустое или состоит только из пробелов; начинается или заканчивается пробельным символом; содержит управляющий символ (`\t`, `\r`, `\n` и подобные); содержит невидимый форматирующий символ Unicode, например нулевой пробел; или содержит разделитель строк или абзацев (`U+2028`, `U+2029`). Видимые пробельные символы Unicode категории `Zs` (обычный пробел, NBSP и подобные) допустимы только внутри тега, между непробельными символами. Тег не должен заканчиваться на `:`: Filin сам добавляет `:` как разделитель между префиксом тега и его значением, поэтому завершающее `:` создаёт пустой суффикс или двойной разделитель.
+
+### Как исправить
+
+Удалите запрещённые символы и завершающее `:`, а также обрежьте пробелы в начале и конце. Code fix может заменить некорректное значение очищенным тегом или удалить его. При удалении единственного значения `[QueryTags]` или `[QueryTagParameters]` удаляется весь атрибут; удаление некорректного `[EventTag]` удаляет атрибут, а удаление некорректного `From` удаляет только именованный аргумент `From`. Fix All поддерживает области документа, проекта и решения.
+
+Неправильно:
+
+```csharp
+[EventTag(" course: ")]
+public sealed class CourseCreated;
+
+[QueryTagParameters("course:")]
+public sealed partial class CourseProjector : IProjector<CourseState>;
+
+[QueryTagParameters("student", From = "new-student:")]
+public sealed partial class StudentProjector : IProjector<StudentState>;
+```
+
+Правильно:
+
+```csharp
+[EventTag("course")]
+public sealed class CourseCreated;
+
+[QueryTagParameters("course")]
+public sealed partial class CourseProjector : IProjector<CourseState>;
+
+[QueryTagParameters("student", From = "new-student")]
+public sealed partial class StudentProjector : IProjector<StudentState>;
 ```

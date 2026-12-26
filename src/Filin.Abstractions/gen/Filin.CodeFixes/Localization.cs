@@ -133,6 +133,31 @@ static class Localization
         return string.Format(culture, format, tag);
     }
 
+    internal static string GetReplaceInvalidTagTitle(string tag)
+    {
+        var culture = CurrentCulture;
+        var format = ResourceManager.GetString("ReplaceInvalidTagTitleFormat", culture) ??
+            "Replace with tag '{0}'";
+
+        return string.Format(culture, format, tag);
+    }
+
+    internal static string ReplaceInvalidTagsFixAllTitle =>
+        GetString("ReplaceInvalidTagsFixAllTitle", "Replace invalid tags with sanitized names");
+
+    internal static string RemoveInvalidEventTagTitle =>
+        GetString("RemoveInvalidEventTagTitle", "Remove [EventTag] attribute");
+
+    internal static string RemoveInvalidQueryTagTitle =>
+        GetString("RemoveInvalidQueryTagTitle", "Remove invalid tag from [QueryTags]");
+
+    internal static string RemoveInvalidQueryTagParameterTitle =>
+        GetString("RemoveInvalidQueryTagParameterTitle", "Remove invalid tag parameter from [QueryTagParameters]");
+
+    internal static string RemoveInvalidTagFromTitle =>
+        GetString("RemoveInvalidTagFromTitle", "Remove From argument from [QueryTagParameters]");
+
+
     static string GetString(string resourceName, string fallback) =>
         ResourceManager.GetString(resourceName, CurrentCulture) ?? fallback;
 

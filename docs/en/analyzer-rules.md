@@ -22,6 +22,7 @@ Filin ships Roslyn analyzers for source generation, type contracts, event types,
 | [FILIN403](#filin403) | `[QueryEventTypes]` is missing for query id | Queries | `Usage` | Add, change the query id, or remove |
 | [FILIN404](#filin404) | Projector is missing `[QueryEventTypes]` | Queries | `Usage` | Add `[QueryEventTypes]` |
 | [FILIN501](#filin501) | `[EventTag]` is ignored by the projector | Tags | `Design` | Remove or replace the tag |
+| [FILIN502](#filin502) | Invalid tag name | Tags | `Naming` | Remove or replace the tag |
 
 ## Rule IDs and categories
 
@@ -554,4 +555,46 @@ public sealed partial record CreateCourse(
 
 [QueryTagParameters("course")]
 public sealed partial class CreateCourseProjector : IProjector<CreateCourseState>;
+```
+
+## FILIN502
+
+**Title:** Invalid tag name
+
+**Category:** `Naming`
+
+**Severity:** `Warning`
+
+### Cause
+
+A tag value in `[EventTag]`, `[QueryTags]`, `[QueryTagParameters]`, or the `From` property of `[QueryTagParameters]` is `null`, empty, or contains only whitespace; starts or ends with a whitespace character; contains a control character (`\t`, `\r`, `\n`, and similar); contains an invisible Unicode formatting character such as a zero-width space; or contains a line or paragraph separator (`U+2028`, `U+2029`). Printable Unicode space separators (category `Zs`, for example a regular space or NBSP) are allowed only inside a tag, between non-whitespace characters. A tag must not end with `:`: Filin adds `:` itself as the separator between a tag prefix and its value, so a trailing `:` produces an empty suffix or a double separator.
+
+### How to fix
+
+Remove invalid characters and trailing `:`, and trim leading and trailing whitespace. The code fix can replace the invalid value with the sanitized tag, or remove it. Removing the only value of `[QueryTags]` or `[QueryTagParameters]` removes the whole attribute; removing an invalid `[EventTag]` removes the attribute, and removing an invalid `From` removes only the named `From` argument. Fix All supports document, project, and solution scopes.
+
+Incorrect:
+
+```csharp
+[EventTag(" course: ")]
+public sealed class CourseCreated;
+
+[QueryTagParameters("course:")]
+public sealed partial class CourseProjector : IProjector<CourseState>;
+
+[QueryTagParameters("student", From = "new-student:")]
+public sealed partial class StudentProjector : IProjector<StudentState>;
+```
+
+Correct:
+
+```csharp
+[EventTag("course")]
+public sealed class CourseCreated;
+
+[QueryTagParameters("course")]
+public sealed partial class CourseProjector : IProjector<CourseState>;
+
+[QueryTagParameters("student", From = "new-student")]
+public sealed partial class StudentProjector : IProjector<StudentState>;
 ```

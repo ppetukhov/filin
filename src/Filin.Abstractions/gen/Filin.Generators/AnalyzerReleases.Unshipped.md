@@ -19,3 +19,4 @@ FILIN402 | Design | Warning | UnmatchedQueryTag
 FILIN403 | Usage | Warning | MissingQueryEventTypes
 FILIN404 | Usage | Warning | MissingProjectorQueryEventTypes
 FILIN501 | Design | Warning | UnusedCommandQueryEventTag
+FILIN502 | Naming | Warning | InvalidTagName

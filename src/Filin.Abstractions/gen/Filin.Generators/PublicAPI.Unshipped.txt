@@ -43,3 +43,7 @@ Filin.Generators.UnusedCommandQueryEventTagAnalyzer
 Filin.Generators.UnusedCommandQueryEventTagAnalyzer.UnusedCommandQueryEventTagAnalyzer() -> void
 override Filin.Generators.UnusedCommandQueryEventTagAnalyzer.Initialize(Microsoft.CodeAnalysis.Diagnostics.AnalysisContext! context) -> void
 override Filin.Generators.UnusedCommandQueryEventTagAnalyzer.SupportedDiagnostics.get -> System.Collections.Immutable.ImmutableArray<Microsoft.CodeAnalysis.DiagnosticDescriptor!>
+Filin.Generators.InvalidTagNameAnalyzer
+Filin.Generators.InvalidTagNameAnalyzer.InvalidTagNameAnalyzer() -> void
+override Filin.Generators.InvalidTagNameAnalyzer.Initialize(Microsoft.CodeAnalysis.Diagnostics.AnalysisContext! context) -> void
+override Filin.Generators.InvalidTagNameAnalyzer.SupportedDiagnostics.get -> System.Collections.Immutable.ImmutableArray<Microsoft.CodeAnalysis.DiagnosticDescriptor!>

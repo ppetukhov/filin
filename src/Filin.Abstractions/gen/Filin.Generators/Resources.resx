@@ -121,6 +121,15 @@
   <data name="InvalidEventTypeNameDescription" xml:space="preserve">
     <value>Filin uses event type names as canonical identifiers in [EventType] and [QueryEventTypes]. Names may contain printable Unicode space separators (category Zs) and '@' only inside the name: they must contain at least one non-whitespace character, must not start or end with whitespace, and cannot contain control characters, Unicode formatting characters, or line and paragraph separators. In [EventType], a name ending with '@' followed by digits is ambiguous with the Name@Version form and requires the version to be supplied as the attribute argument.</value>
   </data>
+  <data name="InvalidTagNameTitle" xml:space="preserve">
+    <value>Invalid tag name</value>
+  </data>
+  <data name="InvalidTagNameMessageFormat" xml:space="preserve">
+    <value>Tag name '{0}' is invalid. Tags must be non-empty, must not start or end with whitespace, must contain a non-whitespace character, must not end with ':'; they must not contain control or invisible formatting characters or line/paragraph separators, and printable spaces are allowed only inside a tag.</value>
+  </data>
+  <data name="InvalidTagNameDescription" xml:space="preserve">
+    <value>Filin uses [EventTag], [QueryTags], and [QueryTagParameters] values as tag names and tag prefixes. Tags may contain printable Unicode space separators (category Zs) only inside the value, must contain at least one non-whitespace character, must not start or end with whitespace, and cannot contain control characters, Unicode formatting characters, or line and paragraph separators. A tag must not end with ':' because Filin adds ':' itself as the separator between a tag prefix and its value; a trailing ':' produces an empty suffix or a double separator.</value>
+  </data>
   <data name="UnusedEventTypeTitle" xml:space="preserve">
     <value>Event type is never selected</value>
   </data>
