@@ -39,7 +39,7 @@ Use this skill when working on files in:
 | `src/Filin.ProjectionStore.AdoNet/tests/Internal/ProjectionStoreTestContext.cs` | key, CreateId, timestampUtc, payload, position, ... |
 | `src/Filin.ProjectionStore.AdoNet/tests/Internal/TestDbParameterCollection.cs` | Clear |
 | `src/Filin.ProjectionStore.AdoNet/tests/ProjectionStoreTests.cs` | Token, LoadAsync_WhenQueryFails_LogsAndRethrowsOriginalException, ClearAsyncWhenWriteFails_LogsAndRethrows, ProjectionStoreTests, LoadAsync_WhenProjectorTypeIsNotRegistered_ThrowsProjectionStoreException, ... |
-| `src/Filin/src/Internal/StateManager.cs` | CacheItemFactory, projectionId |
+| `src/Filin/src/Internal/StateManager.cs` | CacheItemFactory, projectionId, _inMemoryOnly |
 | `src/Filin/tests/TestSupport.cs` | position, cancellationToken, cancellationToken, ClearAsync, projectionId, ... |
 
 ## Entry Points
@@ -55,6 +55,16 @@ Use this skill when working on files in:
 - **Filin.ProjectionStore.AdoNet/tests** (3 cross-edges)
 - **src/Internal +11 dirs** (1 cross-edges)
 - **Filin/tests +3 dirs · TestState** (1 cross-edges)
+
+## InMemoryOnly Projectors
+
+`[Projector("...", InMemoryOnly = true)]` opts a projection out of `IProjectionStore` persistence (issue #62):
+
+- `ProjectorAttribute.InMemoryOnly` (default `false`) is parsed by `CodeGenerator.ProjectorIdParser`.
+- `CodeGenerator.ProjectorIdEmitter` emits `static public bool InMemoryOnly { get; }` alongside `ProjectorId`.
+- `IProjector<TState>.InMemoryOnly` is forwarded by `IProjectorProxy<TState>` / `ProjectorProxy<TProjector, TState>`.
+- `StateManager<TState>` (`_inMemoryOnly`) skips `IProjectionStore.LoadAsync` and save calls while keeping `LRUCache` and event replay; existing stored rows are ignored and core `ClearAsync` is not invoked.
+- If every projector is `InMemoryOnly`, `IProjectionStore` / `AddProjectionStoreAdoNet()` can be omitted.
 
 ## How to Explore
 

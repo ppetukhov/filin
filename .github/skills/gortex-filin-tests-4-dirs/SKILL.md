@@ -35,14 +35,14 @@ Use this skill when working on files in:
 | `src/Filin.Abstractions/src/Storage/Projection.cs` | Id, Timestamp, Projection, Position, Payload |
 | `src/Filin/src/CommandHandler.cs` | TrySetException, cancellationToken, exception, ExecuteAsync, command |
 | `src/Filin/src/Internal/SaveProjectionBlock.cs` | projections, OfferMessage, Dispose, SaveProjectionBlock.<init>, _disposed, ... |
-| `src/Filin/src/Internal/StateManager.cs` | Dispose, projectionId, cacheEntry, UpdateCacheItem |
+| `src/Filin/src/Internal/StateManager.cs` | Dispose, projectionId, cacheEntry, UpdateCacheItem, _inMemoryOnly |
 | `src/Filin/src/QueryHandler.cs` | query, QueryAsync, cancellationToken |
 | `src/Filin/tests/CommandHandlerAdditionalTests.cs` | ExecuteAsync_WhenDeciderProducesMultipleEvents_ShouldUseBatchAppend, ExecuteAsync_WhenAppendThrows_ShouldPropagateException, ExecuteAsync_WhenProjectorThrowsWhileApplyingEvent_ShouldPropagateException, CommandHandlerAdditionalTests, ExecuteAsync_WithCanceledToken_ShouldCancelTask, ... |
 | `src/Filin/tests/QueryHandlerAdditionalTests.cs` | QueryHandlerAdditionalTests, WaitForCacheAsync, predicate, projectionId, QueryAsync_WhenCachedStateHasNewerEvents_ShouldReturnUpdatedStateAndSaveIt, ... |
 | `src/Filin/tests/SaveProjectionBlockTests.cs` | Send_WithoutProjectionStore_ShouldBeNoOp, SaveBatch_WhenStoreThrows_ShouldLogAndContinueProcessing, SaveProjectionBlockTests, index, Dispose_MultipleCalls_ShouldBeIdempotent, ... |
 | `src/Filin/tests/StateManagerTests.cs` | projectionId, SaveStateBlock_WhenUpdated_ShouldUpdateCacheAndSaveProjection, LoadState_WhenNoEventsAndNoProjection_ShouldReturnNullUnchangedState, LoadAsync, LoadState_WithCachedProjection_ShouldReadEventsAfterProjectionPosition, ... |
 | `src/Filin/tests/StubAppendEventsBlock.cs` | Fault, Complete, exception |
-| `src/Filin/tests/TestDomain.cs` | EventCount, TestQuery, TCommand, Key, TestState, ... |
+| `src/Filin/tests/TestDomain.cs` | EventCount, TestQuery, TCommand, Key, TestState, ..., InMemoryOnly |
 | `src/Filin/tests/TestSupport.cs` | StateManagerHarness.<init>, state, projectNext, SaveException, ManualTimeProvider, ... |
 | `src/Filin/tests/TypeManifestProviderTests.cs` | options, Configure, options, Configure |
 
@@ -50,6 +50,16 @@ Use this skill when working on files in:
 
 - **Filin/tests +3 dirs · Set** (6 cross-edges)
 - **tests/Integration +8 dirs** (1 cross-edges)
+
+## InMemoryOnly Projectors
+
+`[Projector("...", InMemoryOnly = true)]` opts a projection out of `IProjectionStore` persistence (issue #62):
+
+- `ProjectorAttribute.InMemoryOnly` (default `false`) is parsed by `CodeGenerator.ProjectorIdParser`.
+- `CodeGenerator.ProjectorIdEmitter` emits `static public bool InMemoryOnly { get; }` alongside `ProjectorId`.
+- `IProjector<TState>.InMemoryOnly` is forwarded by `IProjectorProxy<TState>` / `ProjectorProxy<TProjector, TState>`.
+- `StateManager<TState>` (`_inMemoryOnly`) skips `IProjectionStore.LoadAsync` and save calls while keeping `LRUCache` and event replay; existing stored rows are ignored and core `ClearAsync` is not invoked.
+- If every projector is `InMemoryOnly`, `IProjectionStore` / `AddProjectionStoreAdoNet()` can be omitted.
 
 ## How to Explore
 

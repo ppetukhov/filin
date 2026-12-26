@@ -13,6 +13,15 @@ public sealed class ProjectorAttributeTests
 
         Assert.Equal("CreateCourse", attribute.Name);
         Assert.Equal(2u, attribute.Version);
+        Assert.False(attribute.InMemoryOnly);
+    }
+
+    [Fact]
+    public void InMemoryOnly_CanBeSet()
+    {
+        var attribute = new ProjectorAttribute("CreateCourse") { InMemoryOnly = true };
+
+        Assert.True(attribute.InMemoryOnly);
     }
 
     [Fact]

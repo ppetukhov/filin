@@ -37,7 +37,7 @@ partial class CodeGenerator
 
                     var targetType = new ObjectSpec(namedTypeSymbol);
 
-                    var array = ImmutableArray.CreateBuilder<(string Name, uint Version, ObjectSpec TargetType)>();
+                    var array = ImmutableArray.CreateBuilder<(string Name, uint Version, bool InMemoryOnly, ObjectSpec TargetType)>();
 
                     foreach (var attr in ctx.Attributes)
                     {
@@ -57,7 +57,18 @@ partial class CodeGenerator
                             version = (uint)attr.ConstructorArguments[1].Value!;
                         }
 
-                        array.Add((name, version, targetType));
+                        var inMemoryOnly = false;
+
+                        foreach (var namedArgument in attr.NamedArguments)
+                        {
+                            if (namedArgument.Key == Constants.InMemoryOnlyProperty && namedArgument.Value.Value is bool value)
+                            {
+                                inMemoryOnly = value;
+                                break;
+                            }
+                        }
+
+                        array.Add((name, version, inMemoryOnly, targetType));
                     }
 
                     return array.ToImmutable();
@@ -67,7 +78,7 @@ partial class CodeGenerator
                 {
                     ct.ThrowIfCancellationRequested();
 
-                    var (name, version, targetType) = item;
+                    var (name, version, inMemoryOnly, targetType) = item;
 
                     var idFormated = name;
 
@@ -79,7 +90,8 @@ partial class CodeGenerator
                     return new ProjectorId(
                         TargetType: targetType,
                         Id: idFormated,
-                        Raw: (ProjectorName: name, Version: version));
+                        Raw: (ProjectorName: name, Version: version),
+                        InMemoryOnly: inMemoryOnly);
                 }).WithTrackingName($"select_{nameof(ProjectorId)}")
                 .Collect()
                 .SelectMany(static (eventTypes, ct) =>

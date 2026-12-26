@@ -64,10 +64,10 @@ Use this skill when working on files in:
 | `src/Filin/src/Configuration/FilinOptionsProvider.cs` | FilinOptionsProvider, options, Configure |
 | `src/Filin/src/HandlersFactory.cs` | key, HandlersFactory, CreateStateManagerInstance, CreateCommandHandler, CreateDeciderInvokerInstance, ... |
 | `src/Filin/src/Internal/DeciderProxy.cs` | DeciderProxy, TState, TCommand, TDecider |
-| `src/Filin/src/Internal/IProjectorProxy.cs` | ProjectorId, GetProjectionId, TState, tags, IProjectorProxy, ... |
-| `src/Filin/src/Internal/ProjectorProxy.cs` | TProjector, GetQuery, ProjectorProxy, ProjectorId, GetProjectionId, ... |
+| `src/Filin/src/Internal/IProjectorProxy.cs` | ProjectorId, GetProjectionId, TState, tags, IProjectorProxy, ..., InMemoryOnly |
+| `src/Filin/src/Internal/ProjectorProxy.cs` | TProjector, GetQuery, ProjectorProxy, ProjectorId, GetProjectionId, ..., InMemoryOnly |
 | `src/Filin/src/Internal/SaveProjectionBlock.cs` | ex, loggerFactory, Fault, LogSaveBatchFailed, messageHeader, ... |
-| `src/Filin/src/Internal/StateManager.cs` | projectionId, Dispose, SaveStateBlock, Metadata, _disposable, ... |
+| `src/Filin/src/Internal/StateManager.cs` | projectionId, Dispose, SaveStateBlock, Metadata, _disposable, ..., _inMemoryOnly |
 | `src/Filin/src/Internal/StateMetadata.cs` | Position, Timestamp, Status, StateMetadata |
 | `src/Filin/src/Internal/StateStatus.cs` | StateStatus, Created, Unchanged, Updated |
 | `src/Filin/src/Mediator.cs` | TCommand, ExecuteAsync, Mediator, cancellationToken, TState, ... |
@@ -89,7 +89,7 @@ Use this skill when working on files in:
 | `src/Filin/tests/StubAppendEventsBlock.cs` | Completion, StubAppendEventsBlock, _inputSingleBlock, _outputBlock, _inputBatchBlock |
 | `src/Filin/tests/StubEventStore.cs` | _lock, StubEventStore |
 | `src/Filin/tests/SubscribeStudentToCourseDeciderTests.cs` | Decide_StudentNotFound_ShouldReturnStudentNotFoundError, SubscribeStudentToCourseDeciderTests, Decide_FallbackWithoutState_ShouldReturnCourseNotFound, Decide_ValidSubscription_ShouldProduceEvent |
-| `src/Filin/tests/TestDomain.cs` | tags, tags, ProjectInitial, ProjectNext, DelegateProjectorProxy, ... |
+| `src/Filin/tests/TestDomain.cs` | tags, tags, ProjectInitial, ProjectNext, DelegateProjectorProxy, ..., InMemoryOnly |
 | `src/Filin/tests/TestSupport.cs` | _savedBatches, SavedBatches, _savedSingle, SavedSingle |
 
 ## Entry Points
@@ -105,6 +105,16 @@ Use this skill when working on files in:
 - **Filin/tests · StartAsync** (2 cross-edges)
 - **Filin.EventStore.Postgres/src +11 dirs** (2 cross-edges)
 - **tests/Integration +8 dirs** (1 cross-edges)
+
+## InMemoryOnly Projectors
+
+`[Projector("...", InMemoryOnly = true)]` opts a projection out of `IProjectionStore` persistence (issue #62):
+
+- `ProjectorAttribute.InMemoryOnly` (default `false`) is parsed by `CodeGenerator.ProjectorIdParser`.
+- `CodeGenerator.ProjectorIdEmitter` emits `static public bool InMemoryOnly { get; }` alongside `ProjectorId`.
+- `IProjector<TState>.InMemoryOnly` is forwarded by `IProjectorProxy<TState>` / `ProjectorProxy<TProjector, TState>`.
+- `StateManager<TState>` (`_inMemoryOnly`) skips `IProjectionStore.LoadAsync` and save calls while keeping `LRUCache` and event replay; existing stored rows are ignored and core `ClearAsync` is not invoked.
+- If every projector is `InMemoryOnly`, `IProjectionStore` / `AddProjectionStoreAdoNet()` can be omitted.
 
 ## How to Explore
 

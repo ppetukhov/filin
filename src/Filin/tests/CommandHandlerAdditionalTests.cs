@@ -33,6 +33,29 @@ public class CommandHandlerAdditionalTests
     }
 
     [Fact]
+    public async Task ExecuteAsync_WhenInMemoryOnly_ShouldCacheStateAndNotCallProjectionStore()
+    {
+        var projectionStore = new StubProjectionStore();
+        var projector = StateManagerHarness.CreateProjector(inMemoryOnly: true);
+        using var harness = new StateManagerHarness(projectionStore: projectionStore, projector: projector);
+        var decider = new DelegateDeciderProxy<TestCommand, TestState>(
+            decideWithoutState: _ => DecideResult.Success(CreateEvent()));
+        using var handler = new CommandHandler<TestCommand, TestState>(decider, harness.StateManager);
+
+        var result = await handler.ExecuteAsync(new TestCommand("in-memory"), TestContext.Current.CancellationToken);
+
+        Assert.True(result.IsSuccess);
+        Assert.Equal(1, result.State.Count);
+        var cached = await TestWait.ForCacheAsync(harness.Cache, projector.ProjectionId);
+        Assert.Equal(1, Assert.IsType<TestState>(cached.Payload).Count);
+        harness.TimeProvider.FireTimers();
+        await Task.Delay(100, TestContext.Current.CancellationToken);
+        Assert.Equal(0, projectionStore.LoadCallCount);
+        Assert.Empty(projectionStore.SavedSingle);
+        Assert.Empty(projectionStore.SavedBatches);
+    }
+
+    [Fact]
     public async Task ExecuteAsync_WithExistingState_ShouldUseLoadedPositionInAppendCondition()
     {
         var eventStore = new StubEventStore([CreateSequencedEvent(1)]);

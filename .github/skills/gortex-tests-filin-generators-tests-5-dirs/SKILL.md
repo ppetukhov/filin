@@ -89,7 +89,7 @@ Use this skill when working on files in:
 | `src/Filin.Abstractions/tests/Filin.Generators.Tests/TagNameValidationTests.cs` | SanitizeTagName_RemovesForbiddenCharactersTrailingSeparatorAndWhitespace, name, TagNameValidationTests, name, IsValidTagName_ValidatesCharactersWhitespaceAndTrailingSeparator, ... |
 | `src/Filin.Abstractions/tests/Filin.Generators.Tests/UnusedCommandQueryEventTagAnalyzerTests.cs` | Title_IsLocalizedWithEnglishFallback, expectedTitle, cultureName |
 | `src/Filin.Abstractions/tests/Filin.Generators.Tests/UnusedCommandQueryEventTagCodeFixTests.cs` | RemoveTitle_IsLocalizedWithEnglishFallback, cultureName, expectedTitle, ReplaceTitle_IsLocalizedWithEnglishFallback, cultureName, ... |
-| `src/Filin/tests/TestDomain.cs` | ProjectorId, ProjectionId |
+| `src/Filin/tests/TestDomain.cs` | ProjectorId, ProjectionId, InMemoryOnly |
 | `src/Filin/tests/TestSupport.cs` | LoadCalls, _loadCalls |
 
 ## Connected Communities
@@ -106,6 +106,16 @@ Use this skill when working on files in:
 - **gen/Filin.CodeFixes · ProjectorIdCodeFixProvider** (1 cross-edges)
 - **tests/Integration +8 dirs** (1 cross-edges)
 - **Filin.Abstractions · AnalyzeType** (1 cross-edges)
+
+## InMemoryOnly Projectors
+
+`[Projector("...", InMemoryOnly = true)]` opts a projection out of `IProjectionStore` persistence (issue #62):
+
+- `ProjectorAttribute.InMemoryOnly` (default `false`) is parsed by `CodeGenerator.ProjectorIdParser`.
+- `CodeGenerator.ProjectorIdEmitter` emits `static public bool InMemoryOnly { get; }` alongside `ProjectorId`.
+- `IProjector<TState>.InMemoryOnly` is forwarded by `IProjectorProxy<TState>` / `ProjectorProxy<TProjector, TState>`.
+- `StateManager<TState>` (`_inMemoryOnly`) skips `IProjectionStore.LoadAsync` and save calls while keeping `LRUCache` and event replay; existing stored rows are ignored and core `ClearAsync` is not invoked.
+- If every projector is `InMemoryOnly`, `IProjectionStore` / `AddProjectionStoreAdoNet()` can be omitted.
 
 ## How to Explore
 

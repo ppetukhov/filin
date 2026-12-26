@@ -56,6 +56,8 @@ Instead of `ConnectionName`, `Filin:ProjectionStore:ConnectionString` can be set
 
 Projection snapshots are saved in batches in the background (batch size 10 or a 5-second flush) and failures are logged; projection state is always rebuildable from the event log.
 
+Projectors marked with `[Projector(..., InMemoryOnly = true)]` never read or write this store; their projections are rebuilt from events and cached in memory only. If every projector is in-memory, `AddProjectionStoreAdoNet()` and the database connection can be omitted.
+
 ## Main Types
 
 * `Filin.Configuration.ProjectionStoreAdoNetOptions`

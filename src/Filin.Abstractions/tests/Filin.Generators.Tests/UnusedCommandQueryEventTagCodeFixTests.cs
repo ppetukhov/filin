@@ -12,6 +12,7 @@ public sealed class UnusedCommandQueryEventTagCodeFixTests
 {
     const string CourseProjectorMembers = """
         public static ProjectorId ProjectorId => new("Projector");
+        public static bool InMemoryOnly => false;
         public static ProjectionId GetProjectionId(Tags tags) => throw new NotImplementedException();
         public static DcbQuery GetQuery(Tags tags) => throw new NotImplementedException();
         public static CourseState Project(DcbEventSequenced domainEvent) => throw new NotImplementedException();

@@ -50,7 +50,7 @@ Use this skill when working on files in:
 | `src/Filin.Abstractions/gen/Filin.Generators/CodeGenerator.QueryEmitter.cs` | tagParameters, GenerateClassHeirerarhy, CreateQueryField, tagParameters, queryItems, ... |
 | `src/Filin.Abstractions/gen/Filin.Generators/CodeGenerator.QueryParser.cs` | GetHashCode, y, GetHashCode, obj, token, ... |
 | `src/Filin.Abstractions/gen/Filin.Generators/CodeGenerator.TagTargetsParser.cs` | syntaxValueProvider, Normalize, HasOwnGetTagsMethod, ShouldGenerateGetTags, ImplementsIWithQueryTags, ... |
-| `src/Filin.Abstractions/gen/Filin.Generators/CodeGenerator.cs` | ReportMissingPartials, EmitQueries, context, TagParam, input, ... |
+| `src/Filin.Abstractions/gen/Filin.Generators/CodeGenerator.cs` | ReportMissingPartials, EmitQueries, context, TagParam, input, ProjectorId.InMemoryOnly, ... |
 | `src/Filin.Abstractions/gen/Filin.Generators/CommandQueryEventTagAnalysis.cs` | isSource, VisitType, sourceProjectorsByState, queryTagParametersAttribute, projectorInterface, ... |
 | `src/Filin.Abstractions/gen/Filin.Generators/CommandQueryReferenceIndex.cs` | commandsByState, CollectTags, CommandQueryReferenceIndex.<init>, commandInterface, eventTagAttribute, ... |
 | `src/Filin.Abstractions/gen/Filin.Generators/EventTypeCatalog.cs` | canonicalName, Contains |
@@ -80,6 +80,10 @@ Use this skill when working on files in:
 - **gen/Filin.Generators · ConvertCore** (1 cross-edges)
 - **Filin.Abstractions · CommandQueryEventTagAnalysis** (1 cross-edges)
 - **Filin.Abstractions · CodeFixTestHelper** (1 cross-edges)
+
+## InMemoryOnly Projectors
+
+`[Projector("...", InMemoryOnly = true)]` opts a projection out of `IProjectionStore` persistence (issue #62). `CodeGenerator.ProjectorId` carries the parsed `InMemoryOnly` value from `ProjectorAttribute` and emits `static public bool InMemoryOnly { get; }` alongside `ProjectorId`; `StateManager<TState>` skips `IProjectionStore` for such projectors while keeping the in-memory `LRUCache`.
 
 ## How to Explore
 

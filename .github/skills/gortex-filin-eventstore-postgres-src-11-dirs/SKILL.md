@@ -56,7 +56,7 @@ Use this skill when working on files in:
 | `src/Filin.ProjectionStore.AdoNet/src/ProjectionStore.cs` | cancellationToken, InitQueriesAsync |
 | `src/Filin.ProjectionStore.AdoNet/src/StorageQueries.cs` | UpsertStorageKey, StorageQueries, ReadStorageKey, UpsertBatchStorageKey, ClearStorageKey |
 | `src/Filin.ProjectionStore.AdoNet/tests/Internal/TestDbCommand.cs` | cancellationToken, ExecuteNonQuery, ExecuteNonQueryAsync |
-| `src/Filin/src/Internal/StateManager.cs` | LoadStateAsync, request |
+| `src/Filin/src/Internal/StateManager.cs` | LoadStateAsync, request, _inMemoryOnly |
 | `src/Filin/tests/Integration/FilinPostgresIntegrationTests.cs` | ReadAllEventsAsync, host |
 | `src/Filin/tests/StateManagerTests.cs` | query, Subscribe, after, after, query, ... |
 | `src/Filin/tests/StubEventStore.cs` | query, after, ReadAsync, query, _events, ... |
@@ -82,6 +82,16 @@ Use this skill when working on files in:
 - **Filin/tests +8 dirs** (1 cross-edges)
 - **Filin.EventStore.Postgres · ColumnNames** (1 cross-edges)
 - **src/Internal +11 dirs** (1 cross-edges)
+
+## InMemoryOnly Projectors
+
+`[Projector("...", InMemoryOnly = true)]` opts a projection out of `IProjectionStore` persistence (issue #62):
+
+- `ProjectorAttribute.InMemoryOnly` (default `false`) is parsed by `CodeGenerator.ProjectorIdParser`.
+- `CodeGenerator.ProjectorIdEmitter` emits `static public bool InMemoryOnly { get; }` alongside `ProjectorId`.
+- `IProjector<TState>.InMemoryOnly` is forwarded by `IProjectorProxy<TState>` / `ProjectorProxy<TProjector, TState>`.
+- `StateManager<TState>` (`_inMemoryOnly`) skips `IProjectionStore.LoadAsync` and save calls while keeping `LRUCache` and event replay; existing stored rows are ignored and core `ClearAsync` is not invoked.
+- If every projector is `InMemoryOnly`, `IProjectionStore` / `AddProjectionStoreAdoNet()` can be omitted.
 
 ## How to Explore
 

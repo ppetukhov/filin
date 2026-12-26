@@ -18,6 +18,7 @@ partial class CodeGenerator
     sealed partial class ProjectorIdEmitter(TypeDefinitions typeDefinitions, GenerationOptions options)
     {
         static readonly SyntaxToken ProjectorIdIdentifierToken = Identifier(Constants.ProjectorIdProperty);
+        static readonly SyntaxToken InMemoryOnlyIdentifierToken = Identifier(Constants.InMemoryOnlyProperty);
 
         readonly TypeManifestProviderEmitter _metadataEmitter = new(typeDefinitions);
         readonly string _namespaceMetadata = Emitter.GetConfigurationNamespace(options);
@@ -82,6 +83,16 @@ partial class CodeGenerator
                         accessorList: AccessorList(SingletonList(AccessorDeclaration(SyntaxKind.GetAccessorDeclaration).WithSemicolonToken(Token(SyntaxKind.SemicolonToken)))),
                         expressionBody: null,
                         initializer: EqualsValueClause(tuple.ProjectorId.Id.GetLiteralExpression()),
+                        semicolonToken: Token(SyntaxKind.SemicolonToken)),
+                    PropertyDeclaration(
+                        attributeLists: default,
+                        modifiers: TokenList(Token(SyntaxKind.StaticKeyword), Token(SyntaxKind.PublicKeyword)),
+                        type: PredefinedType(Token(SyntaxKind.BoolKeyword)),
+                        explicitInterfaceSpecifier: null,
+                        identifier: InMemoryOnlyIdentifierToken,
+                        accessorList: AccessorList(SingletonList(AccessorDeclaration(SyntaxKind.GetAccessorDeclaration).WithSemicolonToken(Token(SyntaxKind.SemicolonToken)))),
+                        expressionBody: null,
+                        initializer: EqualsValueClause(LiteralExpression(tuple.ProjectorId.InMemoryOnly ? SyntaxKind.TrueLiteralExpression : SyntaxKind.FalseLiteralExpression)),
                         semicolonToken: Token(SyntaxKind.SemicolonToken))
                 ];
             }

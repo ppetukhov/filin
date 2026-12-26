@@ -339,6 +339,59 @@ public class StateManagerTests
         Assert.Empty(projectionStore.SavedSingle);
     }
 
+    [Fact]
+    public async Task LoadState_WhenInMemoryOnly_ShouldIgnoreStoredProjectionAndNotCallProjectionStore()
+    {
+        var projectionId = new ProjectionId(new ProjectorId("TestProjector"), new IdSpan("in-memory"));
+        var storedTimestamp = new DateTimeOffset(2026, 1, 1, 0, 0, 0, TimeSpan.Zero);
+        var eventTimestamp = storedTimestamp.AddHours(1);
+        var projectionStore = new StubProjectionStore();
+        projectionStore.Seed(new Projection
+        {
+            Id = projectionId,
+            Position = new EventPosition(10),
+            Timestamp = storedTimestamp,
+            Payload = new TestState(100)
+        });
+        var eventStore = new StubEventStore([CreateTestEvent(position: 1, timestamp: eventTimestamp)]);
+        var projector = StateManagerHarness.CreateProjector(projectionId, inMemoryOnly: true);
+        using var harness = new StateManagerHarness(eventStore, projectionStore, projector: projector);
+
+        var request = await LoadAsync(harness.StateManager, projectionId, default, TestContext.Current.CancellationToken);
+
+        Assert.NotNull(request.Response.State);
+        Assert.Equal(1, request.Response.State.Count);
+        Assert.Equal(new EventPosition(1), request.Response.Metadata.Position);
+        Assert.Equal(eventTimestamp, request.Response.Metadata.Timestamp);
+        Assert.Equal(0, projectionStore.LoadCallCount);
+    }
+
+    [Fact]
+    public async Task SaveStateBlock_WhenInMemoryOnly_ShouldUpdateCacheAndNotSaveProjection()
+    {
+        var projectionStore = new StubProjectionStore();
+        var projector = StateManagerHarness.CreateProjector(inMemoryOnly: true);
+        using var harness = new StateManagerHarness(projectionStore: projectionStore, projector: projector);
+        var projectionId = new ProjectionId(new ProjectorId("TestProjector"), new IdSpan("in-memory-updated"));
+        var state = new TestState(7) { Marker = "cached" };
+        var timestamp = new DateTimeOffset(2026, 1, 2, 3, 4, 5, TimeSpan.Zero);
+        var metadata = new StateMetadata(new EventPosition(12), timestamp, StateStatus.Updated);
+
+        var posted = harness.StateManager.SaveStateBlock.Post(new SaveStateRequest<TestState>(state, projectionId, metadata));
+
+        Assert.True(posted);
+        var cached = await WaitForCacheAsync(harness.Cache, projectionId);
+        harness.TimeProvider.FireTimers();
+        await Task.Delay(100, TestContext.Current.CancellationToken);
+
+        Assert.Equal(projectionId, cached.Id);
+        Assert.Equal(new EventPosition(12), cached.Position);
+        Assert.Equal(timestamp, cached.Timestamp);
+        Assert.Same(state, cached.Payload);
+        Assert.Empty(projectionStore.SavedSingle);
+        Assert.Empty(projectionStore.SavedBatches);
+    }
+
     // Helper method to create sequenced DCB events
     static DcbEventSequenced CreateSequencedEvent(object payload, EventPosition position, DateTimeOffset timestamp) =>
         new(

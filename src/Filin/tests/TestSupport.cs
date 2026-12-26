@@ -517,11 +517,13 @@ sealed class StateManagerHarness : IDisposable
     public static DelegateProjectorProxy<TestState> CreateProjector(
         ProjectionId? projectionId = null,
         Func<DcbEventSequenced, TestState>? projectInitial = null,
-        Func<TestState, DcbEventSequenced, TestState>? projectNext = null) =>
+        Func<TestState, DcbEventSequenced, TestState>? projectNext = null,
+        bool inMemoryOnly = false) =>
         new(
             projectionId ?? new ProjectionId(new ProjectorId("TestProjector"), new IdSpan("default")),
             projectInitial: projectInitial ?? (_ => new TestState(1)),
-            projectNext: projectNext ?? ((state, _) => state with { Count = state.Count + 1 }));
+            projectNext: projectNext ?? ((state, _) => state with { Count = state.Count + 1 }),
+            inMemoryOnly: inMemoryOnly);
 
     public void Dispose()
     {

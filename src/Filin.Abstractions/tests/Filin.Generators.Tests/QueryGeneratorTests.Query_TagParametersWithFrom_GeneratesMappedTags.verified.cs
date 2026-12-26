@@ -8,11 +8,13 @@ namespace Sample.Queries
     partial class ProjectorWithFrom
     {
         static public global::Filin.ProjectorId ProjectorId { get; } = "projector-with-from";
+        static public bool InMemoryOnly { get; } = false;
     }
 
     partial class ProjectorWithFromAndDirect
     {
         static public global::Filin.ProjectorId ProjectorId { get; } = "projector-with-from-and-direct";
+        static public bool InMemoryOnly { get; } = false;
     }
 }
 

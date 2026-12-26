@@ -10,7 +10,7 @@ Filin is an Event Sourcing framework centered on **Dynamic Consistency Boundarie
 - **Global order**: the PostgreSQL event store assigns every appended event a strictly monotonic global position. The single global sequence provides total ordering; tag and type indexes are derived from the log.
 - **Commands**: `ICommand<TState>` declares the decision state type and provides tag parameters. The source generator emits `GetTags()` for `partial` commands.
 - **Deciders**: `IDecider<TCommand, TState>` contains pure invariant validation. `Decide(command)` handles the "no events yet" case; `Decide(command, state)` handles an existing projection.
-- **Projectors**: `IProjector<TState>` declares query metadata (`[Projector]`, `[QueryEventTypes]`, `[QueryTagParameters]`, optionally `From`) and folds events into state.
+- **Projectors**: `IProjector<TState>` declares query metadata (`[Projector]`, `[QueryEventTypes]`, `[QueryTagParameters]`, optionally `From`) and folds events into state. `[Projector(..., InMemoryOnly = true)]` opts a projection out of `IProjectionStore` persistence and is exposed as the generated static `IProjector<TState>.InMemoryOnly` property alongside `ProjectorId`.
 - **Queries**: `IQuery<TProjection>` uses the same projection pipeline without running a decider or appending events.
 
 ## Command lifecycle
@@ -66,6 +66,7 @@ Important implementation details:
 
 - **Conflict retries are bounded.** `CommandHandler` retries up to `MAX_CONFLICTS_COUNT = 10` conflicts. Further conflicts throw `MediatorException("Too many conflicts")`.
 - **Projection persistence is asynchronous and batched.** After a successful append the mediator evolves the projection and updates the in-memory `LRUCache` immediately. `SaveProjectionBlock` batches projections (batch size 10 or a flush every 5 seconds) and calls `IProjectionStore.SaveAsync`. Failures are logged through `Filin.SaveProjectionBlock` and are not returned to the command caller; the projection can always be rebuilt from the event log.
+- **In-memory projectors skip `IProjectionStore`.** With `InMemoryOnly = true` on `[Projector]`, `StateManager` never calls `LoadAsync` or `SaveAsync` for that projection: cache misses rebuild state from the event log and updates stay in the in-memory `LRUCache`. Existing rows in the projection store are ignored (not deleted), and `ClearAsync` is not invoked by the core. If every projector is in-memory, `IProjectionStore` and `AddProjectionStoreAdoNet()` can be omitted.
 - **Domain errors are results, not exceptions.** Invariant violations return `ExecuteResult<TState>` with `IsFailure = true`. Infrastructure failures (event store, projection store, projector, mediator) are exceptions. A decider exception is captured by the pipeline and surfaces as a failed task.
 - **Decider fallback.** When no state exists, only `Decide(command)` is invoked. Once state exists, only `Decide(command, state)` is invoked.
 

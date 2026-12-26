@@ -12,6 +12,7 @@ namespace Sample.Projectors
             partial record SomeNestedProjector
             {
                 static public global::Filin.ProjectorId ProjectorId { get; } = "some-nested-projector";
+                static public bool InMemoryOnly { get; } = false;
             }
         }
     }
@@ -19,21 +20,25 @@ namespace Sample.Projectors
     partial class SomeProjector
     {
         static public global::Filin.ProjectorId ProjectorId { get; } = "some-projector";
+        static public bool InMemoryOnly { get; } = false;
     }
 
     partial class SomeProjectorTrimmed
     {
         static public global::Filin.ProjectorId ProjectorId { get; } = "some-projector-trimmed@7";
+        static public bool InMemoryOnly { get; } = true;
     }
 
     partial record SomeProjectorV2025_05
     {
         static public global::Filin.ProjectorId ProjectorId { get; } = "some-projector@202505";
+        static public bool InMemoryOnly { get; } = false;
     }
 
     partial class SomeProjectorWithDefaultVersion
     {
         static public global::Filin.ProjectorId ProjectorId { get; } = "some-projector-with-default-version";
+        static public bool InMemoryOnly { get; } = false;
     }
 }
 

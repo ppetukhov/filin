@@ -15,6 +15,8 @@ public class ProjectorProxyTests
 
         // Act & Assert
         Assert.Equal("SubscribeStudentToCourseProjector", proxy.ProjectorId.Value);
+        Assert.Equal(SubscribeStudentToCourseProjector.InMemoryOnly, proxy.InMemoryOnly);
+        Assert.False(proxy.InMemoryOnly);
     }
 
     [Fact]

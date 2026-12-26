@@ -10,7 +10,7 @@ Filin — это framework для Event Sourcing, построенный вок�
 - **Глобальный порядок**: PostgreSQL event store присваивает каждому событию строго монотонную глобальную позицию. Единая последовательность обеспечивает полный порядок; индексы по типам и тегам производны от журнала.
 - **Команды**: `ICommand<TState>` объявляет тип состояния решения и параметры тегов. Source generator генерирует `GetTags()` для `partial`-команд.
 - **Deciders**: `IDecider<TCommand, TState>` содержит чистую проверку инвариантов. `Decide(command)` обрабатывает случай «событий ещё нет», `Decide(command, state)` — существующую проекцию.
-- **Projectors**: `IProjector<TState>` объявляет метаданные запроса (`[Projector]`, `[QueryEventTypes]`, `[QueryTagParameters]`, при необходимости `From`) и сворачивает события в состояние.
+- **Projectors**: `IProjector<TState>` объявляет метаданные запроса (`[Projector]`, `[QueryEventTypes]`, `[QueryTagParameters]`, при необходимости `From`) и сворачивает события в состояние. `[Projector(..., InMemoryOnly = true)]` отключает сохранение проекции в `IProjectionStore` и доступен как сгенерированное статическое свойство `IProjector<TState>.InMemoryOnly` рядом с `ProjectorId`.
 - **Queries**: `IQuery<TProjection>` использует тот же конвейер проекций без decider и без записи событий.
 
 ## Жизненный цикл команды
@@ -66,6 +66,7 @@ sequenceDiagram
 
 - **Повторы при конфликтах ограничены.** `CommandHandler` повторяет попытки до `MAX_CONFLICTS_COUNT = 10`; после этого выбрасывается `MediatorException("Too many conflicts")`.
 - **Сохранение проекций асинхронное и пакетное.** После успешной записи медиатор применяет события к проекции и сразу обновляет in-memory `LRUCache`. `SaveProjectionBlock` накапливает проекции (размер батча 10 или сброс каждые 5 секунд) и вызывает `IProjectionStore.SaveAsync`. Ошибки логируются через `Filin.SaveProjectionBlock` и не возвращаются вызывающему; проекцию всегда можно пересобрать из журнала событий.
+- **In-memory проекторы не обращаются к `IProjectionStore`.** При `InMemoryOnly = true` в `[Projector]` `StateManager` не вызывает `LoadAsync` и `SaveAsync` для этой проекции: при промахе кэша состояние пересобирается из журнала событий, а обновления остаются в in-memory `LRUCache`. Существующие строки в projection store игнорируются (не удаляются), а `ClearAsync` ядром не вызывается. Если все проекторы in-memory, `IProjectionStore` и `AddProjectionStoreAdoNet()` можно не подключать.
 - **Доменные ошибки — это результат, а не исключение.** Нарушение инварианта возвращает `ExecuteResult<TState>` с `IsFailure = true`. Инфраструктурные сбои (event store, projection store, projector, mediator) — исключения. Исключение decider перехватывается конвейером и приводит к faulted task.
 - **Fallback decider.** Если состояния нет, вызывается только `Decide(command)`. Если состояние есть — только `Decide(command, state)`.
 

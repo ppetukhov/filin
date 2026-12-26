@@ -117,6 +117,7 @@ public sealed class ProjectorTagIndexTests
         public sealed class {{className}} : IProjector<{{stateName}}>
         {
             public static ProjectorId ProjectorId => new("{{className}}");
+            public static bool InMemoryOnly => false;
             public static ProjectionId GetProjectionId(Tags tags) => throw new NotImplementedException();
             public static DcbQuery GetQuery(Tags tags) => throw new NotImplementedException();
             public static {{stateName}} Project(DcbEventSequenced domainEvent) => throw new NotImplementedException();

@@ -38,6 +38,8 @@ public sealed partial record CreateCourse(
 
 The generated `GetTags()` on `CreateCourse` produces the tag set from `[EventTag]`; `ToDcbEvent(command.GetTags())` turns an event into a `DcbEvent` carrying those tags.
 
+For projectors, the generator emits both `ProjectorId` and `InMemoryOnly` static members. Use `[Projector("Orders", InMemoryOnly = true)]` to keep a projection only in memory and skip `IProjectionStore` loads and saves; the in-memory cache and event replay still work.
+
 ## Main Types
 
 * `Filin.IMediator`

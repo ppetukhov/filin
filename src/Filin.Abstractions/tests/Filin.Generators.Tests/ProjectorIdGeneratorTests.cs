@@ -28,7 +28,7 @@ public sealed class ProjectorIdGeneratorTests
                 public static SomeDefaultVersionState Project(DcbEventSequenced domainEvent) => throw new NotImplementedException();
             }
 
-            [Projector("  some-projector-trimmed  ", 7)]
+            [Projector("  some-projector-trimmed  ", 7, InMemoryOnly = true)]
             public sealed partial class SomeProjectorTrimmed : IProjector<SomeTrimmedState>
             {
                 public static ProjectionId GetProjectionId(Tags tags) => throw new NotImplementedException();
@@ -103,6 +103,7 @@ public sealed class ProjectorIdGeneratorTests
             public sealed partial class EmptyNameProjector : IProjector<EmptyNameState>
             {
                 public static ProjectorId ProjectorId => new("manual");
+                public static bool InMemoryOnly => false;
                 public static ProjectionId GetProjectionId(Tags tags) => throw new NotImplementedException();
                 public static DcbQuery GetQuery(Tags tags) => throw new NotImplementedException();
                 public static EmptyNameState Project(DcbEventSequenced domainEvent, EmptyNameState state) => throw new NotImplementedException();

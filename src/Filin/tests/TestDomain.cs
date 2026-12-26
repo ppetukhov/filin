@@ -76,10 +76,13 @@ sealed class DelegateProjectorProxy<TState>(
     ProjectionId? projectionId = null,
     Func<Tags, DcbQuery>? queryFactory = null,
     Func<DcbEventSequenced, TState>? projectInitial = null,
-    Func<TState, DcbEventSequenced, TState>? projectNext = null) : IProjectorProxy<TState>
+    Func<TState, DcbEventSequenced, TState>? projectNext = null,
+    bool inMemoryOnly = false) : IProjectorProxy<TState>
     where TState : notnull
 {
     public ProjectorId ProjectorId { get; } = projectionId?.ProjectorId ?? new ProjectorId("TestProjector");
+
+    public bool InMemoryOnly { get; } = inMemoryOnly;
 
     public ProjectionId ProjectionId { get; } = projectionId ?? new ProjectionId(new ProjectorId("TestProjector"), new IdSpan("default"));
 

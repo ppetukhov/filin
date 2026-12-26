@@ -32,7 +32,7 @@ Use this skill when working on files in:
 | `src/Filin/tests/SaveProjectionBlockTests.cs` | NewProjection, Complete_WithPartialBatch_ShouldFlushBatch, SaveProjectionBlockTests, Send_WithoutProjectionStore_ShouldBeNoOp, index, ... |
 | `src/Filin/tests/StateManagerTests.cs` | LoadState_WhenEventStoreThrows_ShouldSetExceptionOnRequest, LoadState_WithCanceledToken_ShouldCancelRequestWithoutLoadingState, LoadState_WithEvents_ShouldFoldEventsAndPopulateMetadata, StateManagerTests, query, ... |
 | `src/Filin/tests/StubAppendEventsBlock.cs` | Complete, exception, Fault |
-| `src/Filin/tests/TestDomain.cs` | TestState, Response, TCommand, _cancellationToken, TrySetException, ... |
+| `src/Filin/tests/TestDomain.cs` | TestState, Response, TCommand, _cancellationToken, TrySetException, ..., InMemoryOnly |
 | `src/Filin/tests/TestSupport.cs` | SaveAsync, _projections, Seed, AppendException, EventStore, ... |
 | `src/Filin/tests/TypeManifestProviderTests.cs` | options, Configure, Configure, options |
 
@@ -41,6 +41,16 @@ Use this skill when working on files in:
 - **Filin/tests +3 dirs · Set** (4 cross-edges)
 - **Filin/tests +8 dirs** (1 cross-edges)
 - **Filin/src +2 dirs** (1 cross-edges)
+
+## InMemoryOnly Projectors
+
+`[Projector("...", InMemoryOnly = true)]` opts a projection out of `IProjectionStore` persistence (issue #62):
+
+- `ProjectorAttribute.InMemoryOnly` (default `false`) is parsed by `CodeGenerator.ProjectorIdParser`.
+- `CodeGenerator.ProjectorIdEmitter` emits `static public bool InMemoryOnly { get; }` alongside `ProjectorId`.
+- `IProjector<TState>.InMemoryOnly` is forwarded by `IProjectorProxy<TState>` / `ProjectorProxy<TProjector, TState>`.
+- `StateManager<TState>` (`_inMemoryOnly`) skips `IProjectionStore.LoadAsync` and save calls while keeping `LRUCache` and event replay; existing stored rows are ignored and core `ClearAsync` is not invoked.
+- If every projector is `InMemoryOnly`, `IProjectionStore` / `AddProjectionStoreAdoNet()` can be omitted.
 
 ## How to Explore
 

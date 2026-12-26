@@ -134,6 +134,7 @@ public sealed class MissingPartialGeneratorTests
             public sealed class NonPartialProjector : IProjector<ProjectorState>
             {
                 public static ProjectorId ProjectorId => new("some-projector");
+                public static bool InMemoryOnly => false;
                 public static ProjectionId GetProjectionId(Tags tags) => throw new NotImplementedException();
                 public static DcbQuery GetQuery(Tags tags) => throw new NotImplementedException();
                 public static ProjectorState Project(DcbEventSequenced domainEvent, ProjectorState state) => throw new NotImplementedException();

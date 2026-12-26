@@ -11,6 +11,7 @@ public sealed class UnusedCommandQueryEventTagAnalyzerTests
 {
     const string CourseProjectorMembers = """
         public static ProjectorId ProjectorId => new("Projector");
+        public static bool InMemoryOnly => false;
         public static ProjectionId GetProjectionId(Tags tags) => throw new NotImplementedException();
         public static DcbQuery GetQuery(Tags tags) => throw new NotImplementedException();
         public static CourseState Project(DcbEventSequenced domainEvent) => throw new NotImplementedException();
@@ -347,6 +348,7 @@ public sealed class UnusedCommandQueryEventTagAnalyzerTests
             public sealed class OtherProjector : IProjector<OtherState>
             {
                 public static ProjectorId ProjectorId => new("Other");
+                public static bool InMemoryOnly => false;
                 public static ProjectionId GetProjectionId(Tags tags) => throw new NotImplementedException();
                 public static DcbQuery GetQuery(Tags tags) => throw new NotImplementedException();
                 public static OtherState Project(DcbEventSequenced domainEvent) => throw new NotImplementedException();
