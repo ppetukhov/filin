@@ -24,8 +24,9 @@ open a public issue with vulnerability details.
 ## Prerequisites
 
 * [.NET SDK](https://dotnet.microsoft.com/download) matching `global.json`
-  (currently `10.0.405`, with `latestFeature` roll-forward). The repository
-  targets `net10.0` and uses C# preview features.
+  (currently `11.0.101`, with `latestFeature` roll-forward). Libraries target
+  `net10.0` and `net11.0`; applications target `net11.0`. The repository uses
+  C# preview features.
 * [Docker](https://docs.docker.com/get-docker/) with Docker Compose for
   integration tests and the local playground.
 * A PostgreSQL client is not required; the databases run in containers.

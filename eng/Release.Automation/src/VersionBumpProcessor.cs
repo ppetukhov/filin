@@ -1,5 +1,4 @@
 using System.Collections.Immutable;
-using System.Text.RegularExpressions;
 
 using Microsoft.Build.Construction;
 using Microsoft.Extensions.Logging;
@@ -12,15 +11,12 @@ namespace Release.Automation;
 /// <summary>
 /// Encapsulates the multi-pass version bumping pipeline for solution projects.
 /// </summary>
-static partial class VersionBumpProcessor
+static class VersionBumpProcessor
 {
     const string IsPackableProperty = "IsPackable";
     const string GeneratePackageOnBuildProperty = "GeneratePackageOnBuild";
     const string TrueValue = "true";
     const string DirectoryPackagesPropsFileName = "Directory.Packages.props";
-
-    [GeneratedRegex(@"^[+-]\s*<PackageVersion\s+Include=""([^""]+)""", RegexOptions.IgnoreCase | RegexOptions.Multiline, "en-US")]
-    private static partial Regex PackageVersionDiffRegex();
 
     /// <summary>
     /// Executes the full version bump evaluation pipeline (Passes 1–4) and updates central versions.
@@ -311,8 +307,8 @@ static partial class VersionBumpProcessor
     }
 
     /// <summary>
-    /// Checks if any packages referenced by the current project had their versions 
-    /// updated in Directory.Packages.props since the specified baseline tag.
+    /// Checks if any packages referenced by the current project had their versions
+    /// updated for a target framework used by the project since the specified baseline tag.
     /// </summary>
     static bool HasCentralPackageChanges(
         AbsolutePath rootDirectory,
@@ -320,66 +316,90 @@ static partial class VersionBumpProcessor
         string? baselineTag,
         ILogger logger)
     {
-        // 1. Fetch git diff for Directory.Packages.props
-        var diffOutput = GitTasksHelper.GitDiff(rootDirectory, (RelativePath)DirectoryPackagesPropsFileName, baselineTag);
-
-        if (diffOutput.Count == 0)
+        if (baselineTag is null)
         {
             return false;
         }
 
-        var diffText = string.Join("\n", diffOutput.Select(r => r.Text));
+        var versionsPath = rootDirectory / DirectoryPackagesPropsFileName;
 
-        if (string.IsNullOrWhiteSpace(diffText))
+        if (!File.Exists(versionsPath))
         {
             return false;
         }
 
-        // 2. Extract package names from added/modified lines (+ or - PackageVersion)
-        var changedPackages = GetChangedPackageNames(diffText);
+        var currentVersions = CentralPackageVersions.Load(versionsPath);
+        var historicalVersions = LoadHistoricalCentralPackageVersions(rootDirectory, baselineTag);
+        var projectReferences = ProjectPackageReferences.Load(project, rootDirectory);
 
-        if (changedPackages.IsEmpty)
+        if (projectReferences.PackageReferences.IsEmpty)
         {
             return false;
         }
 
-        var hasChanges = false;
+        var changedPackages = ImmutableHashSet.CreateBuilder<string>(StringComparer.OrdinalIgnoreCase);
 
-        foreach (var packageName in changedPackages)
+        foreach (var packageReference in projectReferences.PackageReferences)
         {
-            if (project.HasPackageReference(packageName))
+            if (changedPackages.Contains(packageReference.PackageId))
             {
-                logger.CentralPackageBump(project.Name, packageName);
-                hasChanges = true;
+                continue;
             }
+
+            if (!IsCentralPackageChangeAffectingProject(packageReference, projectReferences.TargetFrameworks, historicalVersions, currentVersions))
+            {
+                continue;
+            }
+
+            _ = changedPackages.Add(packageReference.PackageId);
+            logger.CentralPackageBump(project.Name, packageReference.PackageId);
         }
 
-        return hasChanges;
+        return changedPackages.Count > 0;
     }
 
-    /// <summary>
-    /// Parses git diff output and returns a distinct set of modified package names.
-    /// </summary>
-    internal static ImmutableHashSet<string> GetChangedPackageNames(string diffText)
+    static bool IsCentralPackageChangeAffectingProject(
+        ProjectPackageReferences.PackageReferenceInfo packageReference,
+        ImmutableArray<string> projectTargetFrameworks,
+        CentralPackageVersions? historicalVersions,
+        CentralPackageVersions currentVersions)
     {
-        var matches = PackageVersionDiffRegex().Matches(diffText);
-
-        if (matches.Count == 0)
+        if (projectTargetFrameworks.IsEmpty)
         {
-            return [];
+            return currentVersions.HasAnyEffectiveVersionChange(packageReference.PackageId, historicalVersions);
         }
 
-        var changedPackages = ImmutableHashSet<string>.Empty.WithComparer(StringComparer.Ordinal).ToBuilder();
-
-        foreach (Match match in matches)
+        foreach (var targetFramework in projectTargetFrameworks)
         {
-            // Access Group 1 to extract the package name inside Include="..."
-            if (match.Groups.Count > 1 && !string.IsNullOrWhiteSpace(match.Groups[1].Value))
+            if (!packageReference.TargetFrameworks.IsEmpty
+                && !packageReference.TargetFrameworks.Contains(targetFramework, StringComparer.OrdinalIgnoreCase))
             {
-                _ = changedPackages.Add(match.Groups[1].Value);
+                continue;
+            }
+
+            var historicalVersion = historicalVersions?.GetVersion(packageReference.PackageId, targetFramework);
+            var currentVersion = currentVersions.GetVersion(packageReference.PackageId, targetFramework);
+
+            if (!string.Equals(historicalVersion, currentVersion, StringComparison.Ordinal))
+            {
+                return true;
             }
         }
 
-        return changedPackages.ToImmutable();
+        return false;
+    }
+
+    static CentralPackageVersions? LoadHistoricalCentralPackageVersions(AbsolutePath rootDirectory, string baselineTag)
+    {
+        try
+        {
+            var output = GitTasksHelper.GitShow(rootDirectory, (RelativePath)DirectoryPackagesPropsFileName, baselineTag);
+            var xmlContent = string.Join(Environment.NewLine, output.Select(outputLine => outputLine.Text));
+            return CentralPackageVersions.Parse(xmlContent);
+        }
+        catch (Exception ex) when (ex is not ArgumentException)
+        {
+            return null;
+        }
     }
 }

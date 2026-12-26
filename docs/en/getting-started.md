@@ -6,7 +6,7 @@ This guide walks through a minimal, runnable Filin application. The complete sou
 
 ## Requirements
 
-- .NET 10 SDK.
+- .NET 11 SDK (NuGet packages support `net10.0` and `net11.0`; the sample application targets `net11.0`).
 - PostgreSQL with the `pg_cron` extension available. `pg_cron` must be preloaded (`shared_preload_libraries = 'pg_cron'` in `postgresql.conf`, followed by a PostgreSQL restart). The event store schema script also creates a scheduled partition-maintenance job.
 - Permission to run the schema scripts (the event store script creates the `pg_cron` extension and a cron job; in production run it as the database owner).
 

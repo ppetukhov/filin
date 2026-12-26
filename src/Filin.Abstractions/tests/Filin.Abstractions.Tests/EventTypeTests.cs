@@ -81,7 +81,7 @@ public sealed class EventTypeTests
 
         var result = identityX.CompareTo(identityY);
 
-        Assert.Equal(expectedValue, result);
+        Assert.Equal(Math.Sign(expectedValue), Math.Sign(result));
     }
 
     [Fact]

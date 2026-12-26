@@ -7,7 +7,7 @@
 
   <PropertyGroup>
     <Product>Filin</Product>
-    <NetCurrent>net10.0</NetCurrent>
+    <NetCurrent>net11.0</NetCurrent>
     <!-- The minimum supported .NET version. -->
     <NetMinimum>net10.0</NetMinimum>
   </PropertyGroup>
@@ -29,6 +29,8 @@
     <AnalysisLevel>preview</AnalysisLevel>
     <!-- Enables Strict mode for Roslyn compiler -->
     <Features>strict</Features>
+    <!-- Enable runtime-native async for the current .NET 11 target. -->
+    <Features Condition="'$(TargetFramework)' == '$(NetCurrent)'">$(Features);runtime-async=on</Features>
     <TreatWarningsAsErrors Condition="'$(TreatWarningsAsErrors)' == ''">true</TreatWarningsAsErrors>
     <!-- Warnings to always disable -->
     <NoWarn>$(NoWarn);CS8500;CS8969</NoWarn>

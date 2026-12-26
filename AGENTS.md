@@ -2,7 +2,7 @@
 
 ## Repository at a glance
 
-- .NET 10 (`global.json` pins SDK `10.0.405`, `rollForward: latestFeature`), C# `preview`, `.slnx` solutions. `global.json` opts into Microsoft.Testing.Platform, so `dotnet test` uses MTP/xUnit v3 options, not VSTest.
+- .NET 10 and .NET 11 (`global.json` pins SDK `11.0.101`, `rollForward: latestFeature`), C# `preview`, `.slnx` solutions. `global.json` opts into Microsoft.Testing.Platform, so `dotnet test` uses MTP/xUnit v3 options, not VSTest.
 - Shipped packages (`src/`):
   - `Filin.Abstractions` (`src/Filin.Abstractions/src`): primitives, attributes, interfaces.
   - `Filin` (`src/Filin/src`): mediator/command/query pipeline and JSON storage serializer.
@@ -58,7 +58,8 @@ CI (`.github/workflows/ci.yml`), the release workflow, and local development all
 
 - Central package management is enabled in `Directory.Packages.props` (with transitive pinning): use `<PackageReference Include="..." />` without `Version` in project files.
 - Path/name conventions in `eng/msbuild/Repository.Build.props`: a project under a `tests/` directory ending in `.Tests` is a test project (nullable defaults to `annotations`); a project whose directory or parent directory is `gen` is a generator project; everything else is a source project. `InternalsVisibleTo` is auto-added for `$(MSBuildProjectName).Tests`. On net8+ source projects set `IsAotCompatible=true` by default.
-- `NetCurrent` and `NetMinimum` are both `net10.0` currently.
+- `NetCurrent` is `net11.0` and `NetMinimum` is `net10.0`. Libraries and their tests multi-target `net11.0;net10.0`; apps, playground, samples, and benchmarks target `net11.0`. Public API is identical across both library targets. The `net11.0` target enables Runtime Async (`runtime-async=on`); `net10.0` keeps the standard async state machine.
+- Dependency versions may differ by target framework in `Directory.Packages.props` using explicit `Condition="'$(TargetFramework)' == 'net10.0'"` / `net11.0` `PackageVersion` groups (for example `Microsoft.Extensions.*`, `Npgsql`, and `System.Text.Json`). Release automation compares central package versions per TFM, bumps only projects targeting an affected TFM, and validates nuspec dependency groups and `lib/<tfm>` assets per TFM.
 - The window/repo structure may have uncommitted work; check `git status` before modifying shared interfaces or generator files.
 
 ## Release automation

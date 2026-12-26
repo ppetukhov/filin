@@ -79,7 +79,7 @@ public sealed class ProjectionIdTests
 
         var result = idSpanX.CompareTo(idSpanY);
 
-        Assert.Equal(expectedValue, result);
+        Assert.Equal(Math.Sign(expectedValue), Math.Sign(result));
     }
 
     [Fact]

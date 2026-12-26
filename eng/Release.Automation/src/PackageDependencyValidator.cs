@@ -5,21 +5,40 @@ using NuGet.Versioning;
 
 namespace Release.Automation;
 
+enum PackageValidationErrorKind
+{
+    PackageVersion,
+    DependencyVersion,
+    MissingTargetFrameworkGroup,
+    MissingTargetFrameworkAsset
+}
+
 sealed record PackageValidationError(
     string PackageId,
     string PackageVersion,
     string? TargetFramework,
     string? DependencyId,
     string Actual,
-    string Expected)
+    string Expected,
+    PackageValidationErrorKind Kind = PackageValidationErrorKind.PackageVersion)
 {
     public string FormatMessage()
     {
-        if (DependencyId is null)
+        return Kind switch
         {
-            return $"{PackageId} {PackageVersion}: package version is {Actual}, expected {Expected}";
-        }
+            PackageValidationErrorKind.PackageVersion =>
+                $"{PackageId} {PackageVersion}: package version is {Actual}, expected {Expected}",
+            PackageValidationErrorKind.DependencyVersion => FormatDependencyMessage(),
+            PackageValidationErrorKind.MissingTargetFrameworkGroup =>
+                $"{PackageId} {PackageVersion}: missing dependency group for target framework {TargetFramework}",
+            PackageValidationErrorKind.MissingTargetFrameworkAsset =>
+                $"{PackageId} {PackageVersion}: missing lib/{TargetFramework} assembly assets",
+            _ => throw new InvalidOperationException($"Unsupported validation error kind '{Kind}'.")
+        };
+    }
 
+    string FormatDependencyMessage()
+    {
         var frameworkSuffix = string.IsNullOrEmpty(TargetFramework) ? string.Empty : $" ({TargetFramework})";
 
         return $"{PackageId} {PackageVersion}: dependency {DependencyId}{frameworkSuffix} has version range {Actual}, expected {Expected}";
@@ -30,7 +49,14 @@ static class PackageDependencyValidator
 {
     public static ImmutableList<PackageValidationError> Validate(
         IReadOnlyCollection<string> packagePaths,
-        IReadOnlyDictionary<string, string> expectedVersionsByPackageId)
+        IReadOnlyDictionary<string, string> expectedVersionsByPackageId) =>
+        Validate(packagePaths, expectedVersionsByPackageId, null, null);
+
+    public static ImmutableList<PackageValidationError> Validate(
+        IReadOnlyCollection<string> packagePaths,
+        IReadOnlyDictionary<string, string> expectedVersionsByPackageId,
+        IReadOnlyDictionary<string, IReadOnlyDictionary<string, string>>? expectedDependencyVersionsByTargetFramework,
+        IReadOnlyDictionary<string, IReadOnlyCollection<string>>? expectedTargetFrameworksByPackageId)
     {
         ArgumentNullException.ThrowIfNull(packagePaths);
         ArgumentNullException.ThrowIfNull(expectedVersionsByPackageId);
@@ -44,7 +70,12 @@ static class PackageDependencyValidator
 
         foreach (var packagePath in packagePaths.Order(StringComparer.Ordinal))
         {
-            ValidatePackage(packagePath, expectedVersions, errors);
+            ValidatePackage(
+                packagePath,
+                expectedVersions,
+                expectedDependencyVersionsByTargetFramework,
+                expectedTargetFrameworksByPackageId,
+                errors);
         }
 
         return errors.ToImmutable();
@@ -53,12 +84,15 @@ static class PackageDependencyValidator
     static void ValidatePackage(
         string packagePath,
         Dictionary<string, NuGetVersion> expectedVersions,
+        IReadOnlyDictionary<string, IReadOnlyDictionary<string, string>>? expectedDependencyVersionsByTargetFramework,
+        IReadOnlyDictionary<string, IReadOnlyCollection<string>>? expectedTargetFrameworksByPackageId,
         ImmutableList<PackageValidationError>.Builder errors)
     {
         using var reader = new PackageArchiveReader(packagePath);
         var nuspec = reader.NuspecReader;
         var packageId = nuspec.GetId();
         var packageVersion = nuspec.GetVersion();
+        var dependencyGroups = nuspec.GetDependencyGroups().ToImmutableList();
 
         if (expectedVersions.TryGetValue(packageId, out var expectedPackageVersion)
             && !packageVersion.Equals(expectedPackageVersion))
@@ -72,18 +106,25 @@ static class PackageDependencyValidator
                 Expected: expectedPackageVersion.ToFullString()));
         }
 
-        foreach (var group in nuspec.GetDependencyGroups())
+        if (expectedTargetFrameworksByPackageId is not null
+            && expectedTargetFrameworksByPackageId.TryGetValue(packageId, out var expectedTargetFrameworks))
+        {
+            ValidateExpectedTargetFrameworks(reader, packageId, packageVersion, dependencyGroups, expectedTargetFrameworks, errors);
+        }
+
+        foreach (var group in dependencyGroups)
         {
             var targetFramework = group.TargetFramework?.GetShortFolderName();
 
             foreach (var dependency in group.Packages)
             {
-                if (!expectedVersions.TryGetValue(dependency.Id, out var expectedVersion))
-                {
-                    continue;
-                }
+                var expectedVersion = ResolveExpectedDependencyVersion(
+                    dependency.Id,
+                    targetFramework,
+                    expectedVersions,
+                    expectedDependencyVersionsByTargetFramework);
 
-                if (IsExpectedMinimumRange(dependency.VersionRange, expectedVersion))
+                if (expectedVersion is null || IsExpectedMinimumRange(dependency.VersionRange, expectedVersion))
                 {
                     continue;
                 }
@@ -94,9 +135,76 @@ static class PackageDependencyValidator
                     targetFramework,
                     dependency.Id,
                     dependency.VersionRange?.ToString() ?? "(any)",
-                    $">= {expectedVersion.ToFullString()}"));
+                    $">= {expectedVersion.ToFullString()}",
+                    PackageValidationErrorKind.DependencyVersion));
             }
         }
+    }
+
+    static void ValidateExpectedTargetFrameworks(
+        PackageArchiveReader reader,
+        string packageId,
+        NuGetVersion packageVersion,
+        ImmutableList<PackageDependencyGroup> dependencyGroups,
+        IReadOnlyCollection<string> expectedTargetFrameworks,
+        ImmutableList<PackageValidationError>.Builder errors)
+    {
+        var files = reader.GetFiles().ToImmutableList();
+
+        foreach (var targetFramework in expectedTargetFrameworks.Distinct(StringComparer.OrdinalIgnoreCase))
+        {
+            var hasDependencyGroup = dependencyGroups.Any(group =>
+                string.Equals(group.TargetFramework?.GetShortFolderName(), targetFramework, StringComparison.OrdinalIgnoreCase));
+
+            if (!hasDependencyGroup)
+            {
+                errors.Add(new PackageValidationError(
+                    packageId,
+                    packageVersion.ToFullString(),
+                    targetFramework,
+                    DependencyId: null,
+                    Actual: "(missing)",
+                    Expected: targetFramework,
+                    PackageValidationErrorKind.MissingTargetFrameworkGroup));
+            }
+
+            var libPrefix = $"lib/{targetFramework}/";
+            var hasAssembly = files.Any(file => file.StartsWith(libPrefix, StringComparison.OrdinalIgnoreCase));
+
+            if (!hasAssembly)
+            {
+                errors.Add(new PackageValidationError(
+                    packageId,
+                    packageVersion.ToFullString(),
+                    targetFramework,
+                    DependencyId: null,
+                    Actual: "(missing)",
+                    Expected: libPrefix,
+                    PackageValidationErrorKind.MissingTargetFrameworkAsset));
+            }
+        }
+    }
+
+    static NuGetVersion? ResolveExpectedDependencyVersion(
+        string dependencyId,
+        string? targetFramework,
+        Dictionary<string, NuGetVersion> expectedVersions,
+        IReadOnlyDictionary<string, IReadOnlyDictionary<string, string>>? expectedDependencyVersionsByTargetFramework)
+    {
+        if (expectedVersions.TryGetValue(dependencyId, out var expectedVersion))
+        {
+            return expectedVersion;
+        }
+
+        if (targetFramework is null
+            || expectedDependencyVersionsByTargetFramework is null
+            || !expectedDependencyVersionsByTargetFramework.TryGetValue(targetFramework, out var versionsForTargetFramework)
+            || !versionsForTargetFramework.TryGetValue(dependencyId, out var versionString))
+        {
+            return null;
+        }
+
+        return NuGetVersion.Parse(versionString);
     }
 
     static bool IsExpectedMinimumRange(VersionRange? actual, NuGetVersion expectedVersion) =>
