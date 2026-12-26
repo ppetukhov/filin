@@ -1,0 +1,61 @@
+---
+name: gortex-filin-tests-4-dirs
+description: "Work in the Filin/tests +4 dirs area — 225 symbols across 15 files (81% cohesion)"
+---
+
+# Filin/tests +4 dirs
+
+225 symbols | 15 files | 81% cohesion
+
+## When to Use
+
+Use this skill when working on files in:
+- `src/Filin.Abstractions/src/IMediator.cs`
+- `src/Filin.Abstractions/src/Storage/IProjectionStore.cs`
+- `src/Filin.Abstractions/src/Storage/Projection.cs`
+- `src/Filin/src/CommandHandler.cs`
+- `src/Filin/src/Internal/SaveProjectionBlock.cs`
+- `src/Filin/src/Internal/StateManager.cs`
+- `src/Filin/src/QueryHandler.cs`
+- `src/Filin/tests/CommandHandlerAdditionalTests.cs`
+- `src/Filin/tests/QueryHandlerAdditionalTests.cs`
+- `src/Filin/tests/SaveProjectionBlockTests.cs`
+- `src/Filin/tests/StateManagerTests.cs`
+- `src/Filin/tests/StubAppendEventsBlock.cs`
+- `src/Filin/tests/TestDomain.cs`
+- `src/Filin/tests/TestSupport.cs`
+- `src/Filin/tests/TypeManifestProviderTests.cs`
+
+## Key Files
+
+| File | Symbols |
+|------|---------|
+| `src/Filin.Abstractions/src/IMediator.cs` | query, TQuery, cancellationToken, TProjection, QueryAsync |
+| `src/Filin.Abstractions/src/Storage/IProjectionStore.cs` | SaveAsync, cancellationToken, projections |
+| `src/Filin.Abstractions/src/Storage/Projection.cs` | Id, Timestamp, Projection, Position, Payload |
+| `src/Filin/src/CommandHandler.cs` | TrySetException, cancellationToken, exception, ExecuteAsync, command |
+| `src/Filin/src/Internal/SaveProjectionBlock.cs` | projections, OfferMessage, Dispose, SaveProjectionBlock.<init>, _disposed, ... |
+| `src/Filin/src/Internal/StateManager.cs` | Dispose, projectionId, cacheEntry, UpdateCacheItem |
+| `src/Filin/src/QueryHandler.cs` | query, QueryAsync, cancellationToken |
+| `src/Filin/tests/CommandHandlerAdditionalTests.cs` | ExecuteAsync_WhenDeciderProducesMultipleEvents_ShouldUseBatchAppend, ExecuteAsync_WhenAppendThrows_ShouldPropagateException, ExecuteAsync_WhenProjectorThrowsWhileApplyingEvent_ShouldPropagateException, CommandHandlerAdditionalTests, ExecuteAsync_WithCanceledToken_ShouldCancelTask, ... |
+| `src/Filin/tests/QueryHandlerAdditionalTests.cs` | QueryHandlerAdditionalTests, WaitForCacheAsync, predicate, projectionId, QueryAsync_WhenCachedStateHasNewerEvents_ShouldReturnUpdatedStateAndSaveIt, ... |
+| `src/Filin/tests/SaveProjectionBlockTests.cs` | Send_WithoutProjectionStore_ShouldBeNoOp, SaveBatch_WhenStoreThrows_ShouldLogAndContinueProcessing, SaveProjectionBlockTests, index, Dispose_MultipleCalls_ShouldBeIdempotent, ... |
+| `src/Filin/tests/StateManagerTests.cs` | projectionId, SaveStateBlock_WhenUpdated_ShouldUpdateCacheAndSaveProjection, LoadState_WhenNoEventsAndNoProjection_ShouldReturnNullUnchangedState, LoadAsync, LoadState_WithCachedProjection_ShouldReadEventsAfterProjectionPosition, ... |
+| `src/Filin/tests/StubAppendEventsBlock.cs` | Fault, Complete, exception |
+| `src/Filin/tests/TestDomain.cs` | EventCount, TestQuery, TCommand, Key, TestState, ... |
+| `src/Filin/tests/TestSupport.cs` | StateManagerHarness.<init>, state, projectNext, SaveException, ManualTimeProvider, ... |
+| `src/Filin/tests/TypeManifestProviderTests.cs` | options, Configure, options, Configure |
+
+## Connected Communities
+
+- **Filin/tests +3 dirs · Set** (6 cross-edges)
+- **tests/Integration +8 dirs** (1 cross-edges)
+
+## How to Explore
+
+```
+analyze(operation:"communities", id:"community-304")
+explore(operation:"context", task:"understand Filin/tests +4 dirs", format:"gcx")
+```
+
+_`format: "gcx"` returns the [GCX1 compact wire format](../../docs/wire-format.md) — round-trippable, ~27% fewer tokens than JSON. Drop it for JSON output; agents using `@gortex/wire` or the Go `github.com/gortexhq/gcx-go` package decode either._

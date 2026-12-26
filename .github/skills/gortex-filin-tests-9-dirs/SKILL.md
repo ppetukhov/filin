@@ -1,0 +1,109 @@
+---
+name: gortex-filin-tests-9-dirs
+description: "Work in the Filin/tests +9 dirs area — 251 symbols across 35 files (76% cohesion)"
+---
+
+# Filin/tests +9 dirs
+
+251 symbols | 35 files | 76% cohesion
+
+## When to Use
+
+Use this skill when working on files in:
+- `benchmarks/Filin.Benchmarks/BenchmarkHost.cs`
+- `src/Filin.Abstractions/src/Annotations/TypeManifestProviderAttribute.cs`
+- `src/Filin.Abstractions/src/Configuration/ITypeManifestProvider.cs`
+- `src/Filin.Abstractions/src/IMediator.cs`
+- `src/Filin.Abstractions/src/IWithQueryTags.cs`
+- `src/Filin.Abstractions/src/Storage/DataFlow/IAppendEventsBlock.cs`
+- `src/Filin/src/CommandHandler.cs`
+- `src/Filin/src/Configuration/FilinOptions.cs`
+- `src/Filin/src/Configuration/FilinOptionsProvider.cs`
+- `src/Filin/src/HandlersFactory.cs`
+- `src/Filin/src/Internal/DeciderProxy.cs`
+- `src/Filin/src/Internal/IProjectorProxy.cs`
+- `src/Filin/src/Internal/ProjectorProxy.cs`
+- `src/Filin/src/Internal/StateManager.cs`
+- `src/Filin/src/Internal/StateMetadata.cs`
+- `src/Filin/src/Internal/StateStatus.cs`
+- `src/Filin/src/Mediator.cs`
+- `src/Filin/src/QueryHandler.cs`
+- `src/Filin/tests/ActiveCoursesProjectorTests.cs`
+- `src/Filin/tests/CommandHandlerTests.cs`
+- `src/Filin/tests/FilinOptionsProviderTests.cs`
+- `src/Filin/tests/FilinServiceCollectionExtensionsTests.cs`
+- `src/Filin/tests/HandlersFactoryTests.cs`
+- `src/Filin/tests/Integration/FilinPostgresIntegrationTests.cs`
+- `src/Filin/tests/MediatorTests.cs`
+- `src/Filin/tests/ProjectorProxyTests.cs`
+- `src/Filin/tests/QueryHandlerTests.cs`
+- `src/Filin/tests/SampleDomain.cs`
+- `src/Filin/tests/StateManagerTests.cs`
+- `src/Filin/tests/StateMetadataAndStatusTests.cs`
+- `src/Filin/tests/StubAppendEventsBlock.cs`
+- `src/Filin/tests/StubEventStore.cs`
+- `src/Filin/tests/SubscribeStudentToCourseDeciderTests.cs`
+- `src/Filin/tests/TestDomain.cs`
+- `src/Filin/tests/TypeManifestProviderTests.cs`
+
+## Key Files
+
+| File | Symbols |
+|------|---------|
+| `benchmarks/Filin.Benchmarks/BenchmarkHost.cs` | Mediator |
+| `src/Filin.Abstractions/src/Annotations/TypeManifestProviderAttribute.cs` | providerType, TypeManifestProviderAttribute, TypeManifestProviderAttribute.<init>, ProviderType |
+| `src/Filin.Abstractions/src/Configuration/ITypeManifestProvider.cs` | Configure, options, ITypeManifestProvider |
+| `src/Filin.Abstractions/src/IMediator.cs` | IMediator |
+| `src/Filin.Abstractions/src/IWithQueryTags.cs` | GetTags |
+| `src/Filin.Abstractions/src/Storage/DataFlow/IAppendEventsBlock.cs` | IAppendEventsBlock |
+| `src/Filin/src/CommandHandler.cs` | request, ApplyEventsToState, Dispose |
+| `src/Filin/src/Configuration/FilinOptions.cs` | FilinOptions, DeciderProxyTypes, ProjectorProxyTypes |
+| `src/Filin/src/Configuration/FilinOptionsProvider.cs` | Configure, options, FilinOptionsProvider |
+| `src/Filin/src/HandlersFactory.cs` | CreateCommandHandler, CreateQueryHandler, CreateCommandHandler, key, stateType, ... |
+| `src/Filin/src/Internal/DeciderProxy.cs` | TDecider, TCommand, TState, DeciderProxy |
+| `src/Filin/src/Internal/IProjectorProxy.cs` | ProjectorId, IProjectorProxy, GetProjectionId, tags, tags, ... |
+| `src/Filin/src/Internal/ProjectorProxy.cs` | GetQuery, TProjector, ProjectorId, tags, ProjectorProxy, ... |
+| `src/Filin/src/Internal/StateManager.cs` | SaveStateRequest, metadata, _disposable, _loadStateBlock, _bufferBlock, ... |
+| `src/Filin/src/Internal/StateMetadata.cs` | Timestamp, Status, StateMetadata, Position |
+| `src/Filin/src/Internal/StateStatus.cs` | Created, Unchanged, Updated, StateStatus |
+| `src/Filin/src/Mediator.cs` | Mediator, ExecuteAsync, query, TCommand, cancellationToken, ... |
+| `src/Filin/src/QueryHandler.cs` | QueryHandler.<init>, Dispose, stateManager, _stateManager, resp, ... |
+| `src/Filin/tests/ActiveCoursesProjectorTests.cs` | ActiveCoursesProjectorTests, Project_InitialCourseCreatedEvent_ShouldInitializeStateWithCourse, CreateSequencedEvent, Project_SubsequentCourseCreatedEvent_ShouldAddCourseToExistingState, payload |
+| `src/Filin/tests/CommandHandlerTests.cs` | ExecuteAsync_WhenLoadStateBlockCompleted_ShouldThrowMediatorException, ExecuteAsync_WhenDisposed_ShouldThrowObjectDisposedException, CommandHandlerTests, Dispose_MultipleCalls_ShouldBeIdempotent |
+| `src/Filin/tests/FilinOptionsProviderTests.cs` | FilinOptionsProviderTests, Configure_ShouldRegisterProjectorAndDeciderProxyTypes, Configure_WithEmptyManifest_ShouldProduceEmptyMappings, Configure_WithMultipleEntries_ShouldRegisterAllMappings |
+| `src/Filin/tests/FilinServiceCollectionExtensionsTests.cs` | AddFilin_ShouldRegisterRequiredCoreServices, AddTypeManifestAssembly_WithEmptyOrUnattributedAssembly_ShouldNotRegisterProviders, AddTypeManifestAssembly_ShouldRegisterProvidersForAssembly, AddTypeManifestAssembly_WhenCalledTwice_ShouldDeduplicateProviders, FilinServiceCollectionExtensionsTests, ... |
+| `src/Filin/tests/HandlersFactoryTests.cs` | CreateFactory, CreateQueryHandler_ShouldCacheAndReturnSameInstance, CreateCommandHandler_ShouldCacheAndReturnSameInstance, Dispose_ShouldReleaseCachedDisposables, CreateCommandHandler_WhenProjectorNotRegistered_ShouldThrowInvalidOperationException, ... |
+| `src/Filin/tests/Integration/FilinPostgresIntegrationTests.cs` | Execute_BusinessErrors_ShouldReturnFailuresWithoutAppendingEvents |
+| `src/Filin/tests/MediatorTests.cs` | ExecuteAsync_WithExistingState_ShouldAppendEventAndReturnUpdatedState, tags, CreateSequencedEvent, eventType, SendAsync_ValidCommand_ShouldExecuteSuccessfully, ... |
+| `src/Filin/tests/ProjectorProxyTests.cs` | Proxy_Properties_ShouldReturnTargetProjectorMetadata, Proxy_QueryAndProjectionId_ShouldDelegateToProjector |
+| `src/Filin/tests/QueryHandlerTests.cs` | QueryAsync_WhenDisposed_ShouldThrowObjectDisposedException, QueryHandlerTests, QueryAsync_WhenLoadStateBlockCompleted_ShouldThrowMediatorException, QueryAsync_WhenStateIsNull_ShouldReturnNullWithoutSaving, Dispose_MultipleCalls_ShouldBeIdempotent, ... |
+| `src/Filin/tests/SampleDomain.cs` | domainEvent, Project, CourseId, CourseCreated, domainEvent, ... |
+| `src/Filin/tests/StateManagerTests.cs` | timestamp, payload, CreateSequencedEvent, ApplyEvent_WithNullState_ShouldProjectInitialStateAndSetCreatedStatus, ApplyEvent_WithExistingState_ShouldUpdateStateAndSetUpdatedStatus, ... |
+| `src/Filin/tests/StateMetadataAndStatusTests.cs` | StateMetadata_ShouldInitializeCorrectly, StateMetadataAndStatusTests |
+| `src/Filin/tests/StubAppendEventsBlock.cs` | Completion, StubAppendEventsBlock, _inputSingleBlock, _outputBlock, _inputBatchBlock |
+| `src/Filin/tests/StubEventStore.cs` | StubEventStore, _lock |
+| `src/Filin/tests/SubscribeStudentToCourseDeciderTests.cs` | Decide_ValidSubscription_ShouldProduceEvent, Decide_StudentNotFound_ShouldReturnStudentNotFoundError, Decide_FallbackWithoutState_ShouldReturnCourseNotFound, SubscribeStudentToCourseDeciderTests |
+| `src/Filin/tests/TestDomain.cs` | tags, ProjectInitial, DelegateProjectorProxy, TState, tags, ... |
+| `src/Filin/tests/TypeManifestProviderTests.cs` | options, DummyTypeManifestProvider, SecondManifestProvider, Configure, FirstManifestProvider |
+
+## Entry Points
+
+- `src/Filin/tests/FilinServiceCollectionExtensionsTests.cs::FilinServiceCollectionExtensionsTests.AddFilin_ShouldRegisterOptionsProvidersAndSerializerKey`
+
+## Connected Communities
+
+- **Filin/tests +5 dirs** (17 cross-edges)
+- **tests/Filin.Generators.Tests +14 dirs** (4 cross-edges)
+- **Filin/tests · StartAsync** (2 cross-edges)
+- **Filin.EventStore.Postgres/src +11 dirs** (2 cross-edges)
+- **Filin/tests +3 dirs · Set** (2 cross-edges)
+
+## How to Explore
+
+```
+analyze(operation:"communities", id:"community-296")
+explore(operation:"context", task:"understand Filin/tests +9 dirs", format:"gcx")
+relations(operation:"usages", target:{symbol:"src/Filin/tests/FilinServiceCollectionExtensionsTests.cs::FilinServiceCollectionExtensionsTests.AddFilin_ShouldRegisterOptionsProvidersAndSerializerKey"}, format:"gcx")
+```
+
+_`format: "gcx"` returns the [GCX1 compact wire format](../../docs/wire-format.md) — round-trippable, ~27% fewer tokens than JSON. Drop it for JSON output; agents using `@gortex/wire` or the Go `github.com/gortexhq/gcx-go` package decode either._

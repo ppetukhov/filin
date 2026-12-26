@@ -1,0 +1,22 @@
+{
+  "$schema": "https://opencode.ai/config.json",
+  "mcp": {
+    "gortex": {
+      "command": [
+        "gortex",
+        "mcp"
+      ],
+      "enabled": true,
+      "type": "local"
+    },
+    "servers": {
+      "gortex": {
+        "command": [
+          "gortex",
+          "mcp"
+        ],
+        "type": "local"
+      }
+    }
+  }
+}
