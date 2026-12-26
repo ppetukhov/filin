@@ -114,7 +114,7 @@
 	<File Path=".git-blame-ignore-revs" />
     <File Path=".gitignore" />
 	<File Path=".lychee.toml" />
-	<File Path=".markdownlint.json" />
+	<File Path=".markdownlint-cli2.jsonc" />
     <File Path="Directory.Build.props" />
     <File Path="Directory.Build.targets" />
     <File Path="Directory.Packages.props" />
