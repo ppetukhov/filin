@@ -203,27 +203,67 @@ static class VersionBumpProcessor
         IReadOnlyCollection<string> forceProjects,
         ILogger logger)
     {
+        if (forceProjects.Count == 0)
+        {
+            return;
+        }
+
+        var normalizedForceProjects = forceProjects
+            .Where(static projectName => !string.IsNullOrWhiteSpace(projectName))
+            .Select(static projectName => projectName.Trim())
+            .ToImmutableHashSet(StringComparer.OrdinalIgnoreCase);
+
+        if (normalizedForceProjects.IsEmpty)
+        {
+            return;
+        }
+
+        var matchedProjects = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+        var projectsToForce = new List<ProjectReleaseContext>();
+        var rejectedProjects = new List<string>();
+
         foreach (var ctx in contexts.Values)
         {
-            if (ctx.BumpType != VersionBumpType.None)
+            if (!normalizedForceProjects.Contains(ctx.Project.Name))
             {
                 continue;
             }
 
-            if (!forceProjects.Contains(ctx.Project.Name, StringComparer.OrdinalIgnoreCase))
+            _ = matchedProjects.Add(ctx.Project.Name);
+
+            if (ctx.BumpType != VersionBumpType.None)
             {
                 continue;
             }
 
             if (DependencyReleaseEvaluator.HaveAnyDependenciesUpdatedSinceBaseline(versionsPropsFile, ctx, contexts))
             {
-                ctx.BumpType = VersionBumpType.Patch;
-                logger.ForcedReleaseAccepted(ctx.Project.Name);
+                projectsToForce.Add(ctx);
             }
             else
             {
                 logger.IdleForcedReleaseSkipped(ctx.Project.Name);
+                rejectedProjects.Add(ctx.Project.Name);
             }
+        }
+
+        rejectedProjects.AddRange(
+            normalizedForceProjects
+                .Where(projectName => !matchedProjects.Contains(projectName))
+                .Order(StringComparer.Ordinal));
+
+        if (rejectedProjects.Count > 0)
+        {
+            var projectNames = string.Join(", ", rejectedProjects.Order(StringComparer.Ordinal));
+            throw new InvalidOperationException(
+                $"Forced release was not applied to: {projectNames}. "
+                + "Ensure each forced project is packable and has changed code or updated dependencies since its last release, or remove it from force_projects.");
+        }
+
+        foreach (var ctx in projectsToForce)
+        {
+            ctx.BumpType = VersionBumpType.Patch;
+            logger.ForcedReleaseAccepted(ctx.Project.Name);
         }
     }
 
