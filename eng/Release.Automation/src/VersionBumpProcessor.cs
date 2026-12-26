@@ -90,30 +90,39 @@ static partial class VersionBumpProcessor
 
             var projectDirectory = (RelativePath)rootDirectory.GetRelativePathTo(project.Directory).ToString().Replace('\\', '/');
 
-            var hasDirectCommits = GitTasksHelper.HasCommitsSince(rootDirectory, projectDirectory, baselineTag)
+            var relatedPaths = AnalyzerReleasesManager.GetRelatedProjectDirectories(project)
+                .Select(directory => rootDirectory.GetRelativePathTo(directory).ToString().Replace('\\', '/'))
+                .Distinct(StringComparer.Ordinal)
+                .Select(path => (RelativePath)path)
+                .ToImmutableList();
+
+            var hasDirectCommits = relatedPaths.Any(path => GitTasksHelper.HasCommitsSince(rootDirectory, path, baselineTag))
                                 || HasCentralPackageChanges(rootDirectory, project, baselineTag, logger);
 
-            var hasSecurityFix = hasDirectCommits && GitTasksHelper.HasSecurityFixMarker(rootDirectory, projectDirectory, baselineTag);
+            var hasSecurityFix = hasDirectCommits
+                              && relatedPaths.Any(path => GitTasksHelper.HasSecurityFixMarker(rootDirectory, path, baselineTag));
 
             var bumpType = VersionBumpType.None;
 
             if (hasDirectCommits)
             {
-                if (GitTasksHelper.HasBreakingCommitMarker(rootDirectory, projectDirectory, baselineTag))
+                if (relatedPaths.Any(path => GitTasksHelper.HasBreakingCommitMarker(rootDirectory, path, baselineTag)))
                 {
                     logger.BehavioralBreakingChangeDetected(project.Name);
                     bumpType = VersionBumpType.Major;
                 }
                 else
                 {
-                    var hybridBump = PublicApiManager.DetermineHybridBumpType(rootDirectory, project, baselineTag);
+                    var publicApiBump = PublicApiManager.DetermineHybridBumpType(rootDirectory, project, baselineTag);
+                    var analyzerBump = AnalyzerReleasesManager.DetermineHybridBumpType(rootDirectory, project, baselineTag);
+                    var hybridBump = publicApiBump > analyzerBump ? publicApiBump : analyzerBump;
 
                     bumpType = hybridBump switch
                     {
                         VersionBumpType.Major => VersionBumpType.Major,
                         VersionBumpType.Minor => VersionBumpType.Minor,
                         VersionBumpType.Patch or VersionBumpType.None or
-                        _ => GitTasksHelper.HasFeatureCommitMarker(rootDirectory, projectDirectory, baselineTag)
+                        _ => relatedPaths.Any(path => GitTasksHelper.HasFeatureCommitMarker(rootDirectory, path, baselineTag))
                                 ? VersionBumpType.Minor
                                 : VersionBumpType.Patch,
                     };
@@ -235,6 +244,7 @@ static partial class VersionBumpProcessor
                 if (channel == ReleaseChannel.Stable)
                 {
                     PublicApiManager.PromoteUnshippedApiToShipped(ctx.Project, logger);
+                    AnalyzerReleasesManager.PromoteUnshippedToShipped(ctx.Project, ctx.CalculatedVersion, logger);
                 }
             }
         }

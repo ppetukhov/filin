@@ -820,4 +820,158 @@ public class VersionBumpProcessorTests
     }
 
     #endregion
+
+    #region Integration Tests: Analyzer Releases Promotion & Bump
+
+    [Fact]
+    public async Task Execute_ShouldPromoteAnalyzerReleases_OnlyWhenChannelIsStable()
+    {
+        // Arrange
+        using var ws = TestWorkspace.CreateWorkspace();
+        await ws.InitGitRepositoryAsync();
+
+        _ = await ws.CreateTextFileAsync("src/CoreLib/CoreLib.csproj",
+            "<Project Sdk=\"Microsoft.NET.Sdk\"><PropertyGroup><IsPackable>true</IsPackable></PropertyGroup></Project>");
+
+        var baselineVersionsXml = """
+            <Project>
+              <PropertyGroup>
+                <CoreLibVersion>1.0.0</CoreLibVersion>
+              </PropertyGroup>
+            </Project>
+            """;
+        await ws.CreateFileCommitWithTagsAsync("Versions.props", baselineVersionsXml, "CoreLib-v1.0.0");
+
+        var unshippedContent = """
+            ; Unshipped analyzer release
+
+            ### New Rules
+
+            Rule ID | Category | Severity | Notes
+            --------|----------|----------|-------
+            FILIN101 | Usage | Warning | MissingPartialModifier
+            """;
+        _ = await ws.CreateTextFileAsync("src/CoreLib/AnalyzerReleases.Unshipped.md", unshippedContent);
+        await ws.CommitAllAsync("chore: add analyzer rule");
+
+        var solution = await ws.CreateSolutionAsync([("CoreLib", "src/CoreLib/CoreLib.csproj")]);
+
+        // Act 1: Execute for Beta channel (Pre-release)
+        var betaProjects = VersionBumpProcessor.Execute(
+            [.. solution.AllProjects],
+            ws.RootDirectory,
+            versionsPropsFile: (RelativePath)"Versions.props",
+            channel: ReleaseChannel.Beta,
+            promoteToMajor: false,
+            forceProjects: [],
+            logger: Logger);
+
+        // Assert 1: Analyzer releases should NOT be promoted on Beta channel
+        var shippedPath = ws.RootDirectory / "src/CoreLib/AnalyzerReleases.Shipped.md";
+        Assert.False(File.Exists(shippedPath));
+        var betaProject = Assert.Single(betaProjects);
+        Assert.Equal(VersionBumpType.Minor, betaProject.BumpType);
+
+        // Act 2: Execute for Stable channel
+        var stableProjects = VersionBumpProcessor.Execute(
+            [.. solution.AllProjects],
+            ws.RootDirectory,
+            versionsPropsFile: (RelativePath)"Versions.props",
+            channel: ReleaseChannel.Stable,
+            promoteToMajor: false,
+            forceProjects: [],
+            logger: Logger);
+
+        // Assert 2: Analyzer releases SHOULD be promoted on Stable channel
+        var stableProject = Assert.Single(stableProjects);
+        Assert.True(File.Exists(shippedPath));
+        var shippedLines = await File.ReadAllLinesAsync(shippedPath, TestContext.Current.CancellationToken);
+        Assert.Contains($"## Release {stableProject.CalculatedVersion}", shippedLines);
+        Assert.Contains("FILIN101 | Usage | Warning | MissingPartialModifier", shippedLines);
+
+        var unshippedLines = await File.ReadAllLinesAsync(
+            ws.RootDirectory / "src/CoreLib/AnalyzerReleases.Unshipped.md",
+            TestContext.Current.CancellationToken);
+        Assert.DoesNotContain(unshippedLines, line => line.Contains("FILIN101", StringComparison.Ordinal));
+    }
+
+    [Fact]
+    public async Task Execute_ShouldBumpPackage_AndPromoteAnalyzerReleases_WhenOnlyGeneratorFilesChange()
+    {
+        // Arrange
+        using var ws = TestWorkspace.CreateWorkspace();
+        await ws.InitGitRepositoryAsync();
+
+        var packageProject = """
+            <Project Sdk="Microsoft.NET.Sdk">
+              <PropertyGroup>
+                <IsPackable>true</IsPackable>
+              </PropertyGroup>
+              <Target Name="PackInternalAnalyzers">
+                <MSBuild Projects="..\gen\Filin.Generators\Filin.Generators.csproj" Targets="Build" />
+              </Target>
+            </Project>
+            """;
+        _ = await ws.CreateTextFileAsync("src/Filin.Abstractions/src/Filin.Abstractions.csproj", packageProject);
+        _ = await ws.CreateTextFileAsync("src/Filin.Abstractions/gen/Filin.Generators/Filin.Generators.csproj", "<Project Sdk=\"Microsoft.NET.Sdk\" />");
+        _ = await ws.CreateTextFileAsync(
+            "src/Filin.Abstractions/gen/Filin.Generators/AnalyzerReleases.Shipped.md",
+            "; Shipped analyzer releases\n");
+        _ = await ws.CreateTextFileAsync(
+            "src/Filin.Abstractions/gen/Filin.Generators/AnalyzerReleases.Unshipped.md",
+            "; Unshipped analyzer release\n");
+
+        var baselineVersionsXml = """
+            <Project>
+              <PropertyGroup>
+                <FilinAbstractionsVersion>1.0.0</FilinAbstractionsVersion>
+              </PropertyGroup>
+            </Project>
+            """;
+        await ws.CreateFileCommitWithTagsAsync("Versions.props", baselineVersionsXml, "Filin.Abstractions-v1.0.0");
+
+        var unshippedContent = """
+            ; Unshipped analyzer release
+
+            ### New Rules
+
+            Rule ID | Category | Severity | Notes
+            --------|----------|----------|-------
+            FILIN201 | Usage | Warning | MissingDeciderAttribute
+            """;
+        _ = await ws.CreateTextFileAsync(
+            "src/Filin.Abstractions/gen/Filin.Generators/AnalyzerReleases.Unshipped.md",
+            unshippedContent);
+        await ws.CommitAllAsync("chore: add analyzer rule");
+
+        var solution = await ws.CreateSolutionAsync([("Filin.Abstractions", "src/Filin.Abstractions/src/Filin.Abstractions.csproj")]);
+
+        // Act
+        var activeProjects = VersionBumpProcessor.Execute(
+            [.. solution.AllProjects],
+            ws.RootDirectory,
+            versionsPropsFile: (RelativePath)"Versions.props",
+            channel: ReleaseChannel.Stable,
+            promoteToMajor: false,
+            forceProjects: [],
+            logger: Logger);
+
+        // Assert
+        var project = Assert.Single(activeProjects);
+        Assert.Equal(VersionBumpType.Minor, project.BumpType);
+        Assert.Equal("1.1.0", project.CalculatedVersion);
+
+        var shippedText = await File.ReadAllTextAsync(
+            ws.RootDirectory / "src/Filin.Abstractions/gen/Filin.Generators/AnalyzerReleases.Shipped.md",
+            TestContext.Current.CancellationToken);
+        Assert.Contains("## Release 1.1.0", shippedText, StringComparison.Ordinal);
+        Assert.Contains("FILIN201 | Usage | Warning | MissingDeciderAttribute", shippedText, StringComparison.Ordinal);
+
+        var unshippedLines = await File.ReadAllLinesAsync(
+            ws.RootDirectory / "src/Filin.Abstractions/gen/Filin.Generators/AnalyzerReleases.Unshipped.md",
+            TestContext.Current.CancellationToken);
+        Assert.DoesNotContain(unshippedLines, line => line.Contains("FILIN201", StringComparison.Ordinal));
+    }
+
+    #endregion
 }
