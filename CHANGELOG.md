@@ -6,6 +6,26 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+## [Filin 0.3.2] - 2026-12-26
+
+### Fixed
+- use per-project versions for NuGet package dependencies (#55)
+
+## [Filin.Abstractions 0.5.1] - 2026-12-26
+
+### Fixed
+- use per-project versions for NuGet package dependencies (#55)
+
+## [Filin.EventStore.Postgres 0.1.2] - 2026-12-26
+
+### Fixed
+- use per-project versions for NuGet package dependencies (#55)
+
+## [Filin.ProjectionStore.AdoNet 0.2.2] - 2026-12-26
+
+### Fixed
+- use per-project versions for NuGet package dependencies (#55)
+
 ## [Filin 0.3.1] - 2026-12-26
 
 ### Changed
