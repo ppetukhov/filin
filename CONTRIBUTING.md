@@ -32,36 +32,46 @@ open a public issue with vulnerability details.
 
 ## Build and local checks
 
-CI copies `Filin.slnx` to an untracked `ci.slnx` and removes the Docker Compose
-project (`.dcproj`) before building. Do the same locally, or target individual
-projects when working on a small change:
+Shared repository checks live in `eng/scripts/` and are used by local runs, CI,
+and the release workflow so commands do not diverge. Run the scripts from the
+repository root. On Windows use the matching `.cmd` wrappers (available from
+`cmd.exe`/PowerShell), or run the `.sh` scripts from Git Bash or WSL.
+
+`ci.slnx` and `release.slnx` are generated, untracked solution files.
+`prepare-solution.sh ci` copies `Filin.slnx` and removes the Docker Compose
+project (`.dcproj`). `prepare-solution.sh release` additionally removes
+`playground/**` and test projects.
+
+The main local check prepares the CI solution, restores packages, verifies
+formatting, builds in Release, and runs unit tests:
 
 ```bash
-cp Filin.slnx ci.slnx
-dotnet sln ci.slnx remove docker-compose.dcproj
-dotnet restore ci.slnx
+./eng/scripts/verify.sh
 ```
 
-CI verifies formatting with `dotnet format`. Formatting must run as **two
-passes**, because test and playground code references source-generated members
-that the first pass cannot resolve:
+Individual steps are available too:
 
 ```bash
-dotnet format ci.slnx --verify-no-changes --no-restore --exclude src/Filin/tests/ src/Filin.Abstractions/tests/ playground/ samples/ benchmarks/
-dotnet format ci.slnx --verify-no-changes --no-restore --include src/Filin/tests/ src/Filin.Abstractions/tests/ playground/ samples/ benchmarks/ --exclude-diagnostics CS0246 CS0535
+./eng/scripts/prepare-solution.sh ci
+./eng/scripts/restore.sh
+./eng/scripts/format.sh --verify   # check formatting (both passes)
+./eng/scripts/format.sh --fix      # apply formatting (both passes)
+./eng/scripts/build-solution.sh
+./eng/scripts/test.sh unit
+./eng/scripts/test.sh integration
+./eng/scripts/test.sh unit --coverage
+./eng/scripts/check-docs.sh
 ```
 
-To apply formatting fixes locally, run the same commands without
-`--verify-no-changes`.
+Formatting must run as **two passes**, because test and playground code
+references source-generated members that the first pass cannot resolve;
+`format.sh` runs both passes.
 
 Build in Release configuration. Release builds are strict: warnings are
 errors, `AnalysisMode` is `All`, code style is enforced (`EnforceCodeStyleInBuild`),
 XML documentation is generated, and public API analyzer rules are errors.
-Debug builds relax warning severity, so always verify with `-c Release`:
-
-```bash
-dotnet build ci.slnx -c Release
-```
+Debug builds relax warning severity, so always verify in Release; the scripts
+use the `Release` configuration.
 
 ## Tests
 
@@ -76,13 +86,13 @@ Unit tests do not need PostgreSQL. EventStore unit tests use fake `DbCommand`,
 `src/Filin.EventStore.Postgres/tests/Internal`.
 
 ```bash
-dotnet test --solution ci.slnx -c Release --filter-not-trait "Category=Integration" --ignore-exit-code 8
+./eng/scripts/test.sh unit
 ```
 
 To run a single test:
 
 ```bash
-dotnet test --project src/Filin/tests/Filin.Tests.csproj -c Release --filter-method "Filin.Tests.MediatorTests.SendAsync_ValidCommand_ShouldExecuteSuccessfully"
+./eng/scripts/test.sh project src/Filin/tests/Filin.Tests.csproj --filter-method "Filin.Tests.MediatorTests.SendAsync_ValidCommand_ShouldExecuteSuccessfully"
 ```
 
 Other xUnit v3 MTP filters include `--filter-class`, `--filter-namespace`,
@@ -97,7 +107,7 @@ copied from `.env.example`:
 
 ```bash
 cp .env.example .env
-dotnet test --solution ci.slnx -c Release --filter-trait "Category=Integration" --ignore-exit-code 8
+./eng/scripts/test.sh integration
 ```
 
 `DockerComposeFixture` starts the stack with
@@ -153,10 +163,10 @@ docker compose --profile develop up -d
   English and Russian under `docs/en/` and `docs/ru/`; both trees must contain
   the same files. Code snippets marked with `<!-- snippet:name -->` in the docs
   are verified against `samples/QuickStart` by `QuickStart.Tests`.
-* Documentation checks can be run locally with
-  `npx --yes markdownlint-cli2@0.25.0 "**/*.md" "!CHANGELOG.md" "#node_modules"` and
-  `lychee --config .lychee.toml .`. Compile the sample and benchmark projects
-  with `dotnet build samples/QuickStart/tests/QuickStart.Tests/QuickStart.Tests.csproj -c Release`
+* Documentation checks can be run locally with `./eng/scripts/check-docs.sh`
+  (requires Node/npx for `markdownlint-cli2` and the `lychee` CLI for links).
+  Compile the sample and benchmark projects with
+  `dotnet build samples/QuickStart/tests/QuickStart.Tests/QuickStart.Tests.csproj -c Release`
   and `dotnet build benchmarks/Filin.Benchmarks/Filin.Benchmarks.csproj -c Release`.
 
 ## Commits and pull requests
@@ -185,11 +195,14 @@ are accepted under the [MIT License](LICENSE).
 ## Releases and changelog
 
 Releases are performed by maintainers through the Nuke release pipeline:
-`./build.sh` on Unix or `build.cmd` on Windows. These scripts run the default
-`Pack` target, clean `artifacts/<Configuration>`, compute per-project versions
-from tags and git history, and pack packages into `artifacts/<Configuration>`.
-With `--channel Beta|Rc|Stable` the pipeline can also update release metadata,
-and on Stable releases it promotes `PublicAPI.Unshipped.txt` to `Shipped`.
+`./build.sh` on Unix or `build.cmd` on Windows. The GitHub release workflow runs
+`./eng/scripts/verify.sh` as a preflight and creates the release solution with
+`./eng/scripts/prepare-solution.sh release` before invoking the pipeline. The
+pipeline runs the default `Pack` target, cleans `artifacts/<Configuration>`,
+computes per-project versions from tags and git history, and packs packages into
+`artifacts/<Configuration>`. With `--channel Beta|Rc|Stable` the pipeline can
+also update release metadata, and on Stable releases it promotes
+`PublicAPI.Unshipped.txt` to `Shipped`.
 
 Version bumps are derived per project from tags named
 `<ProjectName>-vX.Y.Z`. Commits touching a project's paths or changing

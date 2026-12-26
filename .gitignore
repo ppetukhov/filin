@@ -514,3 +514,7 @@ $RECYCLE.BIN/
 
 # Snapshot received files
 *.received.*
+
+# Generated solution files
+ci.slnx
+release.slnx

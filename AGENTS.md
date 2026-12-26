@@ -17,21 +17,22 @@
 
 ## Build, format, test
 
-CI (`.github/workflows/ci.yml`) is the source of truth. It copies `Filin.slnx` to `ci.slnx` and removes `docker-compose.dcproj` first; `ci.slnx` is generated/untracked, so do not treat it as an editable source file. For local CLI builds/tests, use an equivalent solution without the `.dcproj` or target individual projects.
+CI (`.github/workflows/ci.yml`), the release workflow, and local development all call the scripts in `eng/scripts/`; keep shared commands there so they do not diverge. Run them from the repository root. On Windows use the matching `.cmd` wrappers (available from `cmd.exe`/PowerShell) or run the `.sh` scripts from Git Bash/WSL. `ci.slnx` and `release.slnx` are generated/untracked, so do not treat them as editable source files.
 
 ```bash
-dotnet restore ci.slnx
-dotnet format ci.slnx --verify-no-changes --no-restore --exclude src/Filin/tests/ src/Filin.Abstractions/tests/ playground/ samples/ benchmarks/
-dotnet format ci.slnx --verify-no-changes --no-restore --include src/Filin/tests/ src/Filin.Abstractions/tests/ playground/ samples/ benchmarks/ --exclude-diagnostics CS0246 CS0535
-dotnet build ci.slnx -c Release
-dotnet test --solution ci.slnx -c Release --filter-not-trait "Category=Integration" --ignore-exit-code 8
-dotnet test --solution ci.slnx -c Release --filter-trait "Category=Integration" --ignore-exit-code 8
+./eng/scripts/verify.sh              # prepare ci.slnx, restore, format --verify, build Release, unit tests
+./eng/scripts/format.sh --verify     # verify formatting (both passes)
+./eng/scripts/format.sh --fix        # apply formatting (both passes)
+./eng/scripts/test.sh unit           # unit tests (add --coverage for CI coverage flags)
+./eng/scripts/test.sh integration    # integration tests (Docker + .env)
+./eng/scripts/check-docs.sh          # markdownlint + lychee
 ```
 
-- Formatting must run as two passes: test/playground code depends on source-generated members that the first pass cannot resolve.
+- Granular steps: `./eng/scripts/prepare-solution.sh ci|release`, `restore.sh`, `build-solution.sh`, `test.sh unit|integration|project ...`. `prepare-solution.sh release` creates `release.slnx` without `docker-compose.dcproj`, `playground/**`, or test projects.
+- Formatting must run as two passes: test/playground code depends on source-generated members that the first pass cannot resolve. `format.sh` always runs both passes.
 - Release is strict: `TreatWarningsAsErrors` (non-Debug), `AnalysisMode=All`, `EnforceCodeStyleInBuild`, XML docs (`GenerateDocumentationFile`) and PublicAPI analyzer rules (`RS0016` etc.) are errors. Debug relaxes warnings, so verify with `-c Release`.
-- Single test: `dotnet test --project src/Filin/tests/Filin.Tests.csproj -c Release --filter-method "Filin.Tests.MediatorTests.SendAsync_ValidCommand_ShouldExecuteSuccessfully"`. Available xUnit v3 MTP filters include `--filter-class`, `--filter-method`, `--filter-namespace`, `--filter-trait`, `--filter-not-trait`.
-- MTP exit code `8` means "no tests matched the filter" (e.g. integration filter on unit-only projects); CI ignores it with `--ignore-exit-code 8`.
+- Single test: `./eng/scripts/test.sh project src/Filin/tests/Filin.Tests.csproj --filter-method "Filin.Tests.MediatorTests.SendAsync_ValidCommand_ShouldExecuteSuccessfully"`. Available xUnit v3 MTP filters include `--filter-class`, `--filter-method`, `--filter-namespace`, `--filter-trait`, `--filter-not-trait`.
+- MTP exit code `8` means "no tests matched the filter" (e.g. integration filter on unit-only projects); `test.sh` passes `--ignore-exit-code 8` like CI.
 
 ## Integration tests and playground
 
@@ -62,6 +63,6 @@ dotnet test --solution ci.slnx -c Release --filter-trait "Category=Integration" 
 
 ## Release automation
 
-- `./build.sh` / `build.cmd` invoke the Nuke release pipeline (`eng/Release.Automation`, default target `Pack`), not a normal dev build. It cleans `artifacts/<Configuration>`, computes per-project versions, packs into `artifacts/<Configuration>`, and with `--channel Beta|Rc|Stable` rewrites `Versions.props` (and promotes `PublicAPI.Unshipped.txt` to Shipped on Stable). Avoid running it for routine verification.
+- `./build.sh` / `build.cmd` invoke the Nuke release pipeline (`eng/Release.Automation`, default target `Pack`), not a normal dev build. It cleans `artifacts/<Configuration>`, computes per-project versions, packs into `artifacts/<Configuration>`, and with `--channel Beta|Rc|Stable` rewrites `Versions.props` (and promotes `PublicAPI.Unshipped.txt` to Shipped on Stable). The release workflow runs `./eng/scripts/verify.sh` as a preflight and creates `release.slnx` via `./eng/scripts/prepare-solution.sh release`; shared checks stay in `eng/scripts/`. Avoid running it for routine verification.
 - Version bumps are derived from git history per project using tags `<ProjectName>-vX.Y.Z`: commits touching project paths or changing referenced package versions in `Directory.Packages.props` trigger a bump; `!`/`BREAKING CHANGE` or PublicAPI removals are major; `feat:` or new `PublicAPI.Unshipped.txt` entries are minor; otherwise patch. Use conventional commit prefixes (`feat:`, `fix:`, `refactor:`) deliberately.
 - `Versions.props` is release metadata maintained by this pipeline; do not hand-edit it unless doing release work.

@@ -25,38 +25,23 @@ jobs:
       with:
         dotnet-version: 10.0.x
     
-    - name: Build CI solution (.slnx without .dcproj)
-      shell: bash
-      run: |
-        cp Filin.slnx ci.slnx
-        dotnet sln ci.slnx remove docker-compose.dcproj
-    
+    - name: Prepare CI solution
+      run: ./eng/scripts/prepare-solution.sh ci
+
     - name: Restore
-      run: dotnet restore ci.slnx
-    
+      run: ./eng/scripts/restore.sh
+
     - name: Verify Code Formatting
-      run: dotnet format ci.slnx --verify-no-changes --no-restore --exclude src/Filin/tests/ src/Filin.Abstractions/tests/ playground/ samples/ benchmarks/
-    
-    - name: Verify Code Formatting - codegen
-      run: dotnet format ci.slnx --verify-no-changes --no-restore --include src/Filin/tests/ src/Filin.Abstractions/tests/ playground/ samples/ benchmarks/ --exclude-diagnostics CS0246 CS0535
-    
+      run: ./eng/scripts/format.sh --verify
+
     - name: Build
-      run: dotnet build ci.slnx -c Release
- 
+      run: ./eng/scripts/build-solution.sh
+
     - name: Unit Tests
-      run: >
-        dotnet test --solution ci.slnx -c Release --no-build
-        --filter-not-trait "Category=Integration"
-        --ignore-exit-code 8
-        --coverage
-        --coverage-output-format cobertura
-        --coverage-output coverage.cobertura.xml
-        --coverage-settings coverage.runsettings
-        --results-directory artifacts/coverage
-        --results-directory-layout per-module
+      run: ./eng/scripts/test.sh unit --coverage
 
     - name: Integration Tests
-      run: dotnet test --solution ci.slnx -c Release --filter-trait "Category=Integration"  --ignore-exit-code 8
+      run: ./eng/scripts/test.sh integration
 
     - name: Generate coverage report
       if: ${{ !cancelled() && hashFiles('artifacts/coverage/**/coverage.cobertura.xml') != '' }}
@@ -98,10 +83,10 @@ jobs:
         node-version: '22'
 
     - name: Lint Markdown
-      run: npx --yes markdownlint-cli2@0.25.0 "**/*.md" "!CHANGELOG.md" "#node_modules"
+      run: ./eng/scripts/check-docs.sh markdown
 
     - name: Check links
       uses: lycheeverse/lychee-action@v2
       with:
-        args: --no-progress --config .lychee.toml .
+        args: --config .lychee.toml .
         fail: true

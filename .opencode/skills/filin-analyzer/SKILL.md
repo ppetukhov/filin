@@ -95,7 +95,7 @@ internal static readonly DiagnosticDescriptor UseVarRule = new(
    - diagnostic location, ID, severity, category, description, and helpLinkUri;
    - English, Russian, and unsupported-culture English fallback for title, message, description, and code fix titles;
    - code fix result, non-applicable cases, and Fix All behavior.
-9. Verify with a `Release` build, targeted tests, `dotnet format --verify-no-changes`, and `dotnet pack` (confirm analyzer, code fix, and `ru` resource assemblies are in the package).
+9. Verify with `./eng/scripts/verify.sh` (Release build, both `dotnet format` passes, unit tests), targeted tests via `./eng/scripts/test.sh project ...`, and `dotnet pack` (confirm analyzer, code fix, and `ru` resource assemblies are in the package).
 
 ## Review checklist
 

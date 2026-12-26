@@ -72,21 +72,11 @@ jobs:
         with:
           dotnet-version: '10.0.x'
 
-      - name: Build CI solution (.slnx without .dcproj, playground, and tests)
-        shell: bash
-        run: |
-          cp Filin.slnx release.slnx
-          dotnet sln release.slnx remove docker-compose.dcproj
+      - name: Verify code (preflight)
+        run: ./eng/scripts/verify.sh
 
-          mapfile -t projects_to_remove < <(
-            dotnet sln release.slnx list \
-              | tr -d '\r' \
-              | grep -Ei '^\.?[\\/]?playground[\\/]|(^|[\\/])tests?[\\/]|(\.|_)tests?\.[a-z]+proj$' || true
-          )
-
-          if ((${#projects_to_remove[@]} > 0)); then
-            dotnet sln release.slnx remove "${projects_to_remove[@]}"
-          fi
+      - name: Prepare release solution
+        run: ./eng/scripts/prepare-solution.sh release
 
       - name: Build and Pack
         id: build
