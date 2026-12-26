@@ -974,4 +974,59 @@ public class VersionBumpProcessorTests
     }
 
     #endregion
+
+    [Fact]
+    public async Task ExecuteWithResult_ShouldIncludeFinalVersionsForSkippedPackableProjects()
+    {
+        // Arrange
+        using var ws = TestWorkspace.CreateWorkspace();
+        await ws.InitGitRepositoryAsync();
+
+        _ = await ws.CreateTextFileAsync("src/CoreLib/CoreLib.csproj",
+            "<Project Sdk=\"Microsoft.NET.Sdk\"><PropertyGroup><IsPackable>true</IsPackable></PropertyGroup></Project>");
+        _ = await ws.CreateTextFileAsync("src/OtherLib/OtherLib.csproj",
+            "<Project Sdk=\"Microsoft.NET.Sdk\"><PropertyGroup><IsPackable>true</IsPackable></PropertyGroup></Project>");
+
+        var baselineVersionsXml = """
+            <Project>
+              <PropertyGroup>
+                <CoreLibVersion>1.0.0</CoreLibVersion>
+                <OtherLibVersion>5.0.0</OtherLibVersion>
+              </PropertyGroup>
+            </Project>
+            """;
+        await ws.CreateFileCommitWithTagsAsync(
+            "Versions.props",
+            baselineVersionsXml,
+            "CoreLib-v1.0.0",
+            "OtherLib-v5.0.0");
+
+        var solution = await ws.CreateSolutionAsync([
+            ("CoreLib", "src/CoreLib/CoreLib.csproj"),
+            ("OtherLib", "src/OtherLib/OtherLib.csproj")
+        ]);
+
+        await ws.CreateTextFileAsync("src/CoreLib/Class1.cs", "// Breaking API change");
+        await ws.CommitAllAsync("feat(CoreLib)!: breaking change");
+
+        // Act
+        var result = VersionBumpProcessor.ExecuteWithResult(
+            [.. solution.AllProjects],
+            ws.RootDirectory,
+            versionsPropsFile: (RelativePath)"Versions.props",
+            channel: ReleaseChannel.Stable,
+            promoteToMajor: false,
+            forceProjects: [],
+            logger: Logger);
+
+        // Assert
+        var packedProject = Assert.Single(result.ProjectsToPack);
+        Assert.Equal("CoreLib", packedProject.Project.Name);
+        Assert.Equal("2.0.0", packedProject.FinalVersion);
+
+        Assert.Equal(2, result.PackableProjects.Count);
+        var otherProject = result.PackableProjects.Single(project => project.Project.Name == "OtherLib");
+        Assert.Equal("5.0.0", otherProject.FinalVersion);
+        Assert.DoesNotContain(result.ProjectsToPack, project => project.Project.Name == "OtherLib");
+    }
 }

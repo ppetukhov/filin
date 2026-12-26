@@ -132,6 +132,12 @@ sealed class VersionsPropsDocument
     }
 
     /// <summary>
+    /// Creates an empty version document with the required XML structure.
+    /// </summary>
+    public static VersionsPropsDocument Create() =>
+        new(new XDocument(new XElement("Project", new XElement("PropertyGroup"))));
+
+    /// <summary>
     /// Parses a <see cref="VersionsPropsDocument"/> directly from an XML string content.
     /// </summary>
     public static VersionsPropsDocument Parse(string xmlContent)
