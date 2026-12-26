@@ -194,16 +194,16 @@ sealed partial class ReleaseBuild : NukeBuild
             expectedDependencyVersions,
             expectedTargetFrameworks);
 
-        if (errors.Count == 0)
+        if (errors.Count != 0)
         {
-            return;
+            var message = "NuGet package validation failed:"
+                + Environment.NewLine
+                + string.Join(Environment.NewLine, errors.Select(error => error.FormatMessage()));
+
+            throw new InvalidOperationException(message);
         }
 
-        var message = "NuGet package validation failed:"
-            + Environment.NewLine
-            + string.Join(Environment.NewLine, errors.Select(error => error.FormatMessage()));
-
-        throw new InvalidOperationException(message);
+        PackageConsumptionValidator.Validate(ArtifactsDirectory, expectedVersions);
     }
 
     static string GetPackageId(Project project)
