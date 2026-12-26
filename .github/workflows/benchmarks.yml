@@ -43,8 +43,8 @@ jobs:
     - name: Prepare database
       run: |
         cp .env.example .env
-        docker compose -p filin-benchmarks up -d --build db
-        docker compose -p filin-benchmarks ps
+        docker compose --env-file .env -f eng/docker/docker-compose.yml -p filin-benchmarks up -d --build db
+        docker compose --env-file .env -f eng/docker/docker-compose.yml -p filin-benchmarks ps
 
     - name: Capture environment
       run: |
@@ -63,7 +63,7 @@ jobs:
           echo "=== Docker ==="
           docker version
           echo "=== PostgreSQL ==="
-          docker compose -p filin-benchmarks exec -T db postgres --version
+          docker compose --env-file .env -f eng/docker/docker-compose.yml -p filin-benchmarks exec -T db postgres --version
           echo "=== Parameters ==="
           echo "commands=${{ inputs.commands }}"
           echo "concurrency=${{ inputs.concurrency }}"
@@ -91,7 +91,7 @@ jobs:
 
     - name: Stop database
       if: always()
-      run: docker compose -p filin-benchmarks down -v
+      run: docker compose --env-file .env -f eng/docker/docker-compose.yml -p filin-benchmarks down -v
 
     - name: Upload benchmark artifacts
       if: always()

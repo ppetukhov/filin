@@ -1,34 +1,7 @@
 <Project>
   <PropertyGroup>
-    <EnableNETAnalyzers Condition="'$(EnableNETAnalyzers)' == ''">$(RunAnalyzers)</EnableNETAnalyzers>
+    <FilinRoot>$(MSBuildThisFileDirectory)</FilinRoot>
   </PropertyGroup>
 
-  <PropertyGroup Condition="'$(RunAnalyzers)' != 'false'">
-    <EnableSingleFileAnalyzer Condition="
-      '$(EnableSingleFileAnalyzer)' == '' and
-      '$(TargetFrameworkIdentifier)' == '.NETCoreApp' and
-      '$(IsSourceProject)' == 'true'">true</EnableSingleFileAnalyzer>
-  </PropertyGroup>
-
-  <ItemGroup Condition="'$(RunAnalyzers)' != 'false'">
-    <PackageReference Include="Microsoft.CodeAnalysis.CSharp" PrivateAssets="all" />
-    <PackageReference Include="Microsoft.CodeAnalysis.Analyzers" PrivateAssets="all" />
-    <PackageReference Include="Microsoft.CodeAnalysis.CSharp.Workspaces" PrivateAssets="all" />
-  </ItemGroup>
-
-  <Import Project="$(SourceRoot)GeneratorProjects.targets" Condition="'$(IsGeneratorProject)' == 'true'" />
-
-  <!-- Packaging -->
-  <PropertyGroup>
-    <PackageDescription Condition="'$(PackageDescription)' == '' and '$(Description)' != ''">$(Description)</PackageDescription>
-    <Description>$(PackageDescription)</Description>
-  </PropertyGroup>
-
-  <PropertyGroup Condition="'$(IsPackable)' == 'true' and Exists('README.md')">
-    <PackageReadmeFile>README.md</PackageReadmeFile>
-  </PropertyGroup>
-
-  <ItemGroup Condition="'$(IsPackable)' == 'true' and Exists('README.md')">
-    <None Include="README.md" Pack="true" PackagePath="\" />
-  </ItemGroup>
+  <Import Project="$(FilinRoot)eng/msbuild/Repository.Build.targets" />
 </Project>

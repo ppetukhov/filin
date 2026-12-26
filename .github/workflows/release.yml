@@ -103,7 +103,7 @@ jobs:
         run: |
           TARGET_CHANNEL="${{ github.event_name == 'workflow_dispatch' && github.event.inputs.channel || 'Alpha' }}"
           
-          git add Versions.props CHANGELOG.md "**/PublicAPI.Shipped.txt" "**/PublicAPI.Unshipped.txt" "**/AnalyzerReleases.Shipped.md" "**/AnalyzerReleases.Unshipped.md"
+          git add eng/Versions.props CHANGELOG.md "**/PublicAPI.Shipped.txt" "**/PublicAPI.Unshipped.txt" "**/AnalyzerReleases.Shipped.md" "**/AnalyzerReleases.Unshipped.md"
           git diff --quiet && git diff --staged --quiet || (git commit -m "chore: release $TARGET_CHANNEL packages [skip ci]" && git push)
 
       - name: Create and Push Git Tags (Beta, Rc, Stable)

@@ -11,14 +11,15 @@
 
 - .NET 10
 - PostgreSQL из Docker-образа репозитория (с `pg_cron`)
-- База инициализируется скриптами `postgres/init/*.sql` через сервис `db` в `docker-compose.yml`
+- База инициализируется скриптами `postgres/init/*.sql` через сервис `db` в `eng/docker/docker-compose.yml`
 
 ## Локальный запуск
 
 Запустите отдельный Compose-проект, чтобы не затрагивать рабочие данные:
 
 ```bash
-docker compose -p filin-benchmarks up -d --build db
+cp .env.example .env
+docker compose --env-file .env -f eng/docker/docker-compose.yml -p filin-benchmarks up -d --build db
 ```
 
 Затем из корня репозитория запустите нужный режим:
@@ -28,7 +29,7 @@ dotnet run --project benchmarks/Filin.Benchmarks -c Release -- --mode load --com
 dotnet run --project benchmarks/Filin.Benchmarks -c Release -- --filter '*CommandBenchmarks*'
 ```
 
-По умолчанию строки подключения используют dev-пользователей из Compose; их можно переопределить через `FILIN_EVENTSTORE_CONNECTION` и `FILIN_PROJECTIONSTORE_CONNECTION`. Для чистых замеров удалите volume между запусками (`docker compose -p filin-benchmarks down -v`).
+По умолчанию строки подключения используют dev-пользователей из Compose; их можно переопределить через `FILIN_EVENTSTORE_CONNECTION` и `FILIN_PROJECTIONSTORE_CONNECTION`. Для чистых замеров удалите volume между запусками (`docker compose --env-file .env -f eng/docker/docker-compose.yml -p filin-benchmarks down -v`).
 
 ## Запуск в GitHub Actions
 

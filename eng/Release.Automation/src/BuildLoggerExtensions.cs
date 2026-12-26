@@ -88,7 +88,7 @@ static partial class BuildLoggerExtensions
     [LoggerMessage(
         EventId = 13,
         Level = LogLevel.Information,
-        Message = "[CPM] Project '{ProjectName}' references updated package '{PackageName}' from Directory.Packages.props.")]
+        Message = "[CPM] Project '{ProjectName}' references updated package '{PackageName}' from eng/msbuild/Packages.props.")]
     internal static partial void CentralPackageBump(
         this ILogger logger,
         string projectName,

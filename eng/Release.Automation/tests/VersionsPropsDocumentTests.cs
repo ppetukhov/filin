@@ -60,7 +60,7 @@ public class VersionsPropsDocumentTests
     {
         // Arrange
         using var ws = TestWorkspace.CreateWorkspace();
-        var nonExistentPath = ws.RootDirectory / "Versions.props";
+        var nonExistentPath = ws.RootDirectory / "eng/Versions.props";
 
         // Act
         var doc = VersionsPropsDocument.LoadOrCreate(nonExistentPath);
@@ -76,7 +76,7 @@ public class VersionsPropsDocumentTests
     {
         // Arrange
         using var ws = TestWorkspace.CreateWorkspace();
-        var filePath = ws.RootDirectory / "Versions.props";
+        var filePath = ws.RootDirectory / "eng/Versions.props";
         var initialXml = """
             <Project>
               <PropertyGroup>
@@ -84,7 +84,7 @@ public class VersionsPropsDocumentTests
               </PropertyGroup>
             </Project>
             """;
-        await ws.CreateTextFileAsync("Versions.props", initialXml);
+        await ws.CreateTextFileAsync("eng/Versions.props", initialXml);
 
         // Act
         var doc = VersionsPropsDocument.LoadOrCreate(filePath);
@@ -297,7 +297,7 @@ public class VersionsPropsDocumentTests
     {
         // Arrange
         using var ws = TestWorkspace.CreateWorkspace();
-        var filePath = ws.RootDirectory / "Versions.props";
+        var filePath = ws.RootDirectory / "eng/Versions.props";
         var doc = VersionsPropsDocument.Parse("<Project><PropertyGroup /></Project>");
 
         doc.TrySetVersion("CoreLib", "1.0.0");

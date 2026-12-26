@@ -63,7 +63,7 @@ case "$mode" in
         --coverage
         --coverage-output-format cobertura
         --coverage-output coverage.cobertura.xml
-        --coverage-settings coverage.runsettings
+        --coverage-settings eng/testing/coverage.runsettings
         --results-directory artifacts/coverage
         --results-directory-layout per-module
       )

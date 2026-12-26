@@ -28,7 +28,7 @@ sealed partial class ReleaseBuild : NukeBuild
     internal Solution Solution { get; set; } = null!;
 
     [Parameter("Relative path to the central Versions.props file.")]
-    internal string VersionsPropsFile { get; set; } = "Versions.props";
+    internal string VersionsPropsFile { get; set; } = "eng/Versions.props";
 
     [Parameter("Relative path to the changelog file.")]
     internal string ChangelogFile { get; set; } = "CHANGELOG.md";

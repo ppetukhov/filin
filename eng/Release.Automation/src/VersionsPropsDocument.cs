@@ -151,6 +151,12 @@ sealed class VersionsPropsDocument
     /// </summary>
     public void Save(AbsolutePath filePath, ILogger? logger = null)
     {
+        var directory = Path.GetDirectoryName(filePath);
+        if (!string.IsNullOrEmpty(directory))
+        {
+            Directory.CreateDirectory(directory);
+        }
+
         _document.Save(filePath);
         Changed = false;
 

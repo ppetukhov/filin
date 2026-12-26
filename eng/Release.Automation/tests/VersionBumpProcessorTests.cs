@@ -60,7 +60,7 @@ public class VersionBumpProcessorTests
         var activeProjects = VersionBumpProcessor.Execute(
             [.. solution.AllProjects],
             ws.RootDirectory,
-            versionsPropsFile: (RelativePath)"Versions.props",
+            versionsPropsFile: (RelativePath)"eng/Versions.props",
             channel: ReleaseChannel.Stable,
             promoteToMajor: false,
             forceProjects: [],
@@ -73,7 +73,7 @@ public class VersionBumpProcessorTests
         Assert.Equal("0.1.0", ctx.CalculatedVersion);
 
         // Verify Versions.props was written to disk
-        var versionsPropsPath = ws.RootDirectory / "Versions.props";
+        var versionsPropsPath = ws.RootDirectory / "eng/Versions.props";
         Assert.True(File.Exists(versionsPropsPath));
         var doc = VersionsPropsDocument.LoadOrCreate(versionsPropsPath);
         Assert.Equal("0.1.0", doc.GetVersion("NewLib"));
@@ -108,7 +108,7 @@ public class VersionBumpProcessorTests
               </PropertyGroup>
             </Project>
             """;
-        await ws.CreateFileCommitWithTagsAsync("Versions.props", baselineVersionsXml, "CoreLib-v1.0.0", "AppLib-v1.0.0");
+        await ws.CreateFileCommitWithTagsAsync("eng/Versions.props", baselineVersionsXml, "CoreLib-v1.0.0", "AppLib-v1.0.0");
 
         var solution = await ws.CreateSolutionAsync([("CoreLib", "src/CoreLib/CoreLib.csproj"), ("AppLib", "src/AppLib/AppLib.csproj")]);
 
@@ -120,7 +120,7 @@ public class VersionBumpProcessorTests
         var activeProjects = VersionBumpProcessor.Execute(
             [.. solution.AllProjects],
             ws.RootDirectory,
-            versionsPropsFile: (RelativePath)"Versions.props",
+            versionsPropsFile: (RelativePath)"eng/Versions.props",
             channel: ReleaseChannel.Stable,
             promoteToMajor: false,
             forceProjects: [],
@@ -165,7 +165,7 @@ public class VersionBumpProcessorTests
             </Project>
             """;
 
-        await ws.CreateFileCommitWithTagsAsync("Versions.props", baselineVersionsXml, "CoreLib-v1.0.0", "AppLib-v1.0.0");
+        await ws.CreateFileCommitWithTagsAsync("eng/Versions.props", baselineVersionsXml, "CoreLib-v1.0.0", "AppLib-v1.0.0");
 
         var solution = await ws.CreateSolutionAsync([("CoreLib", "src/CoreLib/CoreLib.csproj"), ("AppLib", "src/AppLib/AppLib.csproj")]);
 
@@ -175,7 +175,7 @@ public class VersionBumpProcessorTests
         var activeProjects = VersionBumpProcessor.Execute(
             [.. solution.AllProjects],
             ws.RootDirectory,
-            versionsPropsFile: (RelativePath)"Versions.props",
+            versionsPropsFile: (RelativePath)"eng/Versions.props",
             channel: ReleaseChannel.Stable,
             promoteToMajor: false,
             forceProjects: ["AppLib"],
@@ -207,7 +207,7 @@ public class VersionBumpProcessorTests
             </Project>
             """;
 
-        await ws.CreateFileCommitWithTagsAsync("Versions.props", baselineVersionsXml, "CoreLib-v1.0.0");
+        await ws.CreateFileCommitWithTagsAsync("eng/Versions.props", baselineVersionsXml, "CoreLib-v1.0.0");
         var solution = await ws.CreateSolutionAsync([("CoreLib", "src/CoreLib/CoreLib.csproj")]);
 
         // Commit header with '!:' breaking change marker
@@ -218,7 +218,7 @@ public class VersionBumpProcessorTests
         var activeProjects = VersionBumpProcessor.Execute(
             [.. solution.AllProjects],
             ws.RootDirectory,
-            versionsPropsFile: (RelativePath)"Versions.props",
+            versionsPropsFile: (RelativePath)"eng/Versions.props",
             channel: ReleaseChannel.Stable,
             promoteToMajor: false,
             forceProjects: [],
@@ -248,7 +248,7 @@ public class VersionBumpProcessorTests
             </Project>
             """;
 
-        await ws.CreateFileCommitWithTagsAsync("Versions.props", baselineVersionsXml, "CoreLib-v1.0.0");
+        await ws.CreateFileCommitWithTagsAsync("eng/Versions.props", baselineVersionsXml, "CoreLib-v1.0.0");
         var solution = await ws.CreateSolutionAsync([("CoreLib", "src/CoreLib/CoreLib.csproj")]);
 
         // Commit with BREAKING CHANGE text in message body/footer
@@ -265,7 +265,7 @@ public class VersionBumpProcessorTests
         var activeProjects = VersionBumpProcessor.Execute(
             [.. solution.AllProjects],
             ws.RootDirectory,
-            versionsPropsFile: (RelativePath)"Versions.props",
+            versionsPropsFile: (RelativePath)"eng/Versions.props",
             channel: ReleaseChannel.Stable,
             promoteToMajor: false,
             forceProjects: [],
@@ -295,7 +295,7 @@ public class VersionBumpProcessorTests
             </Project>
             """;
 
-        await ws.CreateFileCommitWithTagsAsync("Versions.props", baselineVersionsXml, "CoreLib-v1.0.0");
+        await ws.CreateFileCommitWithTagsAsync("eng/Versions.props", baselineVersionsXml, "CoreLib-v1.0.0");
         var solution = await ws.CreateSolutionAsync([("CoreLib", "src/CoreLib/CoreLib.csproj")]);
 
         // Standard feature commit without breaking change
@@ -306,7 +306,7 @@ public class VersionBumpProcessorTests
         var activeProjects = VersionBumpProcessor.Execute(
             [.. solution.AllProjects],
             ws.RootDirectory,
-            versionsPropsFile: (RelativePath)"Versions.props",
+            versionsPropsFile: (RelativePath)"eng/Versions.props",
             channel: ReleaseChannel.Stable,
             promoteToMajor: false,
             forceProjects: [],
@@ -347,7 +347,7 @@ public class VersionBumpProcessorTests
             </Project>
             """;
 
-        await ws.CreateFileCommitWithTagsAsync("Versions.props", baselineVersionsXml, "CoreLib-v1.0.0", "AppLib-v1.0.0");
+        await ws.CreateFileCommitWithTagsAsync("eng/Versions.props", baselineVersionsXml, "CoreLib-v1.0.0", "AppLib-v1.0.0");
         var solution = await ws.CreateSolutionAsync([("CoreLib", "src/CoreLib/CoreLib.csproj"), ("AppLib", "src/AppLib/AppLib.csproj")]);
 
         // Breaking change via footer in CoreLib
@@ -364,7 +364,7 @@ public class VersionBumpProcessorTests
         var activeProjects = VersionBumpProcessor.Execute(
             [.. solution.AllProjects],
             ws.RootDirectory,
-            versionsPropsFile: (RelativePath)"Versions.props",
+            versionsPropsFile: (RelativePath)"eng/Versions.props",
             channel: ReleaseChannel.Stable,
             promoteToMajor: false,
             forceProjects: [],
@@ -421,7 +421,7 @@ public class VersionBumpProcessorTests
             """;
 
         // 2. Add base tags
-        await ws.CreateFileCommitWithTagsAsync("Versions.props", baselineVersionsXml,
+        await ws.CreateFileCommitWithTagsAsync("eng/Versions.props", baselineVersionsXml,
             "CoreLib-v1.0.0", "ServiceLib-v1.0.0", "AppHost-v1.0.0");
 
         var solution = await ws.CreateSolutionAsync([
@@ -438,7 +438,7 @@ public class VersionBumpProcessorTests
         var activeProjects = VersionBumpProcessor.Execute(
             [.. solution.AllProjects],
             ws.RootDirectory,
-            versionsPropsFile: (RelativePath)"Versions.props",
+            versionsPropsFile: (RelativePath)"eng/Versions.props",
             channel: ReleaseChannel.Stable,
             promoteToMajor: false,
             forceProjects: [],
@@ -513,7 +513,7 @@ public class VersionBumpProcessorTests
             </Project>
             """;
 
-        await ws.CreateFileCommitWithTagsAsync("Versions.props", baselineVersionsXml,
+        await ws.CreateFileCommitWithTagsAsync("eng/Versions.props", baselineVersionsXml,
             "CoreLib-v1.0.0", "ServiceA-v1.0.0", "ServiceB-v1.0.0", "AppHost-v1.0.0");
 
         var solution = await ws.CreateSolutionAsync([
@@ -530,7 +530,7 @@ public class VersionBumpProcessorTests
         var activeProjects = VersionBumpProcessor.Execute(
             [.. solution.AllProjects],
             ws.RootDirectory,
-            versionsPropsFile: (RelativePath)"Versions.props",
+            versionsPropsFile: (RelativePath)"eng/Versions.props",
             channel: ReleaseChannel.Stable,
             promoteToMajor: false,
             forceProjects: [],
@@ -578,7 +578,7 @@ public class VersionBumpProcessorTests
               </ItemGroup>
             </Project>
             """;
-        await ws.CreateFileCommitWithTagsAsync("Directory.Packages.props", baselinePackages, "CoreLib-v1.0.0");
+        await ws.CreateFileCommitWithTagsAsync("eng/msbuild/Packages.props", baselinePackages, "CoreLib-v1.0.0");
 
         var baselineVersionsXml = """
             <Project>
@@ -587,7 +587,7 @@ public class VersionBumpProcessorTests
               </PropertyGroup>
             </Project>
             """;
-        await ws.CreateTextFileAsync("Versions.props", baselineVersionsXml);
+        await ws.CreateTextFileAsync("eng/Versions.props", baselineVersionsXml);
         await ws.CommitAllAsync("Add baseline versions");
 
         var solution = await ws.CreateSolutionAsync([("CoreLib", "src/CoreLib/CoreLib.csproj")]);
@@ -600,14 +600,14 @@ public class VersionBumpProcessorTests
               </ItemGroup>
             </Project>
             """;
-        await ws.CreateTextFileAsync("Directory.Packages.props", updatedPackages);
+        await ws.CreateTextFileAsync("eng/msbuild/Packages.props", updatedPackages);
         await ws.CommitAllAsync("cpm: update Newtonsoft.Json to 13.0.3");
 
         // Act
         var activeProjects = VersionBumpProcessor.Execute(
             [.. solution.AllProjects],
             ws.RootDirectory,
-            versionsPropsFile: (RelativePath)"Versions.props",
+            versionsPropsFile: (RelativePath)"eng/Versions.props",
             channel: ReleaseChannel.Stable,
             promoteToMajor: false,
             forceProjects: [],
@@ -643,7 +643,7 @@ public class VersionBumpProcessorTests
               </ItemGroup>
             </Project>
             """;
-        await ws.CreateFileCommitWithTagsAsync("Directory.Packages.props", baselinePackages, "CoreLib-v1.0.0");
+        await ws.CreateFileCommitWithTagsAsync("eng/msbuild/Packages.props", baselinePackages, "CoreLib-v1.0.0");
 
         var baselineVersionsXml = """
             <Project>
@@ -652,7 +652,7 @@ public class VersionBumpProcessorTests
               </PropertyGroup>
             </Project>
             """;
-        await ws.CreateTextFileAsync("Versions.props", baselineVersionsXml);
+        await ws.CreateTextFileAsync("eng/Versions.props", baselineVersionsXml);
         await ws.CommitAllAsync("Add baseline versions");
 
         var solution = await ws.CreateSolutionAsync([("CoreLib", "src/CoreLib/CoreLib.csproj")]);
@@ -665,14 +665,14 @@ public class VersionBumpProcessorTests
               </ItemGroup>
             </Project>
             """;
-        await ws.CreateTextFileAsync("Directory.Packages.props", updatedPackages);
+        await ws.CreateTextFileAsync("eng/msbuild/Packages.props", updatedPackages);
         await ws.CommitAllAsync("cpm: update Newtonsoft.Json to 13.0.3");
 
         // Act
         var activeProjects = VersionBumpProcessor.Execute(
             [.. solution.AllProjects],
             ws.RootDirectory,
-            versionsPropsFile: (RelativePath)"Versions.props",
+            versionsPropsFile: (RelativePath)"eng/Versions.props",
             channel: ReleaseChannel.Stable,
             promoteToMajor: false,
             forceProjects: [],
@@ -704,7 +704,7 @@ public class VersionBumpProcessorTests
             </Project>
             """;
         // Create baseline tag commit
-        await ws.CreateFileCommitWithTagsAsync("Versions.props", baselineVersionsXml, "CoreLib-v1.0.0");
+        await ws.CreateFileCommitWithTagsAsync("eng/Versions.props", baselineVersionsXml, "CoreLib-v1.0.0");
 
         // Add unshipped API changes AFTER the baseline tag commit
         var unshippedContent = """
@@ -720,7 +720,7 @@ public class VersionBumpProcessorTests
         var betaProjects = VersionBumpProcessor.Execute(
             [.. solution.AllProjects],
             ws.RootDirectory,
-            versionsPropsFile: (RelativePath)"Versions.props",
+            versionsPropsFile: (RelativePath)"eng/Versions.props",
             channel: ReleaseChannel.Beta,
             promoteToMajor: false,
             forceProjects: [],
@@ -735,7 +735,7 @@ public class VersionBumpProcessorTests
         var stableProjects = VersionBumpProcessor.Execute(
             [.. solution.AllProjects],
             ws.RootDirectory,
-            versionsPropsFile: (RelativePath)"Versions.props",
+            versionsPropsFile: (RelativePath)"eng/Versions.props",
             channel: ReleaseChannel.Stable,
             promoteToMajor: false,
             forceProjects: [],
@@ -776,7 +776,7 @@ public class VersionBumpProcessorTests
         var activeProjects = VersionBumpProcessor.Execute(
             [.. solution.AllProjects],
             ws.RootDirectory,
-            versionsPropsFile: (RelativePath)"Versions.props",
+            versionsPropsFile: (RelativePath)"eng/Versions.props",
             channel: ReleaseChannel.Stable,
             promoteToMajor: false,
             forceProjects: [],
@@ -807,7 +807,7 @@ public class VersionBumpProcessorTests
         var activeProjects = VersionBumpProcessor.Execute(
             [.. solution.AllProjects],
             ws.RootDirectory,
-            versionsPropsFile: (RelativePath)"Versions.props",
+            versionsPropsFile: (RelativePath)"eng/Versions.props",
             channel: ReleaseChannel.Stable,
             promoteToMajor: true,
             forceProjects: [],
@@ -840,7 +840,7 @@ public class VersionBumpProcessorTests
               </PropertyGroup>
             </Project>
             """;
-        await ws.CreateFileCommitWithTagsAsync("Versions.props", baselineVersionsXml, "CoreLib-v1.0.0");
+        await ws.CreateFileCommitWithTagsAsync("eng/Versions.props", baselineVersionsXml, "CoreLib-v1.0.0");
 
         var unshippedContent = """
             ; Unshipped analyzer release
@@ -860,7 +860,7 @@ public class VersionBumpProcessorTests
         var betaProjects = VersionBumpProcessor.Execute(
             [.. solution.AllProjects],
             ws.RootDirectory,
-            versionsPropsFile: (RelativePath)"Versions.props",
+            versionsPropsFile: (RelativePath)"eng/Versions.props",
             channel: ReleaseChannel.Beta,
             promoteToMajor: false,
             forceProjects: [],
@@ -876,7 +876,7 @@ public class VersionBumpProcessorTests
         var stableProjects = VersionBumpProcessor.Execute(
             [.. solution.AllProjects],
             ws.RootDirectory,
-            versionsPropsFile: (RelativePath)"Versions.props",
+            versionsPropsFile: (RelativePath)"eng/Versions.props",
             channel: ReleaseChannel.Stable,
             promoteToMajor: false,
             forceProjects: [],
@@ -928,7 +928,7 @@ public class VersionBumpProcessorTests
               </PropertyGroup>
             </Project>
             """;
-        await ws.CreateFileCommitWithTagsAsync("Versions.props", baselineVersionsXml, "Filin.Abstractions-v1.0.0");
+        await ws.CreateFileCommitWithTagsAsync("eng/Versions.props", baselineVersionsXml, "Filin.Abstractions-v1.0.0");
 
         var unshippedContent = """
             ; Unshipped analyzer release
@@ -950,7 +950,7 @@ public class VersionBumpProcessorTests
         var activeProjects = VersionBumpProcessor.Execute(
             [.. solution.AllProjects],
             ws.RootDirectory,
-            versionsPropsFile: (RelativePath)"Versions.props",
+            versionsPropsFile: (RelativePath)"eng/Versions.props",
             channel: ReleaseChannel.Stable,
             promoteToMajor: false,
             forceProjects: [],
@@ -996,7 +996,7 @@ public class VersionBumpProcessorTests
             </Project>
             """;
         await ws.CreateFileCommitWithTagsAsync(
-            "Versions.props",
+            "eng/Versions.props",
             baselineVersionsXml,
             "CoreLib-v1.0.0",
             "OtherLib-v5.0.0");
@@ -1013,7 +1013,7 @@ public class VersionBumpProcessorTests
         var result = VersionBumpProcessor.ExecuteWithResult(
             [.. solution.AllProjects],
             ws.RootDirectory,
-            versionsPropsFile: (RelativePath)"Versions.props",
+            versionsPropsFile: (RelativePath)"eng/Versions.props",
             channel: ReleaseChannel.Stable,
             promoteToMajor: false,
             forceProjects: [],

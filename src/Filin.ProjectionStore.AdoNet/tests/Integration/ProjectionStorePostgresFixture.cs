@@ -204,7 +204,7 @@ public sealed class ProjectionStorePostgresFixture : IAsyncLifetime
 
         while (dir is not null)
         {
-            var candidate = Path.Combine(dir.FullName, "docker-compose.yml");
+            var candidate = Path.Combine(dir.FullName, "eng", "docker", "docker-compose.yml");
             if (File.Exists(candidate))
             {
                 return candidate;
@@ -213,6 +213,6 @@ public sealed class ProjectionStorePostgresFixture : IAsyncLifetime
             dir = dir.Parent;
         }
 
-        throw new FileNotFoundException("docker-compose.yml not found above AppContext.BaseDirectory.");
+        throw new FileNotFoundException("eng/docker/docker-compose.yml not found above AppContext.BaseDirectory.");
     }
 }

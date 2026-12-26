@@ -4,8 +4,8 @@ services:
   db:
     image: event-store-postgres:latest
     build:
-      context: .
-      dockerfile: Dockerfile
+      context: ../..
+      dockerfile: eng/docker/Dockerfile
       args:
         - POSTGRES_IMAGE
     ports:
@@ -37,7 +37,7 @@ services:
   playground.web:
     image: ${DOCKER_REGISTRY-}playgroundweb
     build:
-      context: .
+      context: ../..
       dockerfile: playground/Playground.Web/Dockerfile
     environment:
       - ConnectionStrings__EventStorePostgresDev=Server=db;Port=${POSTGRES_PORT:-5432};Database=${EVENT_STORE_DB:-filin};Include Error Detail=true;Application Name=Playground.Web App;User Id=${EVENT_STORE_APP_USER:-svc_event_store_app};Password=${EVENT_STORE_APP_PASSWORD:-svc_event_store_app}

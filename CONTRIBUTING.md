@@ -111,7 +111,7 @@ cp .env.example .env
 ```
 
 `DockerComposeFixture` starts the stack with
-`docker compose -p filin-playground-tests --profile test -f docker-compose.yml -f docker-compose.test.yml up -d --build`,
+`docker compose --env-file .env -p filin-playground-tests --profile test -f eng/docker/docker-compose.yml -f eng/docker/docker-compose.test.yml up -d --build`,
 waits for `/health` at `http://localhost:8880`, and tears the stack down with
 `down -v`. The database init script `postgres/init/00-init.sh` aborts if
 `PG_CRON_WORKER_PASSWORD`, `EVENT_STORE_APP_PASSWORD`, or
@@ -132,14 +132,14 @@ dotnet run --project playground/Playground.Web
 Add pgAdmin for development with:
 
 ```bash
-docker compose --profile develop up -d
+docker compose --env-file .env -f eng/docker/docker-compose.yml --profile develop up -d
 ```
 
 ## Coding standards and source generators
 
 * Follow the existing style and `.editorconfig`; keep changes consistent with
   the surrounding code.
-* Central package management is enabled in `Directory.Packages.props` with
+* Central package management is enabled in `eng/msbuild/Packages.props` with
   transitive pinning. Add package references without a `Version` attribute.
 * `Filin.Generators` lives at
   `src/Filin.Abstractions/gen/Filin.Generators/Filin.Generators.csproj` and must target
@@ -193,7 +193,7 @@ Before opening a pull request, make sure that:
 * Public API files and analyzer release tracking files are updated when they
   change.
 * Documentation, examples, or SQL scripts are updated when relevant.
-* You have not hand-edited `Versions.props`, `CHANGELOG.md`, or promoted
+* You have not hand-edited `eng/Versions.props`, `CHANGELOG.md`, or promoted
   `PublicAPI.Unshipped.txt` / `AnalyzerReleases.Unshipped.md` entries.
 
 There is no CLA or DCO sign-off requirement for this project. Contributions
@@ -216,12 +216,12 @@ also update release metadata, and on Stable releases it promotes
 Version bumps are derived per project from tags named
 `<ProjectName>-vX.Y.Z`. Commits touching a project's paths (including generator
 projects packed into the package) or changing referenced package versions in
-`Directory.Packages.props` trigger a bump. Breaking changes (`!` or
+`eng/msbuild/Packages.props` trigger a bump. Breaking changes (`!` or
 `BREAKING CHANGE`), PublicAPI removals, and removed analyzer rules are major;
 `feat:`, new `PublicAPI.Unshipped.txt` entries, and new/changed
 `AnalyzerReleases.Unshipped.md` entries are minor; otherwise the bump is patch.
-`Versions.props` is release metadata maintained by the pipeline and should not
-be hand-edited. Changelog sections are generated on release; do not edit
+`eng/Versions.props` is release metadata maintained by the pipeline and should
+not be hand-edited. Changelog sections are generated on release; do not edit
 `CHANGELOG.md` manually.
 
 Do not run the release scripts for routine verification—use the build, format,

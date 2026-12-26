@@ -65,7 +65,7 @@ public class VersionCalculatorTests
 
         // Create baseline tag and 1 additional commit to make commit count predictable (1 commit)
         var baselineXml = "<Project><PropertyGroup><MainAppVersion>1.0.0</MainAppVersion></PropertyGroup></Project>";
-        await ws.CreateFileCommitWithTagsAsync("Versions.props", baselineXml, "v1.0.0");
+        await ws.CreateFileCommitWithTagsAsync("eng/Versions.props", baselineXml, "v1.0.0");
 
         // Act
         var calculatedVersion = VersionCalculator.CalculateNextVersion(

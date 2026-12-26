@@ -1,0 +1,29 @@
+<Project>
+  <!-- Packaging -->
+  <PropertyGroup>
+    <Authors>Pavel Petukhov</Authors>
+    <GitHubRepositoryName>filin</GitHubRepositoryName>
+    <PackageProjectUrl>https://github.com/ppetukhov/filin</PackageProjectUrl>
+    <PublishRepositoryUrl>true</PublishRepositoryUrl>
+    <IncludeSymbols>true</IncludeSymbols>
+    <PackageLicenseExpression>MIT</PackageLicenseExpression>
+    <PackageRequireLicenseAcceptance>true</PackageRequireLicenseAcceptance>
+    <Copyright>Copyright © $([System.DateTime]::Now.ToString('yyyy')) Pavel Petukhov</Copyright>
+    <PackageTags>filin;dcb;event-sourcing;cqrs;ddd;dynamic-consistency-boundary</PackageTags>
+    <PackageReadmeFile></PackageReadmeFile>
+    <PackageReleaseNotes></PackageReleaseNotes>
+    <PackageIcon>icon.png</PackageIcon>
+    <EnforceCodeStyleInBuild>true</EnforceCodeStyleInBuild>
+    <!-- Set output folder for created NuGet packages -->
+    <PackageOutputPath Condition=" '$(PackageOutputPath)'=='' ">$(SourceRoot)/artifacts/$(Configuration)</PackageOutputPath>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <None Include="$(SourceRoot)assets/icon.png" Pack="true" Visible="false" PackagePath="/" />
+
+    <PackageReference Include="Microsoft.SourceLink.GitHub">
+      <PrivateAssets>all</PrivateAssets>
+      <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
+    </PackageReference>
+  </ItemGroup>
+</Project>

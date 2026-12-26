@@ -11,14 +11,15 @@ The project `benchmarks/Filin.Benchmarks` contains reproducible benchmarks:
 
 - .NET 10
 - PostgreSQL from the repository Docker image (includes `pg_cron`)
-- Database initialized by `postgres/init/*.sql` via the `db` service in `docker-compose.yml`
+- Database initialized by `postgres/init/*.sql` via the `db` service in `eng/docker/docker-compose.yml`
 
 ## Run locally
 
 Start a dedicated database project so it does not touch your development data:
 
 ```bash
-docker compose -p filin-benchmarks up -d --build db
+cp .env.example .env
+docker compose --env-file .env -f eng/docker/docker-compose.yml -p filin-benchmarks up -d --build db
 ```
 
 Then run either mode from the repository root:
@@ -28,7 +29,7 @@ dotnet run --project benchmarks/Filin.Benchmarks -c Release -- --mode load --com
 dotnet run --project benchmarks/Filin.Benchmarks -c Release -- --filter '*CommandBenchmarks*'
 ```
 
-The connection strings default to the Compose development users and can be overridden with `FILIN_EVENTSTORE_CONNECTION` and `FILIN_PROJECTIONSTORE_CONNECTION`. For clean measurements, remove the volume between runs (`docker compose -p filin-benchmarks down -v`).
+The connection strings default to the Compose development users and can be overridden with `FILIN_EVENTSTORE_CONNECTION` and `FILIN_PROJECTIONSTORE_CONNECTION`. For clean measurements, remove the volume between runs (`docker compose --env-file .env -f eng/docker/docker-compose.yml -p filin-benchmarks down -v`).
 
 ## Run in GitHub Actions
 

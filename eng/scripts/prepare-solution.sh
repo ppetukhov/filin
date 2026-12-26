@@ -7,7 +7,7 @@ usage() {
 Usage: ./eng/scripts/prepare-solution.sh [ci|release]
 
 Create the generated solution file used by local checks, CI, and release:
-  ci       Filin.slnx -> ci.slnx (without docker-compose.dcproj)
+  ci       Filin.slnx -> ci.slnx (without eng/docker/docker-compose.dcproj)
   release  Filin.slnx -> release.slnx (also without playground and test projects)
 
 Defaults to ci.
@@ -32,11 +32,11 @@ esac
 if [[ "$mode" == "ci" ]]; then
   target="$CI_SOLUTION"
   run cp -f Filin.slnx "$target"
-  run dotnet sln "$target" remove docker-compose.dcproj
+  run dotnet sln "$target" remove eng/docker/docker-compose.dcproj
 else
   target="$RELEASE_SOLUTION"
   run cp -f Filin.slnx "$target"
-  run dotnet sln "$target" remove docker-compose.dcproj
+  run dotnet sln "$target" remove eng/docker/docker-compose.dcproj
 
   mapfile -t projects_to_remove < <(
     dotnet sln "$target" list \

@@ -16,7 +16,7 @@ public class GitTasksHelperTests
         using var ws = TestWorkspace.CreateWorkspace();
         await ws.InitGitRepositoryAsync();
 
-        await ws.CreateFileCommitWithTagsAsync("Versions.props", "<Project />", "v1.0.0");
+        await ws.CreateFileCommitWithTagsAsync("eng/Versions.props", "<Project />", "v1.0.0");
 
         // Act
         var tagExists = GitTasksHelper.DoesGitTagExist(ws.RootDirectory, "v1.0.0");
@@ -67,7 +67,7 @@ public class GitTasksHelperTests
         await ws.InitGitRepositoryAsync();
 
         await ws.CreateTextFileAsync("src/CoreLib/Class1.cs", "// Base version");
-        await ws.CreateFileCommitWithTagsAsync("Versions.props", "<Project />", "CoreLib-v1.0.0");
+        await ws.CreateFileCommitWithTagsAsync("eng/Versions.props", "<Project />", "CoreLib-v1.0.0");
 
         await ws.CreateTextFileAsync("src/CoreLib/Class1.cs", "// Modified version");
         await ws.CommitAllAsync(commitMessage);
@@ -88,7 +88,7 @@ public class GitTasksHelperTests
 
         await ws.CreateTextFileAsync("src/CoreLib/Class1.cs", "// CoreLib code");
         await ws.CreateTextFileAsync("src/AppLib/Class1.cs", "// AppLib code");
-        await ws.CreateFileCommitWithTagsAsync("Versions.props", "<Project />", "CoreLib-v1.0.0", "AppLib-v1.0.0");
+        await ws.CreateFileCommitWithTagsAsync("eng/Versions.props", "<Project />", "CoreLib-v1.0.0", "AppLib-v1.0.0");
 
         // Add breaking change commit ONLY to CoreLib directory
         await ws.CreateTextFileAsync("src/CoreLib/Class1.cs", "// Breaking CoreLib change");
@@ -142,7 +142,7 @@ public class GitTasksHelperTests
         await ws.InitGitRepositoryAsync();
 
         await ws.CreateTextFileAsync("src/CoreLib/Class1.cs", "// Base code");
-        await ws.CreateFileCommitWithTagsAsync("Versions.props", "<Project />", "CoreLib-v1.0.0");
+        await ws.CreateFileCommitWithTagsAsync("eng/Versions.props", "<Project />", "CoreLib-v1.0.0");
 
         await ws.CreateTextFileAsync("src/CoreLib/Class1.cs", "// Updated feature code");
         await ws.CommitAllAsync(commitMessage);
@@ -163,7 +163,7 @@ public class GitTasksHelperTests
 
         await ws.CreateTextFileAsync("src/CoreLib/Class1.cs", "// CoreLib code");
         await ws.CreateTextFileAsync("src/AppLib/Class1.cs", "// AppLib code");
-        await ws.CreateFileCommitWithTagsAsync("Versions.props", "<Project />", "CoreLib-v1.0.0", "AppLib-v1.0.0");
+        await ws.CreateFileCommitWithTagsAsync("eng/Versions.props", "<Project />", "CoreLib-v1.0.0", "AppLib-v1.0.0");
 
         // Add feature commit ONLY to CoreLib directory
         await ws.CreateTextFileAsync("src/CoreLib/Class1.cs", "// New feature in CoreLib");
@@ -273,7 +273,7 @@ public class GitTasksHelperTests
         await ws.InitGitRepositoryAsync();
 
         await ws.CreateTextFileAsync("src/CoreLib/Class1.cs", "// Initial code");
-        await ws.CreateFileCommitWithTagsAsync("Versions.props", "<Project />", "CoreLib-v1.0.0");
+        await ws.CreateFileCommitWithTagsAsync("eng/Versions.props", "<Project />", "CoreLib-v1.0.0");
 
         await ws.CreateTextFileAsync("src/CoreLib/Class1.cs", "// Modified code");
         await ws.CommitAllAsync(commitMessage);
@@ -297,7 +297,7 @@ public class GitTasksHelperTests
         await ws.InitGitRepositoryAsync();
 
         await ws.CreateTextFileAsync("src/CoreLib/Class1.cs", "// Initial code");
-        await ws.CreateFileCommitWithTagsAsync("Versions.props", "<Project />", "CoreLib-v1.0.0");
+        await ws.CreateFileCommitWithTagsAsync("eng/Versions.props", "<Project />", "CoreLib-v1.0.0");
 
         await ws.CreateTextFileAsync("src/CoreLib/Class1.cs", "// Updated code");
         await ws.CommitAllAsync("feat(CoreLib): add new functionality");
@@ -319,14 +319,14 @@ public class GitTasksHelperTests
         await ws.InitGitRepositoryAsync();
 
         var initialXml = "<Project><PropertyGroup><LibVersion>1.0.0</LibVersion></PropertyGroup></Project>";
-        await ws.CreateFileCommitWithTagsAsync("Versions.props", initialXml, "v1.0.0");
+        await ws.CreateFileCommitWithTagsAsync("eng/Versions.props", initialXml, "v1.0.0");
 
         var updatedXml = "<Project><PropertyGroup><LibVersion>1.1.0</LibVersion></PropertyGroup></Project>";
-        await ws.CreateTextFileAsync("Versions.props", updatedXml);
+        await ws.CreateTextFileAsync("eng/Versions.props", updatedXml);
         await ws.CommitAllAsync("Update version to 1.1.0");
 
         // Act
-        var showOutput = GitTasksHelper.GitShow(ws.RootDirectory, (RelativePath)"Versions.props", "v1.0.0");
+        var showOutput = GitTasksHelper.GitShow(ws.RootDirectory, (RelativePath)"eng/Versions.props", "v1.0.0");
         var contentAtTag = string.Join("\n", showOutput.Select(o => o.Text));
 
         // Assert

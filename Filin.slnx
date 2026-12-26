@@ -55,7 +55,25 @@
     <Project Path="samples/QuickStart/QuickStart.Web/QuickStart.Web.csproj" />
     <Project Path="samples/QuickStart/tests/QuickStart.Tests/QuickStart.Tests.csproj" />
   </Folder>
-  <Folder Name="/eng/" />
+  <Folder Name="/eng/">
+    <File Path="eng/Versions.props" />
+  </Folder>
+  <Folder Name="/eng/docker/">
+    <File Path="eng/docker/Dockerfile" />
+    <File Path="eng/docker/docker-compose.override.yml" />
+    <File Path="eng/docker/docker-compose.test.yml" />
+    <File Path="eng/docker/docker-compose.yml" />
+  </Folder>
+  <Folder Name="/eng/msbuild/">
+    <File Path="eng/msbuild/GeneratorProjects.targets" />
+    <File Path="eng/msbuild/Packages.props" />
+    <File Path="eng/msbuild/Packaging.props" />
+    <File Path="eng/msbuild/Repository.Build.props" />
+    <File Path="eng/msbuild/Repository.Build.targets" />
+  </Folder>
+  <Folder Name="/eng/testing/">
+    <File Path="eng/testing/coverage.runsettings" />
+  </Folder>
   <Folder Name="/eng/Release.Automation/" />
   <Folder Name="/eng/Release.Automation/src/">
     <Project Path="eng/Release.Automation/src/Release.Automation.csproj" Id="f32f74c6-fb97-4eac-9ec9-d07f2fc989b8" />
@@ -118,7 +136,6 @@
     <File Path="Directory.Build.props" />
     <File Path="Directory.Build.targets" />
     <File Path="Directory.Packages.props" />
-    <File Path="GeneratorProjects.targets" />
 	<File Path="global.json" />
     <File Path="LICENSE" />
     <File Path="nuget.config" />
@@ -172,7 +189,7 @@
   <Folder Name="/src/Filin/tests/">
     <Project Path="src/Filin/tests/Filin.Tests.csproj" />
   </Folder>
-  <Project Path="docker-compose.dcproj">
+  <Project Path="eng/docker/docker-compose.dcproj">
     <Platform Project="AnyCPU" />
     <Build />
   </Project>

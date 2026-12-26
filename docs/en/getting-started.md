@@ -327,11 +327,11 @@ sealed partial class ActiveCoursesProjector : IProjector<ActiveCourses>
 
 ## Run the sample locally
 
-From the repository root, start the development database from the root Compose file and run the sample:
+From the repository root, start the development database from the Compose file under `eng/docker` and run the sample:
 
 ```bash
 cp .env.example .env
-docker compose -p filin-quickstart up -d --build db
+docker compose --env-file .env -f eng/docker/docker-compose.yml -p filin-quickstart up -d --build db
 dotnet run --project samples/QuickStart/QuickStart.Web
 ```
 

@@ -56,16 +56,17 @@ public sealed class DockerComposeFixture : IAsyncLifetime
     static async Task RunDockerCompose(string arguments)
     {
         var composePath = FindComposeFile();
-        var dir = Path.GetDirectoryName(composePath);
-        var composeTestPath = Path.Combine(dir!, "docker-compose.test.yml");
+        var composeDir = Path.GetDirectoryName(composePath);
+        var repoRoot = Path.GetFullPath(Path.Combine(composeDir!, "..", ".."));
+        var composeTestPath = Path.Combine(composeDir!, "docker-compose.test.yml");
 
-        var dockerArgs = $"compose -p {ProjectName} --profile test -f \"{composePath}\" -f \"{composeTestPath}\" {arguments}";
+        var dockerArgs = $"compose --env-file \".env\" -p {ProjectName} --profile test -f \"{composePath}\" -f \"{composeTestPath}\" {arguments}";
 
         var startInfo = new ProcessStartInfo
         {
             FileName = "docker",
             Arguments = dockerArgs,
-            WorkingDirectory = dir,
+            WorkingDirectory = repoRoot,
             RedirectStandardOutput = false,
             RedirectStandardError = true,
             UseShellExecute = false,
@@ -121,7 +122,7 @@ public sealed class DockerComposeFixture : IAsyncLifetime
         var dir = new DirectoryInfo(AppContext.BaseDirectory);
         while (dir is not null)
         {
-            var candidate = Path.Combine(dir.FullName, "docker-compose.yml");
+            var candidate = Path.Combine(dir.FullName, "eng", "docker", "docker-compose.yml");
             if (File.Exists(candidate))
             {
                 return candidate;
@@ -129,6 +130,6 @@ public sealed class DockerComposeFixture : IAsyncLifetime
             dir = dir.Parent;
         }
 
-        throw new FileNotFoundException("docker-compose.yml not found above AppContext.BaseDirectory.");
+        throw new FileNotFoundException("eng/docker/docker-compose.yml not found above AppContext.BaseDirectory.");
     }
 }

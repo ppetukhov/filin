@@ -12,7 +12,7 @@ Run locally from the repository root:
 
 ```bash
 cp .env.example .env
-docker compose -p filin-quickstart up -d --build db
+docker compose --env-file .env -f eng/docker/docker-compose.yml -p filin-quickstart up -d --build db
 dotnet run --project samples/QuickStart/QuickStart.Web
 ```
 

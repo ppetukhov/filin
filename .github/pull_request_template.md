@@ -38,7 +38,7 @@
 
 <!-- Describe notable user-facing changes for release notes if needed. -->
 
-- [ ] I did not edit `Versions.props` or `CHANGELOG.md` manually; release metadata is managed by the release pipeline.
+- [ ] I did not edit `eng/Versions.props` or `CHANGELOG.md` manually; release metadata is managed by the release pipeline.
 
 ## AI assistance
 
