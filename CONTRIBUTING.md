@@ -101,10 +101,12 @@ Other xUnit v3 MTP filters include `--filter-class`, `--filter-namespace`,
 
 ### Integration tests and playground
 
-Integration tests are the `*IntegrationTests.cs` files in
-`playground/Playground.Web.Tests`, tagged with
-`[Trait("Category", "Integration")]`. They require Docker and a root `.env`
-copied from `.env.example`:
+Integration tests are tagged with `[Trait("Category", "Integration")]`. The
+`EventStorePostgresIntegrationTests` and `ProjectionStorePostgresIntegrationTests`
+suites under `src/*/tests/Integration` run on both `net10.0` and `net11.0` and
+start their own isolated database containers. The `playground/Playground.Web.Tests`
+suites run on `net11.0` and require Docker and a root `.env` copied from
+`.env.example`:
 
 ```bash
 cp .env.example .env
