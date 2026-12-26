@@ -6,6 +6,26 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+## [Filin 0.3.3] - 2026-12-26
+
+### Changed
+- Maintenance release.
+
+## [Filin.Abstractions 0.5.2] - 2026-12-26
+
+### Added
+- support net10.0 and net11.0 multi-targeting (#57)
+
+## [Filin.EventStore.Postgres 0.1.3] - 2026-12-26
+
+### Changed
+- Maintenance release.
+
+## [Filin.ProjectionStore.AdoNet 0.2.3] - 2026-12-26
+
+### Changed
+- Maintenance release.
+
 ## [Filin 0.3.2] - 2026-12-26
 
 ### Fixed
