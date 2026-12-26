@@ -95,7 +95,7 @@ public sealed class UnusedEventTypeAnalyzer : DiagnosticAnalyzer
             }
             else if (parameter.Type.SpecialType == SpecialType.System_UInt32)
             {
-                if (!constantValue.HasValue || !TryGetUInt32(constantValue.Value, out var declaredVersion))
+                if (!constantValue.HasValue || !EventTypeAttributeSyntax.TryGetUInt32(constantValue.Value, out var declaredVersion))
                 {
                     return;
                 }
@@ -121,33 +121,5 @@ public sealed class UnusedEventTypeAnalyzer : DiagnosticAnalyzer
             DiagnosticDescriptors.UnusedEventType,
             attribute.GetLocation(),
             canonicalName));
-    }
-
-    static bool TryGetUInt32(object? value, out uint result)
-    {
-        switch (value)
-        {
-            case uint uintValue:
-                result = uintValue;
-                return true;
-            case int intValue when intValue >= 0:
-                result = (uint)intValue;
-                return true;
-            case ushort ushortValue:
-                result = ushortValue;
-                return true;
-            case byte byteValue:
-                result = byteValue;
-                return true;
-            case short shortValue when shortValue >= 0:
-                result = (uint)shortValue;
-                return true;
-            case sbyte sbyteValue when sbyteValue >= 0:
-                result = (uint)sbyteValue;
-                return true;
-            default:
-                result = 0;
-                return false;
-        }
     }
 }

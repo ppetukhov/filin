@@ -420,7 +420,7 @@ public sealed class UnusedCommandQueryEventTagCodeFixProvider : CodeFixProvider
         return document.WithSyntaxRoot(newRoot);
     }
 
-    static bool TryRemoveAttributeFromRoot(SyntaxNode root, AttributeSyntax attribute, out SyntaxNode? newRoot)
+    internal static bool TryRemoveAttributeFromRoot(SyntaxNode root, AttributeSyntax attribute, out SyntaxNode? newRoot)
     {
         newRoot = null;
 

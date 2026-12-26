@@ -212,7 +212,7 @@ public sealed class MissingQueryEventTypesCodeFixProvider : CodeFixProvider
         return root.ReplaceNode(attribute, updatedAttribute);
     }
 
-    static async Task<Document> AddQueryEventTypesAsync(
+    internal static async Task<Document> AddQueryEventTypesAsync(
         Document document,
         AttributeSyntax attribute,
         int queryId,
@@ -234,7 +234,7 @@ public sealed class MissingQueryEventTypesCodeFixProvider : CodeFixProvider
         return newRoot is null ? document : document.WithSyntaxRoot(newRoot);
     }
 
-    static async Task<Document> ChangeQueryIdAsync(
+    internal static async Task<Document> ChangeQueryIdAsync(
         Document document,
         AttributeSyntax attribute,
         IMethodSymbol constructor,
@@ -265,7 +265,7 @@ public sealed class MissingQueryEventTypesCodeFixProvider : CodeFixProvider
         return newRoot is null ? document : document.WithSyntaxRoot(newRoot);
     }
 
-    static async Task<Document> RemoveAttributeAsync(
+    internal static async Task<Document> RemoveAttributeAsync(
         Document document,
         AttributeSyntax attribute,
         CancellationToken cancellationToken)

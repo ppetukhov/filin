@@ -242,7 +242,7 @@ public sealed class ProjectorIdCodeFixProvider : CodeFixProvider
         return document.WithSyntaxRoot(newRoot);
     }
 
-    static List<ITypeSymbol> FindProjectorInterfaceCandidates(
+    internal static List<ITypeSymbol> FindProjectorInterfaceCandidates(
         INamedTypeSymbol projectorTypeSymbol,
         Compilation compilation)
     {
@@ -298,7 +298,7 @@ public sealed class ProjectorIdCodeFixProvider : CodeFixProvider
         candidates.Add(stateType);
     }
 
-    static string GetProjectorName(string typeName)
+    internal static string GetProjectorName(string typeName)
     {
         const string projectorSuffix = "Projector";
         const string stateSuffix = "State";
@@ -316,7 +316,7 @@ public sealed class ProjectorIdCodeFixProvider : CodeFixProvider
         return typeName;
     }
 
-    static string GetAttributeName(SemanticModel semanticModel, TypeDeclarationSyntax declaration)
+    internal static string GetAttributeName(SemanticModel semanticModel, TypeDeclarationSyntax declaration)
     {
         var attributeType = semanticModel.Compilation.GetTypeByMetadataName("Filin.ProjectorIdAttribute");
 
@@ -354,7 +354,7 @@ public sealed class ProjectorIdCodeFixProvider : CodeFixProvider
         return SymbolEqualityComparer.Default.Equals(type, attributeType);
     }
 
-    static string GetProjectorInterfaceName(
+    internal static string GetProjectorInterfaceName(
         SemanticModel semanticModel,
         int position,
         ITypeSymbol stateType)

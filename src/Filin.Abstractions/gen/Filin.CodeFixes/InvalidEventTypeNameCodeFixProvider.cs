@@ -206,7 +206,7 @@ public sealed class InvalidEventTypeNameCodeFixProvider : CodeFixProvider
             diagnostic);
     }
 
-    static async Task<Document> RemoveQueryEventTypeAsync(
+    internal static async Task<Document> RemoveQueryEventTypeAsync(
         Document document,
         ExpressionSyntax targetExpression,
         IMethodSymbol constructor,
@@ -224,7 +224,7 @@ public sealed class InvalidEventTypeNameCodeFixProvider : CodeFixProvider
         return document.WithSyntaxRoot(newRoot);
     }
 
-    static async Task<Document> RemoveAttributeAsync(
+    internal static async Task<Document> RemoveAttributeAsync(
         Document document,
         ExpressionSyntax targetExpression,
         CancellationToken cancellationToken)
@@ -242,7 +242,7 @@ public sealed class InvalidEventTypeNameCodeFixProvider : CodeFixProvider
         return document.WithSyntaxRoot(newRoot);
     }
 
-    static async Task<Document> MoveEventTypeVersionAsync(
+    internal static async Task<Document> MoveEventTypeVersionAsync(
         Document document,
         ExpressionSyntax targetExpression,
         string baseName,
