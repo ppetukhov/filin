@@ -5,7 +5,7 @@ using UniqueUsername.ReadModels;
 
 namespace UniqueUsername.Projectors;
 
-[Projector("AccountViewProjector")]
+[Projector("AccountViewProjector", InMemoryOnly = true)]
 [QueryEventTypes("AccountRegistered", "AccountClosed", "UsernameClaimed", "UsernameReleased")]
 [QueryTagParameters("username")]
 sealed partial class AccountViewProjector : IProjector<AccountView>

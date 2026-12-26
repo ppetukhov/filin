@@ -94,6 +94,10 @@ var evt => throw new UnexpectedEventTypeException(evt?.GetType())
 
 Ошибки возвращаются через `DecideResult`/`DomainErrors` и отображаются в HTTP `422` Problem Details.
 
+### 6. In-memory проекторы
+
+`OptInStateProjector` и `OptInViewProjector` помечены `InMemoryOnly = true`: состояние OTP эфемерно и состоит из одного-двух небольших событий `SignUpInitiated`/`SignUpConfirmed`, поэтому переиграть его дешевле, чем сохранять. Агрегированный список opt-in остаётся персистентным, а `Playground.Web` по-прежнему подключает `AddProjectionStoreAdoNet()`.
+
 ---
 
 ## 🌐 REST API

@@ -121,6 +121,10 @@ public static class DomainErrors
 }
 ```
 
+#### 6. In-Memory Projections
+
+`OrderPlacementStateProjector` (0 or 1 `pOrderPlaced` event per idempotency token) and `OrderViewProjector` (a single `pOrderPlaced` event per order) are marked `InMemoryOnly = true`. Replaying these small event sets is cheaper than projection store round-trips; the aggregate orders list stays persistent, and `Playground.Web` still registers `AddProjectionStoreAdoNet()`.
+
 ---
 
 ## 🌐 REST API Endpoints Overview

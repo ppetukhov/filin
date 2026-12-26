@@ -4,7 +4,7 @@ Compilable implementation of the walkthrough in [Getting Started](../../docs/en/
 
 Projects:
 
-- `QuickStart.Domain` — events, commands, read models, projectors, deciders, domain errors, and the custom `UnexpectedEventTypeException`.
+- `QuickStart.Domain` — events, commands, read models, projectors, deciders, domain errors, and the custom `UnexpectedEventTypeException`. The `CreateCourseProjector` and `RegisterStudentProjector` projectors demonstrate `[Projector(..., InMemoryOnly = true)]`: each sees only one or a few small events, so replaying them from the event log is cheaper than loading/saving them in `IProjectionStore`. Larger projections and `AddProjectionStoreAdoNet()` remain configured for persisted projections.
 - `QuickStart.Web` — minimal API host with endpoints for creating courses and students, subscribing a student, and querying active courses.
 - `tests/QuickStart.Tests` — unit tests for deciders/projectors, documentation snippet synchronization, and EN/RU docs parity.
 

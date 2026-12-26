@@ -110,6 +110,10 @@ var evt => throw new UnexpectedEventTypeException(evt?.GetType())
 
 Ошибки возвращаются через `DecideResult`/`DomainErrors` и отображаются в HTTP `422` Problem Details.
 
+### 6. In-memory проекторы
+
+`AddCopyStateProjector` (одно событие `CopyAddedToCatalog`) и `MemberStatusStateProjector` (редкие события `MemberSuspended`/`MemberReinstated`) помечены `InMemoryOnly = true`. Их крошечные наборы событий дешевле переиграть, чем загружать и сохранять в `IProjectionStore`; более крупные проекции копий, книг и участников остаются персистентными, а `Playground.Web` по-прежнему подключает `AddProjectionStoreAdoNet()`.
+
 ---
 
 ## 🌐 REST API

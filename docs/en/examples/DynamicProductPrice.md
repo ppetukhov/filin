@@ -143,6 +143,10 @@ var evt => throw new UnexpectedEventTypeException(evt?.GetType())
 
 Business rule violations return explicit, strongly-typed `DecideResult` instances via `DomainErrors`, mapping directly to HTTP `422 Unprocessable Entity` RFC 7807 `ProblemDetails` responses (e.g. `PRICE_NO_LONGER_VALID`, `INVALID_PRODUCT_PRICE`).
 
+#### 6. In-Memory Projections
+
+`OrderViewProjector` is marked `InMemoryOnly = true` because each order is built from a single small `ProductsOrdered` event; replaying that event is cheaper than loading and saving the projection in `IProjectionStore`. Larger projections (products, price history, and order lists) stay persistent, and `Playground.Web` still registers `AddProjectionStoreAdoNet()`.
+
 ---
 
 ## 🌐 REST API Endpoints Overview

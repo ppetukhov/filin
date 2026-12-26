@@ -11,7 +11,7 @@ namespace PreventRecordDuplication.Projectors;
 /// Projector that accumulates decision state to evaluate idempotency token constraints.
 /// Enforces FailFast principle on unhandled event payloads.
 /// </summary>
-[Projector("OrderPlacementStateProjector")]
+[Projector("OrderPlacementStateProjector", InMemoryOnly = true)]
 [QueryEventTypes("pOrderPlaced")]
 [QueryTagParameters("idempotencyToken")]
 sealed partial class OrderPlacementStateProjector : IProjector<OrderPlacementState>

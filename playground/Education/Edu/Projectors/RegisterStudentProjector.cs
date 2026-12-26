@@ -7,7 +7,7 @@ using V1 = Edu.DomainEvents.V1;
 
 namespace Edu.Projectors;
 
-[Projector("RegisterStudent")]
+[Projector("RegisterStudent", InMemoryOnly = true)]
 [QueryEventTypes("StudentRegistered")]
 [QueryTagParameters("student")]
 sealed partial class RegisterStudentProjector : IProjector<StudentState>

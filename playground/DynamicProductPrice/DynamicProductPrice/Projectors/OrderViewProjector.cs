@@ -7,7 +7,7 @@ using static DynamicProductPrice.DomainEvents;
 
 namespace DynamicProductPrice.Projectors;
 
-[Projector("DynOrderViewProjector")]
+[Projector("DynOrderViewProjector", InMemoryOnly = true)]
 [QueryEventTypes("ProductsOrdered")]
 [QueryTagParameters("order")]
 sealed partial class OrderViewProjector : IProjector<OrderView>

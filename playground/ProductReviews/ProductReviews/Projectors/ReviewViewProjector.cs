@@ -7,7 +7,7 @@ using static ProductReviews.DomainEvents;
 
 namespace ProductReviews.Projectors;
 
-[Projector("ReviewViewProjector")]
+[Projector("ReviewViewProjector", InMemoryOnly = true)]
 [QueryEventTypes("ProductReviewed")]
 [QueryTagParameters("product", "customer")]
 sealed partial class ReviewViewProjector : IProjector<ReviewView>

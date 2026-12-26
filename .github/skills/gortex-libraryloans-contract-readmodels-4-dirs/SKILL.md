@@ -38,6 +38,10 @@ Use this skill when working on files in:
 
 - **DynamicProductPrice.Contract/Primitives +11 dirs** (2 cross-edges)
 
+## InMemoryOnly Examples (issue #64)
+
+In this LibraryLoans view area, `BookViewProjector` and `CopyViewProjector` stay persisted because their event streams grow with the book/copy lifecycle. The example projectors selected for `InMemoryOnly = true` under the cost-based criterion (replaying a few small events is cheaper than `IProjectionStore` load/save) are `AddCopyStateProjector` (single `CopyAddedToCatalog` event) and `MemberStatusStateProjector` (sparse `MemberSuspended`/`MemberReinstated` events).
+
 ## How to Explore
 
 ```
