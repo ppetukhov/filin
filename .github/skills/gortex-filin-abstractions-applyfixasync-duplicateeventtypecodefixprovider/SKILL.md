@@ -29,24 +29,24 @@ Use this skill when working on files in:
 
 | File | Symbols |
 |------|---------|
-| `src/Filin.Abstractions/gen/Filin.CodeFixes/DuplicateEventTypeCodeFixProvider.cs` | document, newRoot, FindAttribute, TryApplyVersion, cancellationToken, ... |
-| `src/Filin.Abstractions/gen/Filin.CodeFixes/DuplicateEventTypeFixAllProvider.cs` | solution, GetFixAsync, fixAllContext, GetSupportedFixAllScopes, context, ... |
-| `src/Filin.Abstractions/gen/Filin.CodeFixes/QueryEventTypesCodeFixProvider.cs` | FixableDiagnosticIds, ReplaceQueryEventTypeEquivalenceKeyPrefix, GetFixAllProvider, QueryEventTypesCodeFixProvider, RemoveQueryEventTypeEquivalenceKey |
-| `src/Filin.Abstractions/tests/Filin.Generators.Tests/DeciderAttributeCodeFixTests.cs` | project, project, cancellationToken, GetAllDiagnosticsAsync, DocumentDiagnosticProvider, ... |
-| `src/Filin.Abstractions/tests/Filin.Generators.Tests/DuplicateEventTypeCodeFixGuardTests.cs` | FixAllProvider_GetFixAsync_NoDiagnostics_ReturnsNull, GetDocumentDiagnosticsAsync, document, cancellationToken, CreateFixAllContext, ... |
-| `src/Filin.Abstractions/tests/Filin.Generators.Tests/DuplicateEventTypeCodeFixTests.cs` | cancellationToken, project, project, cancellationToken, GetDocumentDiagnosticsAsync, ... |
-| `src/Filin.Abstractions/tests/Filin.Generators.Tests/FixAllGuardTests.cs` | cancellationToken, document, project, cancellationToken, GetDocumentDiagnosticsAsync, ... |
-| `src/Filin.Abstractions/tests/Filin.Generators.Tests/InvalidEventTypeNameCodeFixTests.cs` | GetProjectDiagnosticsAsync, cancellationToken, cancellationToken, GetDocumentDiagnosticsAsync, cancellationToken, ... |
-| `src/Filin.Abstractions/tests/Filin.Generators.Tests/InvalidProjectorNameCodeFixTests.cs` | GetProjectDiagnosticsAsync, project, GetAllDiagnosticsAsync, cancellationToken, cancellationToken, ... |
-| `src/Filin.Abstractions/tests/Filin.Generators.Tests/MissingPartialModifierCodeFixTests.cs` | cancellationToken, cancellationToken, project, GetProjectDiagnosticsAsync, GetAllDiagnosticsAsync, ... |
-| `src/Filin.Abstractions/tests/Filin.Generators.Tests/ProjectorIdCodeFixTests.cs` | GetProjectDiagnosticsAsync, GetAllDiagnosticsAsync, project, GetDocumentDiagnosticsAsync, cancellationToken, ... |
-| `src/Filin.Abstractions/tests/Filin.Generators.Tests/QueryEventTypesCodeFixTests.cs` | cancellationToken, Typo_OffersSimilarDeclaredNameWithVersion, cancellationToken, actionSelector, RemoveLastValue_RemovesAttributeAndPreservesDocumentationAndOtherAttributes, ... |
-| `src/Filin.Abstractions/tests/Filin.Generators.Tests/QueryTagTestHelper.cs` | GetDocumentDiagnosticsAsync, GetProjectDiagnosticsAsync, GetAllDiagnosticsAsync, project, project, ... |
-| `src/Filin.Abstractions/tests/Filin.Generators.Tests/UnusedEventTypeCodeFixTests.cs` | project, GetAllDiagnosticsAsync, project, cancellationToken, cancellationToken, ... |
+| `src/Filin.Abstractions/gen/Filin.CodeFixes/DuplicateEventTypeCodeFixProvider.cs` | FixableDiagnosticIds, TryApplyVersion, IncreaseVersionAsync, cancellationToken, document, ... |
+| `src/Filin.Abstractions/gen/Filin.CodeFixes/DuplicateEventTypeFixAllProvider.cs` | DuplicateEventTypeFixAllProvider, fixAllContext, GetFixAsync, solution, GetDocuments, ... |
+| `src/Filin.Abstractions/gen/Filin.CodeFixes/QueryEventTypesCodeFixProvider.cs` | GetFixAllProvider, QueryEventTypesCodeFixProvider, RemoveQueryEventTypeEquivalenceKey, FixableDiagnosticIds, ReplaceQueryEventTypeEquivalenceKeyPrefix |
+| `src/Filin.Abstractions/tests/Filin.Generators.Tests/DeciderAttributeCodeFixTests.cs` | cancellationToken, GetDocumentDiagnosticsAsync, cancellationToken, GetProjectDiagnosticsAsync, document, ... |
+| `src/Filin.Abstractions/tests/Filin.Generators.Tests/DuplicateEventTypeCodeFixGuardTests.cs` | equivalenceKey, cancellationToken, document, GetDocumentDiagnosticsAsync, project, ... |
+| `src/Filin.Abstractions/tests/Filin.Generators.Tests/DuplicateEventTypeCodeFixTests.cs` | project, cancellationToken, GetProjectDiagnosticsAsync, document, GetAllDiagnosticsAsync, ... |
+| `src/Filin.Abstractions/tests/Filin.Generators.Tests/FixAllGuardTests.cs` | cancellationToken, document, cancellationToken, GetAllDiagnosticsAsync, GetDocumentDiagnosticsAsync, ... |
+| `src/Filin.Abstractions/tests/Filin.Generators.Tests/InvalidEventTypeNameCodeFixTests.cs` | document, cancellationToken, GetAllDiagnosticsAsync, cancellationToken, project, ... |
+| `src/Filin.Abstractions/tests/Filin.Generators.Tests/InvalidProjectorNameCodeFixTests.cs` | project, GetAllDiagnosticsAsync, cancellationToken, GetProjectDiagnosticsAsync, document, ... |
+| `src/Filin.Abstractions/tests/Filin.Generators.Tests/MissingPartialModifierCodeFixTests.cs` | cancellationToken, cancellationToken, cancellationToken, GetProjectDiagnosticsAsync, document, ... |
+| `src/Filin.Abstractions/tests/Filin.Generators.Tests/ProjectorIdCodeFixTests.cs` | project, document, cancellationToken, GetDocumentDiagnosticsAsync, project, ... |
+| `src/Filin.Abstractions/tests/Filin.Generators.Tests/QueryEventTypesCodeFixTests.cs` | document, ApplyFixAsync, WrongVersion_OffersAllDeclaredVersions, FixAll_ReturnsNullWhenNoDiagnosticsMatch, Typo_OffersSimilarDeclaredNameWithVersion, ... |
+| `src/Filin.Abstractions/tests/Filin.Generators.Tests/QueryTagTestHelper.cs` | GetProjectDiagnosticsAsync, cancellationToken, project, GetDocumentDiagnosticsAsync, cancellationToken, ... |
+| `src/Filin.Abstractions/tests/Filin.Generators.Tests/UnusedEventTypeCodeFixTests.cs` | GetProjectDiagnosticsAsync, document, GetAllDiagnosticsAsync, GetDocumentDiagnosticsAsync, project, ... |
 
 ## Connected Communities
 
-- **tests/Filin.Abstractions.Tests +8 dirs** (5 cross-edges)
+- **tests/Filin.Abstractions.Tests +7 dirs** (5 cross-edges)
 - **Filin.Abstractions · CodeFixTestHelper** (2 cross-edges)
 - **Filin.Abstractions · EventTypeDuplicateCatalog_Handl…** (1 cross-edges)
 - **Filin.Abstractions/gen · EventTypeNameValidation** (1 cross-edges)
@@ -54,7 +54,7 @@ Use this skill when working on files in:
 ## How to Explore
 
 ```
-analyze(operation:"communities", id:"community-231")
+analyze(operation:"communities", id:"community-233")
 explore(operation:"context", task:"understand Filin.Abstractions · ApplyFixAsync · DuplicateEventTypeCodeFixProvider", format:"gcx")
 ```
 

@@ -24,20 +24,20 @@ Use this skill when working on files in:
 
 | File | Symbols |
 |------|---------|
-| `src/Filin.Abstractions/gen/Filin.CodeFixes/InvalidEventTypeNameCodeFixProvider.cs` | version, cancellationToken, targetExpression, context, eventTypeAttribute, ... |
-| `src/Filin.Abstractions/gen/Filin.CodeFixes/InvalidProjectorNameCodeFixProvider.cs` | document, cancellationToken, replacement, context, ReplaceNameAsync, ... |
+| `src/Filin.Abstractions/gen/Filin.CodeFixes/InvalidEventTypeNameCodeFixProvider.cs` | context, RemoveAttributeAsync, semanticModel, diagnostic, context, ... |
+| `src/Filin.Abstractions/gen/Filin.CodeFixes/InvalidProjectorNameCodeFixProvider.cs` | RemoveAttributeAsync, document, targetExpression, replacement, RegisterCodeFixesAsync, ... |
 | `src/Filin.Abstractions/gen/Filin.CodeFixes/Localization.cs` | GetReplaceQueryEventTypeTitle, eventTypeName |
-| `src/Filin.Abstractions/gen/Filin.CodeFixes/QueryEventTypesFixAllProvider.cs` | cancellationToken, GetDocuments, GetFixAsync, context, semanticModel, ... |
-| `src/Filin.Abstractions/gen/Filin.Generators/EventTypeAttributeSyntax.cs` | constructor, HasVersionParameter |
-| `src/Filin.Abstractions/gen/Filin.Generators/EventTypeCatalog.cs` | eventTypeAttribute, declarations, VisitType, type, canonicalNames |
-| `src/Filin.Abstractions/gen/Filin.Generators/EventTypeNameValidation.cs` | HasVersionSuffix, IsValidName, name, character, version, ... |
-| `src/Filin.Abstractions/gen/Filin.Generators/ProjectorNameValidation.cs` | name, IsValidProjectorName, SanitizeProjectorName, versionSpecified, name, ... |
-| `src/Filin.Abstractions/gen/Filin.Generators/UnusedEventTypeAnalyzer.cs` | catalog, context, AnalyzeAttribute, eventTypeAttribute |
+| `src/Filin.Abstractions/gen/Filin.CodeFixes/QueryEventTypesFixAllProvider.cs` | context, GetDocuments, TryGetConstructor, GetFixAsync, fixAllContext, ... |
+| `src/Filin.Abstractions/gen/Filin.Generators/EventTypeAttributeSyntax.cs` | HasVersionParameter, constructor |
+| `src/Filin.Abstractions/gen/Filin.Generators/EventTypeCatalog.cs` | eventTypeAttribute, type, declarations, VisitType, canonicalNames |
+| `src/Filin.Abstractions/gen/Filin.Generators/EventTypeNameValidation.cs` | name, baseName, HasVersionSuffix, versionSpecified, character, ... |
+| `src/Filin.Abstractions/gen/Filin.Generators/ProjectorNameValidation.cs` | ProjectorNameValidation, versionSpecified, IsValidProjectorName, SanitizeProjectorName, name, ... |
+| `src/Filin.Abstractions/gen/Filin.Generators/UnusedEventTypeAnalyzer.cs` | eventTypeAttribute, AnalyzeAttribute, catalog, context |
 
 ## Connected Communities
 
 - **Filin.Abstractions · CodeFixTestHelper** (7 cross-edges)
-- **tests/Filin.Abstractions.Tests +8 dirs** (4 cross-edges)
+- **tests/Filin.Abstractions.Tests +7 dirs** (4 cross-edges)
 - **Filin.Abstractions · GetString** (2 cross-edges)
 - **gen/Filin.Generators · Add** (2 cross-edges)
 - **Filin.Abstractions · FindSimilar** (1 cross-edges)
@@ -45,7 +45,7 @@ Use this skill when working on files in:
 ## How to Explore
 
 ```
-analyze(operation:"communities", id:"community-137")
+analyze(operation:"communities", id:"community-139")
 explore(operation:"context", task:"understand Filin.Abstractions/gen · EventTypeNameValidation", format:"gcx")
 ```
 

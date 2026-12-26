@@ -27,23 +27,23 @@ Use this skill when working on files in:
 
 | File | Symbols |
 |------|---------|
-| `src/Common/AdoNet/AdoNetInvariants.cs` | AdoNetInvariants, InvariantNameMySqlConnector, InvariantNamePostgreSql, InvariantNameSqlServer, InvariantNameMySql, ... |
-| `src/Common/AdoNet/DbConnectionFactory.cs` | invariantName, dataSource, invariantName, FactoryAssemblyQualifiedNameKey, CreateConnection, ... |
+| `src/Common/AdoNet/AdoNetInvariants.cs` | InvariantNameMySqlConnector, AdoNetInvariants, Invariants, InvariantNameSqlLite, InvariantNamePostgreSql, ... |
+| `src/Common/AdoNet/DbConnectionFactory.cs` | GetFactory, invariantName, DbConnectionFactory, Factory, FactoryAssemblyQualifiedNameKey, ... |
 | `src/Filin.Abstractions/src/Storage/IProjectionStore.cs` | IProjectionStore |
 | `src/Filin.Abstractions/src/Storage/IStorageSerializer.cs` | IStorageSerializer |
-| `src/Filin.ProjectionStore.AdoNet/src/Configuration/ProjectionStoreAdoNetOptions.cs` | ProjectionStoreAdoNetOptions, Invariant, ConnectionName, ConnectionString, DataSource, ... |
-| `src/Filin.ProjectionStore.AdoNet/src/Configuration/ProjectionStoreAdoNetOptionsConnectionNameValidator.cs` | name, options, ProjectionStoreAdoNetOptionsConnectionNameValidator, Validate |
-| `src/Filin.ProjectionStore.AdoNet/src/Configuration/ProjectionStoreAdoNetOptionsProvider.cs` | ProjectionStoreAdoNetOptionsProvider, PostConfigure, name, options |
-| `src/Filin.ProjectionStore.AdoNet/src/ProjectionStore.cs` | ProjectionStore, _serializer, _upsertBatchQueries, _ordinals, _logger, ... |
-| `src/Filin.ProjectionStore.AdoNet/tests/FilinProjectionStoreServiceCollectionExtensionsTests.cs` | AddProjectionStoreAdoNet_BindsConfigurationAndAppliesConfigureAction, AddProjectionStoreAdoNet_ShouldRegisterServicesAndSingletonStore, AddProjectionStoreAdoNet_WhenDataSourceIsMissing_ThrowsOptionsValidationException, AddProjectionStoreAdoNet_WithSerializerKey_ResolvesKeyedSerializer, AddProjectionStoreAdoNet_WhenConfigureIsNull_ThrowsArgumentNullException, ... |
-| `src/Filin.ProjectionStore.AdoNet/tests/ProjectionStoreAdoNetOptionsProviderTests.cs` | PostConfigure_WhenConnectionNameConfigured_UsesNamedConnectionString, PostConfigure_WhenSerializerIsNotRegistered_Throws, PostConfigure_WhenSerializerKeyConfigured_UsesKeyedSerializer, PostConfigure_WhenConnectionStringConfigured_CreatesNpgsqlDataSource, PostConfigure_ShouldCopyProjectionTypesFromTypeManifestOptions, ... |
-| `src/Filin.ProjectionStore.AdoNet/tests/ProjectionStoreAdoNetOptionsTests.cs` | Validate_WhenDataSourceCreatesUnexpectedConnectionType_ReturnsError, ConnectionNameValidator_WhenConnectionNameExists_ShouldReturnSuccess, ConnectionNameValidator_WhenConnectionNameIsNotConfigured_ReturnsSuccess, Validate_WhenConnectionStringProvided_ReturnsNoErrors, Validate_WhenNoConnectionStringOrConnectionNameOrDataSource_ShouldReturnError, ... |
-| `src/Filin/tests/FilinServiceCollectionExtensionsTests.cs` | AddFilin_ShouldPreserveCustomStorageSerializer, AddFilin_WhenCalledTwice_ShouldNotDuplicateRegistrations |
+| `src/Filin.ProjectionStore.AdoNet/src/Configuration/ProjectionStoreAdoNetOptions.cs` | ProjectionTypes, value, Validate, SerializerKey, validationContext, ... |
+| `src/Filin.ProjectionStore.AdoNet/src/Configuration/ProjectionStoreAdoNetOptionsConnectionNameValidator.cs` | Validate, ProjectionStoreAdoNetOptionsConnectionNameValidator, name, options |
+| `src/Filin.ProjectionStore.AdoNet/src/Configuration/ProjectionStoreAdoNetOptionsProvider.cs` | name, PostConfigure, ProjectionStoreAdoNetOptionsProvider, options |
+| `src/Filin.ProjectionStore.AdoNet/src/ProjectionStore.cs` | _currentOperationalQueries, ProjectionStore, _upsertBatchQueries, _logger, _serializer, ... |
+| `src/Filin.ProjectionStore.AdoNet/tests/FilinProjectionStoreServiceCollectionExtensionsTests.cs` | AddProjectionStoreAdoNet_WithSerializerKey_ResolvesKeyedSerializer, AddProjectionStoreAdoNet_BindsConfigurationAndAppliesConfigureAction, AddProjectionStoreAdoNet_WhenDataSourceIsMissing_ThrowsOptionsValidationException, AddProjectionStoreAdoNet_ShouldRegisterServicesAndSingletonStore, FilinProjectionStoreServiceCollectionExtensionsTests, ... |
+| `src/Filin.ProjectionStore.AdoNet/tests/ProjectionStoreAdoNetOptionsProviderTests.cs` | PostConfigure_WhenDataSourceAlreadyConfigured_KeepsIt, PostConfigure_WhenConnectionNameConfigured_UsesNamedConnectionString, PostConfigure_WhenSerializerIsNotRegistered_Throws, PostConfigure_ShouldFallbackToDefaultStorageSerializer_WhenSerializerKeyIsNull, ProjectionStoreAdoNetOptionsProviderTests, ... |
+| `src/Filin.ProjectionStore.AdoNet/tests/ProjectionStoreAdoNetOptionsTests.cs` | ProjectionStoreAdoNetOptionsTests, ConnectionNameValidator_WhenConnectionNameIsNotConfigured_ReturnsSuccess, ConnectionNameValidator_WhenOptionsNull_ThrowsArgumentNullException, IsValidInvariant_WhenInvalidInvariant_ShouldReturnValidationError, ConnectionNameValidator_WhenConnectionNameNotFound_ShouldReturnFail, ... |
+| `src/Filin/tests/FilinServiceCollectionExtensionsTests.cs` | AddFilin_WhenCalledTwice_ShouldNotDuplicateRegistrations, AddFilin_ShouldPreserveCustomStorageSerializer |
 
 ## How to Explore
 
 ```
-analyze(operation:"communities", id:"community-275")
+analyze(operation:"communities", id:"community-277")
 explore(operation:"context", task:"understand src/Configuration +5 dirs", format:"gcx")
 ```
 

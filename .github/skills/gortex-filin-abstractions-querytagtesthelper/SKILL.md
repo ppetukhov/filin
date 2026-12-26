@@ -1,11 +1,11 @@
 ---
 name: gortex-filin-abstractions-querytagtesthelper
-description: "Work in the Filin.Abstractions · QueryTagTestHelper area — 158 symbols across 20 files (73% cohesion)"
+description: "Work in the Filin.Abstractions · QueryTagTestHelper area — 171 symbols across 20 files (75% cohesion)"
 ---
 
 # Filin.Abstractions · QueryTagTestHelper
 
-158 symbols | 20 files | 73% cohesion
+171 symbols | 20 files | 75% cohesion
 
 ## When to Use
 
@@ -36,35 +36,35 @@ Use this skill when working on files in:
 | File | Symbols |
 |------|---------|
 | `src/Filin.Abstractions/gen/Filin.CodeFixes/DuplicateEventTypeCodeFixProvider.cs` | GetFixAllProvider |
-| `src/Filin.Abstractions/gen/Filin.CodeFixes/MissingProjectorQueryEventTypesCodeFixProvider.cs` | MissingProjectorQueryEventTypesCodeFixProvider, GetFixAllProvider, FixableDiagnosticIds, AddQueryEventTypesEquivalenceKey |
-| `src/Filin.Abstractions/gen/Filin.CodeFixes/UnusedCommandQueryEventTagCodeFixProvider.cs` | ReplaceEventTagEquivalenceKeyPrefix, RemoveEventTagEquivalenceKey, UnusedCommandQueryEventTagCodeFixProvider, GetFixAllProvider, FixableDiagnosticIds |
-| `src/Filin.Abstractions/tests/Filin.Generators.Tests/DeciderAttributeCodeFixTests.cs` | Text, FixResult, RemainingDiagnostics |
-| `src/Filin.Abstractions/tests/Filin.Generators.Tests/DuplicateEventTypeCodeFixTests.cs` | scope, RemainingDiagnostics, ApplyFixAllAsync, diagnostics, document, ... |
-| `src/Filin.Abstractions/tests/Filin.Generators.Tests/FixAllGuardTests.cs` | scope, scope, QueryTagsFixAllProvider_RemovesUnmatchedTagAcrossScopes, QueryTagParametersFixAllProvider_RemovesUnmatchedParameterAcrossScopes, scope, ... |
+| `src/Filin.Abstractions/gen/Filin.CodeFixes/MissingProjectorQueryEventTypesCodeFixProvider.cs` | AddQueryEventTypesEquivalenceKey, GetFixAllProvider, MissingProjectorQueryEventTypesCodeFixProvider, FixableDiagnosticIds |
+| `src/Filin.Abstractions/gen/Filin.CodeFixes/UnusedCommandQueryEventTagCodeFixProvider.cs` | UnusedCommandQueryEventTagCodeFixProvider, RemoveEventTagEquivalenceKey, ReplaceEventTagEquivalenceKeyPrefix, FixableDiagnosticIds, GetFixAllProvider |
+| `src/Filin.Abstractions/tests/Filin.Generators.Tests/DeciderAttributeCodeFixTests.cs` | RemainingDiagnostics, FixResult, Text |
+| `src/Filin.Abstractions/tests/Filin.Generators.Tests/DuplicateEventTypeCodeFixTests.cs` | document, ApplyFixAllAsync, RemainingDiagnostics, Text, diagnostics, ... |
+| `src/Filin.Abstractions/tests/Filin.Generators.Tests/FixAllGuardTests.cs` | scope, MissingQueryEventTypesFixAllProvider_AddQueryEventTypes_WorksAcrossScopes, QueryTagsFixAllProvider_RemovesUnmatchedTagAcrossScopes, scope, QueryTagParametersFixAllProvider_RemovesUnmatchedParameterAcrossScopes, ... |
 | `src/Filin.Abstractions/tests/Filin.Generators.Tests/InvalidEventTypeNameCodeFixTests.cs` | Text, RemainingDiagnostics |
 | `src/Filin.Abstractions/tests/Filin.Generators.Tests/InvalidProjectorNameCodeFixTests.cs` | Text, RemainingDiagnostics |
 | `src/Filin.Abstractions/tests/Filin.Generators.Tests/InvalidTagNameCodeFixTests.cs` | EmptyEventTag_OffersOnlyRemoveAction, GetDiagnosticsAsync, document |
 | `src/Filin.Abstractions/tests/Filin.Generators.Tests/MissingPartialModifierCodeFixTests.cs` | Text, RemainingDiagnostics |
-| `src/Filin.Abstractions/tests/Filin.Generators.Tests/MissingProjectorQueryEventTypesCodeFixTests.cs` | FixableDiagnosticIdsAndFixAll_AreConfigured, ProjectorMembers, Fix_UsesQualifiedAttribute_WhenFilinNamespaceIsNotImported, value, text, ... |
-| `src/Filin.Abstractions/tests/Filin.Generators.Tests/MissingQueryEventTypesCodeFixTests.cs` | AddEmptyQueryEventTypes_KeepsQueryTags, FixAll_ChangeQueryIdOnlyAppliesWhereCandidateExists, text, FixAll_RemoveRemovesAllQueryAttributes, FixAll_AddsOnlyOneQueryEventTypesForSameTypeAndQueryId, ... |
+| `src/Filin.Abstractions/tests/Filin.Generators.Tests/MissingProjectorQueryEventTypesCodeFixTests.cs` | source, FixAll_AddsOneWildcardPerProjector, value, ApplyFixAsync, text, ... |
+| `src/Filin.Abstractions/tests/Filin.Generators.Tests/MissingQueryEventTypesCodeFixTests.cs` | CountOccurrences, MissingQueryEventTypesCodeFixTests, RemoveQueryAttribute_PreservesDocumentationAndOtherAttributes, ChangeQueryId_ReplacesExplicitArgument, AddEmptyQueryEventTypes_KeepsQueryTags, ... |
 | `src/Filin.Abstractions/tests/Filin.Generators.Tests/ProjectorIdCodeFixTests.cs` | Text, RemainingDiagnostics |
 | `src/Filin.Abstractions/tests/Filin.Generators.Tests/QueryEventTypesCodeFixTests.cs` | Text, RemainingDiagnostics |
-| `src/Filin.Abstractions/tests/Filin.Generators.Tests/QueryTagCodeFixTests.cs` | FixAll_RemovesMultipleInvalidValuesFromSameAttribute, ApplyFixAsync, source, FixAll_RemovesMultipleInvalidValuesFromSameAttribute, FixAll_RemovesInvalidValuesAcrossDocument |
-| `src/Filin.Abstractions/tests/Filin.Generators.Tests/QueryTagTestHelper.cs` | source, document, RemainingDiagnostics, GetActionsAsync, document, ... |
-| `src/Filin.Abstractions/tests/Filin.Generators.Tests/UnusedCommandQueryEventTagCodeFixTests.cs` | generatedSource, State, RemovePropertyTag_RemovesAttributeAndPreservesOtherAttributes, RemoveFixedTypeTag_PreservesDocumentationAndOtherAttributes, CourseProjectorMembers, ... |
-| `src/Filin.Abstractions/tests/Filin.Generators.Tests/UnusedCommandQueryEventTagCrossProjectGuardTests.cs` | CrossProjectDiagnostic_WithIncompleteProperties_OffersNoFix, implementationSource, ApplyActionAsync, CrossProjectDiagnostic_WhenTagIsMissingInContract_OffersNoFix, contractSource, ... |
+| `src/Filin.Abstractions/tests/Filin.Generators.Tests/QueryTagCodeFixTests.cs` | source, RemoveLastValue_RemovesWholeAttributeAndPreservesDocumentationAndOtherAttributes, QueryTagsCodeFixTests, source, RemoveLastValueInSharedAttributeList_KeepsOtherAttribute, ... |
+| `src/Filin.Abstractions/tests/Filin.Generators.Tests/QueryTagTestHelper.cs` | analyzer, provider, diagnosticId, provider, NormalizeNewLines, ... |
+| `src/Filin.Abstractions/tests/Filin.Generators.Tests/UnusedCommandQueryEventTagCodeFixTests.cs` | FixAll_RemovesUnusedTagsAcrossDocument, workspace, QueryTagsOnly_OffersOnlyRemoval, State, FixableDiagnosticIdsAndFixAll_AreConfigured, ... |
+| `src/Filin.Abstractions/tests/Filin.Generators.Tests/UnusedCommandQueryEventTagCrossProjectGuardTests.cs` | ApplyActionAsync, CrossProjectDiagnostic_WithIncompleteProperties_OffersNoFix, generatedSource, CrossProjectFix_PropertyLevelDynamicTag_OffersReplacementAndReplacesAttribute, GeneratedGetTags, ... |
 | `src/Filin.Abstractions/tests/Filin.Generators.Tests/UnusedCommandQueryEventTagGuardTests.cs` | RemoveEventTagAsync_WhenAttributeCannotBeRemoved_ReturnsSameDocument |
-| `src/Filin.Abstractions/tests/Filin.Generators.Tests/UnusedEventTypeCodeFixTests.cs` | RemainingDiagnostics, Text |
+| `src/Filin.Abstractions/tests/Filin.Generators.Tests/UnusedEventTypeCodeFixTests.cs` | Text, RemainingDiagnostics |
 
 ## Connected Communities
 
 - **Filin.Abstractions · CreateDiagnosticAsync** (5 cross-edges)
-- **tests/Filin.Abstractions.Tests +8 dirs** (5 cross-edges)
+- **tests/Filin.Abstractions.Tests +7 dirs** (5 cross-edges)
 
 ## How to Explore
 
 ```
-analyze(operation:"communities", id:"community-238")
+analyze(operation:"communities", id:"community-239")
 explore(operation:"context", task:"understand Filin.Abstractions · QueryTagTestHelper", format:"gcx")
 ```
 

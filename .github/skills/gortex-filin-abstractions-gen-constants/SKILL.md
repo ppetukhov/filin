@@ -30,20 +30,20 @@ Use this skill when working on files in:
 
 | File | Symbols |
 |------|---------|
-| `src/Filin.Abstractions/gen/Filin.CodeFixes/UnusedCommandQueryEventTagCodeFixProvider.cs` | ReplaceEventTagAsync, document, targetExpression, context, RegisterCodeFixesAsync, ... |
-| `src/Filin.Abstractions/gen/Filin.Generators/CodeGenerator.DcbEventEmitter.cs` | _generatedExtensionsClassNameSyntax, targetType, hasEventTags, CreateToDcbEvent_IWithQueryTags, targetType, ... |
+| `src/Filin.Abstractions/gen/Filin.CodeFixes/UnusedCommandQueryEventTagCodeFixProvider.cs` | replacement, targetExpression, cancellationToken, ReplaceEventTagAsync, document, ... |
+| `src/Filin.Abstractions/gen/Filin.Generators/CodeGenerator.DcbEventEmitter.cs` | ToDcbEventMethodIdentifierToken, _generatedExtensionsClassNameSyntax, targetType, hasEventTags, targetType, ... |
 | `src/Filin.Abstractions/gen/Filin.Generators/CodeGenerator.DeciderEmitter.cs` | _namespaceMetadata |
-| `src/Filin.Abstractions/gen/Filin.Generators/CodeGenerator.Emitter.cs` | MethodAccessibility, QueryTypeSyntax, TagTypeSyntax, IWithQueryTagsTypeSyntax, ImmutableArrayQueryItemTypeSyntax, ... |
-| `src/Filin.Abstractions/gen/Filin.Generators/CodeGenerator.EventTagsEmitter.cs` | eventTags, CreateGetEventTagMethod, targetType, tag, TagByMemberToStringExpression, ... |
-| `src/Filin.Abstractions/gen/Filin.Generators/CodeGenerator.EventTypesEmitter.cs` | _namespaceMetadata, fieldName, _eventTypesGeneratedExtensionsClassNameSyntax, GetEventTypeMethod, _metadataEmitter, ... |
+| `src/Filin.Abstractions/gen/Filin.Generators/CodeGenerator.Emitter.cs` | EventTypeClassTypeSyntax, QueriesGeneratedToken, Emitter, SanitizeIdentifierRegex, options, ... |
+| `src/Filin.Abstractions/gen/Filin.Generators/CodeGenerator.EventTagsEmitter.cs` | eventTags, CreateGetEventTagsMethod, _tagsGeneratedExtensionsClassNameSyntax, CreateGetEventTagMethod, tag, ... |
+| `src/Filin.Abstractions/gen/Filin.Generators/CodeGenerator.EventTypesEmitter.cs` | CreateEventTypeField, accessibility, EventTypesGeneratedSyntax, fieldName, eventType, ... |
 | `src/Filin.Abstractions/gen/Filin.Generators/CodeGenerator.ProjectorIdEmitter.cs` | _namespaceMetadata |
-| `src/Filin.Abstractions/gen/Filin.Generators/CodeGenerator.QueryEmitter.cs` | QueriesGeneratedSyntax, CreateGetProjectionIdMethod, projectorIdIdentifier, GetProjectionIdWithTagParamsMethod, GetQueryMethod, ... |
-| `src/Filin.Abstractions/gen/Filin.Generators/Constants.cs` | EventTypeAttribute, EventTypeTypeFullName, ToDcbEventMethod, IProjectorFullName, TagsFullName, ... |
-| `src/Filin.Abstractions/gen/Filin.Generators/InvalidTagNameAnalyzer.cs` | Initialize, context |
-| `src/Filin.Abstractions/gen/Filin.Generators/MissingProjectorQueryEventTypesAnalyzer.cs` | Initialize, context |
-| `src/Filin.Abstractions/gen/Filin.Generators/MissingQueryEventTypesAnalyzer.cs` | context, Initialize |
-| `src/Filin.Abstractions/gen/Filin.Generators/QueryTagParametersAnalyzer.cs` | Initialize, context |
-| `src/Filin.Abstractions/gen/Filin.Generators/QueryTagsAnalyzer.cs` | Initialize, context |
+| `src/Filin.Abstractions/gen/Filin.Generators/CodeGenerator.QueryEmitter.cs` | IsMatchTagParamToken, CreateQueryCoreToken, CreateProjectionIdCoreSyntax, ImmutableArrayTagParameterTypeSyntax, GetQueryMethod, ... |
+| `src/Filin.Abstractions/gen/Filin.Generators/Constants.cs` | ProjectionIdTypeFullName, ToDcbEventMethod, EventTagAttribute, GetProjectionIdMethod, VersionSeparator, ... |
+| `src/Filin.Abstractions/gen/Filin.Generators/InvalidTagNameAnalyzer.cs` | context, Initialize |
+| `src/Filin.Abstractions/gen/Filin.Generators/MissingProjectorQueryEventTypesAnalyzer.cs` | context, Initialize |
+| `src/Filin.Abstractions/gen/Filin.Generators/MissingQueryEventTypesAnalyzer.cs` | Initialize, context |
+| `src/Filin.Abstractions/gen/Filin.Generators/QueryTagParametersAnalyzer.cs` | context, Initialize |
+| `src/Filin.Abstractions/gen/Filin.Generators/QueryTagsAnalyzer.cs` | context, Initialize |
 | `src/Filin.Abstractions/gen/Filin.Generators/UnusedCommandQueryEventTagAnalyzer.cs` | context, Initialize |
 
 ## Entry Points
@@ -56,18 +56,18 @@ Use this skill when working on files in:
 - **Filin.Abstractions · CodeFixTestHelper** (3 cross-edges)
 - **gen/Filin.Generators · Add** (2 cross-edges)
 - **Filin.Abstractions · CommandQueryEventTagAnalysis** (2 cross-edges)
-- **Filin.Abstractions · CollectedSourceTags_HandleAttri…** (1 cross-edges)
 - **Filin.Abstractions · AnalyzeType** (1 cross-edges)
+- **Filin.Abstractions · QueryEventTypeSelection_Resolve…** (1 cross-edges)
 - **Filin.Abstractions · GetString** (1 cross-edges)
+- **Filin.Abstractions · CollectedSourceTags_HandleAttri…** (1 cross-edges)
 - **gen/Filin.Generators · AnalyzeAttribute** (1 cross-edges)
 - **gen/Filin.Generators · AnalyzeSymbol · MissingProjectorQueryEventTypesAnalyzer** (1 cross-edges)
-- **Filin.Abstractions · QueryEventTypeSelection_Resolve…** (1 cross-edges)
 - **gen/Filin.CodeFixes · TryRemoveAttributeFromRoot** (1 cross-edges)
 
 ## How to Explore
 
 ```
-analyze(operation:"communities", id:"community-141")
+analyze(operation:"communities", id:"community-143")
 explore(operation:"context", task:"understand Filin.Abstractions/gen · Constants", format:"gcx")
 relations(operation:"usages", target:{symbol:"src/Filin.Abstractions/gen/Filin.Generators/CodeGenerator.QueryEmitter.cs::QueryEmitter.CreateProjectionIdCore"}, format:"gcx")
 ```

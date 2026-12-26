@@ -24,15 +24,15 @@ Use this skill when working on files in:
 
 | File | Symbols |
 |------|---------|
-| `playground/LibraryLoans/LibraryLoans.Contract/Primitives/BookId.cs` | TryParse, value, BookId.<init>, ToString, value, ... |
-| `playground/LibraryLoans/LibraryLoans.Contract/Primitives/MemberId.cs` | result, value, Value, MemberId.<init>, MemberId.<init>, ... |
+| `playground/LibraryLoans/LibraryLoans.Contract/Primitives/BookId.cs` | value, value, BookId.<init>, TryParse, ToString, ... |
+| `playground/LibraryLoans/LibraryLoans.Contract/Primitives/MemberId.cs` | MemberId, value, MemberId.<init>, Value, result, ... |
 | `playground/LibraryLoans/LibraryLoans.Contract/ReadModels/BookReservationsView.cs` | BookId, BookReservationsView, ReservingMemberIds |
-| `playground/LibraryLoans/LibraryLoans.Contract/ReadModels/BookView.cs` | ReservingMemberIds, Id, BookView |
-| `playground/LibraryLoans/LibraryLoans.Contract/ReadModels/CopyView.cs` | Id, BorrowerId, CopyView, BookId, DueDate |
-| `playground/LibraryLoans/LibraryLoans/Projectors/BookViewProjector.cs` | state, BookViewProjector, Project, domainEvent, domainEvent, ... |
-| `playground/LibraryLoans/LibraryLoans/Projectors/CopyViewProjector.cs` | CopyViewProjector, domainEvent, domainEvent, Project, Project, ... |
-| `playground/Playground.Web.Tests/LibraryLoansIntegrationTests.cs` | memberId, AddCopy_ShouldReturn201Created_WhenCopyIsNew, RenewLoan_ShouldReturn200OK_AndExtendDueDate_WhenValid, SetMemberSuspensionAsync, LendCopyAsync, ... |
-| `playground/Playground.Web/Endpoints/LibraryLoansEndpoints.cs` | RenewLoanRequest, CopyId, IsSuspendRequest, AddCopyRequest, LendCopyRequest, ... |
+| `playground/LibraryLoans/LibraryLoans.Contract/ReadModels/BookView.cs` | Id, BookView, ReservingMemberIds |
+| `playground/LibraryLoans/LibraryLoans.Contract/ReadModels/CopyView.cs` | BorrowerId, DueDate, CopyView, BookId, Id |
+| `playground/LibraryLoans/LibraryLoans/Projectors/BookViewProjector.cs` | state, BookViewProjector, domainEvent, Project, domainEvent, ... |
+| `playground/LibraryLoans/LibraryLoans/Projectors/CopyViewProjector.cs` | state, Project, domainEvent, domainEvent, CopyViewProjector, ... |
+| `playground/Playground.Web.Tests/LibraryLoansIntegrationTests.cs` | CancelReservationAsync, AddCopy_ShouldReturn422UnprocessableEntity_WhenCopyAlreadyExists, copyId, RenewLoan_ShouldReturn422UnprocessableEntity_WhenBorrowerIsSuspended, copyId, ... |
+| `playground/Playground.Web/Endpoints/LibraryLoansEndpoints.cs` | RenewLoanRequest, CopyId, IsSuspended, IsSuspendRequest, AddCopyRequest, ... |
 
 ## Connected Communities
 
@@ -41,7 +41,7 @@ Use this skill when working on files in:
 ## How to Explore
 
 ```
-analyze(operation:"communities", id:"community-72")
+analyze(operation:"communities", id:"community-73")
 explore(operation:"context", task:"understand LibraryLoans.Contract/ReadModels +4 dirs", format:"gcx")
 ```
 

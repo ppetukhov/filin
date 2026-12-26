@@ -67,60 +67,60 @@ Use this skill when working on files in:
 | `playground/ProductReviews/ProductReviews.Contract/UseCases/PlaceOrder.cs` | GetTags |
 | `playground/ProductReviews/ProductReviews/DomainEvents.cs` | GetTags, OrderPlaced, Lines, CustomerId |
 | `src/Common/Text/ValueStringBuilder.cs` | MethodImpl |
-| `src/Filin.Abstractions/gen/Filin.Generators/CodeGenerator.EventTagsParser.cs` | y, x, HashCode |
-| `src/Filin.Abstractions/src/DcbQuery.cs` | items, item, GetHashCode, Create, Count, ... |
-| `src/Filin.Abstractions/src/DcbQueryEnumerator.cs` | DoesNotReturn, DcbQueryEnumerator, DcbQueryEnumerator.<init>, _span, Current, ... |
-| `src/Filin.Abstractions/src/DcbQueryItem.cs` | GetHashCode, other, other, other, MatchesEvent, ... |
-| `src/Filin.Abstractions/src/EventType.cs` | name, hash, _value, EventType.<init>, ToString, ... |
-| `src/Filin.Abstractions/src/EventTypeEnumerator.cs` | EventTypeEnumerator.<init>, MoveNext, values, EventTypeEnumerator, _index, ... |
-| `src/Filin.Abstractions/src/EventTypes.cs` | eventTypes, Equals, formatProvider, EventTypes, format, ... |
-| `src/Filin.Abstractions/src/IProjector.cs` | tags, GetQuery |
-| `src/Filin.Abstractions/src/Internal/EventTypesDebugView.cs` | Items, EventTypesDebugView |
-| `src/Filin.Abstractions/src/Internal/TagsDebugView.cs` | Items, TagsDebugView |
-| `src/Filin.Abstractions/src/Storage/AppendResultEnumerator.cs` | ts, values, pos, Count, AppendResultEnumerator.<init>, ... |
-| `src/Filin.Abstractions/src/Tag.cs` | FromIdSpan, Hash, Equals, AsSpan, Tag, ... |
-| `src/Filin.Abstractions/src/Tags.cs` | GetEnumerator, Tags, tags, Equals, CompareTo, ... |
-| `src/Filin.Abstractions/src/TagsEnumerator.cs` | values, MoveNext, TagsEnumerator.<init>, ThrowInvalidOperationException, _index, ... |
-| `src/Filin.Abstractions/tests/Filin.Abstractions.Tests/DcbQueryItemTests.cs` | And_WithTagsSpan_ShouldMergeSortAndDeduplicateCorrectly, PrimaryConstructor_WithExplicitArgs_ShouldInitializeInCorrectOrder, Or_WithEventTypesSpan_ShouldMergeSortAndDeduplicateCorrectly, Constructor_EmptyCollections_ShouldCreateEmptyQueryItem, DcbQueryItemTests, ... |
-| `src/Filin.Abstractions/tests/Filin.Abstractions.Tests/DcbQueryTests.cs` | Or_WithSingleQueryItem_ShouldAppendAndOptimizeCorrectly, Contains_WhenItemExists_ShouldReturnTrue, RelationalOperators_WithVariousQueries_ShouldEvaluateCorrectly, Or_WithCompositeQuery_ShouldMergeMonolithicallyAndGroupTags, DcbQueryTests, ... |
+| `src/Filin.Abstractions/gen/Filin.Generators/CodeGenerator.EventTagsParser.cs` | y, HashCode, x |
+| `src/Filin.Abstractions/src/DcbQuery.cs` | Count, other, other, CompareTo, items, ... |
+| `src/Filin.Abstractions/src/DcbQueryEnumerator.cs` | ThrowInvalidOperationException, MoveNext, DoesNotReturn, _span, values, ... |
+| `src/Filin.Abstractions/src/DcbQueryItem.cs` | other, MatchesEvent, DcbQueryItem.<init>, CompareTo, IsEmpty, ... |
+| `src/Filin.Abstractions/src/EventType.cs` | obj, GetHashCode, UnsafeCreate, EventType.<init>, Equals, ... |
+| `src/Filin.Abstractions/src/EventTypeEnumerator.cs` | values, Current, ThrowInvalidOperationException, _span, EventTypeEnumerator.<init>, ... |
+| `src/Filin.Abstractions/src/EventTypes.cs` | ToSortedSet, IsEmpty, format, eventTypes, Equals, ... |
+| `src/Filin.Abstractions/src/IProjector.cs` | GetQuery, tags |
+| `src/Filin.Abstractions/src/Internal/EventTypesDebugView.cs` | EventTypesDebugView, Items |
+| `src/Filin.Abstractions/src/Internal/TagsDebugView.cs` | TagsDebugView, Items |
+| `src/Filin.Abstractions/src/Storage/AppendResultEnumerator.cs` | value, pos, values, AppendResultEnumerator.<init>, Count, ... |
+| `src/Filin.Abstractions/src/Tag.cs` | IsDefault, GetHashCode, Value, FromString, rawIdSpan, ... |
+| `src/Filin.Abstractions/src/Tags.cs` | other, Tags.<init>, obj, tags, destination, ... |
+| `src/Filin.Abstractions/src/TagsEnumerator.cs` | Current, ThrowInvalidOperationException, TagsEnumerator, _index, _span, ... |
+| `src/Filin.Abstractions/tests/Filin.Abstractions.Tests/DcbQueryItemTests.cs` | Or_WithEventTypesSpan_ShouldMergeSortAndDeduplicateCorrectly, PrimaryConstructor_WithExplicitArgs_ShouldInitializeInCorrectOrder, And_WithTagsSpan_ShouldMergeSortAndDeduplicateCorrectly, DcbQueryItemTests, Constructor_EmptyCollections_ShouldCreateEmptyQueryItem, ... |
+| `src/Filin.Abstractions/tests/Filin.Abstractions.Tests/DcbQueryTests.cs` | MatchesEvent_WhenNoItemsMatch_ShouldReturnFalse, CollectionExpression_WithBracketSyntax_ShouldCompileAndSortAutomated, MatchesEvent_WhenQueryIsEmpty_ShouldAlwaysReturnTrue, Equals_IdenticalCollections_ShouldReturnTrue, RelationalOperators_WithVariousQueries_ShouldEvaluateCorrectly, ... |
 | `src/Filin.Abstractions/tests/Filin.Abstractions.Tests/EventTypeTests.cs` | EventType_FromString |
-| `src/Filin.Abstractions/tests/Filin.Abstractions.Tests/EventTypesTests.cs` | CollectionExpression_WithBracketSyntax_ShouldCompileAndSortAutomated, ToString_WithExtremeLengthExceeding256Chars_ShouldFallbackToPoolAndFormatFlawlessly, TryFormat_WithInsufficientBuffer_ShouldReturnFalseAndCleanBytes, RelationalOperators_WithVariousCollections_ShouldEvaluateCorrectly, Constructor_SingleElement_ShouldInitializeCorrectly, ... |
+| `src/Filin.Abstractions/tests/Filin.Abstractions.Tests/EventTypesTests.cs` | Enumerator_CurrentBeforeMoveNext_ShouldThrowInvalidOperationException, EventTypesTests, CollectionExpression_WithBracketSyntax_ShouldCompileAndSortAutomated, ToString_WhenCollectionIsEmpty_ShouldReturnEmptyString, ToString_WithDefaultSeparator_ShouldJoinElementsWithCommaAndSpace, ... |
 | `src/Filin.Abstractions/tests/Filin.Abstractions.Tests/TagTests.cs` | Tag_FromString, Tag_IUtf8SpanFormattable_TryFormat |
-| `src/Filin.Abstractions/tests/Filin.Abstractions.Tests/TagsTests.cs` | Add_CollectionWithCollection_ShouldMergeSortAndDeduplicate, Add_WithCollectionExpression_ShouldMergeCorrectlyViaCollectionBuilder, TagsTests, Contains_OnEmptyCollection_ShouldReturnFalse, Contains_WhenTagDoesNotExist_ShouldReturnFalse, ... |
+| `src/Filin.Abstractions/tests/Filin.Abstractions.Tests/TagsTests.cs` | TryFormat_WithInsufficientBuffer_ShouldReturnFalseAndNotCrash, ToString_WithCustomFormatterProvider_ShouldDelegeteToCustomFormatter, Contains_OnEmptyCollection_ShouldReturnFalse, Contains_WhenTagDoesNotExist_ShouldReturnFalse, ToString_WithDefaultSeparator_ShouldJoinElementsWithStrictComma, ... |
 | `src/Filin.Abstractions/tests/Filin.Generators.Tests/DcbEventGeneratorTests.DcbEvent_EventWithTagsAndCommand_GeneratesToDcbEventOverloads.verified.cs` | RentBike, GetTags |
-| `src/Filin.Abstractions/tests/Filin.Generators.Tests/EventTagGeneratorTests.EventTag_IWithQueryTags_GeneratesInstanceGetTagsMethod.verified.cs` | GetTags, RegisterStudent |
-| `src/Filin.Abstractions/tests/Filin.Generators.Tests/EventTagGeneratorTests.ICommand_InheritedStaticOrPrivateGetTags_GeneratesGetTagsMethod.verified.cs` | GetTags, DerivedFromStaticBase, GetTags, DerivedFromPrivateBase |
+| `src/Filin.Abstractions/tests/Filin.Generators.Tests/EventTagGeneratorTests.EventTag_IWithQueryTags_GeneratesInstanceGetTagsMethod.verified.cs` | RegisterStudent, GetTags |
+| `src/Filin.Abstractions/tests/Filin.Generators.Tests/EventTagGeneratorTests.ICommand_InheritedStaticOrPrivateGetTags_GeneratesGetTagsMethod.verified.cs` | DerivedFromStaticBase, GetTags, DerivedFromPrivateBase, GetTags |
 | `src/Filin.Abstractions/tests/Filin.Generators.Tests/EventTagGeneratorTests.ICommand_MultiplePartialDeclarations_GeneratesSingleGetTagsMethod.verified.cs` | GetTags, SplitCommand |
-| `src/Filin.Abstractions/tests/Filin.Generators.Tests/EventTagGeneratorTests.ICommand_ParameterizedGetTags_GeneratesGetTagsMethod.verified.cs` | GetTags, CommandWithOverload |
+| `src/Filin.Abstractions/tests/Filin.Generators.Tests/EventTagGeneratorTests.ICommand_ParameterizedGetTags_GeneratesGetTagsMethod.verified.cs` | CommandWithOverload, GetTags |
 | `src/Filin.Abstractions/tests/Filin.Generators.Tests/EventTagGeneratorTests.ICommand_PartialBaseWithoutGetTags_GeneratesOnlyOnBase.verified.cs` | GetTags, BaseCommand |
 | `src/Filin.Abstractions/tests/Filin.Generators.Tests/EventTagGeneratorTests.ICommand_WithoutEventTag_GeneratesEmptyGetTagsMethod.verified.cs` | GetTags, PingCommand |
-| `src/Filin.Abstractions/tests/Filin.Generators.Tests/EventTagGeneratorTests.IQuery_RecordStructWithoutEventTag_GeneratesEmptyGetTagsMethod.verified.cs` | PingRecordQuery, GetTags |
+| `src/Filin.Abstractions/tests/Filin.Generators.Tests/EventTagGeneratorTests.IQuery_RecordStructWithoutEventTag_GeneratesEmptyGetTagsMethod.verified.cs` | GetTags, PingRecordQuery |
 | `src/Filin.Abstractions/tests/Filin.Generators.Tests/EventTagGeneratorTests.IQuery_StructWithoutEventTag_GeneratesEmptyGetTagsMethod.verified.cs` | GetTags, PingQuery |
-| `src/Filin.Abstractions/tests/Filin.Generators.Tests/EventTagGeneratorTests.IQuery_WithoutEventTag_GeneratesEmptyGetTagsMethod.verified.cs` | GetTags, GetActiveStudents |
+| `src/Filin.Abstractions/tests/Filin.Generators.Tests/EventTagGeneratorTests.IQuery_WithoutEventTag_GeneratesEmptyGetTagsMethod.verified.cs` | GetActiveStudents, GetTags |
 | `src/Filin.Abstractions/tests/Filin.Generators.Tests/GenerationOptionsGeneratorTests.GenerationOptions_CustomNames_UsesConfiguredRootNamespaceAndClassNames.verified.cs` | GetTags, CustomCommand |
 | `src/Filin.Abstractions/tests/Filin.Generators.Tests/ProjectorIdGeneratorTests.ProjectorId_VersionsAndNestedTypes_GeneratesPropertiesAndManifest.verified.cs` | FilinGeneratorsTestsSampleProjectorsTypeManifestProvider |
-| `src/Filin.Abstractions/tests/Filin.Generators.Tests/QueryGeneratorTests.Query_EmptyQueryEventTypesOnly_GeneratesWildcardQuery.verified.cs` | _, sourceTagParam, GetQuery, targetTagParam, GetProjectionId, ... |
-| `src/Filin.Abstractions/tests/Filin.Generators.Tests/QueryGeneratorTests.Query_EventTypesOnly_GeneratesNonParametrizedQuery.verified.cs` | WriteTagParam, tags, ProjectorWithoutTags, tag, Query, ... |
-| `src/Filin.Abstractions/tests/Filin.Generators.Tests/QueryGeneratorTests.Query_TagParametersWithFrom_GeneratesMappedTags.verified.cs` | tag, ProjectorId, QueryTagParams, CreateQueryCore, WriteTagParam, ... |
-| `src/Filin.Abstractions/tests/Filin.Generators.Tests/QueryGeneratorTests.Query_TagParameters_GeneratesParametrizedQuery.verified.cs` | CreateQueryCore, options, ProjectorWithTagParameters, queryParts, tags, ... |
-| `src/Filin.Abstractions/tests/Filin.Generators.Tests/QueryGeneratorTests.Query_TagsAndEventTypes_GeneratesQueryItems.verified.cs` | ConfigureInner, tag, targetTagParam, projectorId, IsMatchTagParam, ... |
-| `src/Filin.Abstractions/tests/Filin.Generators.Tests/QueryGeneratorTests.Query_WhitespaceAndEmptyValues_TrimsAndIgnoresValues.verified.cs` | CreateQueryCore, queryTagParams, destination, ConfigureInner, tagParam, ... |
-| `src/Filin.EventStore.Postgres/src/DataFlow/AppendEventsBlock.cs` | expectedCount, count, ThrowUnexpectedRowsCount |
-| `src/Filin.EventStore.Postgres/src/EventStore.AsyncEnumerable.cs` | ordinals, GetTags, reader |
-| `src/Filin.EventStore.Postgres/src/Internal/CacheKey.cs` | failIfMatchQuery, FailIfMatch, payload, _buffer, TotalBytes, ... |
-| `src/Filin.EventStore.Postgres/tests/CacheKeyTests.cs` | TryCreate_WhenSizeExceedsMaximum16Bytes_ReturnsFalseAndDefaultKey, Equals_WithStandardObjectOverload_ValidatesCorrectly, Equals_AndHashCode_IdenticalPayloads_ReturnsTrueAndMatchingHashes, TryCreate_WithOnlyQuery_ReturnsTrueAndZeroEventsCount, CacheKeyTests, ... |
-| `src/Filin.EventStore.Postgres/tests/PgCommandFactoryTests.cs` | CreateAppendEventsCommand_MultipleEvents_FastPath_GeneratesBatchSql, CreateAppendEventsCommand_MultipleEvents_SlowPath_GeneratesDynamicSql, _serializer, CreateLargeTagsCollection, CreateAppendEventCommand_SetsExpectedNpgsqlParameterTypes, ... |
-| `src/Filin/tests/TestDomain.cs` | GetTags, GetTags, QueryFactory |
+| `src/Filin.Abstractions/tests/Filin.Generators.Tests/QueryGeneratorTests.Query_EmptyQueryEventTypesOnly_GeneratesWildcardQuery.verified.cs` | CreateProjectionIdCore, sourceTagParam, targetTagParam, GetQuery, QueriesGenerated, ... |
+| `src/Filin.Abstractions/tests/Filin.Generators.Tests/QueryGeneratorTests.Query_EventTypesOnly_GeneratesNonParametrizedQuery.verified.cs` | queryTagParams, queryParts, targetTagParam, queryTagParams, sourceTagParam, ... |
+| `src/Filin.Abstractions/tests/Filin.Generators.Tests/QueryGeneratorTests.Query_TagParametersWithFrom_GeneratesMappedTags.verified.cs` | ProjectorWithFrom, tag, CreateProjectionIdCore, tags, QueryTagParams, ... |
+| `src/Filin.Abstractions/tests/Filin.Generators.Tests/QueryGeneratorTests.Query_TagParameters_GeneratesParametrizedQuery.verified.cs` | sourceTagParam, WriteTagParam, QueryTagParams, tag, projectorId, ... |
+| `src/Filin.Abstractions/tests/Filin.Generators.Tests/QueryGeneratorTests.Query_TagsAndEventTypes_GeneratesQueryItems.verified.cs` | tags, sourceTagParam, ProjectorId, ConfigureInner, queryTagParams, ... |
+| `src/Filin.Abstractions/tests/Filin.Generators.Tests/QueryGeneratorTests.Query_WhitespaceAndEmptyValues_TrimsAndIgnoresValues.verified.cs` | CreateQueryCore, sourceTagParam, queryTagParams, QueryTagParams, tags, ... |
+| `src/Filin.EventStore.Postgres/src/DataFlow/AppendEventsBlock.cs` | count, expectedCount, ThrowUnexpectedRowsCount |
+| `src/Filin.EventStore.Postgres/src/EventStore.AsyncEnumerable.cs` | ordinals, reader, GetTags |
+| `src/Filin.EventStore.Postgres/src/Internal/CacheKey.cs` | MAX_SIZE, dcbEvents, dcbEvent, queryKey, TotalBytes, ... |
+| `src/Filin.EventStore.Postgres/tests/CacheKeyTests.cs` | Equals_AndHashCode_IdenticalPayloads_ReturnsTrueAndMatchingHashes, Equals_WithStandardObjectOverload_ValidatesCorrectly, TryCreate_WhenSizeExceedsMaximum16Bytes_ReturnsFalseAndDefaultKey, TryCreate_WithOnlyQuery_ReturnsTrueAndZeroEventsCount, TryCreate_WithCollectionAndQuery_ReturnsTrueAndSavesAllEventTags, ... |
+| `src/Filin.EventStore.Postgres/tests/PgCommandFactoryTests.cs` | CreateReadEventsCommand_WithWildcardQueryItems_GeneratesEmptyArrayTypes, _serializer, CreateAppendEventsCommand_WhenSingleEvent_DelegatesToSingleEventCommand, CreateReadEventsCommand_EmptyQuery_VerifiesParametersAndLimitPlaceholder, CreateAppendEventsCommand_MultipleEvents_FastPath_GeneratesBatchSql, ... |
+| `src/Filin/tests/TestDomain.cs` | QueryFactory, GetTags, GetTags |
 
 ## Connected Communities
 
 - **gen/Filin.Generators · Add** (2 cross-edges)
-- **tests/Filin.Abstractions.Tests +8 dirs** (1 cross-edges)
+- **tests/Filin.Abstractions.Tests +7 dirs** (1 cross-edges)
 
 ## How to Explore
 
 ```
-analyze(operation:"communities", id:"community-261")
+analyze(operation:"communities", id:"community-263")
 explore(operation:"context", task:"understand tests/Filin.Generators.Tests +14 dirs", format:"gcx")
 ```
 

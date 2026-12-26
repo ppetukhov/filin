@@ -25,27 +25,27 @@ Use this skill when working on files in:
 
 | File | Symbols |
 |------|---------|
-| `src/Filin.Abstractions/src/Exceptions/EventStoreException.cs` | EventStoreException.<init>, message, EventStoreException, innerException, EventStoreException.<init>, ... |
-| `src/Filin.Abstractions/src/Storage/AppendCondition.cs` | FailIfEventsMatch, After, AppendCondition |
-| `src/Filin.Abstractions/src/Storage/AppendResult.cs` | GetEnumerator, hasConflict, Empty, @event, AppendResult, ... |
-| `src/Filin.Abstractions/src/Storage/IEventStore.cs` | AppendAsync, dcbEvents, cancellationToken, appendCondition |
-| `src/Filin.EventStore.Postgres/src/EventStore.cs` | cancellationToken, dcbEvents, AppendAsync, AppendAsync, events, ... |
-| `src/Filin.EventStore.Postgres/src/Internal/AppendEventsBlockWrapper.cs` | resp, Dispose, TrySetResult, CancellationToken, _disp, ... |
-| `src/Filin.EventStore.Postgres/tests/AppendEventsBlockWrapperTests.cs` | AppendEventsBlockWrapperTests, Constructor_WhenAppendEventsBlockIsNull_ThrowsArgumentNullException, _appendEventsBlockMock, Dispose_DisposesUnderlyingLink, AppendEventsBlockWrapperTests.<init>, ... |
-| `src/Filin/tests/StateManagerTests.cs` | AppendAsync, dcbEvents, appendCondition, appendCondition, AppendAsync, ... |
-| `src/Filin/tests/StubEventStore.cs` | appendCondition, dcbEvent, appendCondition, AppendAsync, dcbEvent, ... |
-| `src/Filin/tests/TestSupport.cs` | _conditions, appendCondition, dcbEvent, cancellationToken, appendCondition, ... |
+| `src/Filin.Abstractions/src/Exceptions/EventStoreException.cs` | message, EventStoreException, message, innerException, EventStoreException.<init>, ... |
+| `src/Filin.Abstractions/src/Storage/AppendCondition.cs` | AppendCondition, After, FailIfEventsMatch |
+| `src/Filin.Abstractions/src/Storage/AppendResult.cs` | GetEnumerator, AppendResult.<init>, AppendResult.<init>, Count, _ts, ... |
+| `src/Filin.Abstractions/src/Storage/IEventStore.cs` | cancellationToken, appendCondition, AppendAsync, dcbEvents |
+| `src/Filin.EventStore.Postgres/src/EventStore.cs` | dcbEvents, events, dcbEvent, AppendAsync, appendCondition, ... |
+| `src/Filin.EventStore.Postgres/src/Internal/AppendEventsBlockWrapper.cs` | _disposed, appendEventsBlock, @event, AppendEventsBlockWrapper.<init>, AppendEventsBlockWrapper, ... |
+| `src/Filin.EventStore.Postgres/tests/AppendEventsBlockWrapperTests.cs` | Dispose_CalledMultipleTimes_DisposesOnlyOnce, AppendEventsAsync_WhenPostFails_ThrowsEventStoreException, Constructor_WhenValid_CallsLinkTo, AppendEventsBlockWrapperTests, _appendEventsBlockMock, ... |
+| `src/Filin/tests/StateManagerTests.cs` | dcbEvent, dcbEvents, AppendAsync, cancellationToken, appendCondition, ... |
+| `src/Filin/tests/StubEventStore.cs` | cancellationToken, appendCondition, dcbEvent, cancellationToken, appendCondition, ... |
+| `src/Filin/tests/TestSupport.cs` | cancellationToken, appendCondition, appendCondition, _conditions, dcbEvent, ... |
 
 ## Connected Communities
 
 - **Filin.EventStore.Postgres/src +11 dirs** (3 cross-edges)
 - **Storage/DataFlow +4 dirs** (2 cross-edges)
-- **Filin/tests +5 dirs** (2 cross-edges)
+- **Filin/tests +3 dirs · TestState** (2 cross-edges)
 
 ## How to Explore
 
 ```
-analyze(operation:"communities", id:"community-250")
+analyze(operation:"communities", id:"community-252")
 explore(operation:"context", task:"understand src/Storage +5 dirs", format:"gcx")
 ```
 

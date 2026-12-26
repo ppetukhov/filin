@@ -39,30 +39,30 @@ Use this skill when working on files in:
 
 | File | Symbols |
 |------|---------|
-| `src/Filin.Abstractions/gen/Filin.Generators/CodeGenerator.DcbEventEmitter.cs` | eventTypes, eventTags, Emit, tagTargets, ctx, ... |
+| `src/Filin.Abstractions/gen/Filin.Generators/CodeGenerator.DcbEventEmitter.cs` | CodeGenerator, eventTags, tagTargets, Emit, eventTypes, ... |
 | `src/Filin.Abstractions/gen/Filin.Generators/CodeGenerator.Emitter.cs` | input, SanitizeIdentifierName |
-| `src/Filin.Abstractions/gen/Filin.Generators/CodeGenerator.EventTagsEmitter.cs` | CreateGetEventTagMethod, eventTags, tuples, tagTargets, targetType, ... |
-| `src/Filin.Abstractions/gen/Filin.Generators/CodeGenerator.EventTagsParser.cs` | EventTagComparer, token, GetHashCode, HashCode, Equals, ... |
-| `src/Filin.Abstractions/gen/Filin.Generators/CodeGenerator.EventTypeNameComparer.cs` | x, EventTypeNameComparer, y, Equals, GetHashCode, ... |
-| `src/Filin.Abstractions/gen/Filin.Generators/CodeGenerator.EventTypesEmitter.cs` | eventTypes, EmitEventTypes, ctx |
-| `src/Filin.Abstractions/gen/Filin.Generators/CodeGenerator.EventTypesParser.cs` | ParseEventTypes, y, GetHashCode, x, Instance, ... |
-| `src/Filin.Abstractions/gen/Filin.Generators/CodeGenerator.MissingPartialReporter.cs` | tagTargets, queries, HasAttribute, Entry, hasQuery, ... |
-| `src/Filin.Abstractions/gen/Filin.Generators/CodeGenerator.QueryEmitter.cs` | queryItems, tagParameters, queryItems, CreateQueryItemsArrayField, CreateQueryTagParamsField, ... |
-| `src/Filin.Abstractions/gen/Filin.Generators/CodeGenerator.QueryParser.cs` | GetHashCode, ObjectSpecEqualityComparer, Instance, T2, Equals, ... |
-| `src/Filin.Abstractions/gen/Filin.Generators/CodeGenerator.TagTargetsParser.cs` | token, TargetType, HasInheritedGetTagsMethod, ShouldReportMissingPartial, Normalize, ... |
-| `src/Filin.Abstractions/gen/Filin.Generators/CodeGenerator.cs` | TagParameters, TargetType, TargetType, context, input, ... |
-| `src/Filin.Abstractions/gen/Filin.Generators/CommandQueryEventTagAnalysis.cs` | queryTagParametersAttribute, VisitType, tagsByState, type, isSource, ... |
-| `src/Filin.Abstractions/gen/Filin.Generators/CommandQueryReferenceIndex.cs` | CommandQueryReferenceIndex.<init>, HasUserGetTagsMethod, UsesAbstractions, Tags, queryInterface, ... |
-| `src/Filin.Abstractions/gen/Filin.Generators/EventTypeCatalog.cs` | Contains, canonicalName |
-| `src/Filin.Abstractions/gen/Filin.Generators/EventTypeDuplicateCatalog.cs` | typesByCanonicalName, counts, eventTypeAttribute, type, versionsByBaseName, ... |
-| `src/Filin.Abstractions/gen/Filin.Generators/EventTypeUsageCatalog.cs` | Contains, canonicalName |
-| `src/Filin.Abstractions/gen/Filin.Generators/PartialTypeHelper.cs` | IsPartial, token, token, IsPartialChain, type, ... |
-| `src/Filin.Abstractions/gen/Filin.Generators/Specs/ObjectSpec.cs` | ObjectSpec, DisplayParts, Type |
-| `src/Filin.Abstractions/gen/Filin.Generators/Specs/ObjectSpecComparer.cs` | obj, y, x, x, GetHashCode, ... |
-| `src/Filin.Abstractions/gen/Filin.Generators/Specs/SymbolFlag.cs` | Ok, IsStatic, IsImplicitlyDeclared, SymbolFlag, IsAbstract |
+| `src/Filin.Abstractions/gen/Filin.Generators/CodeGenerator.EventTagsEmitter.cs` | withThis, targetType, GenerateClassHeirerarhy, tagTargets, eventTags, ... |
+| `src/Filin.Abstractions/gen/Filin.Generators/CodeGenerator.EventTagsParser.cs` | EventTagsParser, HashCode, token, Instance, Compare, ... |
+| `src/Filin.Abstractions/gen/Filin.Generators/CodeGenerator.EventTypeNameComparer.cs` | x, GetHashCode, y, Equals, EventTypeNameComparer, ... |
+| `src/Filin.Abstractions/gen/Filin.Generators/CodeGenerator.EventTypesEmitter.cs` | eventTypes, ctx, EmitEventTypes |
+| `src/Filin.Abstractions/gen/Filin.Generators/CodeGenerator.EventTypesParser.cs` | EventTypeFieldNameComparer, x, GetHashCode, y, EventTypesParser, ... |
+| `src/Filin.Abstractions/gen/Filin.Generators/CodeGenerator.MissingPartialReporter.cs` | hasQuery, Entry, metadataName, HasAttribute, queries, ... |
+| `src/Filin.Abstractions/gen/Filin.Generators/CodeGenerator.QueryEmitter.cs` | tagParameters, GenerateClassHeirerarhy, CreateQueryField, tagParameters, queryItems, ... |
+| `src/Filin.Abstractions/gen/Filin.Generators/CodeGenerator.QueryParser.cs` | GetHashCode, y, GetHashCode, obj, token, ... |
+| `src/Filin.Abstractions/gen/Filin.Generators/CodeGenerator.TagTargetsParser.cs` | syntaxValueProvider, Normalize, HasOwnGetTagsMethod, ShouldGenerateGetTags, ImplementsIWithQueryTags, ... |
+| `src/Filin.Abstractions/gen/Filin.Generators/CodeGenerator.cs` | ReportMissingPartials, EmitQueries, context, TagParam, input, ... |
+| `src/Filin.Abstractions/gen/Filin.Generators/CommandQueryEventTagAnalysis.cs` | isSource, VisitType, sourceProjectorsByState, queryTagParametersAttribute, projectorInterface, ... |
+| `src/Filin.Abstractions/gen/Filin.Generators/CommandQueryReferenceIndex.cs` | commandsByState, CollectTags, CommandQueryReferenceIndex.<init>, commandInterface, eventTagAttribute, ... |
+| `src/Filin.Abstractions/gen/Filin.Generators/EventTypeCatalog.cs` | canonicalName, Contains |
+| `src/Filin.Abstractions/gen/Filin.Generators/EventTypeDuplicateCatalog.cs` | eventTypeAttribute, versionsByBaseName, typesByCanonicalName, counts, type, ... |
+| `src/Filin.Abstractions/gen/Filin.Generators/EventTypeUsageCatalog.cs` | canonicalName, Contains |
+| `src/Filin.Abstractions/gen/Filin.Generators/PartialTypeHelper.cs` | IsPartial, type, token, type, token, ... |
+| `src/Filin.Abstractions/gen/Filin.Generators/Specs/ObjectSpec.cs` | DisplayParts, ObjectSpec, Type |
+| `src/Filin.Abstractions/gen/Filin.Generators/Specs/ObjectSpecComparer.cs` | GetHashCode, Instance, y, ObjectSpecComparer, x, ... |
+| `src/Filin.Abstractions/gen/Filin.Generators/Specs/SymbolFlag.cs` | IsAbstract, Ok, IsStatic, SymbolFlag, IsImplicitlyDeclared |
 | `src/Filin.Abstractions/gen/Filin.Generators/Specs/TypeRef.cs` | GetHashCode |
-| `src/Filin.Abstractions/gen/Filin.Generators/Specs/TypeSpec.cs` | IdentifierCompatibleSubstring, Flags, GetFlag, FullName, TypeSymbol, ... |
-| `src/Filin.Abstractions/gen/Filin.Generators/Specs/TypeSpecComparer.cs` | obj, GetHashCode, y, Equals, x, ... |
+| `src/Filin.Abstractions/gen/Filin.Generators/Specs/TypeSpec.cs` | GetFlag, FullName, Accessibility, TypeSymbol, Flags, ... |
+| `src/Filin.Abstractions/gen/Filin.Generators/Specs/TypeSpecComparer.cs` | Equals, Instance, TypeSpecComparer, obj, GetHashCode, ... |
 
 ## Entry Points
 
@@ -72,19 +72,19 @@ Use this skill when working on files in:
 
 - **Filin.Abstractions/gen · Constants** (7 cross-edges)
 - **Filin.Abstractions/gen · EventTypeNameValidation** (3 cross-edges)
-- **tests/Filin.Abstractions.Tests +8 dirs** (2 cross-edges)
-- **tests/Filin.Generators.Tests +14 dirs** (1 cross-edges)
+- **tests/Filin.Abstractions.Tests +7 dirs** (2 cross-edges)
 - **gen/Filin.Generators · Convert** (1 cross-edges)
-- **Filin.Abstractions · CommandQueryEventTagAnalysis** (1 cross-edges)
+- **tests/Filin.Generators.Tests +14 dirs** (1 cross-edges)
+- **gen/Filin.Generators · CollectSourceTags** (1 cross-edges)
 - **gen/Filin.Generators · Decider** (1 cross-edges)
 - **gen/Filin.Generators · ConvertCore** (1 cross-edges)
+- **Filin.Abstractions · CommandQueryEventTagAnalysis** (1 cross-edges)
 - **Filin.Abstractions · CodeFixTestHelper** (1 cross-edges)
-- **gen/Filin.Generators · CollectSourceTags** (1 cross-edges)
 
 ## How to Explore
 
 ```
-analyze(operation:"communities", id:"community-142")
+analyze(operation:"communities", id:"community-144")
 explore(operation:"context", task:"understand gen/Filin.Generators · Add", format:"gcx")
 relations(operation:"usages", target:{symbol:"src/Filin.Abstractions/gen/Filin.Generators/CodeGenerator.cs::CodeGenerator.Initialize"}, format:"gcx")
 ```
