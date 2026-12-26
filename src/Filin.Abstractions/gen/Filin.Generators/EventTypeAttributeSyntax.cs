@@ -26,6 +26,7 @@ static class EventTypeAttributeSyntax
 
         string? rawName = null;
         var version = 0u;
+        var versionSpecified = false;
         var arguments = attribute.ArgumentList.Arguments;
 
         for (var index = 0; index < arguments.Count; index++)
@@ -59,6 +60,7 @@ static class EventTypeAttributeSyntax
                 }
 
                 version = declaredVersion;
+                versionSpecified = true;
             }
         }
 
@@ -71,9 +73,23 @@ static class EventTypeAttributeSyntax
             constructor,
             rawName,
             version,
+            versionSpecified,
             EventTypeNameValidation.GetCanonicalName(rawName, version));
 
         return true;
+    }
+
+    internal static bool HasVersionParameter(IMethodSymbol constructor)
+    {
+        foreach (var parameter in constructor.Parameters)
+        {
+            if (parameter.Type.SpecialType == SpecialType.System_UInt32)
+            {
+                return true;
+            }
+        }
+
+        return false;
     }
 
     internal static bool TryGetUInt32(object? value, out uint result)
@@ -109,4 +125,5 @@ readonly record struct EventTypeDeclarationSyntax(
     IMethodSymbol Constructor,
     string Name,
     uint Version,
+    bool VersionSpecified,
     string CanonicalName);

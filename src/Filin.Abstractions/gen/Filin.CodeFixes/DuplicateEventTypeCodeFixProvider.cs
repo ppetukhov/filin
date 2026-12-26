@@ -57,7 +57,7 @@ public sealed class DuplicateEventTypeCodeFixProvider : CodeFixProvider
                 eventTypeAttribute,
                 context.CancellationToken,
                 out var declaration) ||
-            !EventTypeNameValidation.IsValid(declaration.Name))
+            !EventTypeNameValidation.IsValidEventTypeName(declaration.Name, declaration.VersionSpecified))
         {
             return;
         }

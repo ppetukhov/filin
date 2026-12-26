@@ -79,7 +79,7 @@ public sealed class QueryEventTypesCodeFixProvider : CodeFixProvider
             return;
         }
 
-        var eventType = rawEventType.Trim();
+        var eventType = rawEventType;
 
         if (eventType.Length == 0)
         {

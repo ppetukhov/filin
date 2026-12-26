@@ -149,14 +149,38 @@ public sealed class QueryEventTypesAnalyzerTests
     }
 
     [Fact]
-    public async Task WhitespaceAnywhereInQueryEventValues_ReportsInvalidNameDiagnostics()
+    public async Task InternalWhitespaceAndAtInQueryEventValues_AreMatchedExactly()
     {
         const string source = """
             using Filin;
 
             namespace Sample;
 
-            [QueryEventTypes(" Known", "Known ", "Known Event", "Known\tEvent")]
+            [QueryEventTypes("Known Event", "Known@abc", "Known@1")]
+            public sealed class Projector;
+
+            [EventType("Known Event")]
+            public sealed class InternalSpaceEvent;
+
+            [EventType("Known@abc")]
+            public sealed class AtEvent;
+
+            [EventType("Known", 1)]
+            public sealed class KnownV1;
+            """;
+
+        Assert.Empty(await AnalyzeAsync(source));
+    }
+
+    [Fact]
+    public async Task LeadingTrailingWhitespaceInQueryEventValues_ReportsInvalidNameDiagnostics()
+    {
+        const string source = """
+            using Filin;
+
+            namespace Sample;
+
+            [QueryEventTypes(" Known", "Known ", " Known Event ")]
             public sealed class Projector;
 
             [EventType("Known")]
@@ -165,21 +189,46 @@ public sealed class QueryEventTypesAnalyzerTests
 
         var diagnostics = await AnalyzeAsync(source);
 
-        Assert.Equal(4, diagnostics.Length);
+        Assert.Equal(3, diagnostics.Length);
         Assert.All(diagnostics, static diagnostic =>
             Assert.Equal(DiagnosticDescriptors.InvalidEventTypeNameId, diagnostic.Id));
     }
 
     [Fact]
-    public async Task WhitespaceInsideArrayValues_ReportsInvalidNameDiagnostics()
+    public async Task WhitespaceInsideArrayValues_AreValidatedPerElement()
     {
         const string source = """
             using Filin;
 
             namespace Sample;
 
-            [QueryEventTypes(1, new string[] { " Known" })]
-            [QueryEventTypes(2, new[] { "Known " })]
+            [QueryEventTypes(1, new string[] { "Known", "Known Event" })]
+            [QueryEventTypes(2, new[] { "Known@Value" })]
+            public sealed class Projector;
+
+            [EventType("Known")]
+            public sealed class Known;
+
+            [EventType("Known Event")]
+            public sealed class KnownEvent;
+
+            [EventType("Known@Value")]
+            public sealed class AtValueEvent;
+            """;
+
+        Assert.Empty(await AnalyzeAsync(source));
+    }
+
+    [Fact]
+    public async Task ForbiddenCharactersInsideArrayValues_ReportInvalidNameDiagnostics()
+    {
+        const string source = """
+            using Filin;
+
+            namespace Sample;
+
+            [QueryEventTypes(1, new string[] { "Known\u200B" })]
+            [QueryEventTypes(2, new[] { "Known\tEvent" })]
             public sealed class Projector;
 
             [EventType("Known")]

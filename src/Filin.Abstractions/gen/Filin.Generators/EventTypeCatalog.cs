@@ -206,26 +206,26 @@ sealed class EventTypeCatalog
                 continue;
             }
 
-            var baseName = rawName.Trim();
+            var versionSpecified = attribute.ConstructorArguments.Length > 1;
 
-            if (baseName.Length == 0)
+            if (!EventTypeNameValidation.IsValidEventTypeName(rawName, versionSpecified))
             {
                 continue;
             }
 
             var version = 0u;
 
-            if (attribute.ConstructorArguments.Length > 1 &&
+            if (versionSpecified &&
                 attribute.ConstructorArguments[1].Value is uint declaredVersion)
             {
                 version = declaredVersion;
             }
 
-            var canonicalName = EventTypeNameValidation.GetCanonicalName(baseName, version);
+            var canonicalName = EventTypeNameValidation.GetCanonicalName(rawName, version);
 
             if (canonicalNames.Add(canonicalName))
             {
-                declarations.Add(new EventTypeDeclaration(baseName, version, canonicalName, type));
+                declarations.Add(new EventTypeDeclaration(rawName, version, canonicalName, type));
             }
         }
 

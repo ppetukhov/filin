@@ -242,8 +242,11 @@ public sealed class UnusedEventTypeAnalyzerTests
             [EventType("   ")]
             public sealed class WhitespaceEvent;
 
-            [EventType("Bad Name")]
+            [EventType("Bad\tName")]
             public sealed class InvalidNameEvent;
+
+            [EventType("Versioned@1")]
+            public sealed class InvalidVersionSuffixEvent;
 
             [EventType(null)]
             public sealed class NullNameEvent;

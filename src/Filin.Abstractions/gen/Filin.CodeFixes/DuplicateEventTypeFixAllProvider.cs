@@ -98,7 +98,7 @@ internal sealed class DuplicateEventTypeFixAllProvider : FixAllProvider
                             eventTypeAttribute,
                             fixAllContext.CancellationToken,
                             out var declaration) ||
-                        !EventTypeNameValidation.IsValid(declaration.Name))
+                        !EventTypeNameValidation.IsValidEventTypeName(declaration.Name, declaration.VersionSpecified))
                     {
                         continue;
                     }

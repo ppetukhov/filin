@@ -265,29 +265,38 @@ public sealed partial class CourseProjector : IProjector<CourseState>;
 
 ### Причина
 
-Имя типа события в `[EventType]` или `[QueryEventTypes]` пустое, равно `null` или содержит хотя бы один пробельный символ, включая пробелы в начале, конце и внутри имени. Filin использует имена типов событий как канонические идентификаторы, поэтому пробельные символы не могут входить в имя.
+Имя типа события в `[EventType]` или `[QueryEventTypes]` пустое, равно `null` или состоит только из пробельных символов; начинается или заканчивается пробельным символом; содержит управляющий символ (`\t`, `\r`, `\n` и аналогичные); содержит невидимый форматирующий символ Unicode, например zero-width space; или содержит разделитель строк или абзацев (`U+2028`, `U+2029`). Видимые пробельные символы категории `Zs` (например, обычный пробел или NBSP) допустимы только внутри имени, между непробельными символами. Символ `@` также допустим, кроме случая, когда имя в `[EventType]` оканчивается на `@` с последующими цифрами (например, `"CourseCreated@1"`), а аргумент версии атрибута не указан: такое имя неоднозначно с канонической формой `Name@Version`.
 
 ### Как исправить
 
-Укажите объявленное имя типа события без пробельных символов или удалите неверное значение из `[QueryEventTypes]`. Code fix умеет заменить неверное значение запроса на существующее объявленное имя после удаления пробельных символов или удалить значение (а при отсутствии оставшихся значений — весь атрибут). Для `[EventType]` code fix умеет заменить имя на имя без пробельных символов или удалить атрибут `[EventType]`, если имя после удаления пробелов остаётся пустым.
+Удалите недопустимые символы из имени и обрежьте пробелы в начале и конце, а для `[QueryEventTypes]` укажите объявленное имя типа события. Code fix умеет заменить неверное значение на существующее объявленное имя после удаления недопустимых символов и обрезки пробелов или удалить значение (а при отсутствии оставшихся значений — весь атрибут). Для `[EventType]` code fix умеет заменить имя после удаления недопустимых символов и обрезки пробелов или удалить атрибут `[EventType]`, если валидное имя не остаётся. Если имя в `[EventType]` оканчивается на `@<цифры>`, а аргумент версии не указан, code fix «Перенести версию в аргумент [EventType]» переписывает `[EventType("CourseCreated@1")]` в `[EventType("CourseCreated", 1)]`.
 
 Неправильно:
 
 ```csharp
-[EventType("Course Created")]
-public sealed class CourseCreated;
+[EventType("   ")]
+public sealed class EmptyName;
 
-[QueryEventTypes("Course Created ")]
-public sealed partial class CourseProjector : IProjector<CourseState>;
+[EventType(" CourseCreated ")]
+public sealed class PaddedName;
+
+[EventType("Course Created@1")]
+public sealed class CourseCreated;
 ```
 
 Правильно:
 
 ```csharp
-[EventType("CourseCreated")]
+[EventType("Course Created")]
 public sealed class CourseCreated;
 
-[QueryEventTypes("CourseCreated")]
+[EventType("Course Created", 1)]
+public sealed class CourseCreatedV1;
+
+[EventType("Course@Created")]
+public sealed class CourseAtCreated;
+
+[QueryEventTypes("Course Created", "Course Created@1")]
 public sealed partial class CourseProjector : IProjector<CourseState>;
 ```
 

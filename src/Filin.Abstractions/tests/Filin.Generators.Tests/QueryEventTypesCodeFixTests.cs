@@ -673,6 +673,30 @@ public sealed class QueryEventTypesCodeFixTests
         }
     }
 
+    [Fact]
+    public async Task UnknownSpacedName_OffersExactDeclaredNameWithWhitespaceAndAt()
+    {
+        const string source = """
+            using Filin;
+
+            namespace Sample;
+
+            [QueryEventTypes("Course Renamed")]
+            public sealed class Projector;
+
+            [EventType("Course Renamed", 1)]
+            public sealed class CourseRenamedV1;
+            """;
+
+        using var workspace = new AdhocWorkspace();
+        var document = CreateDocument(workspace, source);
+        var diagnostic = Assert.Single(await GetDiagnosticsAsync(document));
+        var actions = await GetActionsAsync(document, diagnostic);
+
+        Assert.Contains(actions, static action =>
+            action.EquivalenceKey == QueryEventTypesCodeFixProvider.ReplaceQueryEventTypeEquivalenceKeyPrefix + "Course Renamed@1");
+    }
+
     static string NormalizeNewLines(string text) => text.Replace("\r\n", "\n", StringComparison.Ordinal);
 
     static async Task<FixResult> ApplyFixAsync(string source, Func<CodeAction, bool> actionSelector)

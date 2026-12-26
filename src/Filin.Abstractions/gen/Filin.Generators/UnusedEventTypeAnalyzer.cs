@@ -67,6 +67,7 @@ public sealed class UnusedEventTypeAnalyzer : DiagnosticAnalyzer
 
         string? rawName = null;
         var version = 0u;
+        var versionSpecified = false;
         var arguments = attribute.ArgumentList.Arguments;
 
         for (var index = 0; index < arguments.Count; index++)
@@ -100,10 +101,11 @@ public sealed class UnusedEventTypeAnalyzer : DiagnosticAnalyzer
                 }
 
                 version = declaredVersion;
+                versionSpecified = true;
             }
         }
 
-        if (!EventTypeNameValidation.IsValid(rawName))
+        if (!EventTypeNameValidation.IsValidEventTypeName(rawName, versionSpecified))
         {
             return;
         }

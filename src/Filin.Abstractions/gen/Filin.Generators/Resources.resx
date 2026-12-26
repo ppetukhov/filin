@@ -116,10 +116,10 @@
     <value>Invalid event type name</value>
   </data>
   <data name="InvalidEventTypeNameMessageFormat" xml:space="preserve">
-    <value>Event type name '{0}' is invalid. Event type names must be non-empty and must not contain whitespace; use a name without whitespace.</value>
+    <value>Event type name '{0}' is invalid. Names must be non-empty, must not start or end with whitespace, contain a non-whitespace character, and must not contain control or invisible formatting characters or line/paragraph separators; printable spaces are allowed only inside a name; in [EventType], a name ending with '@&lt;digits&gt;' requires a version argument.</value>
   </data>
   <data name="InvalidEventTypeNameDescription" xml:space="preserve">
-    <value>Filin uses event type names as canonical identifiers in [EventType] and [QueryEventTypes]. An event type name cannot be empty or contain any whitespace character, including leading, trailing, or internal whitespace.</value>
+    <value>Filin uses event type names as canonical identifiers in [EventType] and [QueryEventTypes]. Names may contain printable Unicode space separators (category Zs) and '@' only inside the name: they must contain at least one non-whitespace character, must not start or end with whitespace, and cannot contain control characters, Unicode formatting characters, or line and paragraph separators. In [EventType], a name ending with '@' followed by digits is ambiguous with the Name@Version form and requires the version to be supplied as the attribute argument.</value>
   </data>
   <data name="UnusedEventTypeTitle" xml:space="preserve">
     <value>Event type is never selected</value>

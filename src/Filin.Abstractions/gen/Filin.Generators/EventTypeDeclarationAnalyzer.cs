@@ -8,7 +8,7 @@ using Microsoft.CodeAnalysis.Diagnostics;
 namespace Filin.Generators;
 
 /// <summary>
-/// Reports <c>[EventType]</c> declarations whose event type name is empty or contains whitespace.
+/// Reports <c>[EventType]</c> declarations whose event type name is invalid.
 /// </summary>
 #pragma warning disable RS1038
 [DiagnosticAnalyzer(LanguageNames.CSharp)]
@@ -57,6 +57,19 @@ public sealed class EventTypeDeclarationAnalyzer : DiagnosticAnalyzer
         }
 
         var arguments = attribute.ArgumentList.Arguments;
+        var versionSpecified = false;
+
+        for (var index = 0; index < arguments.Count; index++)
+        {
+            var argument = arguments[index];
+            var parameter = QueryEventTypesSyntax.GetParameter(constructor, index, argument);
+
+            if (parameter is not null && parameter.Type.SpecialType == SpecialType.System_UInt32)
+            {
+                versionSpecified = true;
+                break;
+            }
+        }
 
         for (var index = 0; index < arguments.Count; index++)
         {
@@ -87,7 +100,8 @@ public sealed class EventTypeDeclarationAnalyzer : DiagnosticAnalyzer
                 return;
             }
 
-            if (constantValue.Value is not string rawValue || EventTypeNameValidation.IsValid(rawValue))
+            if (constantValue.Value is not string rawValue ||
+                EventTypeNameValidation.IsValidEventTypeName(rawValue, versionSpecified))
             {
                 continue;
             }

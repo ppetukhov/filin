@@ -39,21 +39,50 @@ public sealed class EventTypeGeneratorTests
     }
 
     [Fact]
-    public void EventType_WhitespaceAndSpecialCharacters_TrimsAndSanitizesValues()
+    public void EventType_WhitespaceAndSpecialCharacters_PreservesInternalWhitespaceAndSkipsInvalidNames()
     {
         const string source = """
             using Filin;
 
             namespace Sample.Events;
 
-            [EventType("  TrimmedEvent  ")]
-            public sealed class TrimmedEvent;
+            [EventType("Course Created")]
+            public sealed class CourseCreated;
 
             [EventType("2026-Course.Created")]
             public sealed class SpecialNameEvent;
 
+            [EventType("  TrimmedEvent  ")]
+            public sealed class TrimmedEvent;
+
             [EventType("   ")]
             public sealed class EmptyNameEvent;
+            """;
+
+        var result = GeneratorTestHelper.RunAndAssertCompiles(source);
+
+        GeneratorTestHelper.VerifySources(result);
+    }
+
+    [Fact]
+    public void EventType_SpacesAtAndVersionSuffix_PreservesNamesAndSkipsInvalidSuffix()
+    {
+        const string source = """
+            using Filin;
+
+            namespace Sample.Events;
+
+            [EventType("Course Created")]
+            public sealed class CourseCreated;
+
+            [EventType("Course Created", 1)]
+            public sealed class CourseCreatedV1;
+
+            [EventType("Known@1", 0)]
+            public sealed class KnownWithExplicitVersion;
+
+            [EventType("Known@1")]
+            public sealed class KnownWithInvalidVersionSuffix;
             """;
 
         var result = GeneratorTestHelper.RunAndAssertCompiles(source);

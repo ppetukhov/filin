@@ -104,7 +104,7 @@ public sealed class QueryEventTypesAnalyzer : DiagnosticAnalyzer
                     continue;
                 }
 
-                if (!EventTypeNameValidation.IsValid(rawValue))
+                if (!EventTypeNameValidation.IsValidName(rawValue))
                 {
                     context.ReportDiagnostic(Diagnostic.Create(
                         DiagnosticDescriptors.InvalidEventTypeName,

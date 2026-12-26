@@ -67,20 +67,13 @@ readonly record struct QueryEventTypeSelection(
                     continue;
                 }
 
-                var name = rawName.Trim();
-
-                if (name.Length == 0)
-                {
-                    continue;
-                }
-
-                if (!EventTypeNameValidation.IsValid(rawName))
+                if (!EventTypeNameValidation.IsValidName(rawName))
                 {
                     hasInvalidNames = true;
                     continue;
                 }
 
-                names.Add(name);
+                names.Add(rawName);
             }
         }
 

@@ -62,7 +62,7 @@ public sealed class DuplicateEventTypeAnalyzer : DiagnosticAnalyzer
                 eventTypeAttribute,
                 context.CancellationToken,
                 out var declaration) ||
-            !EventTypeNameValidation.IsValid(declaration.Name) ||
+            !EventTypeNameValidation.IsValidEventTypeName(declaration.Name, declaration.VersionSpecified) ||
             !catalog.Value.HasDuplicate(declaration.CanonicalName))
         {
             return;

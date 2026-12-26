@@ -34,13 +34,31 @@ public sealed class EventTypeDeclarationAnalyzerTests
             [EventType("Internal\tName", 1)]
             public sealed class InternalTabEvent;
 
+            [EventType("Invalid\u200BName")]
+            public sealed class FormatCharacterEvent;
+
+            [EventType("Invalid\u2028Name")]
+            public sealed class LineSeparatorEvent;
+
+            [EventType("Versioned@1")]
+            public sealed class VersionSuffixWithoutVersionEvent;
+
+            [EventType("Versioned@1", 0)]
+            public sealed class VersionedWithZeroVersionEvent;
+
+            [EventType("Versioned@1", version: 1)]
+            public sealed class VersionedWithNamedVersionEvent;
+
+            [EventType("At@Allowed")]
+            public sealed class AtCharacterEvent;
+
             [EventType("Valid")]
             public sealed class ValidEvent;
             """;
 
         var diagnostics = await AnalyzeAsync(source);
 
-        Assert.Equal(6, diagnostics.Length);
+        Assert.Equal(8, diagnostics.Length);
         Assert.All(diagnostics, static diagnostic =>
             Assert.Equal(DiagnosticDescriptors.InvalidEventTypeNameId, diagnostic.Id));
     }
@@ -55,7 +73,7 @@ public sealed class EventTypeDeclarationAnalyzerTests
 
             public static class Names
             {
-                public const string Invalid = "Bad Name";
+                public const string Invalid = "Bad\tName";
             }
 
             [EventType(Names.Invalid)]
@@ -80,10 +98,10 @@ public sealed class EventTypeDeclarationAnalyzerTests
 
             namespace Sample;
 
-            [EventType(eventType: "Bad Name", version: 1)]
+            [EventType(eventType: "Bad\tName", version: 1)]
             public sealed class InvalidNamedEvent;
 
-            [EventType(eventType: "ValidNamed", version: 2)]
+            [EventType(eventType: "Valid Named", version: 2)]
             public sealed class ValidNamedEvent;
 
             [EventType("ValidPositional", 3)]
@@ -109,7 +127,7 @@ public sealed class EventTypeDeclarationAnalyzerTests
 
             namespace Sample
             {
-                [Other.EventType("Bad Name", 1)]
+                [Other.EventType("Bad\tName", 1)]
                 public sealed class NotAnEvent;
             }
             """;
@@ -118,9 +136,9 @@ public sealed class EventTypeDeclarationAnalyzerTests
     }
 
     [Theory]
-    [InlineData("ru", "Некорректное имя типа события", "Имя типа события 'Bad Name' некорректно. Имя типа события должно быть непустым и не должно содержать пробельные символы; используйте имя без пробельных символов.", "Filin использует имена типов событий как канонические идентификаторы в [EventType] и [QueryEventTypes]. Имя типа события не может быть пустым или содержать пробельные символы, включая пробелы в начале, конце и внутри имени.")]
-    [InlineData("en", "Invalid event type name", "Event type name 'Bad Name' is invalid. Event type names must be non-empty and must not contain whitespace; use a name without whitespace.", "Filin uses event type names as canonical identifiers in [EventType] and [QueryEventTypes]. An event type name cannot be empty or contain any whitespace character, including leading, trailing, or internal whitespace.")]
-    [InlineData("de", "Invalid event type name", "Event type name 'Bad Name' is invalid. Event type names must be non-empty and must not contain whitespace; use a name without whitespace.", "Filin uses event type names as canonical identifiers in [EventType] and [QueryEventTypes]. An event type name cannot be empty or contain any whitespace character, including leading, trailing, or internal whitespace.")]
+    [InlineData("ru", "Некорректное имя типа события", "Имя типа события 'Bad@1' некорректно. Имя должно быть непустым, не начинаться и не заканчиваться пробельным символом, содержать хотя бы один непробельный символ и не содержать управляющие или невидимые форматирующие символы и разделители строк и абзацев; видимые пробелы допустимы только внутри имени; в [EventType] имя, оканчивающееся на '@<цифры>', требует аргумента версии.", "Filin использует имена типов событий как канонические идентификаторы в [EventType] и [QueryEventTypes]. Имена могут содержать видимые пробельные символы Unicode категории Zs и '@' только внутри имени: они должны содержать хотя бы один непробельный символ, не начинаться и не заканчиваться пробельным символом и не могут содержать управляющие символы, форматирующие символы Unicode и разделители строк и абзацев. В [EventType] имя, оканчивающееся на '@' с последующими цифрами, неоднозначно с формой Name@Version, поэтому версию нужно указывать аргументом атрибута.")]
+    [InlineData("en", "Invalid event type name", "Event type name 'Bad@1' is invalid. Names must be non-empty, must not start or end with whitespace, contain a non-whitespace character, and must not contain control or invisible formatting characters or line/paragraph separators; printable spaces are allowed only inside a name; in [EventType], a name ending with '@<digits>' requires a version argument.", "Filin uses event type names as canonical identifiers in [EventType] and [QueryEventTypes]. Names may contain printable Unicode space separators (category Zs) and '@' only inside the name: they must contain at least one non-whitespace character, must not start or end with whitespace, and cannot contain control characters, Unicode formatting characters, or line and paragraph separators. In [EventType], a name ending with '@' followed by digits is ambiguous with the Name@Version form and requires the version to be supplied as the attribute argument.")]
+    [InlineData("de", "Invalid event type name", "Event type name 'Bad@1' is invalid. Names must be non-empty, must not start or end with whitespace, contain a non-whitespace character, and must not contain control or invisible formatting characters or line/paragraph separators; printable spaces are allowed only inside a name; in [EventType], a name ending with '@<digits>' requires a version argument.", "Filin uses event type names as canonical identifiers in [EventType] and [QueryEventTypes]. Names may contain printable Unicode space separators (category Zs) and '@' only inside the name: they must contain at least one non-whitespace character, must not start or end with whitespace, and cannot contain control characters, Unicode formatting characters, or line and paragraph separators. In [EventType], a name ending with '@' followed by digits is ambiguous with the Name@Version form and requires the version to be supplied as the attribute argument.")]
     public async Task Diagnostic_IsLocalizedWithEnglishFallback(
         string cultureName,
         string expectedTitle,
@@ -132,7 +150,7 @@ public sealed class EventTypeDeclarationAnalyzerTests
 
             namespace Sample;
 
-            [EventType("Bad Name")]
+            [EventType("Bad@1")]
             public sealed class InvalidEvent;
             """;
 

@@ -146,7 +146,7 @@ sealed class EventTypeDuplicateCatalog
             if (!SymbolEqualityComparer.Default.Equals(attribute.AttributeClass, eventTypeAttribute) ||
                 attribute.ConstructorArguments.IsDefaultOrEmpty ||
                 attribute.ConstructorArguments[0].Value is not string rawName ||
-                !EventTypeNameValidation.IsValid(rawName))
+                !EventTypeNameValidation.IsValidEventTypeName(rawName, attribute.ConstructorArguments.Length > 1))
             {
                 continue;
             }

@@ -215,22 +215,22 @@ sealed class EventTypeTagCatalog
                 continue;
             }
 
-            var baseName = rawName.Trim();
+            var versionSpecified = attribute.ConstructorArguments.Length > 1;
 
-            if (baseName.Length == 0)
+            if (!EventTypeNameValidation.IsValidEventTypeName(rawName, versionSpecified))
             {
                 continue;
             }
 
             var version = 0u;
 
-            if (attribute.ConstructorArguments.Length > 1 &&
+            if (versionSpecified &&
                 TryGetVersion(attribute.ConstructorArguments[1].Value, out var declaredVersion))
             {
                 version = declaredVersion;
             }
 
-            var canonicalName = EventTypeNameValidation.GetCanonicalName(baseName, version);
+            var canonicalName = EventTypeNameValidation.GetCanonicalName(rawName, version);
             var tags = CollectTags(type, eventTagAttribute);
 
             if (tagsByEventType.TryGetValue(canonicalName, out var existing))

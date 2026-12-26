@@ -265,29 +265,38 @@ public sealed partial class CourseProjector : IProjector<CourseState>;
 
 ### Cause
 
-An event type name in `[EventType]` or `[QueryEventTypes]` is empty, `null`, or contains at least one whitespace character, including leading, trailing, or internal whitespace. Filin uses event type names as canonical identifiers, so whitespace cannot be part of a name.
+An event type name in `[EventType]` or `[QueryEventTypes]` is empty, `null`, or contains only whitespace; starts or ends with a whitespace character; contains a control character (`\t`, `\r`, `\n`, and similar); contains an invisible Unicode formatting character such as a zero-width space; or contains a line or paragraph separator (`U+2028`, `U+2029`). Printable Unicode space separators (category `Zs`, for example a regular space or NBSP) are allowed only inside a name, between non-whitespace characters. The `@` character is also allowed, except that an `[EventType]` name ending with `@` followed by digits (for example `"CourseCreated@1"`) is invalid when the attribute version argument is omitted, because it duplicates the `Name@Version` canonical form.
 
 ### How to fix
 
-Remove the invalid value from `[QueryEventTypes]` and provide a declared event type name without whitespace. The code fix can replace an invalid query value with an existing declared event name after removing whitespace, or remove the value (and the whole attribute when no values remain). For `[EventType]`, the code fix can replace the name with the name without whitespace, or remove the `[EventType]` attribute when no name remains.
+Remove invalid characters from the name and trim leading and trailing whitespace, and provide a declared event type name for `[QueryEventTypes]`. The code fix can replace an invalid value with an existing declared event name after removing invalid characters and trimming whitespace, or remove the value (and the whole attribute when no values remain). For `[EventType]`, the code fix can replace the name after removing invalid characters and trimming whitespace, or remove the `[EventType]` attribute when no valid name remains. When an `[EventType]` name ends with `@<digits>` and no version argument is specified, the "Move version to the [EventType] argument" code fix rewrites `[EventType("CourseCreated@1")]` as `[EventType("CourseCreated", 1)]`.
 
 Incorrect:
 
 ```csharp
-[EventType("Course Created")]
-public sealed class CourseCreated;
+[EventType("   ")]
+public sealed class EmptyName;
 
-[QueryEventTypes("Course Created ")]
-public sealed partial class CourseProjector : IProjector<CourseState>;
+[EventType(" CourseCreated ")]
+public sealed class PaddedName;
+
+[EventType("Course Created@1")]
+public sealed class CourseCreated;
 ```
 
 Correct:
 
 ```csharp
-[EventType("CourseCreated")]
+[EventType("Course Created")]
 public sealed class CourseCreated;
 
-[QueryEventTypes("CourseCreated")]
+[EventType("Course Created", 1)]
+public sealed class CourseCreatedV1;
+
+[EventType("Course@Created")]
+public sealed class CourseAtCreated;
+
+[QueryEventTypes("Course Created", "Course Created@1")]
 public sealed partial class CourseProjector : IProjector<CourseState>;
 ```
 

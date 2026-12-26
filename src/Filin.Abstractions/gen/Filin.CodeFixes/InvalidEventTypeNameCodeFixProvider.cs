@@ -1,12 +1,15 @@
 using System.Collections.Immutable;
 using System.Composition;
+using System.Globalization;
 
 using Filin.Generators;
 
 using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CodeActions;
 using Microsoft.CodeAnalysis.CodeFixes;
+using Microsoft.CodeAnalysis.CSharp;
 using Microsoft.CodeAnalysis.CSharp.Syntax;
+using Microsoft.CodeAnalysis.Formatting;
 
 namespace Filin.CodeFixes;
 
@@ -17,6 +20,7 @@ namespace Filin.CodeFixes;
 public sealed class InvalidEventTypeNameCodeFixProvider : CodeFixProvider
 {
     internal const string RemoveEventTypeAttributeEquivalenceKey = "RemoveEventTypeAttribute";
+    internal const string MoveEventTypeVersionToArgumentEquivalenceKey = "MoveEventTypeVersionToArgument";
 
     /// <inheritdoc/>
     public override ImmutableArray<string> FixableDiagnosticIds =>
@@ -77,6 +81,7 @@ public sealed class InvalidEventTypeNameCodeFixProvider : CodeFixProvider
                 context,
                 semanticModel,
                 targetExpression,
+                constructor,
                 diagnostic);
         }
     }
@@ -109,9 +114,9 @@ public sealed class InvalidEventTypeNameCodeFixProvider : CodeFixProvider
             return;
         }
 
-        var replacement = EventTypeNameValidation.RemoveWhitespace(constantValue.Value as string);
+        var replacement = EventTypeNameValidation.SanitizeEventTypeName(constantValue.Value as string);
 
-        if (replacement.Length == 0)
+        if (!EventTypeNameValidation.IsValidName(replacement))
         {
             return;
         }
@@ -130,6 +135,7 @@ public sealed class InvalidEventTypeNameCodeFixProvider : CodeFixProvider
         CodeFixContext context,
         SemanticModel semanticModel,
         ExpressionSyntax targetExpression,
+        IMethodSymbol constructor,
         Diagnostic diagnostic)
     {
         context.RegisterCodeFix(
@@ -146,12 +152,40 @@ public sealed class InvalidEventTypeNameCodeFixProvider : CodeFixProvider
             return;
         }
 
-        var replacement = EventTypeNameValidation.RemoveWhitespace(constantValue.Value as string);
+        var versionSpecified = EventTypeAttributeSyntax.HasVersionParameter(constructor);
+        var sanitized = EventTypeNameValidation.SanitizeEventTypeName(constantValue.Value as string);
 
-        if (replacement.Length > 0)
+        if (!versionSpecified &&
+            EventTypeNameValidation.TryParseVersionSuffix(sanitized, out var baseName, out _, out var version) &&
+            EventTypeNameValidation.IsValidName(baseName))
         {
-            RegisterReplacement(context, targetExpression, replacement, diagnostic);
+            RegisterMoveVersion(context, targetExpression, baseName, version, diagnostic);
         }
+
+        if (EventTypeNameValidation.IsValidEventTypeName(sanitized, versionSpecified))
+        {
+            RegisterReplacement(context, targetExpression, sanitized, diagnostic);
+        }
+    }
+
+    static void RegisterMoveVersion(
+        CodeFixContext context,
+        ExpressionSyntax targetExpression,
+        string baseName,
+        uint version,
+        Diagnostic diagnostic)
+    {
+        context.RegisterCodeFix(
+            CodeAction.Create(
+                Localization.MoveEventTypeVersionToArgumentTitle,
+                cancellationToken => MoveEventTypeVersionAsync(
+                    context.Document,
+                    targetExpression,
+                    baseName,
+                    version,
+                    cancellationToken),
+                MoveEventTypeVersionToArgumentEquivalenceKey),
+            diagnostic);
     }
 
     static void RegisterReplacement(
@@ -206,5 +240,97 @@ public sealed class InvalidEventTypeNameCodeFixProvider : CodeFixProvider
         }
 
         return document.WithSyntaxRoot(newRoot);
+    }
+
+    static async Task<Document> MoveEventTypeVersionAsync(
+        Document document,
+        ExpressionSyntax targetExpression,
+        string baseName,
+        uint version,
+        CancellationToken cancellationToken)
+    {
+        var root = await document.GetSyntaxRootAsync(cancellationToken).ConfigureAwait(false);
+
+        if (root is null ||
+            !TryMoveVersionToArgument(root, targetExpression, baseName, version, out var newRoot) ||
+            newRoot is null)
+        {
+            return document;
+        }
+
+        return document.WithSyntaxRoot(newRoot);
+    }
+
+    internal static bool TryMoveVersionToArgument(
+        SyntaxNode root,
+        ExpressionSyntax targetExpression,
+        string baseName,
+        uint version,
+        out SyntaxNode? newRoot)
+    {
+        newRoot = null;
+
+        if (targetExpression.FirstAncestorOrSelf<AttributeSyntax>() is not { ArgumentList: { } argumentList } attribute)
+        {
+            return false;
+        }
+
+        AttributeArgumentSyntax? nameArgument = null;
+
+        for (var index = 0; index < argumentList.Arguments.Count; index++)
+        {
+            var argument = argumentList.Arguments[index];
+
+            if (argument.Expression == targetExpression)
+            {
+                nameArgument = argument;
+                break;
+            }
+        }
+
+        if (nameArgument is null)
+        {
+            return false;
+        }
+
+        var nameLiteral = SyntaxFactory
+            .LiteralExpression(SyntaxKind.StringLiteralExpression, SyntaxFactory.Literal(baseName))
+            .WithTriviaFrom(targetExpression)
+            .WithAdditionalAnnotations(Formatter.Annotation);
+        var updatedNameArgument = nameArgument
+            .WithExpression(nameLiteral)
+            .WithAdditionalAnnotations(Formatter.Annotation);
+        var versionLiteral = SyntaxFactory.ParseExpression(FormatVersionLiteral(version));
+        AttributeArgumentSyntax versionArgument;
+
+        if (nameArgument.NameColon is not null)
+        {
+            versionArgument = SyntaxFactory.AttributeArgument(
+                nameEquals: null,
+                nameColon: SyntaxFactory.NameColon(SyntaxFactory.IdentifierName("version")),
+                expression: versionLiteral);
+        }
+        else
+        {
+            versionArgument = SyntaxFactory.AttributeArgument(versionLiteral);
+        }
+
+        var updatedArguments = argumentList.Arguments
+            .Replace(nameArgument, updatedNameArgument)
+            .Add(versionArgument);
+        var updatedAttribute = attribute
+            .WithArgumentList(argumentList.WithArguments(updatedArguments))
+            .WithAdditionalAnnotations(Formatter.Annotation);
+
+        newRoot = root.ReplaceNode(attribute, updatedAttribute);
+
+        return true;
+    }
+
+    static string FormatVersionLiteral(uint version)
+    {
+        var text = version.ToString(CultureInfo.InvariantCulture);
+
+        return version > int.MaxValue ? text + "u" : text;
     }
 }

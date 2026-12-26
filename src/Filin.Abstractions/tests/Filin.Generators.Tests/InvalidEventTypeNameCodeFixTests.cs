@@ -15,14 +15,14 @@ namespace Filin.Generators.Tests;
 public sealed class InvalidEventTypeNameCodeFixTests
 {
     [Fact]
-    public async Task WhitespaceInQueryEventValue_OffersReplaceWithDeclaredNameAndRemove()
+    public async Task InvalidCharacterInQueryEventValue_OffersReplaceWithDeclaredNameAndRemove()
     {
         const string source = """
             using Filin;
 
             namespace Sample;
 
-            [QueryEventTypes(" Known ")]
+            [QueryEventTypes("Known\u200B")]
             public sealed class Projector;
 
             [EventType("Known")]
@@ -40,14 +40,14 @@ public sealed class InvalidEventTypeNameCodeFixTests
     }
 
     [Fact]
-    public async Task ReplaceWhitespaceInQueryEventValue_UsesDeclaredCanonicalName()
+    public async Task ReplaceInvalidCharacterInQueryEventValue_UsesDeclaredCanonicalName()
     {
         const string source = """
             using Filin;
 
             namespace Sample;
 
-            [QueryEventTypes(" Known ")]
+            [QueryEventTypes("Known\u200B")]
             public sealed class Projector;
 
             [EventType("Known")]
@@ -63,14 +63,14 @@ public sealed class InvalidEventTypeNameCodeFixTests
     }
 
     [Fact]
-    public async Task WhitespaceInQueryEventValue_WithoutDeclaredCandidate_OffersOnlyRemove()
+    public async Task InvalidCharacterInQueryEventValue_WithoutDeclaredCandidate_OffersOnlyRemove()
     {
         const string source = """
             using Filin;
 
             namespace Sample;
 
-            [QueryEventTypes(" Unknown ")]
+            [QueryEventTypes("Unknown\u200B")]
             public sealed class Projector;
 
             [EventType("Known")]
@@ -110,7 +110,93 @@ public sealed class InvalidEventTypeNameCodeFixTests
     }
 
     [Fact]
-    public async Task EventTypeWithOuterWhitespace_OffersReplaceAndRemove()
+    public async Task EventTypeWithFormatCharacter_OffersReplaceAndRemove()
+    {
+        const string source = """
+            using Filin;
+
+            namespace Sample;
+
+            [EventType("Known\u200B")]
+            public sealed class Known;
+            """;
+
+        using var workspace = new AdhocWorkspace();
+        var document = CreateDocument(workspace, source);
+        var diagnostic = Assert.Single(await GetDiagnosticsAsync(document));
+        var actions = await GetActionsAsync(document, diagnostic);
+
+        Assert.Equal(2, actions.Count);
+        Assert.Contains(actions, static action => action.EquivalenceKey == InvalidEventTypeNameCodeFixProvider.RemoveEventTypeAttributeEquivalenceKey);
+        Assert.Contains(actions, static action => action.EquivalenceKey == QueryEventTypesCodeFixProvider.ReplaceQueryEventTypeEquivalenceKeyPrefix + "Known");
+    }
+
+    [Fact]
+    public async Task EventTypeWithFormatCharacter_ReplacesWithSanitizedName()
+    {
+        const string source = """
+            using Filin;
+
+            namespace Sample;
+
+            [EventType("Known\u200B")]
+            public sealed class Known;
+            """;
+
+        var result = await ApplyFixAsync(
+            source,
+            QueryEventTypesCodeFixProvider.ReplaceQueryEventTypeEquivalenceKeyPrefix + "Known");
+
+        Assert.Contains("[EventType(\"Known\")]", NormalizeNewLines(result.Text), StringComparison.Ordinal);
+        Assert.Empty(result.RemainingDiagnostics);
+    }
+
+    [Fact]
+    public async Task EventTypeWithInternalFormatCharacter_ReplacesWithSanitizedName()
+    {
+        const string source = """
+            using Filin;
+
+            namespace Sample;
+
+            [EventType("Known\u200BEvent")]
+            public sealed class KnownEvent;
+            """;
+
+        var result = await ApplyFixAsync(
+            source,
+            QueryEventTypesCodeFixProvider.ReplaceQueryEventTypeEquivalenceKeyPrefix + "KnownEvent");
+
+        Assert.Contains("[EventType(\"KnownEvent\")]", NormalizeNewLines(result.Text), StringComparison.Ordinal);
+        Assert.Empty(result.RemainingDiagnostics);
+    }
+
+    [Fact]
+    public async Task EventTypeWithInternalWhitespaceAndAtCharacters_ReportsNoDiagnostics()
+    {
+        const string source = """
+            using Filin;
+
+            namespace Sample;
+
+            [EventType("Known Event")]
+            public sealed class FirstEvent;
+
+            [EventType("Known@Name")]
+            public sealed class SecondEvent;
+
+            [EventType("Known@1", 0)]
+            public sealed class ThirdEvent;
+            """;
+
+        using var workspace = new AdhocWorkspace();
+        var document = CreateDocument(workspace, source);
+
+        Assert.Empty(await GetDiagnosticsAsync(document));
+    }
+
+    [Fact]
+    public async Task EventTypeWithLeadingAndTrailingWhitespace_OffersTrimmedReplacement()
     {
         const string source = """
             using Filin;
@@ -127,21 +213,8 @@ public sealed class InvalidEventTypeNameCodeFixTests
         var actions = await GetActionsAsync(document, diagnostic);
 
         Assert.Equal(2, actions.Count);
-        Assert.Contains(actions, static action => action.EquivalenceKey == InvalidEventTypeNameCodeFixProvider.RemoveEventTypeAttributeEquivalenceKey);
         Assert.Contains(actions, static action => action.EquivalenceKey == QueryEventTypesCodeFixProvider.ReplaceQueryEventTypeEquivalenceKeyPrefix + "Known");
-    }
-
-    [Fact]
-    public async Task EventTypeWithOuterWhitespace_ReplacesWithTrimmedName()
-    {
-        const string source = """
-            using Filin;
-
-            namespace Sample;
-
-            [EventType(" Known ")]
-            public sealed class Known;
-            """;
+        Assert.Contains(actions, static action => action.EquivalenceKey == InvalidEventTypeNameCodeFixProvider.RemoveEventTypeAttributeEquivalenceKey);
 
         var result = await ApplyFixAsync(
             source,
@@ -152,22 +225,25 @@ public sealed class InvalidEventTypeNameCodeFixTests
     }
 
     [Fact]
-    public async Task EventTypeWithInternalWhitespace_ReplacesWithWhitespaceRemovedName()
+    public async Task QueryEventValueWithLeadingAndTrailingWhitespace_ReplacesWithTrimmedDeclaredName()
     {
         const string source = """
             using Filin;
 
             namespace Sample;
 
-            [EventType("Known Event")]
-            public sealed class KnownEvent;
+            [QueryEventTypes(" Known ")]
+            public sealed class Projector;
+
+            [EventType("Known")]
+            public sealed class Known;
             """;
 
         var result = await ApplyFixAsync(
             source,
-            QueryEventTypesCodeFixProvider.ReplaceQueryEventTypeEquivalenceKeyPrefix + "KnownEvent");
+            QueryEventTypesCodeFixProvider.ReplaceQueryEventTypeEquivalenceKeyPrefix + "Known");
 
-        Assert.Contains("[EventType(\"KnownEvent\")]", NormalizeNewLines(result.Text), StringComparison.Ordinal);
+        Assert.Contains("[QueryEventTypes(\"Known\")]", NormalizeNewLines(result.Text), StringComparison.Ordinal);
         Assert.Empty(result.RemainingDiagnostics);
     }
 
@@ -231,14 +307,14 @@ public sealed class InvalidEventTypeNameCodeFixTests
     }
 
     [Fact]
-    public async Task InternalWhitespaceInQueryEventValue_ReplacesWithDeclaredNameWithoutWhitespace()
+    public async Task InternalFormatCharacterInQueryEventValue_ReplacesWithDeclaredNameWithoutInvalidCharacters()
     {
         const string source = """
             using Filin;
 
             namespace Sample;
 
-            [QueryEventTypes("Known Event")]
+            [QueryEventTypes("Known\u200BEvent")]
             public sealed class Projector;
 
             [EventType("KnownEvent")]
@@ -365,10 +441,10 @@ public sealed class InvalidEventTypeNameCodeFixTests
 
             namespace Sample;
 
-            [EventType(" Known ")]
+            [EventType("Known\u200B")]
             public sealed class Known;
 
-            [QueryEventTypes(" Known ")]
+            [QueryEventTypes("Known\u200B")]
             public sealed class Projector;
             """;
 
@@ -403,13 +479,14 @@ public sealed class InvalidEventTypeNameCodeFixTests
     }
 
     [Theory]
-    [InlineData("ru", "Удалить атрибут [EventType]", "Использовать тип события 'Known'")]
-    [InlineData("en", "Remove [EventType] attribute", "Use event type 'Known'")]
-    [InlineData("de", "Remove [EventType] attribute", "Use event type 'Known'")]
+    [InlineData("ru", "Удалить атрибут [EventType]", "Использовать тип события 'Known'", "Перенести версию в аргумент [EventType]")]
+    [InlineData("en", "Remove [EventType] attribute", "Use event type 'Known'", "Move version to the [EventType] argument")]
+    [InlineData("de", "Remove [EventType] attribute", "Use event type 'Known'", "Move version to the [EventType] argument")]
     public void FixTitles_AreLocalizedWithEnglishFallback(
         string cultureName,
         string expectedRemoveTitle,
-        string expectedReplaceTitle)
+        string expectedReplaceTitle,
+        string expectedMoveTitle)
     {
         var originalCulture = CultureInfo.CurrentUICulture;
 
@@ -419,11 +496,189 @@ public sealed class InvalidEventTypeNameCodeFixTests
 
             Assert.Equal(expectedRemoveTitle, Localization.RemoveEventTypeAttributeTitle);
             Assert.Equal(expectedReplaceTitle, Localization.GetReplaceQueryEventTypeTitle("Known"));
+            Assert.Equal(expectedMoveTitle, Localization.MoveEventTypeVersionToArgumentTitle);
         }
         finally
         {
             CultureInfo.CurrentUICulture = originalCulture;
         }
+    }
+
+    [Fact]
+    public async Task VersionSuffixWithoutVersion_OffersMoveVersionAndRemove()
+    {
+        const string source = """
+            using Filin;
+
+            namespace Sample;
+
+            [EventType("Known@1")]
+            public sealed class Known;
+            """;
+
+        using var workspace = new AdhocWorkspace();
+        var document = CreateDocument(workspace, source);
+        var diagnostic = Assert.Single(await GetDiagnosticsAsync(document));
+        var actions = await GetActionsAsync(document, diagnostic);
+
+        Assert.Equal(2, actions.Count);
+        Assert.Contains(actions, static action => action.EquivalenceKey == InvalidEventTypeNameCodeFixProvider.RemoveEventTypeAttributeEquivalenceKey);
+        Assert.Contains(actions, static action => action.EquivalenceKey == InvalidEventTypeNameCodeFixProvider.MoveEventTypeVersionToArgumentEquivalenceKey);
+    }
+
+    [Fact]
+    public async Task VersionSuffixWithoutVersion_MovesVersionToArgument()
+    {
+        const string source = """
+            using Filin;
+
+            namespace Sample;
+
+            [EventType("Known@1")]
+            public sealed class Known;
+            """;
+
+        var result = await ApplyFixAsync(source, InvalidEventTypeNameCodeFixProvider.MoveEventTypeVersionToArgumentEquivalenceKey);
+
+        Assert.Contains("[EventType(\"Known\", 1)]", NormalizeNewLines(result.Text), StringComparison.Ordinal);
+        Assert.Empty(result.RemainingDiagnostics);
+    }
+
+    [Fact]
+    public async Task VersionSuffixWithNamedEventType_MovesVersionToNamedArgument()
+    {
+        const string source = """
+            using Filin;
+
+            namespace Sample;
+
+            [EventType(eventType: "Known@1")]
+            public sealed class Known;
+            """;
+
+        var result = await ApplyFixAsync(source, InvalidEventTypeNameCodeFixProvider.MoveEventTypeVersionToArgumentEquivalenceKey);
+
+        Assert.Contains("[EventType(eventType: \"Known\", version: 1)]", NormalizeNewLines(result.Text), StringComparison.Ordinal);
+        Assert.Empty(result.RemainingDiagnostics);
+    }
+
+    [Theory]
+    [InlineData("Course Created@2", "\"Course Created\", 2")]
+    [InlineData("Known@0", "\"Known\", 0")]
+    [InlineData("Known@01", "\"Known\", 1")]
+    [InlineData("Known@1@2", "\"Known@1\", 2")]
+    [InlineData("Known@4294967295", "\"Known\", 4294967295u")]
+    [InlineData(" Known@1 ", "\"Known\", 1")]
+    public async Task VersionSuffixWithoutVersion_PreservesBaseNameAndFormatsVersion(string eventTypeName, string expectedArguments)
+    {
+        var source = $$"""
+            using Filin;
+
+            namespace Sample;
+
+            [EventType("{{eventTypeName}}")]
+            public sealed class Known;
+            """;
+
+        var result = await ApplyFixAsync(source, InvalidEventTypeNameCodeFixProvider.MoveEventTypeVersionToArgumentEquivalenceKey);
+
+        Assert.Contains($"[EventType({expectedArguments})]", NormalizeNewLines(result.Text), StringComparison.Ordinal);
+        Assert.Empty(result.RemainingDiagnostics);
+    }
+
+    [Fact]
+    public async Task VersionSuffixWithInvalidCharacter_SanitizesAndMovesVersion()
+    {
+        const string source = """
+            using Filin;
+
+            namespace Sample;
+
+            [EventType("Known\u200B@1")]
+            public sealed class Known;
+            """;
+
+        var result = await ApplyFixAsync(source, InvalidEventTypeNameCodeFixProvider.MoveEventTypeVersionToArgumentEquivalenceKey);
+
+        Assert.Contains("[EventType(\"Known\", 1)]", NormalizeNewLines(result.Text), StringComparison.Ordinal);
+        Assert.Empty(result.RemainingDiagnostics);
+    }
+
+    [Fact]
+    public async Task VersionSuffixWithVersionArgument_ReportsNoDiagnostics()
+    {
+        const string source = """
+            using Filin;
+
+            namespace Sample;
+
+            [EventType("Known@1", 0)]
+            public sealed class Known;
+
+            [EventType(eventType: "Other@2", version: 0)]
+            public sealed class Other;
+            """;
+
+        using var workspace = new AdhocWorkspace();
+        var document = CreateDocument(workspace, source);
+
+        Assert.Empty(await GetDiagnosticsAsync(document));
+    }
+
+    [Theory]
+    [InlineData("@1")]
+    [InlineData("Known@99999999999999999999")]
+    public async Task VersionSuffixThatCannotBeMoved_OffersOnlyRemove(string eventTypeName)
+    {
+        var source = $$"""
+            using Filin;
+
+            namespace Sample;
+
+            [EventType("{{eventTypeName}}")]
+            public sealed class Known;
+            """;
+
+        using var workspace = new AdhocWorkspace();
+        var document = CreateDocument(workspace, source);
+        var diagnostic = Assert.Single(await GetDiagnosticsAsync(document));
+        var actions = await GetActionsAsync(document, diagnostic);
+
+        var action = Assert.Single(actions);
+        Assert.Equal(InvalidEventTypeNameCodeFixProvider.RemoveEventTypeAttributeEquivalenceKey, action.EquivalenceKey);
+    }
+
+    [Fact]
+    public async Task FixAll_MovesVersionSuffixesToArguments()
+    {
+        const string source = """
+            using Filin;
+
+            namespace Sample;
+
+            [EventType("First@1")]
+            public sealed class FirstEvent;
+
+            [EventType("Second Name@2")]
+            public sealed class SecondEvent;
+            """;
+
+        using var workspace = new AdhocWorkspace();
+        var document = CreateDocument(workspace, source);
+        var diagnostics = await GetDiagnosticsAsync(document);
+
+        Assert.Equal(2, diagnostics.Length);
+
+        var changedDocument = await ApplyFixAllAsync(
+            document,
+            FixAllScope.Document,
+            InvalidEventTypeNameCodeFixProvider.MoveEventTypeVersionToArgumentEquivalenceKey,
+            diagnostics);
+        var text = NormalizeNewLines((await changedDocument.GetTextAsync(TestContext.Current.CancellationToken)).ToString());
+
+        Assert.Contains("[EventType(\"First\", 1)]", text, StringComparison.Ordinal);
+        Assert.Contains("[EventType(\"Second Name\", 2)]", text, StringComparison.Ordinal);
+        Assert.Empty(await GetDiagnosticsAsync(changedDocument));
     }
 
     static string NormalizeNewLines(string text) => text.Replace("\r\n", "\n", StringComparison.Ordinal);

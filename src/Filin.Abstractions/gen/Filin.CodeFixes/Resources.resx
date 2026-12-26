@@ -88,6 +88,9 @@
   <data name="RemoveEventTypeAttributeTitle" xml:space="preserve">
     <value>Remove [EventType] attribute</value>
   </data>
+  <data name="MoveEventTypeVersionToArgumentTitle" xml:space="preserve">
+    <value>Move version to the [EventType] argument</value>
+  </data>
   <data name="IncreaseEventTypeVersionTitleFormat" xml:space="preserve">
     <value>Increase version to {0}</value>
   </data>

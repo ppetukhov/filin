@@ -199,14 +199,42 @@ public sealed class DuplicateEventTypeAnalyzerTests
             [EventType("")]
             public sealed class EmptyEvent;
 
-            [EventType("Bad Name")]
+            [EventType("Bad\tName")]
             public sealed class FirstInvalidEvent;
 
-            [EventType("Bad Name")]
+            [EventType("Bad\tName")]
             public sealed class SecondInvalidEvent;
+
+            [EventType("Versioned@1")]
+            public sealed class FirstInvalidVersionSuffixEvent;
+
+            [EventType("Versioned@1")]
+            public sealed class SecondInvalidVersionSuffixEvent;
             """;
 
         Assert.Empty(await AnalyzeAsync(source));
+    }
+
+    [Fact]
+    public async Task VersionSuffixWithExplicitVersion_IsValidAndCanBeDuplicate()
+    {
+        const string source = """
+            using Filin;
+
+            namespace Sample;
+
+            [EventType("Known@1", 0)]
+            public sealed class FirstEvent;
+
+            [EventType("Known@1", 0)]
+            public sealed class SecondEvent;
+            """;
+
+        var diagnostics = await AnalyzeAsync(source);
+
+        Assert.Equal(2, diagnostics.Length);
+        Assert.All(diagnostics, static diagnostic =>
+            Assert.Equal(DiagnosticDescriptors.DuplicateEventTypeId, diagnostic.Id));
     }
 
     [Theory]

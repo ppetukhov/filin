@@ -52,6 +52,9 @@ static class Localization
     internal static string RemoveEventTypeAttributeTitle =>
         GetString("RemoveEventTypeAttributeTitle", "Remove [EventType] attribute");
 
+    internal static string MoveEventTypeVersionToArgumentTitle =>
+        GetString("MoveEventTypeVersionToArgumentTitle", "Move version to the [EventType] argument");
+
     internal static string GetIncreaseEventTypeVersionTitle(uint version)
     {
         var culture = CurrentCulture;
