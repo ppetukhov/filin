@@ -12,7 +12,7 @@
 - `eng/Release.Automation` is the Nuke release/pack pipeline (plus its tests).
 - `playground/` contains nine DCB example domains (`*.Contract` + domain project each), the `Playground.Web` host, and `Playground.Web.Tests`; `docs/en/examples/` and `docs/ru/examples/` document the same examples.
 - `samples/QuickStart/` is a compilable Quick Start application (domain + Web host + tests). `benchmarks/Filin.Benchmarks/` is the benchmark console app. `docs/en/` and `docs/ru/` are mirrored English/Russian documentation trees; `QuickStart.Tests` verifies file parity and snippet synchronization against the sample.
-- CI runs `markdownlint-cli2` and `lychee` in a separate `docs` job; the manual `.github/workflows/benchmarks.yml` workflow runs the load benchmark and uploads artifacts. `PackageReadmeFile` is wired automatically by `eng/msbuild/Repository.Build.targets` for packable projects containing `README.md`; root `Directory.Build.*`, `Directory.Packages.props`, `global.json`, and `nuget.config` are thin discovery shims/points.
+- CI runs `markdownlint-cli2` and `lychee` in a separate `docs` job; the manual `.github/workflows/benchmarks.yml` workflow runs the load benchmark and uploads artifacts. `PackageReadmeFile` is wired automatically by `eng/msbuild/Repository.Build.targets` for packable projects containing `README.md`; root `Directory.Build.*` are thin discovery shims, `Directory.Packages.props` holds central package versions, and `global.json` / `nuget.config` remain discovery files.
 - Database schema/procedures are duplicated between the packaged scripts (`src/*/src/Scripts/`) and the Docker/test DB init scripts (`postgres/init/*.sql`, split into roles/ownership/partitions/cron). Keep both in sync when changing SQL.
 
 ## Build, format, test
@@ -56,7 +56,7 @@ CI (`.github/workflows/ci.yml`), the release workflow, and local development all
 
 ## MSBuild/project conventions
 
-- Central package management is enabled in `eng/msbuild/Packages.props` (with transitive pinning; root `Directory.Packages.props` imports it): use `<PackageReference Include="..." />` without `Version` in project files.
+- Central package management is enabled in `Directory.Packages.props` (with transitive pinning): use `<PackageReference Include="..." />` without `Version` in project files.
 - Path/name conventions in `eng/msbuild/Repository.Build.props`: a project under a `tests/` directory ending in `.Tests` is a test project (nullable defaults to `annotations`); a project whose directory or parent directory is `gen` is a generator project; everything else is a source project. `InternalsVisibleTo` is auto-added for `$(MSBuildProjectName).Tests`. On net8+ source projects set `IsAotCompatible=true` by default.
 - `NetCurrent` and `NetMinimum` are both `net10.0` currently.
 - The window/repo structure may have uncommitted work; check `git status` before modifying shared interfaces or generator files.
@@ -64,7 +64,7 @@ CI (`.github/workflows/ci.yml`), the release workflow, and local development all
 ## Release automation
 
 - `./build.sh` / `build.cmd` (thin wrappers over `eng/scripts/build.sh` / `build.cmd`) invoke the Nuke release pipeline (`eng/Release.Automation`, default target `Pack`), not a normal dev build. It cleans `artifacts/<Configuration>`, computes per-project versions, packs into `artifacts/<Configuration>`, and with `--channel Beta|Rc|Stable` rewrites `eng/Versions.props` (and on Stable promotes `PublicAPI.Unshipped.txt` to Shipped as well as analyzer `AnalyzerReleases.Unshipped.md` entries to a versioned section in `AnalyzerReleases.Shipped.md`). The release workflow runs `./eng/scripts/verify.sh` as a preflight and creates `release.slnx` via `./eng/scripts/prepare-solution.sh release`; shared checks stay in `eng/scripts/`. Avoid running it for routine verification.
-- Version bumps are derived from git history per project using tags `<ProjectName>-vX.Y.Z`: commits touching project paths (including generator projects packed into the package) or changing referenced package versions in `eng/msbuild/Packages.props` trigger a bump; `!`/`BREAKING CHANGE` or PublicAPI/analyzer-rule removals are major; `feat:`, new `PublicAPI.Unshipped.txt` entries, or new/changed `AnalyzerReleases.Unshipped.md` entries are minor; otherwise patch. Use conventional commit prefixes (`feat:`, `fix:`, `refactor:`) deliberately.
+- Version bumps are derived from git history per project using tags `<ProjectName>-vX.Y.Z`: commits touching project paths (including generator projects packed into the package) or changing referenced package versions in `Directory.Packages.props` trigger a bump; `!`/`BREAKING CHANGE` or PublicAPI/analyzer-rule removals are major; `feat:`, new `PublicAPI.Unshipped.txt` entries, or new/changed `AnalyzerReleases.Unshipped.md` entries are minor; otherwise patch. Use conventional commit prefixes (`feat:`, `fix:`, `refactor:`) deliberately.
 - `eng/Versions.props` is release metadata maintained by this pipeline; do not hand-edit it unless doing release work.
 
 <!-- gortex:communities:start -->

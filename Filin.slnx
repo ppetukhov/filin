@@ -66,7 +66,6 @@
   </Folder>
   <Folder Name="/eng/msbuild/">
     <File Path="eng/msbuild/GeneratorProjects.targets" />
-    <File Path="eng/msbuild/Packages.props" />
     <File Path="eng/msbuild/Packaging.props" />
     <File Path="eng/msbuild/Repository.Build.props" />
     <File Path="eng/msbuild/Repository.Build.targets" />

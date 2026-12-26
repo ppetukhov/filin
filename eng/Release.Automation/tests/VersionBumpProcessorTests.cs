@@ -578,7 +578,7 @@ public class VersionBumpProcessorTests
               </ItemGroup>
             </Project>
             """;
-        await ws.CreateFileCommitWithTagsAsync("eng/msbuild/Packages.props", baselinePackages, "CoreLib-v1.0.0");
+        await ws.CreateFileCommitWithTagsAsync("Directory.Packages.props", baselinePackages, "CoreLib-v1.0.0");
 
         var baselineVersionsXml = """
             <Project>
@@ -600,7 +600,7 @@ public class VersionBumpProcessorTests
               </ItemGroup>
             </Project>
             """;
-        await ws.CreateTextFileAsync("eng/msbuild/Packages.props", updatedPackages);
+        await ws.CreateTextFileAsync("Directory.Packages.props", updatedPackages);
         await ws.CommitAllAsync("cpm: update Newtonsoft.Json to 13.0.3");
 
         // Act
@@ -643,7 +643,7 @@ public class VersionBumpProcessorTests
               </ItemGroup>
             </Project>
             """;
-        await ws.CreateFileCommitWithTagsAsync("eng/msbuild/Packages.props", baselinePackages, "CoreLib-v1.0.0");
+        await ws.CreateFileCommitWithTagsAsync("Directory.Packages.props", baselinePackages, "CoreLib-v1.0.0");
 
         var baselineVersionsXml = """
             <Project>
@@ -665,7 +665,7 @@ public class VersionBumpProcessorTests
               </ItemGroup>
             </Project>
             """;
-        await ws.CreateTextFileAsync("eng/msbuild/Packages.props", updatedPackages);
+        await ws.CreateTextFileAsync("Directory.Packages.props", updatedPackages);
         await ws.CommitAllAsync("cpm: update Newtonsoft.Json to 13.0.3");
 
         // Act

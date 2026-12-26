@@ -139,7 +139,7 @@ docker compose --env-file .env -f eng/docker/docker-compose.yml --profile develo
 
 * Follow the existing style and `.editorconfig`; keep changes consistent with
   the surrounding code.
-* Central package management is enabled in `eng/msbuild/Packages.props` with
+* Central package management is enabled in `Directory.Packages.props` with
   transitive pinning. Add package references without a `Version` attribute.
 * `Filin.Generators` lives at
   `src/Filin.Abstractions/gen/Filin.Generators/Filin.Generators.csproj` and must target
@@ -216,7 +216,7 @@ also update release metadata, and on Stable releases it promotes
 Version bumps are derived per project from tags named
 `<ProjectName>-vX.Y.Z`. Commits touching a project's paths (including generator
 projects packed into the package) or changing referenced package versions in
-`eng/msbuild/Packages.props` trigger a bump. Breaking changes (`!` or
+`Directory.Packages.props` trigger a bump. Breaking changes (`!` or
 `BREAKING CHANGE`), PublicAPI removals, and removed analyzer rules are major;
 `feat:`, new `PublicAPI.Unshipped.txt` entries, and new/changed
 `AnalyzerReleases.Unshipped.md` entries are minor; otherwise the bump is patch.
