@@ -27,6 +27,36 @@ public class PackageDependencyValidatorTests
     }
 
     [Fact]
+    public void Validate_WhenReadmeMetadataIsMissing_ReturnsError()
+    {
+        using var directory = new TemporaryDirectory();
+        var packagePath = CreatePackageWithoutReadmeMetadata(directory.Path, "Filin", "0.3.0");
+
+        var errors = PackageDependencyValidator.Validate(
+            [packagePath],
+            ExpectedVersions(("Filin", "0.3.0")));
+
+        var error = Assert.Single(errors);
+        Assert.Equal(PackageValidationErrorKind.MissingReadmeMetadata, error.Kind);
+        Assert.Contains("missing readme metadata", error.FormatMessage(), StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void Validate_WhenReadmeFileIsMissing_ReturnsError()
+    {
+        using var directory = new TemporaryDirectory();
+        var packagePath = CreatePackageWithoutReadmeFile(directory.Path, "Filin", "0.3.0");
+
+        var errors = PackageDependencyValidator.Validate(
+            [packagePath],
+            ExpectedVersions(("Filin", "0.3.0")));
+
+        var error = Assert.Single(errors);
+        Assert.Equal(PackageValidationErrorKind.MissingReadmeFile, error.Kind);
+        Assert.Contains("missing README file 'README.md'", error.FormatMessage(), StringComparison.Ordinal);
+    }
+
+    [Fact]
     public void Validate_WhenProjectDependencyUsesParentVersion_ReturnsError()
     {
         using var directory = new TemporaryDirectory();
@@ -296,6 +326,20 @@ public class PackageDependencyValidatorTests
         params (string Id, string VersionRange, string TargetFramework)[] dependencies) =>
         CreatePackageCore(directory, id, version, [], dependencies);
 
+    static string CreatePackageWithoutReadmeMetadata(
+        string directory,
+        string id,
+        string version,
+        params (string Id, string VersionRange, string TargetFramework)[] dependencies) =>
+        CreatePackageCore(directory, id, version, [], dependencies, includeReadmeMetadata: false);
+
+    static string CreatePackageWithoutReadmeFile(
+        string directory,
+        string id,
+        string version,
+        params (string Id, string VersionRange, string TargetFramework)[] dependencies) =>
+        CreatePackageCore(directory, id, version, [], dependencies, includeReadmeFile: false);
+
     static string CreateMultiTargetPackage(
         string directory,
         string id,
@@ -309,38 +353,51 @@ public class PackageDependencyValidatorTests
         string id,
         string version,
         string[] libTargetFrameworks,
-        (string Id, string VersionRange, string TargetFramework)[] dependencies)
+        (string Id, string VersionRange, string TargetFramework)[] dependencies,
+        bool includeReadmeMetadata = true,
+        bool includeReadmeFile = true)
     {
         var packagePath = Path.Combine(directory, $"{id}.{version}.nupkg");
+        var metadata = new XElement(
+            NuspecNamespace + "metadata",
+            new XElement(NuspecNamespace + "id", id),
+            new XElement(NuspecNamespace + "version", version),
+            new XElement(NuspecNamespace + "authors", "Filin Tests"),
+            new XElement(NuspecNamespace + "description", "Test package"));
+
+        if (includeReadmeMetadata)
+        {
+            metadata.Add(new XElement(NuspecNamespace + "readme", "README.md"));
+        }
+
+        metadata.Add(new XElement(
+            NuspecNamespace + "dependencies",
+            dependencies
+                .GroupBy(static dependency => dependency.TargetFramework, StringComparer.OrdinalIgnoreCase)
+                .Select(group =>
+                    new XElement(
+                        NuspecNamespace + "group",
+                        new XAttribute("targetFramework", group.Key),
+                        group.Select(dependency =>
+                            new XElement(
+                                NuspecNamespace + "dependency",
+                                new XAttribute("id", dependency.Id),
+                                new XAttribute("version", dependency.VersionRange)))))));
+
         var nuspec = new XDocument(
             new XDeclaration("1.0", "utf-8", null),
-            new XElement(
-                NuspecNamespace + "package",
-                new XElement(
-                    NuspecNamespace + "metadata",
-                    new XElement(NuspecNamespace + "id", id),
-                    new XElement(NuspecNamespace + "version", version),
-                    new XElement(NuspecNamespace + "authors", "Filin Tests"),
-                    new XElement(NuspecNamespace + "description", "Test package"),
-                    new XElement(
-                        NuspecNamespace + "dependencies",
-                        dependencies
-                            .GroupBy(static dependency => dependency.TargetFramework, StringComparer.OrdinalIgnoreCase)
-                            .Select(group =>
-                                new XElement(
-                                    NuspecNamespace + "group",
-                                    new XAttribute("targetFramework", group.Key),
-                                    group.Select(dependency =>
-                                        new XElement(
-                                            NuspecNamespace + "dependency",
-                                            new XAttribute("id", dependency.Id),
-                                            new XAttribute("version", dependency.VersionRange)))))))));
+            new XElement(NuspecNamespace + "package", metadata));
 
         using var archive = ZipFile.Open(packagePath, ZipArchiveMode.Create);
 
         foreach (var targetFramework in libTargetFrameworks)
         {
             _ = archive.CreateEntry($"lib/{targetFramework}/{id}.dll");
+        }
+
+        if (includeReadmeFile)
+        {
+            _ = archive.CreateEntry("README.md");
         }
 
         var entry = archive.CreateEntry($"{id}.nuspec");
