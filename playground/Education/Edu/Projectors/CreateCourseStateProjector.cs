@@ -7,7 +7,7 @@ using V1 = Edu.DomainEvents.V1;
 
 namespace Edu.Projectors;
 
-[Projector("CreateCourse")]
+[Projector("CreateCourse", InMemoryOnly = true)]
 [QueryEventTypes(1, "CourseCreated", "CourseRenamed")]
 [QueryTagParameters(1, "course")]
 [QueryEventTypes(2, "CourseCreated", "CourseRenamed")]

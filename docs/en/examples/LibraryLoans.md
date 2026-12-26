@@ -125,6 +125,10 @@ var evt => throw new UnexpectedEventTypeException(evt?.GetType())
 
 Business rule violations return explicit, strongly-typed `DecideResult` instances via `DomainErrors`, mapping directly to HTTP `422 Unprocessable Entity` RFC 7807 `ProblemDetails` responses.
 
+#### 6. In-Memory Projections
+
+`AddCopyStateProjector` (a single `CopyAddedToCatalog` event) and `MemberStatusStateProjector` (sparse `MemberSuspended`/`MemberReinstated` events) are marked `InMemoryOnly = true`. Their tiny event sets are cheaper to replay than to load from and save to `IProjectionStore`; larger copy, book, and member projections stay persistent, and `Playground.Web` still registers `AddProjectionStoreAdoNet()`.
+
 ---
 
 ## 🌐 REST API Endpoints Overview

@@ -136,6 +136,10 @@ var evt => throw UnexpectedEventTypeException(evt)
 
 Ошибки бизнес-правил возвращают `DecideResult` и отображаются в HTTP `422` Problem Details (`USERNAME_TAKEN`, `ACCOUNT_NOT_FOUND`, `ACCOUNT_CLOSED`).
 
+### 7. In-memory проекторы
+
+`AccountStateProjector`, `AccountViewProjector`, `UsernameChangeStateProjector` и `UsernameStateProjector` помечены `InMemoryOnly = true`: на username приходится лишь несколько небольших событий регистрации/захвата/закрытия/освобождения, поэтому replay дешевле load/save projection store. Агрегированный список аккаунтов остаётся персистентным, а `Playground.Web` по-прежнему подключает `AddProjectionStoreAdoNet()`.
+
 ---
 
 ## 🌐 REST API

@@ -146,6 +146,10 @@ var evt => throw UnexpectedEventTypeException(evt)
 
 Business rule violations return strongly-typed `DecideResult` domain errors mapped directly to HTTP `422 Unprocessable Entity` RFC 7807 responses (`USERNAME_TAKEN`, `ACCOUNT_NOT_FOUND`, `ACCOUNT_CLOSED`).
 
+#### 7. In-Memory Projections
+
+`AccountStateProjector`, `AccountViewProjector`, `UsernameChangeStateProjector`, and `UsernameStateProjector` are marked `InMemoryOnly = true`: each username sees only a handful of small register/claim/close/release events, so replay is cheaper than projection store load/save. The aggregate accounts list stays persistent, and `Playground.Web` still registers `AddProjectionStoreAdoNet()`.
+
 ---
 
 ## 🌐 REST API Endpoints Overview

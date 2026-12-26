@@ -7,7 +7,7 @@ using static ProductReviews.DomainEvents;
 
 namespace ProductReviews.Projectors;
 
-[Projector("ProductReviewStateProjector")]
+[Projector("ProductReviewStateProjector", InMemoryOnly = true)]
 [QueryEventTypes(1, "OrderPlaced")]
 [QueryTagParameters(1, "product", "customer")]
 [QueryEventTypes(2, "ProductReviewed")]

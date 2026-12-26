@@ -5,7 +5,7 @@ using V1 = QuickStart.DomainEvents.V1;
 namespace QuickStart;
 
 // <snippet:create-course-projector>
-[Projector("CreateCourseProjector")]
+[Projector("CreateCourseProjector", InMemoryOnly = true)]
 [QueryEventTypes(1, "CourseCreated")]
 [QueryTagParameters(1, "course")]
 [QueryEventTypes(2, "CourseCreated")]
@@ -43,7 +43,7 @@ sealed partial class CreateCourseProjector : IProjector<CourseNameState>
 // </snippet:create-course-projector>
 
 // <snippet:register-student-projector>
-[Projector("RegisterStudentProjector")]
+[Projector("RegisterStudentProjector", InMemoryOnly = true)]
 [QueryEventTypes("StudentRegistered")]
 [QueryTagParameters("student")]
 sealed partial class RegisterStudentProjector : IProjector<StudentRegistrationState>

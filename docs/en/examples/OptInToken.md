@@ -108,6 +108,10 @@ var evt => throw new UnexpectedEventTypeException(evt?.GetType())
 
 Business rule violations return explicit, strongly-typed `DecideResult` instances via `DomainErrors`, mapping directly to HTTP `422 Unprocessable Entity` RFC 7807 `ProblemDetails` responses.
 
+#### 6. In-Memory Projections
+
+`OptInStateProjector` and `OptInViewProjector` are marked `InMemoryOnly = true`: OTP state is ephemeral and consists of one or two small `SignUpInitiated`/`SignUpConfirmed` events, so replaying it is cheaper than persisting it. The aggregate opt-ins list stays persistent, and `Playground.Web` still registers `AddProjectionStoreAdoNet()`.
+
 ---
 
 ## 🌐 REST API Endpoints Overview

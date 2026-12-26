@@ -128,6 +128,10 @@ var evt => throw new UnexpectedEventTypeException(evt?.GetType())
 
 Ошибки возвращаются через `DecideResult`/`DomainErrors` (например, `PRICE_NO_LONGER_VALID`, `INVALID_PRODUCT_PRICE`) и отображаются в HTTP `422` Problem Details.
 
+### 6. In-memory проекторы
+
+`OrderViewProjector` помечен `InMemoryOnly = true`, потому что заказ строится из одного небольшого события `ProductsOrdered`; переиграть его дешевле, чем загружать и сохранять проекцию в `IProjectionStore`. Более крупные проекции (товары, история цен и списки заказов) остаются персистентными, а `Playground.Web` по-прежнему подключает `AddProjectionStoreAdoNet()`.
+
 ---
 
 ## 🌐 REST API

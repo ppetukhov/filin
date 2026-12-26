@@ -123,6 +123,10 @@ var evt => throw new UnexpectedEventTypeException(evt?.GetType())
 
 Нарушения бизнес-правил возвращают `DecideResult` через `DomainErrors` и отображаются в HTTP `422 Unprocessable Entity` (RFC 7807 `ProblemDetails`).
 
+#### 6. In-memory проекторы
+
+`CreateCourseStateProjector` (несколько событий `CourseCreated`/`CourseRenamed` на название курса) и `RegisterStudentProjector` (одно событие `StudentRegistered`) помечены `InMemoryOnly = true`. Переиграть эти небольшие наборы событий дешевле, чем загружать и сохранять их проекции в `IProjectionStore`; более крупные проекции остаются персистентными, а `Playground.Web` по-прежнему подключает `AddProjectionStoreAdoNet()`.
+
 ---
 
 ## 🌐 REST API

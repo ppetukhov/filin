@@ -7,7 +7,7 @@ using static OptInToken.DomainEvents;
 
 namespace OptInToken.Projectors;
 
-[Projector("OptInViewProjector")]
+[Projector("OptInViewProjector", InMemoryOnly = true)]
 [QueryEventTypes("SignUpInitiated", "SignUpConfirmed")]
 [QueryTagParameters("emailAddress", "otp")]
 sealed partial class OptInViewProjector : IProjector<OptInView>

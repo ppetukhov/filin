@@ -184,7 +184,7 @@ sealed partial class SubscribeStudentToCourseProjector : IProjector<StudentCours
 
 `UnexpectedEventTypeException` не входит в пакеты Filin; определите своё исключение-наследник `ProjectorException` (как в sample) или используйте собственный производный тип.
 
-Укажите `InMemoryOnly = true` в `[Projector]`, чтобы проекция не сохранялась в `IProjectionStore`: медиатор не загружает и не сохраняет её в projection store, пересобирает состояние из событий при промахе кэша и по-прежнему кэширует его в памяти. Существующие строки в БД игнорируются; если все проекторы in-memory, `AddProjectionStoreAdoNet()` можно не подключать.
+Укажите `InMemoryOnly = true` в `[Projector]`, чтобы проекция не сохранялась в `IProjectionStore`: медиатор не загружает и не сохраняет её в projection store, пересобирает состояние из событий при промахе кэша и по-прежнему кэширует его в памяти. Существующие строки в БД игнорируются; если все проекторы in-memory, `AddProjectionStoreAdoNet()` можно не подключать. В QuickStart проекторы `CreateCourseProjector` и `RegisterStudentProjector` помечены как in-memory, потому что в них попадает лишь несколько небольших событий; более крупные проекции сохраняют поведение по умолчанию.
 
 <!-- snippet:decider -->
 ```csharp

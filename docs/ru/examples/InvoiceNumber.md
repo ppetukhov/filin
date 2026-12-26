@@ -95,6 +95,10 @@ var evt => throw new UnexpectedEventTypeException(evt?.GetType())
 
 Нарушения правил возвращаются через `DecideResult`/`DomainErrors` и отображаются в HTTP `422` Problem Details.
 
+### 6. In-memory проекторы
+
+`InvoiceViewProjector` помечен `InMemoryOnly = true`, потому что представление счёта строится из одного события `InvoiceCreated`. Переиграть его дешевле, чем делать round-trip в projection store; состояние последовательности серии и список счетов остаются персистентными, а `Playground.Web` по-прежнему подключает `AddProjectionStoreAdoNet()`.
+
 ---
 
 ## 🌐 REST API
