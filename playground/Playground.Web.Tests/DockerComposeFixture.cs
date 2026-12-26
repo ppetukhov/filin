@@ -60,7 +60,11 @@ public sealed class DockerComposeFixture : IAsyncLifetime
         var repoRoot = Path.GetFullPath(Path.Combine(composeDir!, "..", ".."));
         var composeTestPath = Path.Combine(composeDir!, "docker-compose.test.yml");
 
-        var dockerArgs = $"compose --env-file \".env\" -p {ProjectName} --profile test -f \"{composePath}\" -f \"{composeTestPath}\" {arguments}";
+        var envFileArg = File.Exists(Path.Combine(repoRoot, ".env"))
+            ? " --env-file \".env\""
+            : "";
+
+        var dockerArgs = $"compose{envFileArg} -p {ProjectName} --profile test -f \"{composePath}\" -f \"{composeTestPath}\" {arguments}";
 
         var startInfo = new ProcessStartInfo
         {
