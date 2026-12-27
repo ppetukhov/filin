@@ -105,6 +105,55 @@ public sealed class InvalidProjectorNameCodeFixGuardTests
     }
 
     [Fact]
+    public async Task RegisterCodeFixes_UnresolvedAttribute_DoesNothing()
+    {
+        using var workspace = new AdhocWorkspace();
+        var document = QueryTagTestHelper.CreateDocument(workspace, """
+            namespace Sample;
+
+            [Unknown("Known")]
+            public sealed class KnownProjector;
+            """);
+        var root = await GetRootAsync(document);
+        var literal = root.DescendantNodes().OfType<LiteralExpressionSyntax>().Single();
+        var diagnostic = await CodeFixTestHelper.CreateDiagnosticAsync(
+            document,
+            DiagnosticDescriptors.InvalidProjectorNameId,
+            literal.Span);
+        var actions = await GetActionsAsync(document, diagnostic);
+
+        Assert.Empty(actions);
+    }
+
+    [Fact]
+    public void HasVersionArgument_WhenArgumentListIsNull_ReturnsFalse()
+    {
+        const string source = """
+            using Filin;
+
+            namespace Sample;
+
+            [Projector("Known")]
+            public sealed class KnownProjector;
+            """;
+        var compilation = GeneratorHarness.CreateCompilation(source);
+        var attribute = Microsoft.CodeAnalysis.CSharp.SyntaxFactory.Attribute(
+            Microsoft.CodeAnalysis.CSharp.SyntaxFactory.ParseName("Projector"));
+        var constructor = compilation
+            .GetTypeByMetadataName("Filin.ProjectorAttribute")!
+            .InstanceConstructors
+            .Single(static ctor => ctor.Parameters.Length == 2);
+        var method = typeof(InvalidProjectorNameCodeFixProvider).GetMethod(
+            "HasVersionArgument",
+            BindingFlags.NonPublic | BindingFlags.Static)
+            ?? throw new InvalidOperationException("Method 'HasVersionArgument' was not found.");
+
+        var result = (bool)method.Invoke(null, [attribute, constructor])!;
+
+        Assert.False(result);
+    }
+
+    [Fact]
     public async Task RemoveAttributeAsync_WhenTargetExpressionIsNotInAttribute_ReturnsSameDocument()
     {
         using var workspace = new AdhocWorkspace();

@@ -67,6 +67,25 @@ public sealed class InvalidProjectorNameAnalyzerTests
     }
 
     [Fact]
+    public async Task InvalidChainedProjectorName_ReportsDiagnostic()
+    {
+        const string source = """
+            using Filin;
+
+            namespace Sample;
+
+            [ChainedProjector("Invalid\tName")]
+            public sealed class InvalidChainedProjector;
+            """;
+
+        var diagnostics = await AnalyzeAsync(source);
+
+        var diagnostic = Assert.Single(diagnostics);
+        Assert.Equal(DiagnosticDescriptors.InvalidProjectorNameId, diagnostic.Id);
+        Assert.Contains("Invalid\tName", diagnostic.GetMessage(CultureInfo.InvariantCulture), StringComparison.Ordinal);
+    }
+
+    [Fact]
     public async Task ConstantAndNullProjectorNames_AreValidated()
     {
         const string source = """
@@ -155,6 +174,25 @@ public sealed class InvalidProjectorNameAnalyzerTests
         Assert.Equal("https://github.com/ppetukhov/filin/blob/main/docs/en/analyzer-rules.md#filin205", descriptor.HelpLinkUri);
         Assert.EndsWith(".", descriptor.MessageFormat.ToString(invariantCulture), StringComparison.Ordinal);
         Assert.DoesNotContain("{", descriptor.Title.ToString(invariantCulture), StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void IsProjectorAttribute_HandlesMissingAttributeSymbols()
+    {
+        var compilation = GeneratorHarness.CreateCompilation("public sealed class Sample;");
+        var projector = compilation.GetTypeByMetadataName("Filin.ProjectorAttribute")
+            ?? throw new InvalidOperationException("ProjectorAttribute was not found.");
+        var chained = compilation.GetTypeByMetadataName("Filin.ChainedProjectorAttribute")
+            ?? throw new InvalidOperationException("ChainedProjectorAttribute was not found.");
+        var unrelated = compilation.GetTypeByMetadataName("System.ObsoleteAttribute")
+            ?? throw new InvalidOperationException("ObsoleteAttribute was not found.");
+        var method = typeof(InvalidProjectorNameAnalyzer).GetMethod(
+            "IsProjectorAttribute",
+            System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Static)
+            ?? throw new InvalidOperationException("Method 'IsProjectorAttribute' was not found.");
+
+        Assert.True((bool)method.Invoke(null, [chained, null!, chained])!);
+        Assert.False((bool)method.Invoke(null, [unrelated, projector, null!])!);
     }
 
     static async Task<ImmutableArray<Diagnostic>> AnalyzeAsync(string source)

@@ -23,6 +23,34 @@ public sealed class ProjectorCodeFixGuardTests
     }
 
     [Fact]
+    public async Task RegisterCodeFixes_MissingInterfaceDiagnosticOnMalformedType_RegistersOnlyRemove()
+    {
+        const string source = """
+            using Filin;
+
+            namespace Sample;
+
+            [Projector("Known")]
+            public sealed class
+            {
+            }
+            """;
+
+        using var workspace = new AdhocWorkspace();
+        var document = QueryTagTestHelper.CreateDocument(workspace, source);
+        var root = await GetRootAsync(document);
+        var attribute = root.DescendantNodes().OfType<AttributeSyntax>().Single();
+        var diagnostic = await CodeFixTestHelper.CreateDiagnosticAsync(
+            document,
+            DiagnosticDescriptors.MissingProjectorInterfaceId,
+            attribute.Span);
+        var actions = await GetActionsAsync(document, diagnostic);
+
+        Assert.Single(actions);
+        Assert.Equal(ProjectorCodeFixProvider.RemoveProjectorAttributeEquivalenceKey, actions[0].EquivalenceKey);
+    }
+
+    [Fact]
     public async Task RegisterCodeFixes_MissingAttributeDiagnosticOutsideType_DoesNothing()
     {
         const string source = """

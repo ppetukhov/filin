@@ -82,6 +82,14 @@ public sealed class ChainProjectorProxyTests
     }
 
     [Fact]
+    public void DescriptorWithStageMissingProjectMethods_Throws()
+    {
+        var exception = Assert.Throws<InvalidOperationException>(() => ChainProjectorProxy<MissingProjectMethodDescriptor, ProxyCompositeState>.Instance);
+
+        Assert.Contains("does not expose a compatible static Project method", exception.Message, StringComparison.Ordinal);
+    }
+
+    [Fact]
     public void DescriptorWithMissingStateProperty_Throws()
     {
         var exception = Assert.Throws<InvalidOperationException>(() => ChainProjectorProxy<MissingStatePropertyDescriptor, ProxyCompositeState>.Instance);
@@ -99,6 +107,18 @@ public sealed class ChainProjectorProxyTests
         Assert.Equal("project failed", exception.Message);
     }
 
+#pragma warning disable CS8714
+    [Fact]
+    public void ComposeState_WhenActivatorReturnsNull_Throws()
+    {
+        var proxy = ChainProjectorProxy<NullableCompositeDescriptor, int?>.Instance;
+
+        var exception = Assert.Throws<InvalidOperationException>(() => proxy.ComposeState([new ProxyStageState()]));
+
+        Assert.Contains("Cannot create composite state", exception.Message, StringComparison.Ordinal);
+    }
+#pragma warning restore CS8714
+
     [Fact]
     public void ComposeState_WithWrongStageCount_Throws()
     {
@@ -115,6 +135,26 @@ public sealed class ChainProjectorProxyTests
         _ = Assert.Throws<ArgumentOutOfRangeException>(() => proxy.ProjectStageInitial(2, DomainEvent));
     }
 }
+
+#pragma warning disable CS8714
+[ChainStage(1, typeof(ProxyStageProjector), "Value")]
+sealed class NullableCompositeDescriptor : IProjector<int?>
+{
+    public static ProjectorId ProjectorId => new("NullableComposite");
+
+    public static bool InMemoryOnly => true;
+
+    public static DcbQuery GetQuery(Tags tags) => default;
+
+    public static ProjectionId GetProjectionId(Tags tags) => default;
+
+    public static int? Project(DcbEventSequenced domainEvent) => null;
+
+    public static int? Project(DcbEventSequenced domainEvent, int? state) => state;
+
+    public static DcbQuery GetStageQuery(int stage, Tags commandTags, int? state) => default;
+}
+#pragma warning restore CS8714
 
 abstract class ProxyDescriptorBase : IProjector<ProxyCompositeState>
 {
@@ -209,6 +249,28 @@ sealed class InvalidFromStageDescriptor : ProxyDescriptorBase
 sealed class NonProjectorStageDescriptor : ProxyDescriptorBase
 {
     public static DcbQuery GetStageQuery(int stage, Tags commandTags, ProxyCompositeState? state) => default;
+}
+
+[ChainStage(1, typeof(MissingProjectMethodStageProjector), nameof(ProxyCompositeState.Stage))]
+[ChainStageTag(1, "stage")]
+sealed class MissingProjectMethodDescriptor : ProxyDescriptorBase
+{
+    public static DcbQuery GetStageQuery(int stage, Tags commandTags, ProxyCompositeState? state) => default;
+}
+
+sealed class MissingProjectMethodStageProjector : IProjector<ProxyStageState>
+{
+    static ProjectorId IProjector<ProxyStageState>.ProjectorId => new("MissingProjectMethodStage");
+
+    static bool IProjector<ProxyStageState>.InMemoryOnly => true;
+
+    static DcbQuery IProjector<ProxyStageState>.GetQuery(Tags tags) => default;
+
+    static ProjectionId IProjector<ProxyStageState>.GetProjectionId(Tags tags) => default;
+
+    static ProxyStageState IProjector<ProxyStageState>.Project(DcbEventSequenced domainEvent) => new();
+
+    static ProxyStageState IProjector<ProxyStageState>.Project(DcbEventSequenced domainEvent, ProxyStageState state) => state;
 }
 
 [ChainStage(1, typeof(ProxyStageProjector), "Missing")]

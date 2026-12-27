@@ -150,6 +150,35 @@ public partial class ChainStateManagerTests
     }
 
     [Fact]
+    public async Task ExecuteAsync_ChainCommand_WhenRetryBlockCompleted_ThrowsSystemTooBusy()
+    {
+        var store = new RecordingEventStore(
+        [
+            CreateEvent(1, "CopyLent", tag: "copy:c1", payload: "m1")
+        ]);
+        var appendBlock = new TestAppendEventsBlock(store);
+        var projector = CreateCopyMemberBookProjector();
+        using var harness = new ChainHarness<ChainCompositeState>(store, projector, appendEventsBlock: appendBlock);
+        store.OnRead = (readIndex, _) =>
+        {
+            if (readIndex == 2)
+            {
+                harness.StateManager.LoadStateBlock.Complete();
+                store.AddEvent(CreateEvent(2, "MemberSuspended", tag: "member:m1", payload: "suspended"));
+            }
+        };
+        var decider = new DelegateDeciderProxy<ChainTestCommand, ChainCompositeState>(
+            decideWithState: (_, _) => DecideResult.Success(CreateChainEvent("CopyLent")));
+        using var handler = new CommandHandler<ChainTestCommand, ChainCompositeState>(decider, harness.StateManager);
+
+        var exception = await Assert.ThrowsAsync<MediatorException>(() =>
+            handler.ExecuteAsync(new ChainTestCommand(), TestContext.Current.CancellationToken));
+
+        Assert.Equal("System too busy", exception.Message);
+        Assert.Equal(0, appendBlock.AttemptCount);
+    }
+
+    [Fact]
     public async Task ExecuteAsync_ChainCommand_WhenEarlyConflictsExceedLimit_ThrowsTooManyConflictsWithoutDeciderOrAppend()
     {
         var store = new RecordingEventStore(

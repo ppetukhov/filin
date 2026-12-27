@@ -1,5 +1,6 @@
 using System.Collections.Immutable;
 using System.Globalization;
+using System.Reflection;
 
 using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CSharp;
@@ -340,6 +341,214 @@ public sealed class ProjectorAttributeAnalyzerTests
         Assert.Equal(expectedTitle, descriptor.Title.ToString(culture));
         Assert.Equal(expectedMessage, diagnostics.Single().GetMessage(culture));
         Assert.Equal(expectedDescription, descriptor.Description.ToString(culture));
+    }
+
+    [Fact]
+    public async Task MinimalIProjectorOnlyCompilation_ReportsMissingAttribute()
+    {
+        const string source = """
+            namespace Filin
+            {
+                public interface IProjector<TState>
+                    where TState : notnull
+                {
+                }
+            }
+
+            namespace Sample
+            {
+                public sealed record CourseState;
+
+                public sealed class CreateCourseProjector : Filin.IProjector<CourseState>;
+            }
+            """;
+        var compilation = CreateCompilationWithoutFilinAbstractions(source);
+
+        Assert.Empty(compilation.GetDiagnostics(TestContext.Current.CancellationToken).Where(static diagnostic => diagnostic.Severity == DiagnosticSeverity.Error));
+
+        var diagnostics = await compilation
+            .WithAnalyzers([new ProjectorAttributeAnalyzer()])
+            .GetAnalyzerDiagnosticsAsync(TestContext.Current.CancellationToken);
+
+        var diagnostic = Assert.Single(diagnostics, static item =>
+            item.Id is DiagnosticDescriptors.MissingProjectorAttributeId or DiagnosticDescriptors.MissingProjectorInterfaceId);
+        Assert.Equal(DiagnosticDescriptors.MissingProjectorAttributeId, diagnostic.Id);
+        Assert.Contains("IProjector<TState>", diagnostic.GetMessage(CultureInfo.InvariantCulture), StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public async Task MinimalIChainedProjectorOnlyCompilation_ReportsMissingAttribute()
+    {
+        const string source = """
+            namespace Filin
+            {
+                public interface IChainedProjector<TState>
+                    where TState : notnull
+                {
+                }
+            }
+
+            namespace Sample
+            {
+                public sealed record LoanState;
+
+                public sealed class LoanStateProjector : Filin.IChainedProjector<LoanState>;
+            }
+            """;
+        var compilation = CreateCompilationWithoutFilinAbstractions(source);
+
+        Assert.Empty(compilation.GetDiagnostics(TestContext.Current.CancellationToken).Where(static diagnostic => diagnostic.Severity == DiagnosticSeverity.Error));
+
+        var diagnostics = await compilation
+            .WithAnalyzers([new ProjectorAttributeAnalyzer()])
+            .GetAnalyzerDiagnosticsAsync(TestContext.Current.CancellationToken);
+
+        var diagnostic = Assert.Single(diagnostics, static item =>
+            item.Id is DiagnosticDescriptors.MissingProjectorAttributeId or DiagnosticDescriptors.MissingProjectorInterfaceId);
+        Assert.Equal(DiagnosticDescriptors.MissingProjectorAttributeId, diagnostic.Id);
+        Assert.Contains("IChainedProjector<TState>", diagnostic.GetMessage(CultureInfo.InvariantCulture), StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void ImplementsInterface_MatchesInterfaceItself()
+    {
+        var compilation = GeneratorHarness.CreateCompilation("public sealed class Sample;");
+        var projectorType = compilation.GetTypeByMetadataName("Filin.IProjector`1")
+            ?? throw new InvalidOperationException("IProjector was not found.");
+        var method = typeof(ProjectorAttributeAnalyzer).GetMethod(
+            "ImplementsInterface",
+            System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Static)
+            ?? throw new InvalidOperationException("Method 'ImplementsInterface' was not found.");
+
+        var result = (bool)method.Invoke(null, [projectorType, projectorType])!;
+
+        Assert.True(result);
+    }
+
+    [Fact]
+    public async Task MetadataProjectorsWithAndWithoutAttributes_DoNotReportDiagnostics()
+    {
+        const string externalSource = """
+            using Filin;
+
+            namespace External;
+
+            public sealed record CourseState;
+
+            [Projector("AttributeOnly")]
+            public sealed class AttributeOnly;
+
+            [ChainedProjector("ChainedAttributeOnly")]
+            public sealed class ChainedAttributeOnly;
+
+            public sealed class MissingAttributeProjector : IProjector<CourseState>
+            {
+                public static ProjectorId ProjectorId => new("MissingAttribute");
+                public static bool InMemoryOnly => false;
+                public static ProjectionId GetProjectionId(Tags tags) => throw new NotImplementedException();
+                public static DcbQuery GetQuery(Tags tags) => throw new NotImplementedException();
+                public static CourseState Project(DcbEventSequenced domainEvent) => throw new NotImplementedException();
+                public static CourseState Project(DcbEventSequenced domainEvent, CourseState state) => throw new NotImplementedException();
+            }
+            """;
+        var externalCompilation = GeneratorHarness.CreateCompilation(externalSource, assemblyName: "ExternalProjectors");
+        using var stream = new MemoryStream();
+        var emitResult = externalCompilation.Emit(stream, cancellationToken: TestContext.Current.CancellationToken);
+
+        Assert.True(emitResult.Success, string.Join(Environment.NewLine, emitResult.Diagnostics));
+
+        var reference = MetadataReference.CreateFromImage(stream.ToArray());
+        var consumerCompilation = CSharpCompilation.Create(
+            "Consumer",
+            [CSharpSyntaxTree.ParseText(
+                "namespace Consumer; public sealed class Placeholder;",
+                new CSharpParseOptions(LanguageVersion.Preview),
+                cancellationToken: TestContext.Current.CancellationToken)],
+            [.. GeneratorHarness.MetadataReferences, reference],
+            new CSharpCompilationOptions(OutputKind.DynamicallyLinkedLibrary, nullableContextOptions: NullableContextOptions.Enable));
+
+        var diagnostics = await consumerCompilation
+            .WithAnalyzers([new ProjectorAttributeAnalyzer()])
+            .GetAnalyzerDiagnosticsAsync(TestContext.Current.CancellationToken);
+
+        Assert.Empty(diagnostics.Where(static diagnostic =>
+            diagnostic.Id is DiagnosticDescriptors.MissingProjectorAttributeId or DiagnosticDescriptors.MissingProjectorInterfaceId));
+
+        var projectorType = GetType(consumerCompilation, "Filin.IProjector`1");
+        var chainedProjectorType = GetType(consumerCompilation, "Filin.IChainedProjector`1");
+        var projectorAttribute = GetType(consumerCompilation, "Filin.ProjectorAttribute");
+        var chainedProjectorAttribute = GetType(consumerCompilation, "Filin.ChainedProjectorAttribute");
+        var analyzeSymbol = typeof(ProjectorAttributeAnalyzer).GetMethod(
+            "AnalyzeSymbol",
+            BindingFlags.NonPublic | BindingFlags.Static)
+            ?? throw new InvalidOperationException("Method 'AnalyzeSymbol' was not found.");
+        var reportMissingAttribute = typeof(ProjectorAttributeAnalyzer).GetMethod(
+            "ReportMissingAttribute",
+            BindingFlags.NonPublic | BindingFlags.Static)
+            ?? throw new InvalidOperationException("Method 'ReportMissingAttribute' was not found.");
+
+        foreach (var typeName in new[] { "External.AttributeOnly", "External.ChainedAttributeOnly" })
+        {
+            var metadataType = GetType(consumerCompilation, typeName);
+            var context = CreateSymbolAnalysisContext(consumerCompilation, metadataType);
+            analyzeSymbol.Invoke(null, [context, projectorType, chainedProjectorType, projectorAttribute, chainedProjectorAttribute]);
+        }
+
+        var missingAttributeType = GetType(consumerCompilation, "External.MissingAttributeProjector");
+        var missingContext = CreateSymbolAnalysisContext(consumerCompilation, missingAttributeType);
+        reportMissingAttribute.Invoke(
+            null,
+            [missingContext, missingAttributeType, "Filin.IProjector<TState>", "[Projector]"]);
+    }
+
+    static INamedTypeSymbol GetType(Compilation compilation, string metadataName) =>
+        compilation.GetTypeByMetadataName(metadataName)
+        ?? throw new InvalidOperationException($"Type '{metadataName}' was not found.");
+
+    static SymbolAnalysisContext CreateSymbolAnalysisContext(Compilation compilation, ISymbol symbol)
+    {
+        var constructor = typeof(SymbolAnalysisContext)
+            .GetConstructors(BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic)
+            .Single(candidate =>
+            {
+                var parameterTypes = candidate.GetParameters().Select(static parameter => parameter.ParameterType).ToArray();
+
+                return parameterTypes.Length == 6 &&
+                    parameterTypes[0] == typeof(ISymbol) &&
+                    parameterTypes[1] == typeof(Compilation) &&
+                    parameterTypes[2] == typeof(AnalyzerOptions) &&
+                    parameterTypes[3] == typeof(Action<Diagnostic>) &&
+                    parameterTypes[4] == typeof(Func<Diagnostic, bool>) &&
+                    parameterTypes[5] == typeof(CancellationToken);
+            });
+        var arguments = new object?[]
+        {
+            symbol,
+            compilation,
+            new AnalyzerOptions([]),
+            new Action<Diagnostic>(static _ => throw new InvalidOperationException("Unexpected diagnostic.")),
+            new Func<Diagnostic, bool>(static _ => true),
+            TestContext.Current.CancellationToken
+        };
+
+        return (SymbolAnalysisContext)constructor.Invoke(arguments);
+    }
+
+    static CSharpCompilation CreateCompilationWithoutFilinAbstractions(string source)
+    {
+        var references = GeneratorHarness.MetadataReferences
+            .Where(static reference =>
+                reference is not PortableExecutableReference { FilePath: string path } ||
+                !string.Equals(Path.GetFileName(path), "Filin.Abstractions.dll", StringComparison.OrdinalIgnoreCase))
+            .ToImmutableArray();
+
+        return CSharpCompilation.Create(
+            "TestProject",
+            [CSharpSyntaxTree.ParseText(source, new CSharpParseOptions(LanguageVersion.Preview))],
+            references,
+            new CSharpCompilationOptions(
+                OutputKind.DynamicallyLinkedLibrary,
+                nullableContextOptions: NullableContextOptions.Enable));
     }
 
     [Fact]

@@ -449,6 +449,128 @@ public sealed class CommandQueryEventTagAnalysisTests
     }
 
     [Fact]
+    public void TryGetEventTagInfo_RejectsEventTagOnMethodParameter()
+    {
+        const string source = """
+            using System;
+
+            using Filin;
+
+            namespace Sample;
+
+            public sealed class Holder
+            {
+                public void Handle([EventTag("parameter")] Guid id)
+                {
+                }
+            }
+            """;
+        var compilation = GeneratorHarness.CreateCompilation(source);
+        var eventTagAttribute = GetType(compilation, "Filin.EventTagAttribute");
+        var method = GetType(compilation, "Sample.Holder").GetMembers("Handle").OfType<IMethodSymbol>().Single();
+        var parameterAttribute = method.Parameters[0].GetAttributes().Single();
+
+        Assert.False(CommandQueryEventTagAnalysis.TryGetEventTagInfo(
+            parameterAttribute,
+            eventTagAttribute,
+            out _,
+            out _,
+            out _));
+    }
+
+    [Fact]
+    public void TryGetEventTagInfo_RejectsMetadataAttributeWithoutSyntaxReference()
+    {
+        const string externalSource = """
+            using Filin;
+
+            namespace External;
+
+            [EventTag("metadata")]
+            public sealed class MetadataEvent;
+            """;
+        const string consumerSource = """
+            namespace Consumer;
+
+            public sealed class Placeholder;
+            """;
+        var externalCompilation = GeneratorHarness.CreateCompilation(externalSource, assemblyName: "ExternalEventTag");
+        using var stream = new MemoryStream();
+        var emitResult = externalCompilation.Emit(stream, cancellationToken: TestContext.Current.CancellationToken);
+
+        Assert.True(emitResult.Success, string.Join(Environment.NewLine, emitResult.Diagnostics));
+
+        var reference = MetadataReference.CreateFromImage(stream.ToArray());
+        var consumerCompilation = CSharpCompilation.Create(
+            "Consumer",
+            [CSharpSyntaxTree.ParseText(consumerSource, new CSharpParseOptions(LanguageVersion.Preview), cancellationToken: TestContext.Current.CancellationToken)],
+            [.. GeneratorHarness.MetadataReferences, reference],
+            new CSharpCompilationOptions(OutputKind.DynamicallyLinkedLibrary));
+        var metadataAttribute = GetType(consumerCompilation, "External.MetadataEvent").GetAttributes().Single();
+        var eventTagAttribute = GetType(consumerCompilation, "Filin.EventTagAttribute");
+
+        Assert.False(CommandQueryEventTagAnalysis.TryGetEventTagInfo(
+            metadataAttribute,
+            eventTagAttribute,
+            out _,
+            out _,
+            out _));
+    }
+
+    [Fact]
+    public void TryGetEventTagTarget_DetachedParameterAttribute_ReturnsFalse()
+    {
+        var (_, model) = CodeFixTestHelper.CreateSyntaxModel("public sealed class Sample;");
+        var attribute = SyntaxFactory.Attribute(
+            SyntaxFactory.ParseName("EventTag"),
+            SyntaxFactory.AttributeArgumentList(
+                SyntaxFactory.SingletonSeparatedList(
+                    SyntaxFactory.AttributeArgument(
+                        SyntaxFactory.LiteralExpression(
+                            SyntaxKind.StringLiteralExpression,
+                            SyntaxFactory.Literal("value"))))));
+        var parameter = SyntaxFactory
+            .Parameter(SyntaxFactory.Identifier("value"))
+            .WithAttributeLists(
+                SyntaxFactory.SingletonList(
+                    SyntaxFactory.AttributeList(
+                        SyntaxFactory.SingletonSeparatedList(attribute))));
+        var detachedAttribute = parameter.AttributeLists[0].Attributes[0];
+
+        Assert.False(CommandQueryEventTagAnalysis.TryGetEventTagTarget(
+            model,
+            detachedAttribute,
+            TestContext.Current.CancellationToken,
+            out var target,
+            out var isDynamic));
+        Assert.Null(target);
+        Assert.False(isDynamic);
+    }
+
+    [Fact]
+    public void GetAttributeValueLocation_UsesAttributeLocation_WhenValueExpressionIsMissing()
+    {
+        const string source = """
+            using System;
+
+            namespace Sample;
+
+            [Obsolete]
+            public sealed class Marked;
+            """;
+        var (tree, _) = CodeFixTestHelper.CreateSyntaxModel(source);
+        var attribute = CodeFixTestHelper.FindAttribute(tree, "Obsolete");
+        var method = typeof(CommandQueryEventTagAnalysis).GetMethod(
+            "GetAttributeValueLocation",
+            System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Static)
+            ?? throw new InvalidOperationException("Method 'GetAttributeValueLocation' was not found.");
+
+        var location = (Location)method.Invoke(null, [attribute])!;
+
+        Assert.Equal(attribute.GetLocation().SourceSpan, location.SourceSpan);
+    }
+
+    [Fact]
     public void GetAttributeValueExpression_ReturnsNullForMissingOrNamedOnlyArguments()
     {
         const string source = """

@@ -43,9 +43,28 @@ public sealed class ChainDescriptorParserTests
             public Action? Callback { get; init; }
             public object? ObjectValue { get; init; }
             public IComparable? Comparable { get; init; }
+            public Nested.ImmutableArray<string>? NestedImmutable { get; init; }
+            public string[][]? Jagged { get; init; }
+            public ImmutableArray<int>? NullableImmutable { get; init; }
+            public ImmutableArray<int>?[]? NullableImmutableElements { get; init; }
+            public GenericStruct<int>?[]? NullableGenericElements { get; init; }
+            public Action?[]? ActionArray { get; init; }
+            public IComparable?[]? ComparableArray { get; init; }
+            public dynamic?[]? DynamicArray { get; init; }
         }
 
         public sealed class GenericBookState<T>;
+
+        public struct GenericStruct<T>
+        {
+        }
+
+        public static class Nested
+        {
+            public sealed class ImmutableArray<T> : List<T>
+            {
+            }
+        }
 
         public abstract record AbstractLoanState
         {
@@ -566,6 +585,7 @@ public sealed class ChainDescriptorParserTests
     [InlineData("nameof(CopyState.Ints)")]
     [InlineData("nameof(CopyState.NullableInts)")]
     [InlineData("nameof(CopyState.NullableStrings)")]
+    [InlineData("nameof(CopyState.NestedImmutable)")]
     public void SupportedFromStateTypes_ProduceNoDiagnostics(string fromStateExpression)
     {
         var descriptor = """
@@ -590,6 +610,13 @@ public sealed class ChainDescriptorParserTests
     [InlineData("nameof(CopyState.Callback)")]
     [InlineData("nameof(CopyState.ObjectValue)")]
     [InlineData("nameof(CopyState.Comparable)")]
+    [InlineData("nameof(CopyState.Jagged)")]
+    [InlineData("nameof(CopyState.NullableImmutable)")]
+    [InlineData("nameof(CopyState.NullableImmutableElements)")]
+    [InlineData("nameof(CopyState.NullableGenericElements)")]
+    [InlineData("nameof(CopyState.ActionArray)")]
+    [InlineData("nameof(CopyState.ComparableArray)")]
+    [InlineData("nameof(CopyState.DynamicArray)")]
     public void UnsupportedFromStateTypes_ReportFil207(string fromStateExpression)
     {
         var descriptor = """
@@ -862,6 +889,141 @@ public sealed class ChainDescriptorParserTests
         Assert.NotEqual(expectedEnglishTitle, descriptor.Title.ToString(russian));
         Assert.DoesNotContain("{", descriptor.Title.ToString(russian), StringComparison.Ordinal);
         Assert.EndsWith(".", descriptor.MessageFormat.ToString(russian), StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void NullStageProjectorArgument_ReportsFil206()
+    {
+        const string descriptor = """
+            [ChainedProjector("LoanStateProjector")]
+            [ChainStage(1, null, nameof(LoanState.Copy))]
+            [ChainStageTag(1, "copy")]
+            public sealed partial class LoanStateProjector : IChainedProjector<LoanState>;
+            """;
+        var source = StageProjectors + "\n" + descriptor;
+
+        var diagnostics = GetChainDiagnostics(Run(source));
+
+        var diagnostic = Assert.Single(diagnostics, static item => item.Id == DiagnosticDescriptors.InvalidChainedProjectorId);
+        Assert.Contains("Sample.LoanStateProjector", diagnostic.GetMessage(CultureInfo.InvariantCulture), StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void NullStatePropertyArgument_ReportsFil206()
+    {
+        const string descriptor = """
+            [ChainedProjector("LoanStateProjector")]
+            [ChainStage(1, typeof(CopyStateProjector), null)]
+            [ChainStageTag(1, "copy")]
+            public sealed partial class LoanStateProjector : IChainedProjector<LoanState>;
+            """;
+        var source = StageProjectors + "\n" + descriptor;
+
+        var diagnostics = GetChainDiagnostics(Run(source));
+
+        Assert.Contains(diagnostics, static diagnostic => diagnostic.Id == DiagnosticDescriptors.InvalidChainedProjectorId);
+    }
+
+    [Fact]
+    public void ZeroStageNumber_ReportsFil206AndFil207()
+    {
+        const string descriptor = """
+            [ChainedProjector("LoanStateProjector")]
+            [ChainStage(0, typeof(CopyStateProjector), nameof(LoanState.Copy))]
+            [ChainStageTag(1, "copy")]
+            public sealed partial class LoanStateProjector : IChainedProjector<LoanState>;
+            """;
+        var source = StageProjectors + "\n" + descriptor;
+
+        var diagnostics = GetChainDiagnostics(Run(source));
+
+        Assert.Contains(diagnostics, static diagnostic => diagnostic.Id == DiagnosticDescriptors.InvalidChainedProjectorId);
+        Assert.Contains(diagnostics, static diagnostic => diagnostic.Id == DiagnosticDescriptors.InvalidChainStageTagId);
+    }
+
+    [Fact]
+    public void NullTagParameterArgument_ReportsFil207()
+    {
+        const string descriptor = """
+            [ChainedProjector("LoanStateProjector")]
+            [ChainStage(1, typeof(CopyStateProjector), nameof(LoanState.Copy))]
+            [ChainStageTag(1, null)]
+            public sealed partial class LoanStateProjector : IChainedProjector<LoanState>;
+            """;
+        var source = StageProjectors + "\n" + descriptor;
+
+        var diagnostics = GetChainDiagnostics(Run(source));
+
+        Assert.Contains(diagnostics, static diagnostic => diagnostic.Id == DiagnosticDescriptors.InvalidChainStageTagId);
+    }
+
+    [Fact]
+    public void DerivedTagFromStageWithInvalidProjector_ReportsFil207()
+    {
+        const string descriptor = """
+            [ChainedProjector("LoanStateProjector")]
+            [ChainStage(1, typeof(NotAProjector), nameof(LoanState.Copy))]
+            [ChainStageTag(1, "copy")]
+            [ChainStage(2, typeof(MemberStateProjector), nameof(LoanState.Member))]
+            [ChainStageTag(2, "member", FromStage = 1, FromState = nameof(CopyState.BorrowerId))]
+            public sealed partial class LoanStateProjector : IChainedProjector<LoanState>;
+            """;
+        var source = StageProjectors + "\n" + descriptor;
+
+        var diagnostics = GetChainDiagnostics(Run(source));
+
+        Assert.Contains(diagnostics, static diagnostic => diagnostic.Id == DiagnosticDescriptors.InvalidChainedProjectorId);
+        var tagDiagnostic = Assert.Single(diagnostics, static diagnostic => diagnostic.Id == DiagnosticDescriptors.InvalidChainStageTagId);
+        AssertLocationLine(source, tagDiagnostic, "FromState = nameof(CopyState.BorrowerId)");
+    }
+
+    [Fact]
+    public void StageWithQueryIdOnlyTagParameter_ProducesNoChainDiagnostics()
+    {
+        const string memberProjector = """
+            [Projector("MemberStateProjector")]
+            [QueryEventTypes(0, "MemberSuspended")]
+            [QueryTagParameters(1, "member")]
+            public sealed partial class MemberStateProjector : IProjector<MemberState>
+            {
+                public static MemberState Project(DcbEventSequenced domainEvent) => throw new NotImplementedException();
+                public static MemberState Project(DcbEventSequenced domainEvent, MemberState state) => throw new NotImplementedException();
+            }
+            """;
+        var projectors = ReplaceProjector(StageProjectors, "MemberStateProjector", memberProjector);
+        const string descriptor = """
+            [ChainedProjector("LoanStateProjector")]
+            [ChainStage(1, typeof(MemberStateProjector), nameof(LoanState.Member))]
+            [ChainStageTag(1, "member")]
+            public sealed partial class LoanStateProjector : IChainedProjector<LoanState>;
+            """;
+        var source = projectors + "\n" + descriptor;
+
+        Assert.Empty(GetChainDiagnostics(Run(source)));
+    }
+
+    [Fact]
+    public void StageWithoutQueryTagParameters_ProducesNoChainDiagnostics()
+    {
+        const string memberProjector = """
+            [Projector("MemberStateProjector")]
+            [QueryEventTypes("MemberSuspended")]
+            [QueryTags("tenant:1")]
+            public sealed partial class MemberStateProjector : IProjector<MemberState>
+            {
+                public static MemberState Project(DcbEventSequenced domainEvent) => throw new NotImplementedException();
+                public static MemberState Project(DcbEventSequenced domainEvent, MemberState state) => throw new NotImplementedException();
+            }
+            """;
+        var projectors = ReplaceProjector(StageProjectors, "MemberStateProjector", memberProjector);
+        const string descriptor = """
+            [ChainedProjector("LoanStateProjector")]
+            [ChainStage(1, typeof(MemberStateProjector), nameof(LoanState.Member))]
+            public sealed partial class LoanStateProjector : IChainedProjector<LoanState>;
+            """;
+        var source = projectors + "\n" + descriptor;
+
+        Assert.Empty(GetChainDiagnostics(Run(source)));
     }
 
     static GeneratorRunResult Run(string source) => GeneratorHarness.Run(source);

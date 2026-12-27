@@ -265,6 +265,31 @@ public sealed class ProjectorCodeFixTests
     }
 
     [Fact]
+    public async Task ImplementFix_HandlesSemicolonTypeDeclaration()
+    {
+        const string source = """
+            using System;
+            using Filin;
+
+            namespace Sample;
+
+            [Projector("CreateCourse")]
+            public sealed partial class CreateCourseProjector;
+
+            public sealed partial class CreateCourseProjector
+            {
+                public static CourseState Project(DcbEventSequenced domainEvent) => throw new NotImplementedException();
+            }
+
+            public sealed record CourseState;
+            """;
+
+        var result = await ApplyImplementFixAsync(source, "IProjector<CourseState>", requireCompilationSuccessAfterFix: false);
+
+        Assert.Contains(": IProjector<CourseState>;", NormalizeNewLines(result.Text), StringComparison.Ordinal);
+    }
+
+    [Fact]
     public async Task ImplementFix_InfersStateFromSingleParameterProjectMethod()
     {
         const string source = """

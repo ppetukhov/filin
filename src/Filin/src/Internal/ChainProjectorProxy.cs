@@ -1,6 +1,5 @@
 using System.Diagnostics.CodeAnalysis;
 using System.Reflection;
-using System.Runtime.ExceptionServices;
 
 namespace Filin.Internal;
 
@@ -164,18 +163,8 @@ sealed class ChainProjectorProxy<TProjector, TState> : IChainProjectorProxy<TSta
         projectorType.GetMethod("Project", BindingFlags.Public | BindingFlags.Static, binder: null, parameterTypes, modifiers: null)
         ?? throw new InvalidOperationException($"Chain stage projector '{projectorType.FullName}' referenced by '{descriptorType.FullName}' does not expose a compatible static Project method.");
 
-    static TResult Invoke<TResult>(MethodInfo method, object? instance, object?[] arguments)
-    {
-        try
-        {
-            return (TResult)method.Invoke(instance, arguments)!;
-        }
-        catch (TargetInvocationException ex) when (ex.InnerException is not null)
-        {
-            ExceptionDispatchInfo.Capture(ex.InnerException).Throw();
-            throw;
-        }
-    }
+    static TResult Invoke<TResult>(MethodInfo method, object? instance, object?[] arguments) =>
+        (TResult)method.Invoke(instance, BindingFlags.DoNotWrapExceptions, binder: null, arguments, culture: null)!;
 
     sealed record StageDescriptor(
         int Stage,

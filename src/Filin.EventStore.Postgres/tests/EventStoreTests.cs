@@ -187,6 +187,17 @@ public sealed class EventStoreTests : IDisposable
         _ = Assert.Throws<OperationCanceledException>(() => enumerable.GetAsyncEnumerator(cts.Token));
     }
 
+    [Fact]
+    public void Subscribe_WithAfterPosition_WhenTokenCanceledBeforeEnumeration_Throws()
+    {
+        using var cts = new CancellationTokenSource();
+        cts.Cancel();
+
+        var enumerable = _store.Subscribe(default, new EventPosition(5));
+
+        _ = Assert.Throws<OperationCanceledException>(() => enumerable.GetAsyncEnumerator(cts.Token));
+    }
+
     public void Dispose()
     {
         _store.Dispose();

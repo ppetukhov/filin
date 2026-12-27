@@ -65,6 +65,7 @@ sealed partial class EventStore(
 
         var opt = options.Value;
         await using var command = commandFactory.CreateReadEventsWithCheckpointCommand(after, query);
+        ReadResult result;
 
         try
         {
@@ -74,14 +75,12 @@ sealed partial class EventStore(
             }
 
             await using var reader = await command.ExecuteReaderAsync(cancellationToken).ConfigureAwait(false);
-            var result = await EventRowMapper.ReadResultAsync(reader, opt, _logger, cancellationToken).ConfigureAwait(false);
+            result = await EventRowMapper.ReadResultAsync(reader, opt, _logger, cancellationToken).ConfigureAwait(false);
 
             if (_logger.IsEnabled(LogLevel.Debug))
             {
                 _logger.EventsReaded(result.Events.Count);
             }
-
-            return result;
         }
         catch (OperationCanceledException)
         {
@@ -98,6 +97,8 @@ sealed partial class EventStore(
 
             throw EventStoreException(ex);
         }
+
+        return result;
     }
 
     /// <inheritdoc/>
