@@ -6,6 +6,35 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+## [Filin 0.4.0] - 2026-12-27
+
+### Added
+- add InMemoryOnly projector option (#63)
+
+### Changed
+- **BREAKING:** add chained reads support (#79)
+
+### Fixed
+- ignore propagated completion after SaveProjectionBlock disposal (#77)
+
+## [Filin.Abstractions 0.6.0] - 2026-12-27
+
+### Added
+- add InMemoryOnly projector option (#63)
+
+### Changed
+- **BREAKING:** add chained reads support (#79)
+
+## [Filin.EventStore.Postgres 0.2.0] - 2026-12-27
+
+### Changed
+- **BREAKING:** add chained reads support (#79)
+
+## [Filin.ProjectionStore.AdoNet 0.2.5] - 2026-12-27
+
+### Added
+- add InMemoryOnly projector option (#63)
+
 ## [Filin 0.3.4] - 2026-12-26
 
 ### Changed

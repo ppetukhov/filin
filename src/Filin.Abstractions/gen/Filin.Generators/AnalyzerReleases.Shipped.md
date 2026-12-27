@@ -22,3 +22,12 @@ FILIN403 | Usage | Warning | MissingQueryEventTypes
 FILIN404 | Usage | Warning | MissingProjectorQueryEventTypes
 FILIN501 | Design | Warning | UnusedCommandQueryEventTag
 FILIN502 | Naming | Warning | InvalidTagName
+
+## Release 0.6.0
+
+### New Rules
+Rule ID | Category | Severity | Notes
+--------|----------|----------|-------
+FILIN206 | Design | Warning | InvalidChainedProjector
+FILIN207 | Design | Warning | InvalidChainStageTag
+FILIN208 | Design | Warning | DuplicateChainStageEventType

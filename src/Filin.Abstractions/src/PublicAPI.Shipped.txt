@@ -1,4 +1,23 @@
 #nullable enable
+Filin.ChainStageAttribute
+Filin.ChainStageAttribute.ChainStageAttribute(int stage, System.Type! projectorType, string! stateProperty) -> void
+Filin.ChainStageAttribute.ProjectorType.get -> System.Type!
+Filin.ChainStageAttribute.Stage.get -> int
+Filin.ChainStageAttribute.StateProperty.get -> string!
+Filin.ChainStageTagAttribute
+Filin.ChainStageTagAttribute.ChainStageTagAttribute(int stage, string! tagParameter) -> void
+Filin.ChainStageTagAttribute.From.get -> string?
+Filin.ChainStageTagAttribute.From.set -> void
+Filin.ChainStageTagAttribute.FromStage.get -> int
+Filin.ChainStageTagAttribute.FromStage.set -> void
+Filin.ChainStageTagAttribute.FromState.get -> string?
+Filin.ChainStageTagAttribute.FromState.set -> void
+Filin.ChainStageTagAttribute.Stage.get -> int
+Filin.ChainStageTagAttribute.TagParameter.get -> string!
+Filin.ChainedProjectorAttribute
+Filin.ChainedProjectorAttribute.ChainedProjectorAttribute(string! name, uint version = 0) -> void
+Filin.ChainedProjectorAttribute.Name.get -> string!
+Filin.ChainedProjectorAttribute.Version.get -> uint
 Filin.Configuration.ITypeManifestProvider
 Filin.Configuration.ITypeManifestProvider.Configure(Filin.Configuration.TypeManifestOptions! options) -> void
 Filin.Configuration.TypeManifestOptions
@@ -168,6 +187,7 @@ Filin.FilinException
 Filin.FilinException.FilinException() -> void
 Filin.FilinException.FilinException(string? message) -> void
 Filin.FilinException.FilinException(string? message, System.Exception? innerException) -> void
+Filin.IChainedProjector<TState>
 Filin.ICommand<TState>
 Filin.IDecider<TCommand, TState>
 Filin.IDecider<TCommand, TState>.Decide(TCommand command) -> Filin.DecideResult
@@ -178,6 +198,7 @@ Filin.IMediator.QueryAsync<TQuery, TProjection>(TQuery query, System.Threading.C
 Filin.IProjector<TState>
 Filin.IProjector<TState>.GetProjectionId(Filin.Tags tags) -> Filin.ProjectionId
 Filin.IProjector<TState>.GetQuery(Filin.Tags tags) -> Filin.DcbQuery
+Filin.IProjector<TState>.InMemoryOnly.get -> bool
 Filin.IProjector<TState>.Project(Filin.DcbEventSequenced domainEvent) -> TState
 Filin.IProjector<TState>.Project(Filin.DcbEventSequenced domainEvent, TState state) -> TState
 Filin.IProjector<TState>.ProjectorId.get -> Filin.ProjectorId
@@ -221,6 +242,8 @@ Filin.ProjectionStoreException.ProjectionStoreException() -> void
 Filin.ProjectionStoreException.ProjectionStoreException(string? message) -> void
 Filin.ProjectionStoreException.ProjectionStoreException(string? message, System.Exception? innerException) -> void
 Filin.ProjectorAttribute
+Filin.ProjectorAttribute.InMemoryOnly.get -> bool
+Filin.ProjectorAttribute.InMemoryOnly.set -> void
 Filin.ProjectorAttribute.Name.get -> string!
 Filin.ProjectorAttribute.ProjectorAttribute(string! name) -> void
 Filin.ProjectorAttribute.ProjectorAttribute(string! name, uint version) -> void
@@ -329,6 +352,7 @@ Filin.Storage.IEventStore
 Filin.Storage.IEventStore.AppendAsync(Filin.DcbEvent! dcbEvent, Filin.Storage.AppendCondition appendCondition, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task<Filin.Storage.AppendResult>!
 Filin.Storage.IEventStore.AppendAsync(System.Collections.Generic.IEnumerable<Filin.DcbEvent!>! dcbEvents, Filin.Storage.AppendCondition appendCondition, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task<Filin.Storage.AppendResult>!
 Filin.Storage.IEventStore.ReadAsync(Filin.DcbQuery query, Filin.EventPosition after) -> System.Collections.Generic.IAsyncEnumerable<Filin.DcbEventSequenced>!
+Filin.Storage.IEventStore.ReadWithCheckpointAsync(Filin.DcbQuery query, Filin.EventPosition after, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task<Filin.Storage.ReadResult>!
 Filin.Storage.IEventStore.Subscribe(Filin.DcbQuery query, Filin.EventPosition after) -> System.Collections.Generic.IAsyncEnumerable<Filin.DcbEventSequenced>!
 Filin.Storage.IProjectionStore
 Filin.Storage.IProjectionStore.ClearAsync(Filin.ProjectionId projectionId, Filin.EventPosition position, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task!
@@ -350,6 +374,15 @@ Filin.Storage.Projection.Position.init -> void
 Filin.Storage.Projection.Projection() -> void
 Filin.Storage.Projection.Timestamp.get -> System.DateTimeOffset
 Filin.Storage.Projection.Timestamp.init -> void
+Filin.Storage.ReadResult
+Filin.Storage.ReadResult.Checkpoint.get -> Filin.EventPosition
+Filin.Storage.ReadResult.Checkpoint.init -> void
+Filin.Storage.ReadResult.Deconstruct(out System.Collections.Generic.IReadOnlyList<Filin.DcbEventSequenced>! Events, out Filin.EventPosition Checkpoint) -> void
+Filin.Storage.ReadResult.Equals(Filin.Storage.ReadResult other) -> bool
+Filin.Storage.ReadResult.Events.get -> System.Collections.Generic.IReadOnlyList<Filin.DcbEventSequenced>!
+Filin.Storage.ReadResult.Events.init -> void
+Filin.Storage.ReadResult.ReadResult() -> void
+Filin.Storage.ReadResult.ReadResult(System.Collections.Generic.IReadOnlyList<Filin.DcbEventSequenced>! Events, Filin.EventPosition Checkpoint) -> void
 Filin.Tag
 Filin.Tag.AsSpan() -> System.ReadOnlySpan<char>
 Filin.Tag.CompareTo(Filin.Tag other) -> int
@@ -422,6 +455,7 @@ override Filin.Storage.DataFlow.AppendEventsResponse.GetHashCode() -> int
 override Filin.Storage.Projection.Equals(object? obj) -> bool
 override Filin.Storage.Projection.GetHashCode() -> int
 override Filin.Storage.Projection.ToString() -> string!
+override Filin.Storage.ReadResult.GetHashCode() -> int
 override Filin.Tag.Equals(object? obj) -> bool
 override Filin.Tag.GetHashCode() -> int
 override Filin.Tag.ToString() -> string?
@@ -538,6 +572,8 @@ static Filin.Storage.DataFlow.AppendEventsResponse.operator !=(Filin.Storage.Dat
 static Filin.Storage.DataFlow.AppendEventsResponse.operator ==(Filin.Storage.DataFlow.AppendEventsResponse left, Filin.Storage.DataFlow.AppendEventsResponse right) -> bool
 static Filin.Storage.Projection.operator !=(Filin.Storage.Projection? left, Filin.Storage.Projection? right) -> bool
 static Filin.Storage.Projection.operator ==(Filin.Storage.Projection? left, Filin.Storage.Projection? right) -> bool
+static Filin.Storage.ReadResult.operator !=(Filin.Storage.ReadResult left, Filin.Storage.ReadResult right) -> bool
+static Filin.Storage.ReadResult.operator ==(Filin.Storage.ReadResult left, Filin.Storage.ReadResult right) -> bool
 static Filin.Tag.FromIdSpan(Filin.IdSpan rawIdSpan) -> Filin.Tag
 static Filin.Tag.FromString(string! name) -> Filin.Tag
 static Filin.Tag.ToIdSpan(Filin.Tag tag) -> Filin.IdSpan
@@ -577,3 +613,5 @@ static readonly Filin.Storage.AppendResult.Empty -> Filin.Storage.AppendResult
 ~override Filin.Storage.DataFlow.AppendEventsRequest.ToString() -> string
 ~override Filin.Storage.DataFlow.AppendEventsResponse.Equals(object obj) -> bool
 ~override Filin.Storage.DataFlow.AppendEventsResponse.ToString() -> string
+~override Filin.Storage.ReadResult.Equals(object obj) -> bool
+~override Filin.Storage.ReadResult.ToString() -> string
