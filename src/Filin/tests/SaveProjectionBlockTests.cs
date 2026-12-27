@@ -113,7 +113,7 @@ public class SaveProjectionBlockTests
     }
 
     [Fact]
-    public void Operations_WhenDisposed_ShouldThrowObjectDisposedException()
+    public void OfferMessage_WhenDisposed_ShouldThrowObjectDisposedException()
     {
         var block = new SaveProjectionBlock(NullLoggerFactory.Instance, new StubProjectionStore(), new ManualTimeProvider());
         block.Dispose();
@@ -122,8 +122,33 @@ public class SaveProjectionBlockTests
 
         _ = Assert.Throws<ObjectDisposedException>(() =>
             ((ITargetBlock<Projection>)block).OfferMessage(header, projection, source: null, consumeToAccept: false));
-        _ = Assert.Throws<ObjectDisposedException>(() => ((IDataflowBlock)block).Complete());
-        _ = Assert.Throws<ObjectDisposedException>(() => ((IDataflowBlock)block).Fault(new InvalidOperationException()));
+    }
+
+    [Fact]
+    public async Task PropagatedCompletion_AfterDispose_ShouldBeIgnored()
+    {
+        var block = new SaveProjectionBlock(NullLoggerFactory.Instance, new StubProjectionStore(), new ManualTimeProvider());
+        var source = new BufferBlock<Projection>();
+        using var link = source.LinkTo(block, new DataflowLinkOptions { PropagateCompletion = true });
+        block.Dispose();
+
+        source.Complete();
+        await source.Completion;
+        var exception = Record.Exception(() =>
+        {
+            ((IDataflowBlock)block).Complete();
+            ((IDataflowBlock)block).Fault(new InvalidOperationException());
+        });
+
+        Assert.Null(exception);
+    }
+
+    [Fact]
+    public async Task Dispose_ConcurrentCalls_ShouldBeIdempotent()
+    {
+        var block = new SaveProjectionBlock(NullLoggerFactory.Instance, new StubProjectionStore(), new ManualTimeProvider());
+
+        await Task.WhenAll(Enumerable.Range(0, 32).Select(_ => Task.Run(block.Dispose)));
     }
 
     static Projection NewProjection(int index) => new()

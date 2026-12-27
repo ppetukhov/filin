@@ -13,7 +13,7 @@ sealed partial class SaveProjectionBlock : ITargetBlock<Projection>, IDisposable
     readonly IProjectionStore? _projectionStore;
     readonly ILogger _logger;
     readonly List<IDisposable> _disposable;
-    bool _disposed;
+    int _disposed;
 
     Task IDataflowBlock.Completion => _batchBufferBlock.Completion;
 
@@ -52,7 +52,7 @@ sealed partial class SaveProjectionBlock : ITargetBlock<Projection>, IDisposable
 
     public void Dispose()
     {
-        if (_disposed)
+        if (Interlocked.Exchange(ref _disposed, 1) != 0)
         {
             return;
         }
@@ -63,34 +63,40 @@ sealed partial class SaveProjectionBlock : ITargetBlock<Projection>, IDisposable
         }
 
         _disposable.Clear();
-
-        _disposed = true;
     }
 
     DataflowMessageStatus ITargetBlock<Projection>.OfferMessage(DataflowMessageHeader messageHeader, Projection messageValue, ISourceBlock<Projection>? source, bool consumeToAccept)
     {
-        ObjectDisposedException.ThrowIf(_disposed, this);
+        ObjectDisposedException.ThrowIf(Volatile.Read(ref _disposed) != 0, this);
 
         return ((ITargetBlock<Projection>)_batchBufferBlock).OfferMessage(messageHeader, messageValue, source, consumeToAccept);
     }
 
     void IDataflowBlock.Complete()
     {
-        ObjectDisposedException.ThrowIf(_disposed, this);
+        // Completion can be propagated asynchronously from an upstream block after disposal.
+        if (Volatile.Read(ref _disposed) != 0)
+        {
+            return;
+        }
 
         _batchBufferBlock.Complete();
     }
 
     void IDataflowBlock.Fault(Exception exception)
     {
-        ObjectDisposedException.ThrowIf(_disposed, this);
+        // Completion can be propagated asynchronously from an upstream block after disposal.
+        if (Volatile.Read(ref _disposed) != 0)
+        {
+            return;
+        }
 
         ((ITargetBlock<Projection>)_batchBufferBlock).Fault(exception);
     }
 
     async Task SaveBatchAsync(Projection[] projections)
     {
-        if (projections is { Length: > 0 } && _projectionStore is not null && !_disposed)
+        if (projections is { Length: > 0 } && _projectionStore is not null && Volatile.Read(ref _disposed) == 0)
         {
             try
             {
