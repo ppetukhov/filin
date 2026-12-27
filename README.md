@@ -7,6 +7,28 @@
 
 **Filin** is an Event Sourcing framework with **Dynamic Consistency Boundaries (DCB)** support. It includes a PostgreSQL-backed append-only event store with strict global ordering and a PostgreSQL projection store.
 
+## Design-time safety
+
+Filin's source generators and Roslyn analyzers encode domain contracts in the build: a missing discovery attribute, an undeclared event version, or a tag no projector consumes becomes a warning with a quick fix in your IDE instead of a silent gap at runtime. Every diagnostic has a stable `FILIN` ID and a Roslyn category, and descriptions are localized for English and Russian IDE locales.
+
+![Illustrative animation: FILIN203 adds the Projector attribute and FILIN404 adds QueryEventTypes to CreateCourseProjector](assets/design-time-safety.gif)
+
+Illustrative animation of Filin's real analyzer diagnostics and quick fixes: `FILIN203` adds `[Projector("CreateCourse")]`, then `FILIN404` adds `[QueryEventTypes]`.
+
+![Illustrative animation: FILIN301 replaces a CourseRenamed reference with CourseRenamed@1 and FILIN501 replaces the unused member EventTag with course](assets/analyzer-quickfix.gif)
+
+Illustrative animation of Filin's real analyzer diagnostics and quick fixes: `FILIN301` updates the versioned event reference to `CourseRenamed@1`, then `FILIN501` aligns an unused command tag with its projector's `course` tag.
+
+Rule groups ([Analyzer Rules](docs/en/analyzer-rules.md)):
+
+- `FILIN101` — source-generated members require `partial` types.
+- `FILIN201`–`FILIN205` — decider and projector type contracts: discovery attributes, matching interfaces, and projector names; `FILIN206`–`FILIN208` cover chained projector declarations.
+- `FILIN301`–`FILIN304` — event types: unknown query references, invalid names, duplicates, and declarations no query selects.
+- `FILIN401`–`FILIN404` — query selection and query tags: tag parameters, tag literals, query identifiers, and missing `[QueryEventTypes]`.
+- `FILIN501`–`FILIN502` — event tags: tags no projector consumes and invalid tag names.
+
+**New to Filin?** Follow the [Getting Started](docs/en/getting-started.md) guide, then read [Analyzer Rules](docs/en/analyzer-rules.md), and explore the [Examples](docs/en/examples/README.md).
+
 ## Key components
 
 - **Mediator**: coordinates command execution and read-only queries through `IMediator`.
