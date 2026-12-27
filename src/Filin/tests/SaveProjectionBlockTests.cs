@@ -144,6 +144,49 @@ public class SaveProjectionBlockTests
     }
 
     [Fact]
+    public async Task Fault_BeforeDispose_ShouldFaultCompletion()
+    {
+        var block = new SaveProjectionBlock(NullLoggerFactory.Instance, new StubProjectionStore(), new ManualTimeProvider());
+        var expected = new InvalidOperationException("fault");
+        ((IDataflowBlock)block).Fault(expected);
+
+        var actual = await Assert.ThrowsAsync<InvalidOperationException>(() => ((IDataflowBlock)block).Completion);
+
+        Assert.Same(expected, actual);
+        block.Dispose();
+    }
+
+    [Fact]
+    public async Task Send_WithoutProjectionStoreAndFireTimer_ShouldBeNoOp()
+    {
+        var timeProvider = new ManualTimeProvider();
+        using var block = new SaveProjectionBlock(NullLoggerFactory.Instance, projectionStore: null, timeProvider);
+
+        _ = await block.SendAsync(NewProjection(1), TestContext.Current.CancellationToken);
+        timeProvider.FireTimers();
+        ((IDataflowBlock)block).Complete();
+    }
+
+    [Fact]
+    public async Task Save_WhenStoreCompletesAsynchronously_ShouldContinueProcessing()
+    {
+        var store = new AsyncSaveProjectionStore();
+        var timeProvider = new ManualTimeProvider();
+        using var block = new SaveProjectionBlock(NullLoggerFactory.Instance, store, timeProvider);
+
+        _ = await block.SendAsync(NewProjection(1), TestContext.Current.CancellationToken);
+        timeProvider.FireTimers();
+        await TestWait.UntilAsync(() => store.CompletedSaves == 1);
+
+        for (var i = 2; i <= 11; i++)
+        {
+            _ = await block.SendAsync(NewProjection(i), TestContext.Current.CancellationToken);
+        }
+
+        await TestWait.UntilAsync(() => store.CompletedSaves == 2);
+    }
+
+    [Fact]
     public async Task Dispose_ConcurrentCalls_ShouldBeIdempotent()
     {
         var block = new SaveProjectionBlock(NullLoggerFactory.Instance, new StubProjectionStore(), new ManualTimeProvider());
@@ -158,4 +201,33 @@ public class SaveProjectionBlockTests
         Timestamp = new DateTimeOffset(2026, 1, 2, 3, 4, 5, TimeSpan.Zero),
         Payload = $"payload-{index}"
     };
+
+    sealed class AsyncSaveProjectionStore : IProjectionStore
+    {
+        readonly StubProjectionStore _inner = new();
+        int _completedSaves;
+
+        public int CompletedSaves => Volatile.Read(ref _completedSaves);
+
+        public Task<Projection?> LoadAsync(ProjectionId projectionId, CancellationToken cancellationToken) =>
+            _inner.LoadAsync(projectionId, cancellationToken);
+
+        public async Task SaveAsync(Projection projection, CancellationToken cancellationToken)
+        {
+            await Task.Yield();
+            await _inner.SaveAsync(projection, cancellationToken).ConfigureAwait(false);
+            _ = Interlocked.Increment(ref _completedSaves);
+        }
+
+        public async Task SaveAsync(IEnumerable<Projection> projections, CancellationToken cancellationToken)
+        {
+            var items = projections.ToArray();
+            await Task.Yield();
+            await _inner.SaveAsync(items, cancellationToken).ConfigureAwait(false);
+            _ = Interlocked.Increment(ref _completedSaves);
+        }
+
+        public Task ClearAsync(ProjectionId projectionId, EventPosition position, CancellationToken cancellationToken) =>
+            _inner.ClearAsync(projectionId, position, cancellationToken);
+    }
 }
