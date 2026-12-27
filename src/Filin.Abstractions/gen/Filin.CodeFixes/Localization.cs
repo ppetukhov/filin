@@ -49,8 +49,7 @@ static class Localization
     internal static string GetImplementChainedProjectorInterfaceTitle(string stateTypeName)
     {
         var culture = CurrentCulture;
-        var format = ResourceManager.GetString("ImplementChainedProjectorInterfaceTitleFormat", culture) ??
-            "Implement IChainedProjector<{0}>";
+        var format = ResourceManager.GetString("ImplementChainedProjectorInterfaceTitleFormat", culture);
 
         return string.Format(culture, format, stateTypeName);
     }

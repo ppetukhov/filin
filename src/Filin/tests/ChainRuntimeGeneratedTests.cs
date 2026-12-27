@@ -45,6 +45,55 @@ public class GeneratedChainRuntimeTests
         Assert.Equal(new EventPosition(2), response.Metadata.Position);
     }
 
+    [Fact]
+    public void LoadStateRequest_DefaultsTagsAndCheckChainConflicts()
+    {
+        var request = new DefaultsLoadStateRequest();
+
+        Assert.True(request.Tags.IsEmpty);
+        Assert.False(request.CheckChainConflicts);
+    }
+
+    [Fact]
+    public void ProjectorProxy_ChainExplicitStageMethods_DelegateToGeneratedDescriptor()
+    {
+        var proxy = new ProjectorProxy<ChainRuntimeLoanProjector, ChainRuntimeLoanState>();
+        var chain = Assert.IsAssignableFrom<IChainProjectorProxy<ChainRuntimeLoanState>>(proxy);
+        var copyEvent = CreateEvent(1, "ChainRuntimeCopyLent", "copy:c1", new ChainRuntimeCopyLent("m1"));
+        var memberEvent = CreateEvent(2, "ChainRuntimeMemberSuspended", "member:m1", new ChainRuntimeMemberSuspended("m1"));
+
+        Assert.True(chain.IsChained);
+        Assert.Equal(2, chain.StageCount);
+        var initialCopy = chain.ProjectStageInitial(1, copyEvent);
+        var nextCopy = chain.ProjectStage(1, initialCopy, copyEvent);
+        var initialMember = chain.ProjectStageInitial(2, memberEvent);
+        var composed = chain.ComposeState([nextCopy, initialMember]);
+
+        Assert.IsType<ChainRuntimeCopyState>(nextCopy);
+        Assert.NotNull(composed);
+        Assert.Equal("m1", composed.Copy?.BorrowerId);
+        Assert.True(composed.Member?.IsSuspended);
+    }
+
+    [Fact]
+    public void ProjectorProxy_NonChainProjector_HasNoChainStages()
+    {
+        var proxy = new ProjectorProxy<SubscribeStudentToCourseProjector, StudentCourseSubscriptionState>();
+        var chain = Assert.IsAssignableFrom<IChainProjectorProxy<StudentCourseSubscriptionState>>(proxy);
+
+        Assert.False(chain.IsChained);
+        Assert.Equal(0, chain.StageCount);
+    }
+
+    sealed class DefaultsLoadStateRequest() : LoadStateRequest<TestState>(
+        new ProjectionId(new ProjectorId("Defaults"), default),
+        default)
+    {
+        public override CancellationToken CancellationToken => CancellationToken.None;
+        public override bool TrySetCanceled(CancellationToken cancellationToken) => true;
+        public override bool TrySetException(Exception exception) => true;
+    }
+
     static DcbEventSequenced CreateEvent(ulong position, string eventType, string tag, object payload) =>
         new(
             new EventPosition(position),

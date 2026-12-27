@@ -257,6 +257,51 @@ public partial class ChainStateManagerTests
     }
 
     [Fact]
+    public async Task ExecuteAsync_ChainCommand_WhenNoStageQueriesArePending_UsesMetadataPositionInAppendCondition()
+    {
+        var store = new RecordingEventStore();
+        var appendBlock = new TestAppendEventsBlock(store);
+        var projector = new DelegateChainProjector<ChainCompositeState>(
+            stageCount: 1,
+            getStageQuery: static (_, _, _) => default,
+            projectInitial: static (_, _) => new CopyStageState(null, null, null, 1),
+            projectNext: static (_, state, _) => state,
+            composeState: static _ => null,
+            projectCompositeInitial: static _ => new ChainCompositeState(),
+            projectCompositeNext: static (state, _) => state);
+        using var harness = new ChainHarness<ChainCompositeState>(store, projector, appendEventsBlock: appendBlock);
+        var decider = new DelegateDeciderProxy<ChainTestCommand, ChainCompositeState>(
+            decideWithoutState: _ => DecideResult.Success(CreateChainEvent("CopyLent")));
+        using var handler = new CommandHandler<ChainTestCommand, ChainCompositeState>(decider, harness.StateManager);
+
+        var result = await handler.ExecuteAsync(new ChainTestCommand(), TestContext.Current.CancellationToken);
+
+        Assert.True(result.IsSuccess);
+        var condition = Assert.Single(appendBlock.Conditions);
+        Assert.Equal(default, condition.FailIfEventsMatch);
+        Assert.Equal(default, condition.After);
+        Assert.Empty(store.ReadCalls);
+    }
+
+    [Fact]
+    public async Task ExecuteAsync_WhenCanceled_DropsCompletedLoadResponse()
+    {
+        var store = new RecordingEventStore();
+        var projector = CreateCopyMemberBookProjector();
+        using var harness = new ChainHarness<ChainCompositeState>(store, projector);
+        var decider = new DelegateDeciderProxy<ChainTestCommand, ChainCompositeState>(
+            decideWithState: (_, _) => DecideResult.Success(CreateChainEvent("CopyLent")));
+        using var handler = new CommandHandler<ChainTestCommand, ChainCompositeState>(decider, harness.StateManager);
+        using var cts = new CancellationTokenSource();
+        await cts.CancelAsync();
+
+        _ = await Assert.ThrowsAnyAsync<OperationCanceledException>(() =>
+            handler.ExecuteAsync(new ChainTestCommand(), cts.Token));
+
+        await Task.Delay(100, TestContext.Current.CancellationToken);
+    }
+
+    [Fact]
     public async Task ExecuteAsync_NonChainCommand_PreservesBaseQueryAndMetadataPositionCondition()
     {
         var baseQuery = ExpectedQuery(("TestEventType", "test:existing"));

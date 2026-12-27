@@ -1,4 +1,5 @@
 using System.Collections.Concurrent;
+using System.Data.Common;
 using System.Runtime.CompilerServices;
 using System.Text;
 
@@ -139,7 +140,7 @@ class PgCommandFactory(NpgsqlDataSource dataSource, IStorageSerializer serialize
         return command;
     }
 
-    internal virtual NpgsqlCommand CreateReadEventsWithCheckpointCommand(EventPosition afterPosition, DcbQuery query)
+    internal virtual DbCommand CreateReadEventsWithCheckpointCommand(EventPosition afterPosition, DcbQuery query)
     {
         if (CacheKey.TryCreate(query, out var querykey))
         {

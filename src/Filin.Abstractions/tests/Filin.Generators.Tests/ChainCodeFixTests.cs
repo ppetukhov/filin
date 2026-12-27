@@ -110,6 +110,22 @@ public sealed class ChainCodeFixTests
             "Move version to the [ChainedProjector] argument");
         Assert.Contains("[ChainedProjector(\"Known\", 1)]", NormalizeNewLines(moved.Text), StringComparison.Ordinal);
         Assert.Empty(moved.RemainingDiagnostics);
+
+        const string versionedReplaceSource = """
+            using Filin;
+
+            namespace Sample;
+
+            [ChainedProjector(" Known ", 1)]
+            public sealed class KnownProjector;
+            """;
+
+        var versioned = await ApplyInvalidNameFixAsync(
+            versionedReplaceSource,
+            InvalidProjectorNameCodeFixProvider.ReplaceInvalidProjectorNameEquivalenceKey,
+            "Replace with projector name 'Known'");
+        Assert.Contains("[ChainedProjector(\"Known\", 1)]", NormalizeNewLines(versioned.Text), StringComparison.Ordinal);
+        Assert.Empty(versioned.RemainingDiagnostics);
     }
 
     static async Task<(string Text, ImmutableArray<Diagnostic> RemainingDiagnostics)> ApplyProjectorFixAsync(

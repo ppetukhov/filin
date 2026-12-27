@@ -9,14 +9,11 @@ sealed class TypeDefinitions(Compilation compilation)
     public INamedTypeSymbol IDecider { get; } = Type(Constants.IDeciderFullName, compilation);
     public INamedTypeSymbol IWithQueryTags { get; } = Type(Constants.IWithQueryTagsFullName, compilation);
     public INamedTypeSymbol IProjector { get; } = Type(Constants.IProjectorFullName, compilation);
-    public INamedTypeSymbol IChainedProjector { get; } = Type(Constants.IChainedProjectorFullName, compilation);
     public string AssemblyName { get; } = compilation.AssemblyName ?? string.Empty;
 
     internal bool IsDecider(INamedTypeSymbol symbol) => SymbolEqualityComparer.Default.Equals(symbol.OriginalDefinition, IDecider) || symbol.Interfaces.Any(IsDecider);
 
     internal bool IsProjector(INamedTypeSymbol symbol) => SymbolEqualityComparer.Default.Equals(symbol.OriginalDefinition, IProjector) || symbol.Interfaces.Any(IsProjector);
-
-    internal bool IsChainedProjector(INamedTypeSymbol symbol) => SymbolEqualityComparer.Default.Equals(symbol.OriginalDefinition, IChainedProjector) || symbol.Interfaces.Any(IsChainedProjector);
 
     internal INamedTypeSymbol? FindIDecider(INamedTypeSymbol symbol)
     {
