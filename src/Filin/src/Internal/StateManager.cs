@@ -18,6 +18,7 @@ sealed class StateManager<TState> : IDisposable
     readonly LRUCache<ProjectionId, Task<Projection?>> _cache;
     readonly IProjectionStore? _projectionStore;
     readonly bool _inMemoryOnly;
+    readonly bool _isChained;
     readonly List<IDisposable> _disposable;
     bool _disposed;
 
@@ -34,7 +35,8 @@ sealed class StateManager<TState> : IDisposable
         Projector = projector;
         _cache = cache;
         _projectionStore = projectionStore;
-        _inMemoryOnly = projector.InMemoryOnly;
+        _isChained = projector is IChainProjectorProxy<TState> { IsChained: true };
+        _inMemoryOnly = projector.InMemoryOnly || _isChained;
         _loadStateBlock = new(LoadStateAsync);
 
         var execOpt = new ExecutionDataflowBlockOptions { SingleProducerConstrained = true, EnsureOrdered = false, MaxDegreeOfParallelism = Environment.ProcessorCount };
@@ -68,7 +70,7 @@ sealed class StateManager<TState> : IDisposable
 
         _disposable =
         [
-            _bufferBlock.LinkTo(dropUnchanged, linkOpt, IsUnchanged),
+            _bufferBlock.LinkTo(dropUnchanged, linkOpt, request => _isChained || request.Metadata.Status == StateStatus.Unchanged),
             _bufferBlock.LinkTo(saveStateBlock, linkOpt),
             saveStateBlock.LinkTo(projectionTarget, linkOpt),
         ];
@@ -77,8 +79,6 @@ sealed class StateManager<TState> : IDisposable
     static void Drop(SaveStateRequest<TState> _) { }
 
     static void Drop(Projection _) { }
-
-    bool IsUnchanged(SaveStateRequest<TState> request) => request.Metadata.Status == StateStatus.Unchanged;
 
     internal IAppendEventsBlock AppendEventsBlock { get; }
 
@@ -143,6 +143,11 @@ sealed class StateManager<TState> : IDisposable
 
         try
         {
+            if (Projector is IChainProjectorProxy<TState> { IsChained: true } chainProjector)
+            {
+                return await ChainStateLoader<TState>.LoadAsync(_eventStore, chainProjector, request).ConfigureAwait(false);
+            }
+
             Projection? projection = null;
             var attempts = 0;
             do

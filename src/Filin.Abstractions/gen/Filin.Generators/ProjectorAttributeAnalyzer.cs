@@ -6,8 +6,8 @@ using Microsoft.CodeAnalysis.Diagnostics;
 namespace Filin.Generators;
 
 /// <summary>
-/// Reports mismatches between types implementing <c>Filin.IProjector&lt;TState&gt;</c>
-/// and the presence of the <c>[Projector]</c> attribute.
+/// Reports mismatches between types implementing <c>Filin.IProjector&lt;TState&gt;</c> or
+/// <c>Filin.IChainedProjector&lt;TState&gt;</c> and the presence of the matching discovery attribute.
 /// </summary>
 #pragma warning disable RS1038
 [DiagnosticAnalyzer(LanguageNames.CSharp)]
@@ -15,7 +15,9 @@ namespace Filin.Generators;
 public sealed class ProjectorAttributeAnalyzer : DiagnosticAnalyzer
 {
     const string IProjectorMetadataName = "Filin.IProjector`1";
+    const string IChainedProjectorMetadataName = "Filin.IChainedProjector`1";
     const string ProjectorAttributeMetadataName = "Filin.ProjectorAttribute";
+    const string ChainedProjectorAttributeMetadataName = "Filin.ChainedProjectorAttribute";
 
     /// <inheritdoc/>
     public override ImmutableArray<DiagnosticDescriptor> SupportedDiagnostics =>
@@ -34,20 +36,32 @@ public sealed class ProjectorAttributeAnalyzer : DiagnosticAnalyzer
         context.RegisterCompilationStartAction(static context =>
         {
             var projectorType = context.Compilation.GetTypeByMetadataName(IProjectorMetadataName);
+            var chainedProjectorType = context.Compilation.GetTypeByMetadataName(IChainedProjectorMetadataName);
             var projectorAttribute = context.Compilation.GetTypeByMetadataName(ProjectorAttributeMetadataName);
+            var chainedProjectorAttribute = context.Compilation.GetTypeByMetadataName(ChainedProjectorAttributeMetadataName);
 
-            if (projectorType is null || projectorAttribute is null)
+            if (projectorType is null && chainedProjectorType is null)
             {
                 return;
             }
 
             context.RegisterSymbolAction(
-                symbolContext => AnalyzeSymbol(symbolContext, projectorType, projectorAttribute),
+                symbolContext => AnalyzeSymbol(
+                    symbolContext,
+                    projectorType,
+                    chainedProjectorType,
+                    projectorAttribute,
+                    chainedProjectorAttribute),
                 SymbolKind.NamedType);
         });
     }
 
-    static void AnalyzeSymbol(SymbolAnalysisContext context, INamedTypeSymbol projectorType, INamedTypeSymbol projectorAttribute)
+    static void AnalyzeSymbol(
+        SymbolAnalysisContext context,
+        INamedTypeSymbol? projectorType,
+        INamedTypeSymbol? chainedProjectorType,
+        INamedTypeSymbol? projectorAttribute,
+        INamedTypeSymbol? chainedProjectorAttribute)
     {
         if (context.Symbol is not INamedTypeSymbol symbol ||
             symbol.TypeKind is not (TypeKind.Class or TypeKind.Struct))
@@ -55,21 +69,51 @@ public sealed class ProjectorAttributeAnalyzer : DiagnosticAnalyzer
             return;
         }
 
-        var implementsProjector = ImplementsProjector(symbol, projectorType);
-        var projectorAttributeData = FindProjectorAttribute(symbol, projectorAttribute);
+        var implementsChainedProjector = chainedProjectorType is not null && ImplementsInterface(symbol, chainedProjectorType);
+        var implementsProjector = projectorType is not null && ImplementsInterface(symbol, projectorType);
+        var projectorAttributeData = projectorAttribute is null ? null : FindAttribute(symbol, projectorAttribute);
+        var chainedAttributeData = chainedProjectorAttribute is null ? null : FindAttribute(symbol, chainedProjectorAttribute);
 
-        if (implementsProjector && projectorAttributeData is null)
+        if (implementsChainedProjector)
         {
-            var location = symbol.Locations.FirstOrDefault(static x => x.IsInSource);
+            if (chainedAttributeData is null)
+            {
+                ReportMissingAttribute(
+                    context,
+                    symbol,
+                    "Filin.IChainedProjector<TState>",
+                    "[ChainedProjector]");
+            }
+
+            return;
+        }
+
+        if (chainedAttributeData is not null)
+        {
+            var location = chainedAttributeData.ApplicationSyntaxReference?
+                .GetSyntax(context.CancellationToken)
+                .GetLocation();
 
             if (location is not null)
             {
                 context.ReportDiagnostic(Diagnostic.Create(
-                    DiagnosticDescriptors.MissingProjectorAttribute,
+                    DiagnosticDescriptors.MissingProjectorInterface,
                     location,
-                    symbol.ToDisplayString()));
+                    symbol.ToDisplayString(),
+                    "[ChainedProjector]",
+                    "Filin.IChainedProjector<TState>"));
             }
 
+            return;
+        }
+
+        if (implementsProjector && projectorAttributeData is null)
+        {
+            ReportMissingAttribute(
+                context,
+                symbol,
+                "Filin.IProjector<TState>",
+                "[Projector]");
             return;
         }
 
@@ -87,20 +131,43 @@ public sealed class ProjectorAttributeAnalyzer : DiagnosticAnalyzer
             context.ReportDiagnostic(Diagnostic.Create(
                 DiagnosticDescriptors.MissingProjectorInterface,
                 location,
-                symbol.ToDisplayString()));
+                symbol.ToDisplayString(),
+                "[Projector]",
+                "Filin.IProjector<TState>"));
         }
     }
 
-    static bool ImplementsProjector(INamedTypeSymbol symbol, INamedTypeSymbol projectorType)
+    static void ReportMissingAttribute(
+        SymbolAnalysisContext context,
+        INamedTypeSymbol symbol,
+        string interfaceName,
+        string attributeName)
     {
-        if (SymbolEqualityComparer.Default.Equals(symbol.OriginalDefinition, projectorType))
+        var location = symbol.Locations.FirstOrDefault(static x => x.IsInSource);
+
+        if (location is null)
+        {
+            return;
+        }
+
+        context.ReportDiagnostic(Diagnostic.Create(
+            DiagnosticDescriptors.MissingProjectorAttribute,
+            location,
+            symbol.ToDisplayString(),
+            interfaceName,
+            attributeName));
+    }
+
+    static bool ImplementsInterface(INamedTypeSymbol symbol, INamedTypeSymbol interfaceType)
+    {
+        if (SymbolEqualityComparer.Default.Equals(symbol.OriginalDefinition, interfaceType))
         {
             return true;
         }
 
-        foreach (var implementedInterface in symbol.Interfaces)
+        foreach (var implementedInterface in symbol.AllInterfaces)
         {
-            if (ImplementsProjector(implementedInterface, projectorType))
+            if (SymbolEqualityComparer.Default.Equals(implementedInterface.OriginalDefinition, interfaceType))
             {
                 return true;
             }
@@ -109,11 +176,11 @@ public sealed class ProjectorAttributeAnalyzer : DiagnosticAnalyzer
         return false;
     }
 
-    static AttributeData? FindProjectorAttribute(INamedTypeSymbol symbol, INamedTypeSymbol projectorAttribute)
+    static AttributeData? FindAttribute(INamedTypeSymbol symbol, INamedTypeSymbol attributeType)
     {
         foreach (var attribute in symbol.GetAttributes())
         {
-            if (SymbolEqualityComparer.Default.Equals(attribute.AttributeClass, projectorAttribute))
+            if (SymbolEqualityComparer.Default.Equals(attribute.AttributeClass, attributeType))
             {
                 return attribute;
             }

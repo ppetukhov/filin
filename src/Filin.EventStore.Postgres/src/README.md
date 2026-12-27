@@ -6,7 +6,7 @@
 
 ## About
 
-`Filin.EventStore.Postgres` provides a PostgreSQL-based `IEventStore` implementation for the **Filin Event Sourcing framework** with native support for **Dynamic Consistency Boundaries (DCB)**. It provides a strictly ordered append-only event log with tag-based queries and optimistic concurrency checks.
+`Filin.EventStore.Postgres` provides a PostgreSQL-based `IEventStore` implementation for the **Filin Event Sourcing framework** with native support for **Dynamic Consistency Boundaries (DCB)**. It provides a strictly ordered append-only event log with tag-based queries, optimistic concurrency checks and consistent-snapshot checkpoint reads for chained reads.
 
 ## How to Use
 
@@ -55,6 +55,18 @@ builder.Services.AddEventStorePostgres();
 
 Instead of `ConnectionName`, `Filin:EventStore:ConnectionString` can be set directly. `AddEventStorePostgres(configure)` also accepts `EventStorePostgresOptions` in code.
 
+### 3. Checkpoint reads
+
+`EventStore.ReadWithCheckpointAsync(DcbQuery query, EventPosition after, CancellationToken cancellationToken)` materializes matching events and returns `ReadResult(Events, Checkpoint)` where `Checkpoint` is the global store head captured from the same consistent statement snapshot as the events. It uses the `dcb_read_events_with_checkpoint` SQL functions created by `PostgreSQL-EventStore.sql`:
+
+* the filtering overload takes `p_after_position` plus optional query items;
+* the blind overload takes only `p_after_position` for non-filtered scans;
+* a query with no matches returns no events and the current global head checkpoint;
+* an empty store returns the default checkpoint (`0`);
+* events and checkpoint come from one statement snapshot, so a chained read can compare later reads against the first-read checkpoint.
+
+`ReadAsync`, `Subscribe` and append behavior are unchanged.
+
 ## Main Types
 
 * `Filin.Configuration.EventStorePostgresBackoff`
@@ -67,6 +79,7 @@ Instead of `ConnectionName`, `Filin:EventStore:ConnectionString` can be set dire
 * [Filin framework](https://github.com/ppetukhov/filin)
 * [Getting Started](https://github.com/ppetukhov/filin/blob/main/docs/en/getting-started.md)
 * [Architecture](https://github.com/ppetukhov/filin/blob/main/docs/en/architecture.md)
+* [Chained Reads](https://github.com/ppetukhov/filin/blob/main/docs/en/chained-reads.md)
 * [DCB Specification](https://dcb.events/specification/)
 
 ## Related Packages

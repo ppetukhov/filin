@@ -302,6 +302,132 @@ public sealed class PgCommandFactoryTests : IDisposable
         Assert.Equal(50, parameters[1].Value);
     }
 
+    #region CreateReadEventsWithCheckpointCommand Tests
+
+    [Fact]
+    public void CreateReadEventsWithCheckpointCommand_FastPath_GeneratesCorrectCommandTextAndParameters()
+    {
+        // Arrange
+        var afterPosition = new EventPosition(500);
+        var eventType = new EventType("ItemAdded");
+        var query = new DcbQuery(new DcbQueryItem(eventType));
+
+        const string expectedSql = "SELECT * from dcb_read_events_with_checkpoint($1,VARIADIC array[(array[$2],array[$3],array[]::bigint[],array[]::text[])]::dcb_query_item[]);";
+
+        // Act
+        var command = _factory.CreateReadEventsWithCheckpointCommand(afterPosition, query);
+
+        // Assert: 1
+        Assert.NotNull(command);
+        Assert.Equal(expectedSql, command.CommandText);
+
+        // Assert: 2
+        var parameters = command.Parameters.Cast<DbParameter>().ToList();
+        Assert.Equal(3, parameters.Count);
+
+        Assert.Equal(500L, parameters[0].Value);
+        Assert.Equal((int)eventType.Hash, parameters[1].Value);
+        Assert.Equal("ItemAdded", parameters[2].Value);
+    }
+
+    [Fact]
+    public void CreateReadEventsWithCheckpointCommand_FastPath_WithTags_VerifiesAllParametersInOrder()
+    {
+        // Arrange
+        var afterPosition = new EventPosition(12345);
+        var eventType = new EventType("OrderPlaced");
+        var tag = new Tag("tenant:sales");
+        var tags = new Tags(tag);
+        var query = new DcbQuery(new DcbQueryItem([eventType], tags));
+
+        const string expectedSql = "SELECT * from dcb_read_events_with_checkpoint($1,VARIADIC array[(array[$2],array[$3],array[$4],array[$5])]::dcb_query_item[]);";
+
+        // Act
+        var command = _factory.CreateReadEventsWithCheckpointCommand(afterPosition, query);
+
+        // Assert: 1
+        Assert.NotNull(command);
+        Assert.Equal(expectedSql, command.CommandText);
+
+        // Assert: 2
+        var parameters = command.Parameters.Cast<DbParameter>().ToList();
+        Assert.Equal(5, parameters.Count);
+
+        Assert.Equal(12345L, parameters[0].Value);
+        Assert.Equal((int)eventType.Hash, parameters[1].Value);
+        Assert.Equal("OrderPlaced", parameters[2].Value);
+        Assert.Equal((long)tag.Hash, parameters[3].Value);
+        Assert.Equal("tenant:sales", parameters[4].Value);
+    }
+
+    [Fact]
+    public void CreateReadEventsWithCheckpointCommand_EmptyQuery_VerifiesParametersAndOverload()
+    {
+        // Arrange
+        var afterPosition = new EventPosition(7);
+        var query = default(DcbQuery);
+
+        const string expectedSql = "SELECT * from dcb_read_events_with_checkpoint($1);";
+
+        // Act
+        var command = _factory.CreateReadEventsWithCheckpointCommand(afterPosition, query);
+
+        // Assert: 1
+        Assert.NotNull(command);
+        Assert.Equal(expectedSql, command.CommandText);
+
+        // Assert: 2
+        var parameters = command.Parameters.Cast<DbParameter>().ToList();
+        var parameter = Assert.Single(parameters);
+
+        Assert.Equal(7L, parameter.Value);
+    }
+
+    [Fact]
+    public void CreateReadEventsWithCheckpointCommand_SlowPath_WithManyQueryItems_GeneratesDynamicSql()
+    {
+        DcbQuery query =
+        [
+            new DcbQueryItem(new EventType("Type0")),
+            new DcbQueryItem(new Tag("q1")),
+            new DcbQueryItem(new Tag("q2")),
+            new DcbQueryItem(new Tag("q3")),
+            new DcbQueryItem(new Tag("q4")),
+            new DcbQueryItem(new Tag("q5")),
+            new DcbQueryItem(new Tag("q6")),
+            new DcbQueryItem(new Tag("q7"))
+        ];
+
+        var command = _factory.CreateReadEventsWithCheckpointCommand(new EventPosition(9), query);
+
+        Assert.StartsWith("SELECT * from dcb_read_events_with_checkpoint($1,VARIADIC array[", command.CommandText, StringComparison.Ordinal);
+        Assert.Contains("array[]::bigint[],array[]::text[]", command.CommandText, StringComparison.Ordinal);
+        Assert.Contains("(array[$", command.CommandText, StringComparison.Ordinal);
+        Assert.Contains("(array[]::integer[],array[]::text[]", command.CommandText, StringComparison.Ordinal);
+        Assert.EndsWith("]);", command.CommandText, StringComparison.Ordinal);
+        Assert.DoesNotContain("LIMIT", command.CommandText, StringComparison.Ordinal);
+
+        var parameters = command.Parameters.Cast<DbParameter>().ToList();
+        Assert.Equal(17, parameters.Count);
+        Assert.Equal(9L, parameters[0].Value);
+        Assert.Contains(parameters, static p => Equals(p.Value, "Type0"));
+        Assert.Contains(parameters, static p => Equals(p.Value, "q7"));
+        Assert.Equal("Type0", parameters[^1].Value);
+    }
+
+    [Fact]
+    public void CreateReadEventsWithCheckpointCommand_SlowPath_EmptyQuery_GeneratesOverloadCall()
+    {
+        var command = _factory.CreateReadEventsWithCheckpointCommand(new EventPosition(4), default);
+
+        Assert.Equal("SELECT * from dcb_read_events_with_checkpoint($1);", command.CommandText);
+        var parameters = command.Parameters.Cast<DbParameter>().ToList();
+        var parameter = Assert.Single(parameters);
+        Assert.Equal(4L, parameter.Value);
+    }
+
+    #endregion
+
     [Fact]
     public void CreateAppendEventsCommand_MultipleEvents_SlowPath_GeneratesDynamicSql()
     {

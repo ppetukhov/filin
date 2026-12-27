@@ -5,7 +5,7 @@ description: Use when adding or changing Roslyn diagnostic analyzers, Diagnostic
 
 # Filin Analyzer Rules
 
-Use this skill whenever you add a diagnostic rule, change an existing `DiagnosticDescriptor`, update analyzer resources or documentation, or add a code fix in `Filin.CodeFixes`.
+Use this skill whenever you add a diagnostic rule, change an existing `DiagnosticDescriptor`, update analyzer resources or documentation, or add a code fix in `Filin.CodeFixes` (including chained projector rules `FILIN206`, `FILIN207`, `FILIN208` and the chained-aware projector/tag rules `FILIN203`, `FILIN204`, `FILIN205`, `FILIN401`, `FILIN403`, `FILIN404`, `FILIN501`).
 
 ## 1. Separate title and messageFormat
 
@@ -78,24 +78,25 @@ internal static readonly DiagnosticDescriptor UseVarRule = new(
 
 ## Filin workflow for analyzer and code fix changes
 
-1. Add or reuse the diagnostic ID constant in `src/Filin.Abstractions/gen/Filin.Generators/DiagnosticDescriptors.cs`. IDs are defined once there and shared with `Filin.CodeFixes` and tests; do not duplicate string literals. Allocate a new ID from the block of its topic group documented in `docs/*/analyzer-rules.md`: `1xx` source generation and partial types, `2xx` decider/projector type contracts, `3xx` event types, `4xx` query selection and query tags, `5xx` command/query/projector tags, `6xx`–`9xx` reserved. Use the next free number in the block; `FILINx00` is never used and removed numbers are not reused. When adding a new topic group, update the block table in both docs files and here.
+1. Add or reuse the diagnostic ID constant in `src/Filin.Abstractions/gen/Filin.Generators/DiagnosticDescriptors.cs`. IDs are defined once there and shared with `Filin.CodeFixes` and tests; do not duplicate string literals. Allocate a new ID from the block of its topic group documented in `docs/*/analyzer-rules.md`: `1xx` source generation and partial types, `2xx` decider/projector type contracts, `3xx` event types, `4xx` query selection and query tags, `5xx` command/query/projector tags, `6xx`–`9xx` reserved. Use the next free number in the block; `FILINx00` is never used and removed numbers are not reused. The `2xx` block currently includes `FILIN206` invalid chained projector declaration, `FILIN207` invalid chain stage tag source, and `FILIN208` duplicate event type across chain stages; the next free number is `FILIN209`. When adding a new topic group, update the block table in both docs files and here.
 2. Define the descriptor in `DiagnosticDescriptors` with localized title, messageFormat, and description, a standard category, severity, and helpLinkUri.
 3. Add all localized strings to both `Resources.resx` and `Resources.ru.resx`; keep placeholders consistent.
 4. Register the rule in `src/Filin.Abstractions/gen/Filin.Generators/AnalyzerReleases.Unshipped.md`.
-5. Add a section for the rule to `docs/en/analyzer-rules.md` and `docs/ru/analyzer-rules.md`, and link the page from `docs/en/README.md` and `docs/ru/README.md` when adding a new docs page. When adding or changing a contract rule, also update the analyzer contract notes in root `AGENTS.md`.
-6. Keep analyzers stateless and efficient: configure generated-code analysis with `GeneratedCodeAnalysisFlags.None`, enable concurrent execution, compare symbols with `SymbolEqualityComparer.Default`, and compare by `OriginalDefinition` for generic interfaces.
-7. Put code fixes in `src/Filin.Abstractions/gen/Filin.CodeFixes/`:
+5. Add a section for the rule to `docs/en/analyzer-rules.md` and `docs/ru/analyzer-rules.md`, and link the page from `docs/en/README.md` and `docs/ru/README.md` when adding a new docs page. Chained projector declaration and tag-source behavior is documented in `docs/en/chained-reads.md` and `docs/ru/chained-reads.md`. When adding or changing a contract rule, also update the analyzer contract notes in root `AGENTS.md`.
+6. For chained projector rules, keep the analyzer contract aligned with the generator model: `[ChainedProjector]` requires `IChainedProjector<TState>` (`[Projector]` alone does not satisfy `FILIN203`); `[ChainStage]` ids are contiguous `1..N` in declaration order, stage projectors implement `IProjector<TStageState>` and map distinct public settable composite properties; the composite state must be an accessible non-abstract class/record class (not struct/record struct) with a public parameterless constructor (`FILIN206`); `[ChainStageTag]` supplies exactly one source per declared stage tag parameter (`FromStage` + `FromState` for earlier-stage state, or command source with optional `From`), rejects `From` with `FromStage`/`FromState`, rejects multi-parameter collection fan-out, rejects duplicate event types across stages/wildcard coexistence (`FILIN208`), and `FILIN501` counts only command-sourced `[ChainStageTag]` entries as command tag consumption. `GetStageQuery` returns empty for a null composite state and otherwise omits only query items affected by a missing source state/nullable scalar/empty collection (query empty when no items remain, independent items preserved). Chained descriptors are exempt from `FILIN404`; stage projectors remain subject to regular projector/query/tag rules.
+7. Keep analyzers stateless and efficient: configure generated-code analysis with `GeneratedCodeAnalysisFlags.None`, enable concurrent execution, compare symbols with `SymbolEqualityComparer.Default`, and compare by `OriginalDefinition` for generic interfaces.
+8. Put code fixes in `src/Filin.Abstractions/gen/Filin.CodeFixes/`:
    - the project references `Filin.Generators` and accesses internals through `InternalsVisibleTo`;
    - use `[ExportCodeFixProvider(..., Name = nameof(...)), Shared]`;
    - return `WellKnownFixAllProviders.BatchFixer` from `GetFixAllProvider()`;
    - use localized action titles;
    - give distinct code actions stable equivalence keys;
    - preserve trivia, existing attributes, XML documentation, and formatting.
-8. Add tests in `src/Filin.Abstractions/tests/Filin.Generators.Tests/`:
+9. Add tests in `src/Filin.Abstractions/tests/Filin.Generators.Tests/`:
    - diagnostic location, ID, severity, category, description, and helpLinkUri;
    - English, Russian, and unsupported-culture English fallback for title, message, description, and code fix titles;
    - code fix result, non-applicable cases, and Fix All behavior.
-9. Verify with `./eng/scripts/verify.sh` (Release build, both `dotnet format` passes, unit tests), targeted tests via `./eng/scripts/test.sh project ...`, and `dotnet pack` (confirm analyzer, code fix, and `ru` resource assemblies are in the package).
+10. Verify with `./eng/scripts/verify.sh` (Release build, both `dotnet format` passes, unit tests), targeted tests via `./eng/scripts/test.sh project ...`, and `dotnet pack` (confirm analyzer, code fix, and `ru` resource assemblies are in the package).
 
 ## Review checklist
 
@@ -111,3 +112,4 @@ internal static readonly DiagnosticDescriptor UseVarRule = new(
 - [ ] Release tracking and documentation are updated.
 - [ ] Code fix titles are localized, equivalence keys are stable, and Fix All is supported.
 - [ ] Tests cover localization, metadata, and the code fix.
+- [ ] Chained projector rules (`FILIN206`/`FILIN207`/`FILIN208`) and chained-aware projector/tag rules (`FILIN203`/`FILIN204`/`FILIN205`/`FILIN401`/`FILIN403`/`FILIN404`/`FILIN501`) stay aligned with `docs/en|ru/chained-reads.md` and `docs/en|ru/analyzer-rules.md`.

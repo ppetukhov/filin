@@ -1,35 +1,22 @@
 namespace LibraryLoans.ReadModels;
 
 /// <summary>
-/// Aggregated decision state required for processing loan renewals with Chained Reads.
+/// Composite decision state required for processing loan renewals with chained reads.
 /// </summary>
 public sealed record RenewLoanState
 {
     /// <summary>
-    /// Gets the book title identifier associated with the copy.
+    /// Gets the composite state of the copy loan stage projected from copy events.
     /// </summary>
-    public BookId? BookId { get; init; }
+    public CopyLoanState? Copy { get; init; }
 
     /// <summary>
-    /// Gets the current borrower member identifier, or null if the copy is not lent.
+    /// Gets the composite state of the borrower status stage projected from member events.
     /// </summary>
-    public MemberId? BorrowerId { get; init; }
+    public MemberStatusState? Member { get; init; }
 
     /// <summary>
-    /// Gets the number of times this loan has been renewed.
+    /// Gets the composite state of the book reservations stage projected from book events.
     /// </summary>
-    public int RenewalCount { get; init; }
-
-    /// <summary>
-    /// Gets a value indicating whether the borrowing member is currently suspended.
-    /// </summary>
-    public bool IsBorrowerSuspended { get; init; }
-
-    /// <summary>
-    /// Gets a value indicating whether the book work has active reservations.
-    /// </summary>
-    public bool HasBookReservations { get; init; }
-
-    /// <summary>Gets the current return due date for the active loan, if lent.</summary>
-    public DateOnly? DueDate { get; init; }
+    public ReserveBookState? Book { get; init; }
 }

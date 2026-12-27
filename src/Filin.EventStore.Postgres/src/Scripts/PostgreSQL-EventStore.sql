@@ -287,6 +287,94 @@ END;
 $$ LANGUAGE plpgsql;
 
 
+-- --- 5. CONSISTENT-SNAPSHOT READER WITH GLOBAL CHECKPOINT ---
+-- Returns matching events together with the global store head captured from the
+-- same statement snapshot. When the query matches no events, a single row with
+-- NULL event columns and the checkpoint is returned.
+CREATE OR REPLACE FUNCTION dcb_read_events_with_checkpoint(
+    p_after_position bigint,                          -- Sequence offset baseline token for projection consumer sync
+    VARIADIC p_query dcb_query_item[]                 -- Conditional filter vectors optimizing target delivery channels
+)
+RETURNS TABLE(
+    "position" bigint,
+    "created_at" timestamp without time zone,
+    "event_type_hash" integer,
+    "event_type" text,
+    "tag_hashes" bigint[],
+    "tags" text[],
+    "payload" json,
+    "checkpoint" bigint
+) AS $$
+BEGIN
+    -- Single statement snapshot guarantees events and checkpoint are mutually consistent
+    RETURN QUERY
+    WITH head AS (
+        SELECT COALESCE(
+            (SELECT current_position FROM dcb_global_counter WHERE counter_name = 'main_sequence'),
+            0
+        ) AS checkpoint
+    )
+    SELECT
+        matched.position,
+        matched.created_at,
+        matched.event_type_hash,
+        matched.event_type,
+        matched.tag_hashes,
+        matched.tags,
+        matched.payload,
+        h.checkpoint
+    FROM head h
+    LEFT JOIN LATERAL (
+        SELECT
+            ev.position,
+            ev.created_at,
+            ev.event_type_hash,
+            ev.event_type,
+            ev.tag_hashes,
+            ev.tags,
+            ev.payload
+        FROM dcb_events ev
+        WHERE ev.position > p_after_position
+          AND (
+              p_query IS NULL
+              OR cardinality(p_query) = 0
+              OR EXISTS (
+                  SELECT 1
+                  FROM unnest(p_query) f
+                  WHERE (f.event_type_hashes IS NULL OR cardinality(f.event_type_hashes) = 0 OR ev.event_type_hash = ANY(f.event_type_hashes))
+                    AND (f.tag_hashes IS NULL OR cardinality(f.tag_hashes) = 0 OR ev.tag_hashes @> f.tag_hashes)
+                    AND (f.event_types IS NULL OR cardinality(f.event_types) = 0 OR ev.event_type = ANY(f.event_types))
+                    AND (f.tags IS NULL OR cardinality(f.tags) = 0 OR ev.tags @> f.tags)
+              )
+          )
+        ORDER BY ev.position ASC
+    ) matched ON TRUE
+    ORDER BY matched.position ASC;
+END;
+$$ LANGUAGE plpgsql;
+
+
+-- --- 6. CONSISTENT-SNAPSHOT CHECKPOINT READER OVERLOAD FOR BLIND NON-FILTERED SCANS ---
+CREATE OR REPLACE FUNCTION dcb_read_events_with_checkpoint(
+    p_after_position bigint                           -- Target starting coordinate offset point
+)
+RETURNS TABLE(
+    "position" bigint,
+    "created_at" timestamp without time zone,
+    "event_type_hash" integer,
+    "event_type" text,
+    "tag_hashes" bigint[],
+    "tags" text[],
+    "payload" json,
+    "checkpoint" bigint
+) AS $$
+BEGIN
+    RETURN QUERY
+    SELECT * FROM dcb_read_events_with_checkpoint(p_after_position, VARIADIC '{}'::dcb_query_item[]);
+END;
+$$ LANGUAGE plpgsql;
+
+
 -- ==============================================================================
 -- MODULE: 04_TRIGGERS_AND_CRON
 -- DESCRIPTION: Manages reactive low-latency streaming messaging events (Pub/Sub)

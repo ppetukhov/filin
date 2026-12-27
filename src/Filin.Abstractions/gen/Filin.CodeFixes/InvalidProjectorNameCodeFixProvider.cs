@@ -52,16 +52,28 @@ public sealed class InvalidProjectorNameCodeFixProvider : CodeFixProvider
         var semanticModel = await context.Document.GetSemanticModelAsync(context.CancellationToken).ConfigureAwait(false);
 
         if (semanticModel is null ||
-            semanticModel.GetSymbolInfo(attribute, context.CancellationToken).Symbol is not IMethodSymbol constructor ||
-            semanticModel.Compilation.GetTypeByMetadataName(Constants.ProjectorAttribute) is not { } projectorAttribute ||
-            !SymbolEqualityComparer.Default.Equals(constructor.ContainingType, projectorAttribute))
+            semanticModel.GetSymbolInfo(attribute, context.CancellationToken).Symbol is not IMethodSymbol constructor)
+        {
+            return;
+        }
+
+        var projectorAttribute = semanticModel.Compilation.GetTypeByMetadataName(Constants.ProjectorAttribute);
+        var chainedProjectorAttribute = semanticModel.Compilation.GetTypeByMetadataName(Constants.ChainedProjectorAttribute);
+        var isProjectorAttribute = projectorAttribute is not null &&
+            SymbolEqualityComparer.Default.Equals(constructor.ContainingType, projectorAttribute);
+        var isChainedProjectorAttribute = chainedProjectorAttribute is not null &&
+            SymbolEqualityComparer.Default.Equals(constructor.ContainingType, chainedProjectorAttribute);
+
+        if (!isProjectorAttribute && !isChainedProjectorAttribute)
         {
             return;
         }
 
         context.RegisterCodeFix(
             CodeAction.Create(
-                Localization.RemoveInvalidProjectorAttributeTitle,
+                isChainedProjectorAttribute
+                    ? Localization.RemoveInvalidChainedProjectorAttributeTitle
+                    : Localization.RemoveInvalidProjectorAttributeTitle,
                 cancellationToken => RemoveAttributeAsync(context.Document, targetExpression, cancellationToken),
                 RemoveProjectorAttributeEquivalenceKey),
             diagnostic);
@@ -73,7 +85,7 @@ public sealed class InvalidProjectorNameCodeFixProvider : CodeFixProvider
             return;
         }
 
-        var versionSpecified = EventTypeAttributeSyntax.HasVersionParameter(constructor);
+        var versionSpecified = HasVersionArgument(attribute, constructor);
         var sanitized = ProjectorNameValidation.SanitizeProjectorName(constantValue.Value as string);
 
         if (!versionSpecified &&
@@ -82,7 +94,9 @@ public sealed class InvalidProjectorNameCodeFixProvider : CodeFixProvider
         {
             context.RegisterCodeFix(
                 CodeAction.Create(
-                    Localization.MoveProjectorVersionToArgumentTitle,
+                    isChainedProjectorAttribute
+                        ? Localization.MoveProjectorVersionToChainedArgumentTitle
+                        : Localization.MoveProjectorVersionToArgumentTitle,
                     cancellationToken => MoveVersionToArgumentAsync(
                         context.Document,
                         targetExpression,
@@ -109,6 +123,27 @@ public sealed class InvalidProjectorNameCodeFixProvider : CodeFixProvider
                     cancellationToken),
                 ReplaceInvalidProjectorNameEquivalenceKey),
             diagnostic);
+    }
+
+    static bool HasVersionArgument(AttributeSyntax attribute, IMethodSymbol constructor)
+    {
+        if (attribute.ArgumentList is null)
+        {
+            return false;
+        }
+
+        for (var index = 0; index < attribute.ArgumentList.Arguments.Count; index++)
+        {
+            var argument = attribute.ArgumentList.Arguments[index];
+            var parameter = QueryEventTypesSyntax.GetParameter(constructor, index, argument);
+
+            if (parameter is not null && parameter.Type.SpecialType == SpecialType.System_UInt32)
+            {
+                return true;
+            }
+        }
+
+        return false;
     }
 
     static async Task<Document> RemoveAttributeAsync(

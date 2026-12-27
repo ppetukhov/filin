@@ -11,6 +11,7 @@
 ## Key Features
 
 * **Unified Execution**: processes write **Commands** (deciders, invariant checks, guarded event appends) and read-optimized **Queries** (projection catch-up) through `Filin.IMediator`.
+* **Chained Reads**: `StateManager` loads chained projectors stage by stage to a fixed point using `IEventStore.ReadWithCheckpointAsync`, derives tags from earlier stage state, reprojects per-stage buffers in `EventPosition` order, composes nullable stage states, detects early conflicts against the first-read checkpoint, and throws `MediatorException` after 32 expansion iterations. `CommandHandler` appends chained commands with `FailIfEventsMatch` set to the accumulated query union and `After` set to the high watermark, retrying early and append conflicts through the existing bounded loop (max 10 conflicts). Chained `IQuery<T>` calls load composite state without append or checkpoint conflict checks. Chain state is never persisted or cached (generated descriptors have `InMemoryOnly = true`).
 * **JSON Serialization**: provides the default `Filin.Storage.IStorageSerializer` implementation.
 
 ## How to Use
@@ -53,7 +54,7 @@ Configure connection names in `appsettings.json`:
 
 Events, commands, projectors, and deciders use attributes and `partial` types; the source generator bundled with `Filin.Abstractions` emits `GetTags()` and `ToDcbEvent()`. Domain invariant violations are returned as `ExecuteResult.IsSuccess == false`, not as exceptions.
 
-Note: implementations of `Filin.Storage.IEventStore` and `Filin.Storage.DataFlow.IAppendEventsBlock` must be registered in DI; `Filin.Storage.IProjectionStore` is required unless every projector uses `[Projector(..., InMemoryOnly = true)]`. Use [Filin.EventStore.Postgres](https://www.nuget.org/packages/Filin.EventStore.Postgres) and [Filin.ProjectionStore.AdoNet](https://www.nuget.org/packages/Filin.ProjectionStore.AdoNet) (or your own implementations).
+Note: implementations of `Filin.Storage.IEventStore` and `Filin.Storage.DataFlow.IAppendEventsBlock` must be registered in DI; `Filin.Storage.IProjectionStore` is required unless every projector uses `[Projector(..., InMemoryOnly = true)]` or is a chained descriptor (chain state is never persisted). Custom `IEventStore` implementations must also implement `ReadWithCheckpointAsync`. Use [Filin.EventStore.Postgres](https://www.nuget.org/packages/Filin.EventStore.Postgres) and [Filin.ProjectionStore.AdoNet](https://www.nuget.org/packages/Filin.ProjectionStore.AdoNet) (or your own implementations).
 
 ## Main Types
 
@@ -66,6 +67,7 @@ Note: implementations of `Filin.Storage.IEventStore` and `Filin.Storage.DataFlow
 * [Filin framework](https://github.com/ppetukhov/filin)
 * [Getting Started](https://github.com/ppetukhov/filin/blob/main/docs/en/getting-started.md)
 * [Architecture](https://github.com/ppetukhov/filin/blob/main/docs/en/architecture.md)
+* [Chained Reads](https://github.com/ppetukhov/filin/blob/main/docs/en/chained-reads.md)
 * [DCB Specification](https://dcb.events/specification/)
 
 ## Related Packages

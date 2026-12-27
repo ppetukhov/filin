@@ -11,6 +11,7 @@
 ## Ключевые возможности
 
 * **Единое выполнение**: обрабатывает write-**команды** (deciders, проверка инвариантов, защищённая запись событий) и read-**запросы** (догоняющая проекция) через `Filin.IMediator`.
+* **Цепочки чтений**: `StateManager` загружает составные проекторы по стадиям до неподвижной точки через `IEventStore.ReadWithCheckpointAsync`, выводит теги из состояния более ранних стадий, перепроецирует буферы стадий в порядке `EventPosition`, собирает nullable-состояния стадий, обнаруживает ранние конфликты относительно checkpoint первого чтения и выбрасывает `MediatorException` после 32 итераций расширения. `CommandHandler` записывает команды с цепочкой чтений с `FailIfEventsMatch` равным объединению накопленных запросов и `After` равным high watermark, повторяя ранние конфликты и конфликты записи через существующий ограниченный цикл (максимум 10 конфликтов). Цепочные вызовы `IQuery<T>` загружают составное состояние без записи и проверки конфликтов по checkpoint. Состояние цепочки никогда не сохраняется и не кэшируется (сгенерированные дескрипторы имеют `InMemoryOnly = true`).
 * **JSON-сериализация**: предоставляет реализацию `Filin.Storage.IStorageSerializer` по умолчанию.
 
 ## Использование
@@ -53,7 +54,7 @@ var app = builder.Build();
 
 События, команды, проекторы и deciders используют атрибуты и `partial`-типы; source generator из `Filin.Abstractions` генерирует `GetTags()` и `ToDcbEvent()`. Нарушения доменных инвариантов возвращаются как `ExecuteResult.IsSuccess == false`, а не как исключения.
 
-Примечание: реализации `Filin.Storage.IEventStore` и `Filin.Storage.DataFlow.IAppendEventsBlock` должны быть зарегистрированы в DI; `Filin.Storage.IProjectionStore` нужен, если хотя бы один проектор не использует `[Projector(..., InMemoryOnly = true)]`. Используйте [Filin.EventStore.Postgres](https://www.nuget.org/packages/Filin.EventStore.Postgres) и [Filin.ProjectionStore.AdoNet](https://www.nuget.org/packages/Filin.ProjectionStore.AdoNet) (или собственные реализации).
+Примечание: реализации `Filin.Storage.IEventStore` и `Filin.Storage.DataFlow.IAppendEventsBlock` должны быть зарегистрированы в DI; `Filin.Storage.IProjectionStore` нужен, если хотя бы один проектор не использует `[Projector(..., InMemoryOnly = true)]` и не является дескриптором цепочки (состояние цепочки никогда не сохраняется). Пользовательские реализации `IEventStore` должны также реализовать `ReadWithCheckpointAsync`. Используйте [Filin.EventStore.Postgres](https://www.nuget.org/packages/Filin.EventStore.Postgres) и [Filin.ProjectionStore.AdoNet](https://www.nuget.org/packages/Filin.ProjectionStore.AdoNet) (или собственные реализации).
 
 ## Основные типы
 
@@ -66,6 +67,7 @@ var app = builder.Build();
 * [Filin framework](https://github.com/ppetukhov/filin)
 * [Начало работы](https://github.com/ppetukhov/filin/blob/main/docs/ru/getting-started.md)
 * [Архитектура](https://github.com/ppetukhov/filin/blob/main/docs/ru/architecture.md)
+* [Цепочки чтений](https://github.com/ppetukhov/filin/blob/main/docs/ru/chained-reads.md)
 * [DCB Specification](https://dcb.events/specification/)
 
 ## Связанные пакеты

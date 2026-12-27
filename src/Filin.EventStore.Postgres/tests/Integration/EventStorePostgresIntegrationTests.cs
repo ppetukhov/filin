@@ -192,6 +192,57 @@ public sealed class EventStorePostgresIntegrationTests(EventStorePostgresFixture
     }
 
     [Fact]
+    public async Task ReadWithCheckpoint_WhenStoreEmpty_ReturnsEmptyEventsAndZeroCheckpoint()
+    {
+        await using var host = await EventStorePostgresTestHost.StartAsync(fixture);
+
+        var result = await host.Store.ReadWithCheckpointAsync(default, default, CancellationToken);
+
+        Assert.Empty(result.Events);
+        Assert.Equal(default, result.Checkpoint);
+    }
+
+    [Fact]
+    public async Task ReadWithCheckpoint_ReturnsMatchingEventsAndGlobalHead()
+    {
+        await using var host = await EventStorePostgresTestHost.StartAsync(fixture);
+        var matchingTag = NewTag("chain-copy");
+        var otherTag = NewTag("chain-other");
+
+        for (var i = 0; i < 4; i++)
+        {
+            var tag = i % 2 == 0 ? matchingTag : otherTag;
+            var result = await host.Store.AppendAsync(
+                CreateEvent(IntegrationTestEvents.TestEventType, new EventStoreTestPayload($"event-{i}", i + 1), tag),
+                default,
+                CancellationToken);
+            Assert.True(result.IsSuccess);
+        }
+
+        var query = new DcbQuery(new DcbQueryItem(IntegrationTestEvents.TestEventType).And(matchingTag));
+
+        var all = await host.Store.ReadWithCheckpointAsync(query, default, CancellationToken);
+        Assert.Equal([1UL, 3UL], all.Events.Select(static e => e.Position.Value));
+        Assert.Equal([1, 3], all.Events.Select(static e => ((EventStoreTestPayload)e.Event.Payload).Number));
+        Assert.Equal(new EventPosition(4), all.Checkpoint);
+
+        var afterFirst = await host.Store.ReadWithCheckpointAsync(query, new EventPosition(1), CancellationToken);
+        Assert.Equal([3UL], afterFirst.Events.Select(static e => e.Position.Value));
+        Assert.Equal(new EventPosition(4), afterFirst.Checkpoint);
+
+        var noMatch = await host.Store.ReadWithCheckpointAsync(
+            new DcbQuery(new DcbQueryItem(NewTag("missing"))),
+            default,
+            CancellationToken);
+        Assert.Empty(noMatch.Events);
+        Assert.Equal(new EventPosition(4), noMatch.Checkpoint);
+
+        var afterHead = await host.Store.ReadWithCheckpointAsync(default, new EventPosition(4), CancellationToken);
+        Assert.Empty(afterHead.Events);
+        Assert.Equal(new EventPosition(4), afterHead.Checkpoint);
+    }
+
+    [Fact]
     public async Task Read_SupportsFiltersWildcardsAfterPositionAndBatchPagination()
     {
         await using var host = await EventStorePostgresTestHost.StartAsync(

@@ -86,22 +86,22 @@
     <value>Filin.DeciderAttribute marks a type as a decider; the annotated type must implement Filin.IDecider&lt;TCommand, TState&gt;.</value>
   </data>
   <data name="MissingProjectorAttributeTitle" xml:space="preserve">
-    <value>IProjector is missing [Projector]</value>
+    <value>IProjector is missing a discovery attribute</value>
   </data>
   <data name="MissingProjectorAttributeMessageFormat" xml:space="preserve">
-    <value>Type '{0}' implements Filin.IProjector&lt;TState&gt; but is missing [Projector]. Add [Projector("...")] so the source generator can discover it.</value>
+    <value>Type '{0}' implements {1} but is missing {2}. Add {2} so the source generator can discover it.</value>
   </data>
   <data name="MissingProjectorAttributeDescription" xml:space="preserve">
-    <value>The source generator discovers projectors through Filin.ProjectorAttribute; add the attribute so the implementation receives its generated ProjectorId.</value>
+    <value>The source generator discovers regular projectors through Filin.ProjectorAttribute and chained projector descriptors through Filin.ChainedProjectorAttribute. Add the matching attribute so the implementation receives its generated ProjectorId and projection metadata.</value>
   </data>
   <data name="MissingProjectorInterfaceTitle" xml:space="preserve">
-    <value>[Projector] requires an IProjector implementation</value>
+    <value>[Projector] or [ChainedProjector] requires matching interface</value>
   </data>
   <data name="MissingProjectorInterfaceMessageFormat" xml:space="preserve">
-    <value>Type '{0}' has [Projector] but does not implement Filin.IProjector&lt;TState&gt;. Implement the interface or remove [Projector].</value>
+    <value>Type '{0}' has {1} but does not implement {2}. Implement the interface or remove {1}.</value>
   </data>
   <data name="MissingProjectorInterfaceDescription" xml:space="preserve">
-    <value>Filin.ProjectorAttribute marks a type as a projector; the annotated type must implement Filin.IProjector&lt;TState&gt;.</value>
+    <value>Filin.ProjectorAttribute marks a regular projector and requires Filin.IProjector&lt;TState&gt;; Filin.ChainedProjectorAttribute marks a chained projector descriptor and requires Filin.IChainedProjector&lt;TState&gt;.</value>
   </data>
   <data name="UnknownQueryEventTypeTitle" xml:space="preserve">
     <value>Unknown event type in [QueryEventTypes]</value>
@@ -128,7 +128,7 @@
     <value>Projector name '{0}' is invalid. Names must be non-empty, must not start or end with whitespace, contain a non-whitespace character, and must not contain control or invisible formatting characters or line/paragraph separators; printable spaces are allowed only inside a name; a name ending with '@&lt;digits&gt;' requires a version argument.</value>
   </data>
   <data name="InvalidProjectorNameDescription" xml:space="preserve">
-    <value>Filin uses [Projector] names as canonical projector identifiers. Names may contain printable Unicode space separators (category Zs) and '@' only inside the name: they must contain at least one non-whitespace character, must not start or end with whitespace, and cannot contain control characters, Unicode formatting characters, or line and paragraph separators. A name ending with '@' followed by digits is ambiguous with the Name@Version form and requires the version to be supplied as the attribute argument.</value>
+    <value>Filin uses [Projector] and [ChainedProjector] names as canonical projector identifiers. Names may contain printable Unicode space separators (category Zs) and '@' only inside the name: they must contain at least one non-whitespace character, must not start or end with whitespace, and cannot contain control characters, Unicode formatting characters, or line and paragraph separators. A name ending with '@' followed by digits is ambiguous with the Name@Version form and requires the version to be supplied as the attribute argument.</value>
   </data>
   <data name="InvalidTagNameTitle" xml:space="preserve">
     <value>Invalid tag name</value>
@@ -201,5 +201,32 @@
   </data>
   <data name="UnusedCommandQueryEventTagDescription" xml:space="preserve">
     <value>[QueryTagParameters] defines which tags a projector reads from Tags to build its query. An [EventTag] on a command or query that no matching IProjector&lt;TState&gt; uses as a query tag parameter adds an unnecessary or incorrect consistency boundary tag; remove or replace it.</value>
+  </data>
+  <data name="InvalidChainedProjectorTitle" xml:space="preserve">
+    <value>Invalid chained projector declaration</value>
+  </data>
+  <data name="InvalidChainedProjectorMessageFormat" xml:space="preserve">
+    <value>Chained projector '{0}' has an invalid declaration ({1}). Ensure the descriptor implements IChainedProjector&lt;TState&gt;, declares stages numbered 1..N in declaration order, references stage projectors that implement IProjector&lt;TState&gt;, and maps public init properties of the composite state type to matching stage state types.</value>
+  </data>
+  <data name="InvalidChainedProjectorDescription" xml:space="preserve">
+    <value>A [ChainedProjector] descriptor composes independent stage projectors into a composite state. The descriptor must implement Filin.IChainedProjector&lt;TState&gt;; its [ChainStage] attributes must be numbered contiguously from 1 in declaration order; every stage projector must implement Filin.IProjector&lt;TStageState&gt;; and each referenced composite state property must be public and init-settable with a type matching the stage state type. The composite state must have a public parameterless constructor.</value>
+  </data>
+  <data name="InvalidChainStageTagTitle" xml:space="preserve">
+    <value>Invalid chain stage tag source</value>
+  </data>
+  <data name="InvalidChainStageTagMessageFormat" xml:space="preserve">
+    <value>Chained projector '{0}' has an invalid tag source on stage '{1}' for tag parameter '{2}'. Give each tag parameter of a stage projector one source: a command tag, or FromStage with a public supported FromState property; do not combine From with FromStage or FromState; and use collection fan-out only in query items with a single tag parameter.</value>
+  </data>
+  <data name="InvalidChainStageTagDescription" xml:space="preserve">
+    <value>Each [ChainStageTag] on a [ChainedProjector] descriptor supplies the value for a tag parameter declared by [QueryTagParameters] on the stage projector. Without FromStage the tag comes from a command tag named by From or the parameter name; with FromStage it comes from a public property on that earlier stage's state. From and FromState are mutually exclusive, FromStage must reference an earlier declared stage, scalar values must be formattable, strings and nullable scalars are skipped when null, and collection values fan out only in query items that declare a single tag parameter.</value>
+  </data>
+  <data name="DuplicateChainStageEventTypeTitle" xml:space="preserve">
+    <value>Chain stages share an event type</value>
+  </data>
+  <data name="DuplicateChainStageEventTypeMessageFormat" xml:space="preserve">
+    <value>Event type '{0}' is declared by multiple stages ('{1}' and '{2}') of chained projector '{3}'. Assign each event type to a single stage or remove the duplicate [QueryEventTypes] entry.</value>
+  </data>
+  <data name="DuplicateChainStageEventTypeDescription" xml:space="preserve">
+    <value>A chained projector dispatches each event to exactly one stage projector based on the event types declared by [QueryEventTypes]. Two stages must not declare the same event type, and a wildcard stage that accepts any event type must be the only stage; otherwise stage event ownership is ambiguous.</value>
   </data>
 </root>

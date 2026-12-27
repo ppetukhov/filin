@@ -9,6 +9,10 @@ abstract class LoadStateRequest<TState>(ProjectionId projectionId, DcbQuery quer
 
     public DcbQuery Query => query;
 
+    public virtual Tags Tags => default;
+
+    public virtual bool CheckChainConflicts => false;
+
     public abstract CancellationToken CancellationToken { get; }
 
     public abstract bool TrySetCanceled(CancellationToken cancellationToken);

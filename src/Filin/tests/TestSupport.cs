@@ -464,6 +464,16 @@ sealed class ThrowingEventStore(Exception? readException = null, Exception? appe
 
     public IAsyncEnumerable<DcbEventSequenced> ReadAsync(DcbQuery query, EventPosition after) => ReadCore();
 
+    public Task<ReadResult> ReadWithCheckpointAsync(DcbQuery query, EventPosition after, CancellationToken cancellationToken)
+    {
+        if (readException is not null)
+        {
+            return Task.FromException<ReadResult>(readException);
+        }
+
+        return Task.FromResult(new ReadResult(Array.Empty<DcbEventSequenced>(), default));
+    }
+
     public IAsyncEnumerable<DcbEventSequenced> Subscribe(DcbQuery query, EventPosition after) => ReadCore();
 
     async IAsyncEnumerable<DcbEventSequenced> ReadCore()

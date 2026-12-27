@@ -130,6 +130,7 @@ public sealed class EventStorePostgresFixture : IAsyncLifetime
                 command.CommandText = """
                     SELECT to_regclass('event_store.dcb_events_p1') IS NOT NULL
                        AND to_regprocedure('event_store.dcb_read_events(bigint,event_store.dcb_query_item[])') IS NOT NULL
+                       AND to_regprocedure('event_store.dcb_read_events_with_checkpoint(bigint,event_store.dcb_query_item[])') IS NOT NULL
                     """;
 
                 if (await command.ExecuteScalarAsync() is true)

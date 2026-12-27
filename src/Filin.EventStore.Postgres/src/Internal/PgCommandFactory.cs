@@ -12,6 +12,7 @@ namespace Filin.EventStore.Postgres.Internal;
 class PgCommandFactory(NpgsqlDataSource dataSource, IStorageSerializer serializer)
 {
     static readonly ConcurrentDictionary<CacheKey, string> ReadCommandTextCache = new();
+    static readonly ConcurrentDictionary<CacheKey, string> ReadWithCheckpointCommandTextCache = new();
     static readonly ConcurrentDictionary<CacheKey, string> AppendCommandTextCache = new();
     static readonly string[] PlaceHolders = [.. Enumerable.Range(1, 64).Select(static pos => "$" + pos)];
 
@@ -32,6 +33,22 @@ class PgCommandFactory(NpgsqlDataSource dataSource, IStorageSerializer serialize
         sb.Append($") LIMIT ");
         sb.Append(GetPlaceHolder(position++)); // LIMIT
         sb.Append($";");
+
+        return sb.ToString();
+    }
+
+    static string CreateReadWithCheckpointCommandText(CacheKey querykey)
+    {
+#pragma warning disable CA2000 // Dispose objects before losing scope
+        Span<char> buf = stackalloc char[512];
+        var sb = new ValueStringBuilder(buf);
+#pragma warning restore CA2000 // Dispose objects before losing scope
+
+        var position = 0;
+        sb.Append("SELECT * from dcb_read_events_with_checkpoint(");
+        sb.Append(GetPlaceHolder(position++)); // AppendAfterPosition
+        AppendQuery(ref sb, ref position, ref querykey);
+        sb.Append(");");
 
         return sb.ToString();
     }
@@ -115,6 +132,44 @@ class PgCommandFactory(NpgsqlDataSource dataSource, IStorageSerializer serialize
         sb.Append($";");
 
         command.AddParameter(limit);
+#pragma warning disable CA2100 // Review SQL queries for security vulnerabilities
+        command.CommandText = sb.ToString();
+#pragma warning restore CA2100 // Review SQL queries for security vulnerabilities
+
+        return command;
+    }
+
+    internal virtual NpgsqlCommand CreateReadEventsWithCheckpointCommand(EventPosition afterPosition, DcbQuery query)
+    {
+        if (CacheKey.TryCreate(query, out var querykey))
+        {
+            var commandText = ReadWithCheckpointCommandTextCache.GetOrAdd(querykey, CreateReadWithCheckpointCommandText);
+            var command = dataSource.CreateCommand(commandText);
+
+            AppendAfterPosition(afterPosition, command);
+            AppendQuery(query, command);
+
+            return command;
+        }
+
+        return CreateReadEventsWithCheckpointCommandSlow(afterPosition, query);
+    }
+
+    NpgsqlCommand CreateReadEventsWithCheckpointCommandSlow(EventPosition afterPosition, DcbQuery query)
+    {
+        var command = dataSource.CreateCommand();
+#pragma warning disable CA2000 // Dispose objects before losing scope
+        Span<char> buf = stackalloc char[512];
+        var sb = new ValueStringBuilder(buf);
+#pragma warning restore CA2000 // Dispose objects before losing scope
+        sb.Append("SELECT * from dcb_read_events_with_checkpoint(");
+
+        var position = 0;
+        sb.Append(GetPlaceHolder(position++)); // AppendAfterPosition
+        AppendAfterPosition(afterPosition, command);
+        AppendQuery(ref sb, ref position, query, command);
+        sb.Append(");");
+
 #pragma warning disable CA2100 // Review SQL queries for security vulnerabilities
         command.CommandText = sb.ToString();
 #pragma warning restore CA2100 // Review SQL queries for security vulnerabilities

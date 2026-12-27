@@ -155,6 +155,28 @@ public sealed class EventStoreTests : IDisposable
     }
 
     [Fact]
+    public async Task ReadWithCheckpointAsync_WhenTokenCanceledBeforeExecution_Throws()
+    {
+        using var cts = new CancellationTokenSource();
+        cts.Cancel();
+
+        _ = await Assert.ThrowsAsync<OperationCanceledException>(() =>
+            _store.ReadWithCheckpointAsync(default, default, cts.Token));
+    }
+
+    [Fact]
+    public async Task ReadWithCheckpointAsync_WhenTokenCanceled_DoesNotCaptureSynchronously()
+    {
+        using var cts = new CancellationTokenSource();
+        cts.Cancel();
+
+        var task = _store.ReadWithCheckpointAsync(default, default, cts.Token);
+
+        Assert.True(task.IsCanceled || task.IsFaulted);
+        _ = await Assert.ThrowsAsync<OperationCanceledException>(() => task);
+    }
+
+    [Fact]
     public void Subscribe_WhenTokenCanceledBeforeEnumeration_Throws()
     {
         using var cts = new CancellationTokenSource();

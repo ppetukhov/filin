@@ -148,6 +148,76 @@ static class Constants
     public const string ProjectorAttribute = "Filin.ProjectorAttribute";
 
     /// <summary>
+    /// Value is <c>Filin.ChainedProjectorAttribute</c>.
+    /// </summary>
+    public const string ChainedProjectorAttribute = "Filin.ChainedProjectorAttribute";
+
+    /// <summary>
+    /// Value is <c>Filin.ChainStageAttribute</c>.
+    /// </summary>
+    public const string ChainStageAttribute = "Filin.ChainStageAttribute";
+
+    /// <summary>
+    /// Value is <c>Filin.ChainStageTagAttribute</c>.
+    /// </summary>
+    public const string ChainStageTagAttribute = "Filin.ChainStageTagAttribute";
+
+    /// <summary>
+    /// Value is <c>Filin.IChainedProjector`1</c>.
+    /// </summary>
+    public const string IChainedProjectorMetadataName = "Filin.IChainedProjector`1";
+
+    /// <summary>
+    /// Value is <c>global::Filin.IChainedProjector`1</c>.
+    /// </summary>
+    public const string IChainedProjectorFullName = "global::Filin.IChainedProjector`1";
+
+    /// <summary>
+    /// Value is <c>Stage</c>.
+    /// </summary>
+    public const string StageParameter = "Stage";
+
+    /// <summary>
+    /// Value is <c>ProjectorType</c>.
+    /// </summary>
+    public const string ProjectorTypeParameter = "ProjectorType";
+
+    /// <summary>
+    /// Value is <c>StateProperty</c>.
+    /// </summary>
+    public const string StatePropertyParameter = "StateProperty";
+
+    /// <summary>
+    /// Value is <c>TagParameter</c>.
+    /// </summary>
+    public const string TagParameterParameter = "TagParameter";
+
+    /// <summary>
+    /// Value is <c>FromStage</c>.
+    /// </summary>
+    public const string FromStageProperty = "FromStage";
+
+    /// <summary>
+    /// Value is <c>FromState</c>.
+    /// </summary>
+    public const string FromStateProperty = "FromState";
+
+    /// <summary>
+    /// Value is <c>From</c>.
+    /// </summary>
+    public const string FromProperty = "From";
+
+    /// <summary>
+    /// Value is <c>GetStageQuery</c>.
+    /// </summary>
+    public const string GetStageQueryMethod = "GetStageQuery";
+
+    /// <summary>
+    /// Value is <c>ChainStageCount</c>.
+    /// </summary>
+    public const string ChainStageCountProperty = "ChainStageCount";
+
+    /// <summary>
     /// Value is <c>global::Filin.ProjectorId</c>.
     /// </summary>
     public const string ProjectorIdTypeFullName = "global::Filin.ProjectorId";

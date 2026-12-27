@@ -35,6 +35,8 @@ sealed class CommandHandler<TCommand, TState> : IDisposable
 
         var applyEventsBlock = new TransformBlock<AppendedEvents, SaveStateRequest<TState>>(ApplyEventsToState, execOpt);
 
+        var chainConflictRetryBlock = new ActionBlock<LoadedState>(RetryChainConflict, execOpt);
+
         var stateLoadedBlock = new TransformBlock<LoadStateResponse<TState>, LoadedState>(ToLoadedState, execOpt);
 
         var appendedEventsBlock = new TransformBlock<AppendEventsResponse, AppendedEvents>(ToAppendedEvents, execOpt);
@@ -48,6 +50,7 @@ sealed class CommandHandler<TCommand, TState> : IDisposable
             stateManager.LoadStateBlock.LinkTo(stateLoadedBlock, linkOpt, IsOwnedResponse),
 
             stateLoadedBlock.LinkTo(new ActionBlock<LoadedState>(Drop), linkOpt, IsCompleted),  // drop completed
+            stateLoadedBlock.LinkTo(chainConflictRetryBlock, linkOpt, IsChainConflict),
             stateLoadedBlock.LinkTo(decideBlock, linkOpt),
 
             decideBlock.LinkTo(toAppendEventRequestBlock, linkOpt, static resp => resp.DecideResult.Count == 1),
@@ -79,7 +82,7 @@ sealed class CommandHandler<TCommand, TState> : IDisposable
 
         var tcs = new TaskCompletionSource<ExecuteResult<TState>>();
 
-        var request = new LoadStateRequest(this, 0, projectionId, query, command, tcs, cancellationToken);
+        var request = new LoadStateRequest(this, 0, projectionId, query, command, tags, tcs, cancellationToken);
 
         var posted = _stateManager.LoadStateBlock.Post(request);
 
@@ -117,15 +120,43 @@ sealed class CommandHandler<TCommand, TState> : IDisposable
     static bool IsCompleted(LoadedState resp) => resp.LoadStateRequest.IsCompleted;
     static bool IsCompleted(DecideResponse resp) => IsCompleted(resp.LoadState);
     static bool IsCompleted(AppendedEvents resp) => IsCompleted(resp.LoadedState);
+    static bool IsChainConflict(LoadedState resp) => resp.IsChainConflict;
 
     static AppendedEvents ToAppendedEvents(AppendEventsResponse resp) => new(resp.Result, (LoadedState)resp.Context);
+
+    void RetryChainConflict(LoadedState loadedState)
+    {
+        var loadStateRequest = loadedState.LoadStateRequest;
+
+        if (loadStateRequest.ConflictCount >= MAX_CONFLICTS_COUNT - 1)
+        {
+            _ = loadStateRequest.TrySetException(new MediatorException("Too many conflicts"));
+
+            return;
+        }
+
+        var retry = loadStateRequest.AddConflict();
+
+        if (!_stateManager.LoadStateBlock.Post(retry))
+        {
+            _ = retry.TrySetException(new MediatorException("System too busy"));
+        }
+    }
+
+    static AppendCondition CreateAppendCondition(LoadedState loadedState)
+    {
+        var (_, metadata, loadStateRequest) = loadedState;
+
+        return loadedState.AccumulatedQuery is { } accumulatedQuery
+            ? new AppendCondition(accumulatedQuery, loadedState.HighWatermark ?? metadata.Position)
+            : new AppendCondition(loadStateRequest.Query, metadata.Position);
+    }
 
     static AppendEventRequest ToAppendEventRequest(DecideResponse request)
     {
         var (decideResult, loadedState) = request;
-        var (_, metadata, loadStateRequest) = loadedState;
 
-        var appendCondition = new AppendCondition(loadStateRequest.Query, metadata.Position);
+        var appendCondition = CreateAppendCondition(loadedState);
 
         var @event = decideResult[0];
 
@@ -134,10 +165,9 @@ sealed class CommandHandler<TCommand, TState> : IDisposable
 
     static AppendEventsRequest ToAppendEventsRequest(DecideResponse request)
     {
-        var (decideResult, loadStateResponse) = request;
-        var (_, metadata, loadStateRequest) = loadStateResponse;
+        var (decideResult, loadedState) = request;
 
-        var appendCondition = new AppendCondition(loadStateRequest.Query, metadata.Position);
+        var appendCondition = CreateAppendCondition(loadedState);
 
         var events = new DcbEvent[decideResult.Count];
 
@@ -148,13 +178,18 @@ sealed class CommandHandler<TCommand, TState> : IDisposable
             events[idx++] = evt;
         }
 
-        return new AppendEventsRequest(events, appendCondition, loadStateResponse);
+        return new AppendEventsRequest(events, appendCondition, loadedState);
     }
 
     static LoadedState ToLoadedState(LoadStateResponse<TState> resp)
     {
         var (state, metadata, loadRequest) = resp;
-        return new LoadedState(state, metadata, (LoadStateRequest)loadRequest);
+        return new LoadedState(state, metadata, (LoadStateRequest)loadRequest)
+        {
+            AccumulatedQuery = resp.AccumulatedQuery,
+            HighWatermark = resp.HighWatermark,
+            IsChainConflict = resp.IsChainConflict
+        };
     }
 
     bool IsOwnedResponse(LoadStateResponse<TState> resp) => resp.LoadRequest is LoadStateRequest req && ReferenceEquals(this, req.Owner);
@@ -241,6 +276,9 @@ sealed class CommandHandler<TCommand, TState> : IDisposable
         public StateMetadata Metadata => metadata;
         public LoadStateRequest LoadStateRequest => loadStateRequest;
         public CancellationToken CancellationToken => loadStateRequest.CancellationToken;
+        public DcbQuery? AccumulatedQuery { get; init; }
+        public EventPosition? HighWatermark { get; init; }
+        public bool IsChainConflict { get; init; }
 
         public bool TrySetCanceled(CancellationToken cancellationToken) => loadStateRequest.TrySetCanceled(cancellationToken);
         public bool TrySetException(Exception exception) => loadStateRequest.TrySetException(exception);
@@ -258,6 +296,7 @@ sealed class CommandHandler<TCommand, TState> : IDisposable
         ProjectionId projectionId,
         DcbQuery query,
         TCommand command,
+        Tags tags,
         TaskCompletionSource<ExecuteResult<TState>> tcs,
         CancellationToken cancellationToken) : LoadStateRequest<TState>(projectionId, query)
     {
@@ -266,7 +305,9 @@ sealed class CommandHandler<TCommand, TState> : IDisposable
         public TCommand Command => command;
         public bool IsCompleted => tcs.Task.IsCompleted;
         public override CancellationToken CancellationToken => cancellationToken;
-        public LoadStateRequest AddConflict() => new(owner, conflictCount + 1, ProjectionId, Query, command, tcs, CancellationToken);
+        public override Tags Tags => tags;
+        public override bool CheckChainConflicts => true;
+        public LoadStateRequest AddConflict() => new(owner, conflictCount + 1, ProjectionId, Query, command, tags, tcs, CancellationToken);
         public bool TrySetResult(ExecuteResult<TState> result) => tcs.TrySetResult(result);
         public override bool TrySetCanceled(CancellationToken cancellationToken) => tcs.TrySetCanceled(cancellationToken);
         public override bool TrySetException(Exception exception) => tcs.TrySetException(exception);

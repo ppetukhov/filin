@@ -1,4 +1,39 @@
 #nullable enable
+Filin.ChainedProjectorAttribute
+Filin.ChainedProjectorAttribute.ChainedProjectorAttribute(string! name, uint version = 0) -> void
+Filin.ChainedProjectorAttribute.Name.get -> string!
+Filin.ChainedProjectorAttribute.Version.get -> uint
+Filin.ChainStageAttribute
+Filin.ChainStageAttribute.ChainStageAttribute(int stage, System.Type! projectorType, string! stateProperty) -> void
+Filin.ChainStageAttribute.ProjectorType.get -> System.Type!
+Filin.ChainStageAttribute.Stage.get -> int
+Filin.ChainStageAttribute.StateProperty.get -> string!
+Filin.ChainStageTagAttribute
+Filin.ChainStageTagAttribute.ChainStageTagAttribute(int stage, string! tagParameter) -> void
+Filin.ChainStageTagAttribute.From.get -> string?
+Filin.ChainStageTagAttribute.From.set -> void
+Filin.ChainStageTagAttribute.FromStage.get -> int
+Filin.ChainStageTagAttribute.FromStage.set -> void
+Filin.ChainStageTagAttribute.FromState.get -> string?
+Filin.ChainStageTagAttribute.FromState.set -> void
+Filin.ChainStageTagAttribute.Stage.get -> int
+Filin.ChainStageTagAttribute.TagParameter.get -> string!
+Filin.IChainedProjector<TState>
 Filin.IProjector<TState>.InMemoryOnly.get -> bool
 Filin.ProjectorAttribute.InMemoryOnly.get -> bool
 Filin.ProjectorAttribute.InMemoryOnly.set -> void
+Filin.Storage.IEventStore.ReadWithCheckpointAsync(Filin.DcbQuery query, Filin.EventPosition after, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task<Filin.Storage.ReadResult>!
+Filin.Storage.ReadResult
+Filin.Storage.ReadResult.Checkpoint.get -> Filin.EventPosition
+Filin.Storage.ReadResult.Checkpoint.init -> void
+Filin.Storage.ReadResult.Deconstruct(out System.Collections.Generic.IReadOnlyList<Filin.DcbEventSequenced>! Events, out Filin.EventPosition Checkpoint) -> void
+Filin.Storage.ReadResult.Equals(Filin.Storage.ReadResult other) -> bool
+Filin.Storage.ReadResult.Events.get -> System.Collections.Generic.IReadOnlyList<Filin.DcbEventSequenced>!
+Filin.Storage.ReadResult.Events.init -> void
+Filin.Storage.ReadResult.ReadResult() -> void
+Filin.Storage.ReadResult.ReadResult(System.Collections.Generic.IReadOnlyList<Filin.DcbEventSequenced>! Events, Filin.EventPosition Checkpoint) -> void
+override Filin.Storage.ReadResult.GetHashCode() -> int
+static Filin.Storage.ReadResult.operator !=(Filin.Storage.ReadResult left, Filin.Storage.ReadResult right) -> bool
+static Filin.Storage.ReadResult.operator ==(Filin.Storage.ReadResult left, Filin.Storage.ReadResult right) -> bool
+~override Filin.Storage.ReadResult.Equals(object obj) -> bool
+~override Filin.Storage.ReadResult.ToString() -> string

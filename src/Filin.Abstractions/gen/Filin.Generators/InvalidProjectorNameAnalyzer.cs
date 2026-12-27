@@ -32,26 +32,30 @@ public sealed class InvalidProjectorNameAnalyzer : DiagnosticAnalyzer
         context.RegisterCompilationStartAction(static context =>
         {
             var projectorAttribute = context.Compilation.GetTypeByMetadataName(Constants.ProjectorAttribute);
+            var chainedProjectorAttribute = context.Compilation.GetTypeByMetadataName(Constants.ChainedProjectorAttribute);
 
-            if (projectorAttribute is null)
+            if (projectorAttribute is null && chainedProjectorAttribute is null)
             {
                 return;
             }
 
             context.RegisterSyntaxNodeAction(
-                syntaxContext => AnalyzeAttribute(syntaxContext, projectorAttribute),
+                syntaxContext => AnalyzeAttribute(syntaxContext, projectorAttribute, chainedProjectorAttribute),
                 SyntaxKind.Attribute);
         });
     }
 
-    static void AnalyzeAttribute(SyntaxNodeAnalysisContext context, INamedTypeSymbol projectorAttribute)
+    static void AnalyzeAttribute(
+        SyntaxNodeAnalysisContext context,
+        INamedTypeSymbol? projectorAttribute,
+        INamedTypeSymbol? chainedProjectorAttribute)
     {
         var attribute = (AttributeSyntax)context.Node;
         var semanticModel = context.SemanticModel;
 
         if (attribute.ArgumentList is null ||
             semanticModel.GetSymbolInfo(attribute, context.CancellationToken).Symbol is not IMethodSymbol constructor ||
-            !SymbolEqualityComparer.Default.Equals(constructor.ContainingType, projectorAttribute))
+            !IsProjectorAttribute(constructor.ContainingType, projectorAttribute, chainedProjectorAttribute))
         {
             return;
         }
@@ -114,4 +118,11 @@ public sealed class InvalidProjectorNameAnalyzer : DiagnosticAnalyzer
             return;
         }
     }
+
+    static bool IsProjectorAttribute(
+        INamedTypeSymbol attributeType,
+        INamedTypeSymbol? projectorAttribute,
+        INamedTypeSymbol? chainedProjectorAttribute) =>
+        (projectorAttribute is not null && SymbolEqualityComparer.Default.Equals(attributeType, projectorAttribute)) ||
+        (chainedProjectorAttribute is not null && SymbolEqualityComparer.Default.Equals(attributeType, chainedProjectorAttribute));
 }

@@ -11,9 +11,28 @@ partial class CodeGenerator
 {
     static class ProjectorIdParser
     {
-        internal static IncrementalValuesProvider<ProjectorId> ParseEventTags(SyntaxValueProvider syntaxValueProvider)
+        internal static IncrementalValueProvider<ImmutableArray<ProjectorId>> ParseAllProjectorIds(SyntaxValueProvider syntaxValueProvider)
+        {
+            var regular = ParseCore(syntaxValueProvider, Constants.ProjectorAttribute, chained: false);
+            var chained = ParseCore(syntaxValueProvider, Constants.ChainedProjectorAttribute, chained: true);
+
+            return regular.Collect().Combine(chained.Collect())
+                .Select(static (pair, ct) =>
+                {
+                    ct.ThrowIfCancellationRequested();
+
+                    return pair.Left
+                        .AddRange(pair.Right)
+                        .Sort(ProjectorIdComparer.Instance)
+                        .Distinct(ProjectorIdComparer.Instance)
+                        .ToImmutableArray();
+                })
+                .WithTrackingName($"select_unique_fields_for_{nameof(ProjectorId)}");
+        }
+
+        static IncrementalValuesProvider<ProjectorId> ParseCore(SyntaxValueProvider syntaxValueProvider, string attributeMetadataName, bool chained)
             => syntaxValueProvider.ForAttributeWithMetadataName(
-                Constants.ProjectorAttribute,
+                attributeMetadataName,
                 predicate: static (node, ct) =>
                 {
                     ct.ThrowIfCancellationRequested();
@@ -26,7 +45,7 @@ partial class CodeGenerator
                     };
 #pragma warning restore IDE0072 // Add missing cases
                 },
-                transform: static (ctx, ct) =>
+                transform: (ctx, ct) =>
                 {
                     ct.ThrowIfCancellationRequested();
 
@@ -57,14 +76,17 @@ partial class CodeGenerator
                             version = (uint)attr.ConstructorArguments[1].Value!;
                         }
 
-                        var inMemoryOnly = false;
+                        var inMemoryOnly = chained;
 
-                        foreach (var namedArgument in attr.NamedArguments)
+                        if (!chained)
                         {
-                            if (namedArgument.Key == Constants.InMemoryOnlyProperty && namedArgument.Value.Value is bool value)
+                            foreach (var namedArgument in attr.NamedArguments)
                             {
-                                inMemoryOnly = value;
-                                break;
+                                if (namedArgument.Key == Constants.InMemoryOnlyProperty && namedArgument.Value.Value is bool value)
+                                {
+                                    inMemoryOnly = value;
+                                    break;
+                                }
                             }
                         }
 
@@ -92,16 +114,7 @@ partial class CodeGenerator
                         Id: idFormated,
                         Raw: (ProjectorName: name, Version: version),
                         InMemoryOnly: inMemoryOnly);
-                }).WithTrackingName($"select_{nameof(ProjectorId)}")
-                .Collect()
-                .SelectMany(static (eventTypes, ct) =>
-                {
-                    ct.ThrowIfCancellationRequested();
-
-                    return eventTypes
-                        .Sort(ProjectorIdComparer.Instance)
-                        .Distinct(ProjectorIdComparer.Instance).ToImmutableArray();
-                }).WithTrackingName($"select_unique_fields_for_{nameof(ProjectorId)}");
+                }).WithTrackingName($"select_{nameof(ProjectorId)}");
 
         sealed class ProjectorIdComparer : IEqualityComparer<ProjectorId>, IComparer<ProjectorId>
         {

@@ -30,6 +30,40 @@ public class StubEventStore(IEnumerable<DcbEventSequenced>? events = null) : IEv
         }
     }
 
+    public async Task<ReadResult> ReadWithCheckpointAsync(
+        DcbQuery query,
+        EventPosition after,
+        CancellationToken cancellationToken)
+    {
+        await Task.CompletedTask;
+        cancellationToken.ThrowIfCancellationRequested();
+
+        List<DcbEventSequenced> snapshot;
+
+        lock (_lock)
+        {
+            snapshot = [.. _events];
+        }
+
+        List<DcbEventSequenced> matched = [];
+        var checkpoint = default(EventPosition);
+
+        foreach (var @event in snapshot)
+        {
+            if (@event.Position > checkpoint)
+            {
+                checkpoint = @event.Position;
+            }
+
+            if (@event.Position > after && query.MatchesEvent(@event.Event))
+            {
+                matched.Add(@event);
+            }
+        }
+
+        return new ReadResult(matched, checkpoint);
+    }
+
     public Task<AppendResult> AppendAsync(
         DcbEvent dcbEvent,
         AppendCondition appendCondition,

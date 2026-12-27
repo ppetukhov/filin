@@ -19,10 +19,12 @@ static partial class GeneratorTestHelper
     public static GeneratorRunResult RunAndAssertCompiles(
         string source,
         IReadOnlyDictionary<string, string>? buildProperties = null,
-        bool includeImplicitUsings = true)
+        bool includeImplicitUsings = true,
+        string? assemblyName = null)
     {
         var result = GeneratorHarness.Run(
             source,
+            assemblyName: assemblyName ?? "Filin.Generators.Tests.Sample",
             buildProperties: buildProperties,
             includeImplicitUsings: includeImplicitUsings);
 

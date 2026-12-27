@@ -30,11 +30,15 @@ sealed class ProjectorTagIndex
         var sourceProjectorsByState = new Dictionary<INamedTypeSymbol, List<INamedTypeSymbol>>(SymbolEqualityComparer.Default);
         var visitedAssemblies = new HashSet<string>(StringComparer.Ordinal);
         var abstractionsAssemblyName = projectorInterface.ContainingAssembly.Name;
+        var chainedProjectorInterface = compilation.GetTypeByMetadataName(Constants.IChainedProjectorMetadataName);
+        var chainStageTagAttribute = compilation.GetTypeByMetadataName(Constants.ChainStageTagAttribute);
 
         AddAssembly(
             compilation.Assembly,
             projectorInterface,
+            chainedProjectorInterface,
             queryTagParametersAttribute,
+            chainStageTagAttribute,
             tagsByState,
             sourceProjectorsByState,
             visitedAssemblies,
@@ -53,7 +57,9 @@ sealed class ProjectorTagIndex
             AddAssembly(
                 assembly,
                 projectorInterface,
+                chainedProjectorInterface,
                 queryTagParametersAttribute,
+                chainStageTagAttribute,
                 tagsByState,
                 sourceProjectorsByState,
                 visitedAssemblies,
@@ -128,7 +134,9 @@ sealed class ProjectorTagIndex
     static void AddAssembly(
         IAssemblySymbol assembly,
         INamedTypeSymbol projectorInterface,
+        INamedTypeSymbol? chainedProjectorInterface,
         INamedTypeSymbol queryTagParametersAttribute,
+        INamedTypeSymbol? chainStageTagAttribute,
         Dictionary<INamedTypeSymbol, HashSet<string>> tagsByState,
         Dictionary<INamedTypeSymbol, List<INamedTypeSymbol>> sourceProjectorsByState,
         HashSet<string> visitedAssemblies,
@@ -143,7 +151,9 @@ sealed class ProjectorTagIndex
         VisitNamespace(
             assembly.GlobalNamespace,
             projectorInterface,
+            chainedProjectorInterface,
             queryTagParametersAttribute,
+            chainStageTagAttribute,
             tagsByState,
             sourceProjectorsByState,
             isSource);
@@ -152,26 +162,46 @@ sealed class ProjectorTagIndex
     static void VisitNamespace(
         INamespaceSymbol namespaceSymbol,
         INamedTypeSymbol projectorInterface,
+        INamedTypeSymbol? chainedProjectorInterface,
         INamedTypeSymbol queryTagParametersAttribute,
+        INamedTypeSymbol? chainStageTagAttribute,
         Dictionary<INamedTypeSymbol, HashSet<string>> tagsByState,
         Dictionary<INamedTypeSymbol, List<INamedTypeSymbol>> sourceProjectorsByState,
         bool isSource)
     {
         foreach (var type in namespaceSymbol.GetTypeMembers())
         {
-            VisitType(type, projectorInterface, queryTagParametersAttribute, tagsByState, sourceProjectorsByState, isSource);
+            VisitType(
+                type,
+                projectorInterface,
+                chainedProjectorInterface,
+                queryTagParametersAttribute,
+                chainStageTagAttribute,
+                tagsByState,
+                sourceProjectorsByState,
+                isSource);
         }
 
         foreach (var nestedNamespace in namespaceSymbol.GetNamespaceMembers())
         {
-            VisitNamespace(nestedNamespace, projectorInterface, queryTagParametersAttribute, tagsByState, sourceProjectorsByState, isSource);
+            VisitNamespace(
+                nestedNamespace,
+                projectorInterface,
+                chainedProjectorInterface,
+                queryTagParametersAttribute,
+                chainStageTagAttribute,
+                tagsByState,
+                sourceProjectorsByState,
+                isSource);
         }
     }
 
     static void VisitType(
         INamedTypeSymbol type,
         INamedTypeSymbol projectorInterface,
+        INamedTypeSymbol? chainedProjectorInterface,
         INamedTypeSymbol queryTagParametersAttribute,
+        INamedTypeSymbol? chainStageTagAttribute,
         Dictionary<INamedTypeSymbol, HashSet<string>> tagsByState,
         Dictionary<INamedTypeSymbol, List<INamedTypeSymbol>> sourceProjectorsByState,
         bool isSource)
@@ -179,6 +209,13 @@ sealed class ProjectorTagIndex
         if (type.TypeKind is TypeKind.Class or TypeKind.Struct &&
             !type.IsGenericType)
         {
+            var isChainedProjector = chainedProjectorInterface is not null &&
+                type.AllInterfaces.Any(implementedInterface =>
+                    SymbolEqualityComparer.Default.Equals(implementedInterface.OriginalDefinition, chainedProjectorInterface));
+            IEnumerable<string> collectedSourceTags = isChainedProjector && chainStageTagAttribute is not null
+                ? CollectChainCommandSourceTags(type, chainStageTagAttribute)
+                : CollectSourceTags(type, queryTagParametersAttribute);
+
             foreach (var implementedInterface in type.AllInterfaces)
             {
                 if (!SymbolEqualityComparer.Default.Equals(implementedInterface.OriginalDefinition, projectorInterface) ||
@@ -198,7 +235,7 @@ sealed class ProjectorTagIndex
                     tagsByState.Add(stateType, sourceTags);
                 }
 
-                foreach (var sourceTag in CollectSourceTags(type, queryTagParametersAttribute))
+                foreach (var sourceTag in collectedSourceTags)
                 {
                     _ = sourceTags.Add(sourceTag);
                 }
@@ -221,7 +258,74 @@ sealed class ProjectorTagIndex
 
         foreach (var nestedType in type.GetTypeMembers())
         {
-            VisitType(nestedType, projectorInterface, queryTagParametersAttribute, tagsByState, sourceProjectorsByState, isSource);
+            VisitType(
+                nestedType,
+                projectorInterface,
+                chainedProjectorInterface,
+                queryTagParametersAttribute,
+                chainStageTagAttribute,
+                tagsByState,
+                sourceProjectorsByState,
+                isSource);
+        }
+    }
+
+    static IEnumerable<string> CollectChainCommandSourceTags(
+        INamedTypeSymbol descriptorType,
+        INamedTypeSymbol chainStageTagAttribute)
+    {
+        foreach (var attribute in descriptorType.GetAttributes())
+        {
+            if (!SymbolEqualityComparer.Default.Equals(attribute.AttributeClass, chainStageTagAttribute))
+            {
+                continue;
+            }
+
+            string? tagParameter = null;
+            string? from = null;
+            var fromStage = 0;
+
+            if (attribute.ConstructorArguments.Length > 1 &&
+                attribute.ConstructorArguments[1].Value is string rawTagParameter)
+            {
+                var trimmed = rawTagParameter.Trim();
+
+                if (trimmed.Length > 0)
+                {
+                    tagParameter = trimmed;
+                }
+            }
+
+            foreach (var namedArgument in attribute.NamedArguments)
+            {
+                if (string.Equals(namedArgument.Key, Constants.FromStageProperty, StringComparison.Ordinal) &&
+                    namedArgument.Value.Value is int fromStageValue)
+                {
+                    fromStage = fromStageValue;
+                }
+                else if (string.Equals(namedArgument.Key, Constants.FromProperty, StringComparison.Ordinal) &&
+                    namedArgument.Value.Value is string rawFrom)
+                {
+                    var trimmed = rawFrom.Trim();
+
+                    if (trimmed.Length > 0)
+                    {
+                        from = trimmed;
+                    }
+                }
+            }
+
+            if (fromStage != 0)
+            {
+                continue;
+            }
+
+            var sourceTag = from ?? tagParameter;
+
+            if (!string.IsNullOrWhiteSpace(sourceTag))
+            {
+                yield return sourceTag!;
+            }
         }
     }
 
