@@ -458,6 +458,9 @@ public class StateManagerTests
 
         public IAsyncEnumerable<DcbEventSequenced> ReadAsync(DcbQuery query, EventPosition after) => ReadCore();
 
+        public Task<ReadResult> ReadWithCheckpointAsync(DcbQuery query, EventPosition after, CancellationToken cancellationToken) =>
+            Task.FromException<ReadResult>(new InvalidOperationException("read failed"));
+
         static async IAsyncEnumerable<DcbEventSequenced> ReadCore()
         {
             await Task.CompletedTask;

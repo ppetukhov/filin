@@ -42,13 +42,13 @@ sealed partial class CodeGenerator : IIncrementalGenerator
 
         context.RegisterImplementationSourceOutput(queries, EmitQueries);
 
-        var projectorIds = ProjectorIdParser.ParseEventTags(context.SyntaxProvider);
+        var projectorIds = ProjectorIdParser.ParseAllProjectorIds(context.SyntaxProvider);
 
-        context.RegisterImplementationSourceOutput(projectorIds.Collect().Combine(typeDefsAndOptions), EmitProjectorIds);
+        context.RegisterImplementationSourceOutput(projectorIds.Combine(typeDefsAndOptions), EmitProjectorIds);
 
         var missingPartialData = tagTargets
             .Combine(queries)
-            .Combine(projectorIds.Collect())
+            .Combine(projectorIds)
             .Combine(typeDefsAndOptions.Select(static (x, _) => x.Item1));
 
         context.RegisterSourceOutput(missingPartialData, ReportMissingPartials);
@@ -56,6 +56,29 @@ sealed partial class CodeGenerator : IIncrementalGenerator
         var deciders = DeciderParser.ParseDeciders(context.SyntaxProvider);
 
         context.RegisterImplementationSourceOutput(deciders.Collect().Combine(typeDefsAndOptions), EmitDeciders);
+
+        var chains = ChainParser.ParseChainedProjectors(context.SyntaxProvider).Collect();
+
+        context.RegisterSourceOutput(chains, ReportChainDiagnostics);
+        context.RegisterImplementationSourceOutput(chains, EmitChains);
+    }
+
+    static void EmitChains(SourceProductionContext context, ImmutableArray<ChainDescriptor> chains)
+    {
+        new ChainEmitter().Emit(context, chains);
+    }
+
+    static void ReportChainDiagnostics(SourceProductionContext context, ImmutableArray<ChainDescriptor> chains)
+    {
+        foreach (var chain in chains)
+        {
+            context.CancellationToken.ThrowIfCancellationRequested();
+
+            foreach (var diagnostic in chain.Diagnostics)
+            {
+                context.ReportDiagnostic(diagnostic);
+            }
+        }
     }
 
     void EmitEventTags(SourceProductionContext context, ((ImmutableArray<EventTag>, ImmutableArray<TagTarget>), (TypeDefinitions, GenerationOptions)) input)

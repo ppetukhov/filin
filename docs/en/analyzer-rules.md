@@ -11,9 +11,12 @@ Filin ships Roslyn analyzers for source generation, type contracts, event types,
 | [FILIN101](#filin101) | Generated members require partial types | Generation | `Usage` | Add `partial` |
 | [FILIN201](#filin201) | IDecider is missing `[Decider]` | Type contracts | `Usage` | Add `[Decider]` |
 | [FILIN202](#filin202) | `[Decider]` requires an `IDecider` implementation | Type contracts | `Usage` | Implement `IDecider` or remove the attribute |
-| [FILIN203](#filin203) | IProjector is missing `[Projector]` | Type contracts | `Usage` | Add `[Projector]` |
-| [FILIN204](#filin204) | `[Projector]` requires an `IProjector` implementation | Type contracts | `Usage` | Implement `IProjector` or remove the attribute |
+| [FILIN203](#filin203) | IProjector is missing a discovery attribute | Type contracts | `Usage` | Add `[Projector]` or `[ChainedProjector]` |
+| [FILIN204](#filin204) | `[Projector]` or `[ChainedProjector]` requires matching interface | Type contracts | `Usage` | Implement the matching interface or remove the attribute |
 | [FILIN205](#filin205) | Invalid projector name | Type contracts | `Naming` | Remove or replace the name |
+| [FILIN206](#filin206) | Invalid chained projector declaration | Type contracts | `Design` | Fix the descriptor or stage declaration |
+| [FILIN207](#filin207) | Invalid chain stage tag source | Type contracts | `Design` | Fix the stage tag source |
+| [FILIN208](#filin208) | Chain stages share an event type | Type contracts | `Design` | Assign the event type to one stage |
 | [FILIN301](#filin301) | Unknown event type in `[QueryEventTypes]` | Event types | `Design` | Remove or replace the value |
 | [FILIN302](#filin302) | Invalid event type name | Event types | `Naming` | Remove or replace the name |
 | [FILIN303](#filin303) | Event type is never selected | Event types | `Design` | Remove `[EventType]` |
@@ -155,7 +158,7 @@ public sealed class CreateCourseDecider : IDecider<CreateCourse, ActiveCourses>
 
 ## FILIN203
 
-**Title:** IProjector is missing [Projector]
+**Title:** IProjector is missing a discovery attribute
 
 **Category:** `Usage`
 
@@ -163,11 +166,16 @@ public sealed class CreateCourseDecider : IDecider<CreateCourse, ActiveCourses>
 
 ### Cause
 
-A class or struct implements `Filin.IProjector<TState>` but is not marked with `Filin.ProjectorAttribute`. The source generator discovers projectors through this attribute, so the implementation would otherwise not receive its generated `ProjectorId`.
+A class or struct implements a projector interface but is missing its matching discovery attribute:
+
+- a regular `Filin.IProjector<TState>` implementation requires `[Projector]`;
+- a chained descriptor implementing `Filin.IChainedProjector<TState>` requires `[ChainedProjector]`.
+
+The source generator discovers projectors only through these attributes, so the implementation would otherwise not receive its generated `ProjectorId` and projection metadata. A chained descriptor that has only `[Projector]` is still reported.
 
 ### How to fix
 
-Add `[Projector("...")]` to the projector type, replacing the placeholder with a unique projector name. The code fix adds the attribute and derives the default name from the type name by trimming a trailing `Projector` and then a trailing `State`, for example `CreateCourseProjector` becomes `[Projector("CreateCourse")]`. Existing attributes and documentation are preserved.
+Add `[Projector("...")]` to a regular projector or `[ChainedProjector("...")]` to a chained projector descriptor, replacing the placeholder with a unique projector name. The code fix adds the matching attribute and derives the default name from the type name by trimming a trailing `Projector` and then a trailing `State`, for example `CreateCourseProjector` becomes `[Projector("CreateCourse")]`. Existing attributes and documentation are preserved.
 
 Incorrect:
 
@@ -186,9 +194,18 @@ public sealed partial class CreateCourseProjector : IProjector<CreateCourseState
 }
 ```
 
+For a chained descriptor:
+
+```csharp
+[ChainedProjector("LoanStateProjector")]
+public sealed partial class LoanStateProjector : IChainedProjector<LoanState>
+{
+}
+```
+
 ## FILIN204
 
-**Title:** [Projector] requires an IProjector implementation
+**Title:** [Projector] or [ChainedProjector] requires matching interface
 
 **Category:** `Usage`
 
@@ -196,11 +213,16 @@ public sealed partial class CreateCourseProjector : IProjector<CreateCourseState
 
 ### Cause
 
-A class or struct is marked with `[Projector]` but does not implement `Filin.IProjector<TState>`. Declaring the attribute without implementing the interface creates a misleading projector declaration.
+A class or struct has a projector discovery attribute without its matching projector interface:
+
+- `[Projector]` requires an implementation of `Filin.IProjector<TState>`;
+- `[ChainedProjector]` requires an implementation of `Filin.IChainedProjector<TState>`.
+
+Declaring the attribute without implementing the matching interface creates a misleading projector declaration.
 
 ### How to fix
 
-Remove `[Projector]` from the type if it is not a projector, or implement `IProjector<TState>` with the required static projection methods. The code fix can remove the attribute or, when a valid static `Project` method determines the state type, add the interface: a single-parameter `Project(DcbEventSequenced)` infers the state from its return type, and a two-parameter `Project(DcbEventSequenced, TState)` requires the state parameter and return type to match.
+Remove the attribute from the type if it is not a projector, or implement the matching interface with the required static projection methods. The code fix can remove the attribute or, when a valid static `Project` method determines the state type, add the interface: a single-parameter `Project(DcbEventSequenced)` infers the state from its return type, and a two-parameter `Project(DcbEventSequenced, TState)` requires the state parameter and return type to match. For `[ChainedProjector]` the code fix adds `IChainedProjector<TState>`.
 
 Incorrect:
 
@@ -231,11 +253,11 @@ public sealed partial class CreateCourseProjector : IProjector<CreateCourseState
 
 ### Cause
 
-A projector name in `[Projector]` is `null`, empty, or contains only whitespace; starts or ends with a whitespace character; contains a control character (`\t`, `\r`, `\n`, and similar); contains an invisible Unicode formatting character such as a zero-width space; or contains a line or paragraph separator (`U+2028`, `U+2029`). Printable Unicode space separators (category `Zs`, for example a regular space or NBSP) are allowed only inside a name, between non-whitespace characters. The `@` character is allowed inside a name, except that a name ending with `@` followed by digits (for example `"CreateCourse@1"`) is invalid when the attribute version argument is omitted, because it duplicates the `Name@Version` canonical form.
+A projector name in `[Projector]` or `[ChainedProjector]` is `null`, empty, or contains only whitespace; starts or ends with a whitespace character; contains a control character (`\t`, `\r`, `\n`, and similar); contains an invisible Unicode formatting character such as a zero-width space; or contains a line or paragraph separator (`U+2028`, `U+2029`). Printable Unicode space separators (category `Zs`, for example a regular space or NBSP) are allowed only inside a name, between non-whitespace characters. The `@` character is allowed inside a name, except that a name ending with `@` followed by digits (for example `"CreateCourse@1"`) is invalid when the attribute version argument is omitted, because it duplicates the `Name@Version` canonical form.
 
 ### How to fix
 
-Remove invalid characters from the name and trim leading and trailing whitespace. The code fix can replace an invalid name with the sanitized name, remove the `[Projector]` attribute when no valid name remains, or, when a name ends with `@<digits>` and no version argument is specified, move the version into the `[Projector]` version argument.
+Remove invalid characters from the name and trim leading and trailing whitespace. The code fix can replace an invalid name with the sanitized name, remove the `[Projector]` or `[ChainedProjector]` attribute when no valid name remains, or, when a name ends with `@<digits>` and no version argument is specified, move the version into the matching attribute's version argument.
 
 Incorrect:
 
@@ -261,6 +283,122 @@ public sealed partial class CreateCourseV1Projector : IProjector<CreateCourseSta
 
 [Projector("Course@Created")]
 public sealed partial class CourseAtCreatedProjector : IProjector<CreateCourseState>;
+```
+
+## FILIN206
+
+**Title:** Invalid chained projector declaration
+
+**Category:** `Design`
+
+**Severity:** `Warning`
+
+### Cause
+
+A type marked with `[ChainedProjector]` does not satisfy the chained projector contract. The descriptor must implement `Filin.IChainedProjector<TState>`; its `[ChainStage]` attributes must be numbered contiguously from `1` in declaration order; every stage projector referenced by `typeof(...)` must implement `Filin.IProjector<TStageState>`; and each stage must name a public readable and init-settable property of the composite state type whose type matches the stage state type (nullable stage states are allowed). The composite state type must be an accessible, non-abstract class (including a record class; struct and record struct composite states are rejected) and must have a public parameterless constructor. See [Chained Reads](chained-reads.md) for the full declaration contract and runtime behavior.
+
+### How to fix
+
+Implement `IChainedProjector<TState>` on the descriptor, add or renumber `[ChainStage]` declarations to `1..N`, reference projector types that implement `IProjector<TState>`, declare the composite state as an accessible non-abstract class or record class, and expose matching public `init` properties on the composite state. The diagnostic is reported on the offending attribute argument or descriptor declaration.
+
+Incorrect:
+
+```csharp
+public sealed record LoanState
+{
+    public CopyState? Copy { get; init; }
+}
+
+[ChainedProjector("LoanStateProjector")]
+[ChainStage(2, typeof(CopyStateProjector), nameof(LoanState.Copy))]
+sealed partial class LoanStateProjector : IChainedProjector<LoanState>;
+```
+
+Correct:
+
+```csharp
+public sealed record LoanState
+{
+    public CopyState? Copy { get; init; }
+}
+
+[ChainedProjector("LoanStateProjector")]
+[ChainStage(1, typeof(CopyStateProjector), nameof(LoanState.Copy))]
+sealed partial class LoanStateProjector : IChainedProjector<LoanState>;
+```
+
+## FILIN207
+
+**Title:** Invalid chain stage tag source
+
+**Category:** `Design`
+
+**Severity:** `Warning`
+
+### Cause
+
+A `[ChainStageTag]` declaration on a chained projector references an unknown stage, names a tag parameter that the stage projector does not declare in `[QueryTagParameters]`, gives a tag parameter no source, or uses an invalid source combination. A tag source is either a command tag (no `FromStage`, optionally remapped with `From`) or a public property of an earlier stage's state (`FromStage` with `FromState`). `From` cannot be combined with `FromStage` or `FromState`; `FromStage` must reference an earlier declared stage and requires `FromState`; `FromState` must name a public readable property with a supported scalar or collection type; and a collection fan-out source may appear only in query items that declare a single tag parameter. See [Chained Reads](chained-reads.md) for the supported tag-source types, fan-out rules and resolved decision gates.
+
+### How to fix
+
+Add exactly one `[ChainStageTag]` for every tag parameter declared by the stage projector, reference an earlier stage in `FromStage`, point `FromState` at a public supported property, and remove either `From` or `FromState` when both are set. Split multi-parameter query items so a collection fan-out tag parameter is the only tag parameter of its query item.
+
+Incorrect:
+
+```csharp
+[ChainedProjector("LoanStateProjector")]
+[ChainStage(1, typeof(CopyStateProjector), nameof(LoanState.Copy))]
+[ChainStageTag(1, "copy")]
+[ChainStage(2, typeof(MemberStateProjector), nameof(LoanState.Member))]
+[ChainStageTag(2, "member", FromStage = 1, FromState = nameof(CopyState.BorrowerId), From = "member")]
+sealed partial class LoanStateProjector : IChainedProjector<LoanState>;
+```
+
+Correct:
+
+```csharp
+[ChainedProjector("LoanStateProjector")]
+[ChainStage(1, typeof(CopyStateProjector), nameof(LoanState.Copy))]
+[ChainStageTag(1, "copy")]
+[ChainStage(2, typeof(MemberStateProjector), nameof(LoanState.Member))]
+[ChainStageTag(2, "member", FromStage = 1, FromState = nameof(CopyState.BorrowerId))]
+sealed partial class LoanStateProjector : IChainedProjector<LoanState>;
+```
+
+## FILIN208
+
+**Title:** Chain stages share an event type
+
+**Category:** `Design`
+
+**Severity:** `Warning`
+
+### Cause
+
+Two stages of a chained projector declare the same event type in their `[QueryEventTypes]` attributes, or a wildcard stage with an empty `[QueryEventTypes]` coexists with other stages. The generator dispatches each event to exactly one stage projector; overlapping event ownership would make projection ambiguous. See [Chained Reads](chained-reads.md) for the fixed-point runtime and stage ownership rules.
+
+### How to fix
+
+Assign each event type to a single stage and remove duplicate event type entries from other stages. A wildcard stage that accepts any event type must be the only stage of the chain.
+
+Incorrect:
+
+```csharp
+[QueryEventTypes("CopyLent")]
+public sealed partial class CopyStateProjector : IProjector<CopyState>;
+
+[QueryEventTypes("CopyLent")]
+public sealed partial class MemberStateProjector : IProjector<MemberState>;
+```
+
+Correct:
+
+```csharp
+[QueryEventTypes("CopyLent")]
+public sealed partial class CopyStateProjector : IProjector<CopyState>;
+
+[QueryEventTypes("MemberSuspended")]
+public sealed partial class MemberStateProjector : IProjector<MemberState>;
 ```
 
 ## FILIN301
@@ -432,7 +570,7 @@ public sealed class SecondCourseCreated;
 
 ### Cause
 
-A `[QueryTagParameters]` value does not match any tag that an event type selected by `[QueryEventTypes]` with the same query identifier can produce. Query tag parameters are matched as tag prefixes: `course` matches tags starting with `course:`. A fixed `[EventTag]` on an event type matches when its value starts with that prefix, while an `[EventTag]` on a property or record parameter produces `tag:value` tags. The `From` property is the source prefix for an incoming tag and is not checked against event tags. Queries whose selected event types use hand-written `GetTags()` implementations or contain unresolved event type names are not reported. Queries without a matching `[QueryEventTypes]` attribute, or with an empty `[QueryEventTypes]` event list that allows any event type, are also not reported.
+A `[QueryTagParameters]` value does not match any tag that an event type selected by `[QueryEventTypes]` with the same query identifier can produce. For chained projectors these query declarations belong to each stage projector; chain tag sources are validated separately by `FILIN207`. Query tag parameters are matched as tag prefixes: `course` matches tags starting with `course:`. A fixed `[EventTag]` on an event type matches when its value starts with that prefix, while an `[EventTag]` on a property or record parameter produces `tag:value` tags. The `From` property is the source prefix for an incoming tag and is not checked against event tags. Queries whose selected event types use hand-written `GetTags()` implementations or contain unresolved event type names are not reported. Queries without a matching `[QueryEventTypes]` attribute, or with an empty `[QueryEventTypes]` event list that allows any event type, are also not reported.
 
 ### How to fix
 
@@ -508,7 +646,7 @@ public sealed class Projector;
 
 ### Cause
 
-A `[QueryTags]` or `[QueryTagParameters]` attribute uses a query identifier that no `[QueryEventTypes]` attribute on the same type uses. An omitted query identifier is treated as `0`. An empty `[QueryEventTypes]` event list is a valid declaration that allows any event type.
+A `[QueryTags]` or `[QueryTagParameters]` attribute uses a query identifier that no `[QueryEventTypes]` attribute on the same type uses. For chained projectors these query declarations belong to stage projectors; the chain descriptor itself resolves tag parameters through `[ChainStageTag]` and is validated by `FILIN207`. An omitted query identifier is treated as `0`. An empty `[QueryEventTypes]` event list is a valid declaration that allows any event type.
 
 ### How to fix
 
@@ -539,7 +677,7 @@ public sealed class Projector;
 
 ### Cause
 
-A class or struct implements `Filin.IProjector<TState>` but has no `[QueryEventTypes]` attribute. The projector query has no declared event type selection; an empty `[QueryEventTypes]` attribute allows any event type. Types that already use `[QueryTags]` or `[QueryTagParameters]` with a non-zero query identifier are left to `FILIN403`, which reports the missing query declaration on those attributes.
+A regular projector class or struct implements `Filin.IProjector<TState>` but has no `[QueryEventTypes]` attribute. The projector query has no declared event type selection; an empty `[QueryEventTypes]` attribute allows any event type. A chained projector descriptor implementing `Filin.IChainedProjector<TState>` is exempt because its query selection is declared by each stage projector. Types that already use `[QueryTags]` or `[QueryTagParameters]` with a non-zero query identifier are left to `FILIN403`, which reports the missing query declaration on those attributes.
 
 ### How to fix
 
@@ -571,6 +709,8 @@ public sealed partial class CreateCourseProjector : IProjector<CreateCourseState
 ### Cause
 
 A type implementing `ICommand<TState>` or `IQuery<TProjection>` declares an `[EventTag]` that no corresponding `IProjector<T>` consumes through `[QueryTagParameters]`. A property or record-constructor parameter tag defines a dynamic `tag:value` prefix; a type-level tag defines a fixed tag. A tag is considered used when a projector source tag (the parameter name, or `From` when specified) matches that prefix. `[QueryTags]` literals are not considered because they do not read tags from `GetTags()`.
+
+For a chained projector descriptor, command tags are consumed only by command-sourced `[ChainStageTag]` sources of its stages (the tag parameter name, or `From` when specified). State-derived `[ChainStageTag]` entries using `FromStage` and `FromState` do not consume command `[EventTag]` values, so a command with only the root stage tag passes even when later stages derive additional tags such as member or book identifiers. Every stage projector still owns its `[QueryEventTypes]` and `[QueryTagParameters]` declarations and remains subject to the regular projector rules.
 
 When the command or query is declared in another project, the diagnostic is reported on the source projector in the project that references the contract. The analyzer reads the referenced command/query metadata and skips types with a hand-written `GetTags()` implementation; generated methods are recognized by their `[GeneratedCode]` attribute.
 

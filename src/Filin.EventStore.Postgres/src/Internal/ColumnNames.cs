@@ -9,4 +9,5 @@ static class ColumnNames
     internal const string TagHashes = "tag_hashes";
     internal const string Tags = "tags";
     internal const string Payload = "payload";
+    internal const string Checkpoint = "checkpoint";
 }

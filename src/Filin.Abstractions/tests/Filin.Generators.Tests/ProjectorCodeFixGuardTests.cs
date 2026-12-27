@@ -23,6 +23,34 @@ public sealed class ProjectorCodeFixGuardTests
     }
 
     [Fact]
+    public async Task RegisterCodeFixes_MissingInterfaceDiagnosticOnMalformedType_RegistersOnlyRemove()
+    {
+        const string source = """
+            using Filin;
+
+            namespace Sample;
+
+            [Projector("Known")]
+            public sealed class
+            {
+            }
+            """;
+
+        using var workspace = new AdhocWorkspace();
+        var document = QueryTagTestHelper.CreateDocument(workspace, source);
+        var root = await GetRootAsync(document);
+        var attribute = root.DescendantNodes().OfType<AttributeSyntax>().Single();
+        var diagnostic = await CodeFixTestHelper.CreateDiagnosticAsync(
+            document,
+            DiagnosticDescriptors.MissingProjectorInterfaceId,
+            attribute.Span);
+        var actions = await GetActionsAsync(document, diagnostic);
+
+        Assert.Single(actions);
+        Assert.Equal(ProjectorCodeFixProvider.RemoveProjectorAttributeEquivalenceKey, actions[0].EquivalenceKey);
+    }
+
+    [Fact]
     public async Task RegisterCodeFixes_MissingAttributeDiagnosticOutsideType_DoesNothing()
     {
         const string source = """
@@ -93,6 +121,62 @@ public sealed class ProjectorCodeFixGuardTests
         var actions = await GetActionsAsync(document, diagnostic);
 
         Assert.Empty(actions);
+    }
+
+    [Fact]
+    public async Task RegisterCodeFixes_UnresolvedChainedProjectorAttribute_RegistersChainedRemoval()
+    {
+        const string source = """
+            namespace Sample;
+
+            [ChainedProjector("Known")]
+            public sealed class NotAProjector;
+            """;
+
+        using var workspace = new AdhocWorkspace();
+        var document = QueryTagTestHelper.CreateDocument(workspace, source);
+        var root = await GetRootAsync(document);
+        var attribute = root.DescendantNodes().OfType<AttributeSyntax>().Single();
+        var diagnostic = await CodeFixTestHelper.CreateDiagnosticAsync(
+            document,
+            DiagnosticDescriptors.MissingProjectorInterfaceId,
+            attribute.Span);
+        var actions = await GetActionsAsync(document, diagnostic);
+
+        Assert.Contains(actions, static action => action.EquivalenceKey == ProjectorCodeFixProvider.RemoveProjectorAttributeEquivalenceKey);
+    }
+
+    [Fact]
+    public async Task RegisterCodeFixes_MissingAttributeWithoutFilinMetadata_RegistersProjectorAttribute()
+    {
+        const string source = """
+            namespace Sample;
+
+            public sealed class CreateCourseProjector : IChainedProjector<CourseState>;
+            """;
+        var compilation = CreateCompilationWithoutFilinAbstractions(source);
+        var tree = compilation.SyntaxTrees.Single();
+        var declaration = tree.GetRoot(TestContext.Current.CancellationToken).DescendantNodes().OfType<TypeDeclarationSyntax>().Single();
+
+        using var workspace = new AdhocWorkspace();
+        var project = workspace.AddProject("GuardProject", LanguageNames.CSharp);
+        for (var i = 0; i < compilation.References.Count(); i++)
+        {
+            var reference = compilation.References.ElementAt(i);
+            if (reference is PortableExecutableReference { FilePath: string path } && !string.IsNullOrEmpty(path))
+            {
+                _ = project.AddMetadataReference(MetadataReference.CreateFromFile(path));
+            }
+        }
+
+        var document = project.AddDocument("Guard.cs", source);
+        var diagnostic = await CodeFixTestHelper.CreateDiagnosticAsync(
+            document,
+            DiagnosticDescriptors.MissingProjectorAttributeId,
+            declaration.Identifier.Span);
+        var actions = await GetActionsAsync(document, diagnostic);
+
+        Assert.Contains(actions, static action => action.EquivalenceKey == ProjectorCodeFixProvider.AddProjectorAttributeEquivalenceKey);
     }
 
     [Theory]

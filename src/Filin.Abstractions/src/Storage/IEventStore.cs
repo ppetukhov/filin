@@ -35,6 +35,20 @@ public interface IEventStore
     IAsyncEnumerable<DcbEventSequenced> ReadAsync(DcbQuery query, EventPosition after);
 
     /// <summary>
+    /// Reads historical sequenced dcbEvents matching the specified query criteria and returns them
+    /// together with the global store checkpoint captured from the same consistent snapshot.
+    /// </summary>
+    /// <param name="query">The query filters and criteria used to select relevant dcbEvents.</param>
+    /// <param name="after">The exclusive stream or global position from which to start reading dcbEvents.</param>
+    /// <param name="cancellationToken">A token to monitor for cancellation requests.</param>
+    /// <returns>
+    /// A task that represents the asynchronous operation, containing the materialized
+    /// <see cref="ReadResult"/> with matching events and the store checkpoint.
+    /// </returns>
+    /// <exception cref="EventStoreException">Thrown when an error occurs while querying dcbEvents from the store.</exception>
+    Task<ReadResult> ReadWithCheckpointAsync(DcbQuery query, EventPosition after, CancellationToken cancellationToken);
+
+    /// <summary>
     /// Subscribes to a real-time stream of new dcbEvents that match the specified query criteria, starting after a given position.
     /// </summary>
     /// <param name="query">The query filters and criteria used to filter incoming dcbEvents.</param>

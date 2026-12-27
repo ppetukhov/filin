@@ -51,68 +51,101 @@ The **Filin** library solves this fundamental challenge using **Dynamic Consiste
 
 ### Key Concepts in Filin:
 
-#### 1. Dynamic Tag-Based Boundaries & Chained Reads
+#### 1. Dynamic Tag-Based Boundaries & Real Chained Reads
 
-Commands declare affected domain tags via attributes:
+`RenewLoan` declares only the copy tag known from the scanned barcode; member and book identifiers are derived by chained reads:
 ```csharp
 public sealed partial record RenewLoan(
     [EventTag("copy")] CopyId CopyId,
-    [EventTag("member")] MemberId MemberId,
-    [EventTag("book")] BookId BookId,
     DateTimeOffset Now,
     int Days) : ICommand<RenewLoanState>;
 ```
-When `RenewLoan` is executed, Filin queries the copy state first to resolve the current `BorrowerId` and `BookId`. It then dynamically forms a single consistency boundary containing events tagged with `copy:{copyId}`, `member:{memberId}`, **AND** `book:{bookId}`. This guarantees strong consistency across all three entities during command evaluation.
-
-#### 2. Specialized Decision States & Deciders
-
-Instead of loading full aggregate states into memory, `RenewLoanStateProjector` projects only the events matching the dynamic tags into a lightweight decision state (`RenewLoanState`):
+`RenewLoanStateProjector` is a chained projector descriptor with three independent stages. Stage 1 reads copy loan state from `copy:{copyId}`; stage 2 derives `member:{borrowerId}` from `CopyLoanState.BorrowerId`; stage 3 derives `book:{bookId}` from `CopyLoanState.BookId`:
 ```csharp
 public sealed record RenewLoanState
 {
-    public BookId? BookId { get; init; }
-    public MemberId? BorrowerId { get; init; }
-    public int RenewalCount { get; init; }
-    public bool IsBorrowerSuspended { get; init; }
-    public bool HasBookReservations { get; init; }
-    public DateOnly? DueDate { get; init; }
+    public CopyLoanState? Copy { get; init; }
+    public MemberStatusState? Member { get; init; }
+    public ReserveBookState? Book { get; init; }
 }
+
+[ChainedProjector("RenewLoanStateProjector")]
+[ChainStage(1, typeof(CopyLoanStateProjector), nameof(RenewLoanState.Copy))]
+[ChainStageTag(1, "copy")]
+[ChainStage(2, typeof(MemberStatusStateProjector), nameof(RenewLoanState.Member))]
+[ChainStageTag(2, "member", FromStage = 1, FromState = nameof(CopyLoanState.BorrowerId))]
+[ChainStage(3, typeof(ReserveBookStateProjector), nameof(RenewLoanState.Book))]
+[ChainStageTag(3, "book", FromStage = 1, FromState = nameof(CopyLoanState.BookId))]
+sealed partial class RenewLoanStateProjector : IChainedProjector<RenewLoanState>;
 ```
-The decider validates all invariants deterministically:
+When `RenewLoan` executes, `StateManager` runs the stages to a fixed point and composes the nullable stage states. `CommandHandler` appends with the union of all accumulated stage queries (`copy`, derived `member`, derived `book`) and `After` set to the first-read checkpoint. A concurrent event matching any of those queries after the checkpoint either aborts the load early and retries without running the decider, or conflicts at append time and retries. The request body contains only `days`; member and book identifiers are never sent by the caller.
+
+#### 2. Stage Projectors and Decision State
+
+Each stage is an ordinary projector with its own state:
+- `CopyLoanStateProjector` projects copy events into `CopyLoanState { BookId?, BorrowerId?, RenewalCount, DueDate? }`.
+- `MemberStatusStateProjector` projects member suspension events into `MemberStatusState { IsSuspended }`.
+- `ReserveBookStateProjector` projects reservation events into `ReserveBookState { ReservingMemberIds }`.
+
+The composite `RenewLoanState` is only kept in memory for the command attempt; chained descriptors are generated with `InMemoryOnly = true` and bypass `IProjectionStore` and the projection cache.
+
+The decider validates all invariants deterministically. `Decide(command)` is used only when every stage is empty (no composite state); otherwise `Decide(command, state)` handles nullable sub-states:
 ```csharp
+public static DecideResult Decide(RenewLoan command) =>
+    DomainErrors.Copy.NotLent(command.CopyId);
+
 public static DecideResult Decide(RenewLoan command, RenewLoanState state)
 {
-    if (state.BorrowerId is null)
+    var copy = state.Copy;
+
+    if (copy?.BorrowerId is not { } borrowerId)
+    {
         return DomainErrors.Copy.NotLent(command.CopyId);
+    }
 
-    if (state.RenewalCount >= MaxRenewals)
+    if (copy.RenewalCount >= MaxRenewals)
+    {
         return DomainErrors.Loan.AlreadyRenewedTwice(command.CopyId);
+    }
 
-    if (state.IsBorrowerSuspended)
-        return DomainErrors.Member.IsSuspended(state.BorrowerId.Value);
+    if (state.Member?.IsSuspended == true)
+    {
+        return DomainErrors.Member.IsSuspended(borrowerId);
+    }
 
-    if (state.HasBookReservations && state.BookId is not null)
-        return DomainErrors.Book.IsReserved(state.BookId.Value);
+    if (state.Book is { ReservingMemberIds.IsEmpty: false } && copy.BookId is { } bookId)
+    {
+        return DomainErrors.Book.IsReserved(bookId);
+    }
 
-    var baseDate = state.DueDate ?? DateOnly.FromDateTime(command.Now.UtcDateTime);
+    var baseDate = copy.DueDate ?? DateOnly.FromDateTime(command.Now.UtcDateTime);
     var newDueDate = baseDate.AddDays(command.Days);
 
     return new V1.LoanRenewed(command.CopyId, newDueDate).ToDcbEvent(command);
 }
 ```
+Because the web endpoint no longer pre-queries the copy, renewing an unknown or unborrowed copy returns `COPY_NOT_LENT` through the `Decide(command)` fallback instead of `COPY_NOT_EXISTS`.
 
-#### 3. Multi-Tag Projectors & Tag Parameters
+#### 3. Stage Projector Queries
 
-Projectors specify multi-level tag parameters to construct decision state across entities:
+Each stage projector owns its query definition and tag parameters; the chain descriptor only maps tag sources to those parameters:
 ```csharp
-[Projector("RenewLoanStateProjector")]
+[Projector("CopyLoanStateProjector")]
 [QueryEventTypes(1, "CopyAddedToCatalog", "CopyLent", "CopyReturned", "LoanRenewed")]
 [QueryTagParameters(1, "copy")]
-[QueryEventTypes(2, "MemberSuspended", "MemberReinstated")]
-[QueryTagParameters(2, "member")]
-[QueryEventTypes(3, "BookReserved", "ReservationCancelled")]
-[QueryTagParameters(3, "book")]
+sealed partial class CopyLoanStateProjector : IProjector<CopyLoanState>;
+
+[Projector("MemberStatusStateProjector", InMemoryOnly = true)]
+[QueryEventTypes(1, "MemberSuspended", "MemberReinstated")]
+[QueryTagParameters(1, "member")]
+sealed partial class MemberStatusStateProjector : IProjector<MemberStatusState>;
+
+[Projector("ReserveBookStateProjector")]
+[QueryEventTypes(1, "BookReserved", "ReservationCancelled")]
+[QueryTagParameters(1, "book")]
+sealed partial class ReserveBookStateProjector : IProjector<ReserveBookState>;
 ```
+Chained descriptors register automatically in the generated type manifest under the composite state type; `Playground.Web` registers the LibraryLoans assembly with `AddTypeManifestAssembly`. See the [Chained Reads guide](../chained-reads.md) for the full contract, runtime guarantees and limitations.
 
 #### 4. FailFast Projectors
 
@@ -127,7 +160,7 @@ Business rule violations return explicit, strongly-typed `DecideResult` instance
 
 #### 6. In-Memory Projections
 
-`AddCopyStateProjector` (a single `CopyAddedToCatalog` event) and `MemberStatusStateProjector` (sparse `MemberSuspended`/`MemberReinstated` events) are marked `InMemoryOnly = true`. Their tiny event sets are cheaper to replay than to load from and save to `IProjectionStore`; larger copy, book, and member projections stay persistent, and `Playground.Web` still registers `AddProjectionStoreAdoNet()`.
+`AddCopyStateProjector` (a single `CopyAddedToCatalog` event) and `MemberStatusStateProjector` (sparse `MemberSuspended`/`MemberReinstated` events) are marked `InMemoryOnly = true`. Their tiny event sets are cheaper to replay than to load from and save to `IProjectionStore`. The chained descriptor `RenewLoanStateProjector` is always in-memory only (`IChainedProjector<TState>.InMemoryOnly == true`) and its chain loads bypass `IProjectionStore` and `LRUCache`; composite and stage chain state are never persisted. Larger copy, book, and member projections stay persistent, and `Playground.Web` still registers `AddProjectionStoreAdoNet()`.
 
 ---
 
@@ -138,7 +171,7 @@ Business rule violations return explicit, strongly-typed `DecideResult` instance
 - `GET /library-loans/copies/{copyId}` — Get a physical copy by barcode (`200 OK`)
 - `PUT /library-loans/copies/{copyId}/loan` — Lend a copy to a member (`200 OK`)
 - `DELETE /library-loans/copies/{copyId}/loan` — Return a lent copy (`204 No Content`)
-- `PATCH /library-loans/copies/{copyId}/loan` — Renew an active loan (`200 OK`)
+- `PATCH /library-loans/copies/{copyId}/loan` — Renew an active loan using only the copy identifier and `{ "days": N }`; returns `LoanResponse(copyId, memberId, dueDate)` (`200 OK`)
 - `GET /library-loans/books` — Get all registered book works and active reservations (`200 OK`)
 - `GET /library-loans/books/{bookId}` — Get book work details and active reservations (`200 OK`)
 - `PUT /library-loans/books/{bookId}/reservations/{memberId}` — Reserve a book work (`201 Created`)
@@ -154,7 +187,7 @@ Business rule violations return explicit, strongly-typed `DecideResult` instance
 The **Filin Approach (DCB)** resolves the classic trade-off between consistency and concurrency in Event-Sourced architectures:
 
 1. **High Concurrency**: Unrelated copies, books, and members execute completely in parallel without lock contention.
-2. **Chained Reads Capability**: Commands can dynamically discover entity identifiers (`BorrowerId`, `BookId`) from state while preserving a single atomic consistency boundary.
+2. **Chained Reads Capability**: Commands can dynamically discover entity identifiers (`BorrowerId`, `BookId`) from earlier stage state while preserving a single atomic consistency boundary over the accumulated query union and first-read checkpoint.
 3. **Strong Invariant Guarantees**: Multi-entity constraints (borrower loan limit of 3 copies, renewal limit of 2, suspension checks, and reservation locks) are guaranteed strongly consistent within their dynamic boundary.
-4. **Clean Domain Logic**: Deciders and projectors remain pure, side-effect-free, and highly testable functions.
-5. **Declarative Boundaries**: Boundaries are configured declaratively using attributes (`[EventTag]`, `[QueryTagParameters]`), eliminating boilerplate storage locking code.
+4. **Clean Domain Logic**: Deciders, stage projectors and chain descriptors remain declarative, side-effect-free, and highly testable.
+5. **Declarative Boundaries**: Boundaries and chained stages are configured declaratively using attributes (`[EventTag]`, `[QueryTagParameters]`, `[ChainedProjector]`, `[ChainStage]`, `[ChainStageTag]`), eliminating boilerplate storage locking code.

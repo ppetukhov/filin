@@ -6,7 +6,7 @@
 
 ## О пакете
 
-`Filin.EventStore.Postgres` содержит PostgreSQL-реализацию `IEventStore` для **Filin Event Sourcing framework** с нативной поддержкой **Dynamic Consistency Boundaries (DCB)**. Пакет предоставляет строго упорядоченный append-only журнал событий с запросами по тегам и проверкой оптимистической блокировки.
+`Filin.EventStore.Postgres` содержит PostgreSQL-реализацию `IEventStore` для **Filin Event Sourcing framework** с нативной поддержкой **Dynamic Consistency Boundaries (DCB)**. Пакет предоставляет строго упорядоченный append-only журнал событий с запросами по тегам, проверкой оптимистической блокировки и чтением с checkpoint из согласованного снимка для цепочек чтений.
 
 ## Использование
 
@@ -55,6 +55,18 @@ builder.Services.AddEventStorePostgres();
 
 Вместо `ConnectionName` можно напрямую задать `Filin:EventStore:ConnectionString`. Метод `AddEventStorePostgres(configure)` также принимает `EventStorePostgresOptions` в коде.
 
+### 3. Чтение с checkpoint
+
+`EventStore.ReadWithCheckpointAsync(DcbQuery query, EventPosition after, CancellationToken cancellationToken)` материализует подходящие события и возвращает `ReadResult(Events, Checkpoint)`, где `Checkpoint` — глобальная голова журнала из того же согласованного снимка оператора, что и события. Метод использует SQL-функции `dcb_read_events_with_checkpoint`, создаваемые `PostgreSQL-EventStore.sql`:
+
+* фильтрующая перегрузка принимает `p_after_position` и необязательные элементы запроса;
+* «слепая» перегрузка принимает только `p_after_position` для чтения без фильтра;
+* запрос без совпадений возвращает пустой список событий и текущую глобальную голову журнала в checkpoint;
+* пустой журнал возвращает checkpoint по умолчанию (`0`);
+* события и checkpoint читаются из снимка одного оператора, поэтому цепочка чтений может сравнивать последующие чтения с checkpoint первого чтения.
+
+`ReadAsync`, `Subscribe` и поведение записи не меняются.
+
 ## Основные типы
 
 * `Filin.Configuration.EventStorePostgresBackoff`
@@ -67,6 +79,7 @@ builder.Services.AddEventStorePostgres();
 * [Filin framework](https://github.com/ppetukhov/filin)
 * [Начало работы](https://github.com/ppetukhov/filin/blob/main/docs/ru/getting-started.md)
 * [Архитектура](https://github.com/ppetukhov/filin/blob/main/docs/ru/architecture.md)
+* [Цепочки чтений](https://github.com/ppetukhov/filin/blob/main/docs/ru/chained-reads.md)
 * [DCB Specification](https://dcb.events/specification/)
 
 ## Связанные пакеты

@@ -12,6 +12,9 @@ static class DiagnosticDescriptors
     internal const string MissingProjectorAttributeId = "FILIN203";
     internal const string MissingProjectorInterfaceId = "FILIN204";
     internal const string InvalidProjectorNameId = "FILIN205";
+    internal const string InvalidChainedProjectorId = "FILIN206";
+    internal const string InvalidChainStageTagId = "FILIN207";
+    internal const string DuplicateChainStageEventTypeId = "FILIN208";
     internal const string UnknownQueryEventTypeId = "FILIN301";
     internal const string InvalidEventTypeNameId = "FILIN302";
     internal const string UnusedEventTypeId = "FILIN303";
@@ -86,6 +89,36 @@ static class DiagnosticDescriptors
         isEnabledByDefault: true,
         description: Localize("InvalidProjectorNameDescription"),
         helpLinkUri: AnalyzerRulesHelpUri + "#filin205");
+
+    internal static readonly DiagnosticDescriptor InvalidChainedProjector = new(
+        id: InvalidChainedProjectorId,
+        title: Localize("InvalidChainedProjectorTitle"),
+        messageFormat: Localize("InvalidChainedProjectorMessageFormat"),
+        category: "Design",
+        defaultSeverity: DiagnosticSeverity.Warning,
+        isEnabledByDefault: true,
+        description: Localize("InvalidChainedProjectorDescription"),
+        helpLinkUri: AnalyzerRulesHelpUri + "#filin206");
+
+    internal static readonly DiagnosticDescriptor InvalidChainStageTag = new(
+        id: InvalidChainStageTagId,
+        title: Localize("InvalidChainStageTagTitle"),
+        messageFormat: Localize("InvalidChainStageTagMessageFormat"),
+        category: "Design",
+        defaultSeverity: DiagnosticSeverity.Warning,
+        isEnabledByDefault: true,
+        description: Localize("InvalidChainStageTagDescription"),
+        helpLinkUri: AnalyzerRulesHelpUri + "#filin207");
+
+    internal static readonly DiagnosticDescriptor DuplicateChainStageEventType = new(
+        id: DuplicateChainStageEventTypeId,
+        title: Localize("DuplicateChainStageEventTypeTitle"),
+        messageFormat: Localize("DuplicateChainStageEventTypeMessageFormat"),
+        category: "Design",
+        defaultSeverity: DiagnosticSeverity.Warning,
+        isEnabledByDefault: true,
+        description: Localize("DuplicateChainStageEventTypeDescription"),
+        helpLinkUri: AnalyzerRulesHelpUri + "#filin208");
 
     internal static readonly DiagnosticDescriptor UnknownQueryEventType = new(
         id: UnknownQueryEventTypeId,

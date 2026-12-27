@@ -130,11 +130,11 @@ Below is the complete catalog of all nine DCB specification examples implemented
   2. A loan can be renewed at most **2 times**, provided the borrower is **not suspended** and the book title has **no active reservations**.
   3. **Chained Reads**: Scanning a barcode provides only `CopyId`. The borrower (`MemberId`) and book title (`BookId`) must be dynamically discovered from copy state before evaluating suspension and reservation invariants.
 - **Traditional Drawbacks**: A `CopyAggregate` querying read models suffers from race conditions. A `BookAggregate` creates lock contention across all copies and fails to cover member suspension.
-- **Filin DCB Solution**: Filin executes chained reads: it resolves `BorrowerId` and `BookId` from the copy state first, then constructs a single atomic boundary covering `copy:{copyId}`, `member:{borrowerId}`, and `book:{bookId}`.
+- **Filin DCB Solution**: `RenewLoan(CopyId, Now, Days)` declares only the `copy` tag. The `RenewLoanStateProjector` chain descriptor composes three independent stage projectors: stage 1 reads copy loan state from `copy:{copyId}`, stage 2 derives `member:{borrowerId}` from `CopyLoanState.BorrowerId`, and stage 3 derives `book:{bookId}` from `CopyLoanState.BookId`. StateManager executes the stages to a fixed point, captures the first-read checkpoint as the high watermark, and CommandHandler appends with the union of all stage queries as the append condition. The renewal request body contains only `days`: no member or book identifiers.
 - **REST Endpoints**:
   - `POST /library-loans/copies` — Add copy to catalog (`201 Created`)
   - `PUT /library-loans/copies/{copyId}/loan` — Lend copy (`200 OK`)
-  - `PATCH /library-loans/copies/{copyId}/loan` — Renew loan (`200 OK`)
+  - `PATCH /library-loans/copies/{copyId}/loan` — Renew loan using only the copy identifier (`200 OK`)
   - `PUT /library-loans/books/{bookId}/reservations/{memberId}` — Reserve book work (`201 Created`)
   - `PUT /library-loans/members/{memberId}/suspension` — Set member suspension (`200 OK`)
 - **Full Documentation**: [`LibraryLoans.md`](../../docs/en/examples/LibraryLoans.md)

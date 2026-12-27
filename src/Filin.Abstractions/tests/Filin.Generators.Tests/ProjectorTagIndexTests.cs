@@ -1,4 +1,5 @@
 using Microsoft.CodeAnalysis;
+using Microsoft.CodeAnalysis.CSharp;
 
 namespace Filin.Generators.Tests;
 
@@ -67,6 +68,15 @@ public sealed class ProjectorTagIndexTests
             index.GetReplacementTags([stateA, stateB], isDynamic: true, currentTag: "mentor"));
         Assert.Empty(index.GetReplacementTags([stateMissing], isDynamic: true, currentTag: "missing"));
         Assert.Empty(index.GetReplacementTags([stateEmpty], isDynamic: true, currentTag: "missing"));
+
+        var projectorA = GetType(compilation, "Sample.ProjectorA");
+        var projectorB = GetType(compilation, "Sample.ProjectorB");
+
+        Assert.True(index.IsPrimarySourceProjector(stateA, projectorA));
+        Assert.False(index.IsPrimarySourceProjector(stateA, projectorB));
+        Assert.False(index.IsPrimarySourceProjector(stateMissing, projectorA));
+        Assert.True(SymbolEqualityComparer.Default.Equals(projectorA, index.GetPrimarySourceProjector(stateA)));
+        Assert.Null(index.GetPrimarySourceProjector(stateMissing));
     }
 
     [Fact]
@@ -100,6 +110,52 @@ public sealed class ProjectorTagIndexTests
 
         Assert.True(index.TryGetSourceTags(stateEmpty, out var tags));
         Assert.Empty(tags);
+    }
+
+    [Fact]
+    public void CreateWithoutChainedProjectorInterface_CollectsRegularProjectorTags()
+    {
+        const string source = """
+            using System;
+            using System.Collections.Generic;
+
+            namespace Filin
+            {
+                public interface IProjector<TState>
+                    where TState : notnull
+                {
+                }
+
+                [AttributeUsage(AttributeTargets.Class)]
+                public sealed class QueryTagParametersAttribute(params string[] tagParameters) : Attribute
+                {
+                    public IEnumerable<string> TagParameters => tagParameters;
+                }
+            }
+
+            namespace Sample
+            {
+                public sealed record State;
+
+                [Filin.QueryTagParameters("course")]
+                public sealed class PlainProjector : Filin.IProjector<State>;
+            }
+            """;
+        var compilation = CSharpCompilation.Create(
+            "MinimalProjectorTagIndex",
+            [CSharpSyntaxTree.ParseText(source, new CSharpParseOptions(LanguageVersion.Preview), cancellationToken: TestContext.Current.CancellationToken)],
+            GeneratorHarness.MetadataReferences.Where(static reference =>
+                reference is not PortableExecutableReference { FilePath: string path } ||
+                !string.Equals(Path.GetFileName(path), "Filin.Abstractions.dll", StringComparison.OrdinalIgnoreCase)),
+            new CSharpCompilationOptions(OutputKind.DynamicallyLinkedLibrary));
+        var projectorInterface = GetType(compilation, "Filin.IProjector`1");
+        var queryTagParametersAttribute = GetType(compilation, "Filin.QueryTagParametersAttribute");
+        var state = GetType(compilation, "Sample.State");
+        var index = ProjectorTagIndex.Create(compilation, projectorInterface, queryTagParametersAttribute);
+
+        Assert.True(index.TryGetSourceTags(state, out var tags));
+        var tag = Assert.Single(tags);
+        Assert.Equal("course", tag);
     }
 
     static ProjectorTagIndex CreateIndex(Compilation compilation) =>

@@ -15,6 +15,7 @@ namespace Filin.Generators;
 public sealed class MissingProjectorQueryEventTypesAnalyzer : DiagnosticAnalyzer
 {
     const string IProjectorMetadataName = "Filin.IProjector`1";
+    const string IChainedProjectorMetadataName = "Filin.IChainedProjector`1";
 
     /// <inheritdoc/>
     public override ImmutableArray<DiagnosticDescriptor> SupportedDiagnostics =>
@@ -33,6 +34,7 @@ public sealed class MissingProjectorQueryEventTypesAnalyzer : DiagnosticAnalyzer
         context.RegisterCompilationStartAction(static context =>
         {
             var projectorType = context.Compilation.GetTypeByMetadataName(IProjectorMetadataName);
+            var chainedProjectorType = context.Compilation.GetTypeByMetadataName(IChainedProjectorMetadataName);
             var queryEventTypesAttribute = context.Compilation.GetTypeByMetadataName(Constants.QueryEventTypesAttribute);
             var queryTagsAttribute = context.Compilation.GetTypeByMetadataName(Constants.QueryTagsAttribute);
             var queryTagParametersAttribute = context.Compilation.GetTypeByMetadataName(Constants.QueryTagParametersAttribute);
@@ -46,6 +48,7 @@ public sealed class MissingProjectorQueryEventTypesAnalyzer : DiagnosticAnalyzer
                 symbolContext => AnalyzeSymbol(
                     symbolContext,
                     projectorType,
+                    chainedProjectorType,
                     queryEventTypesAttribute,
                     queryTagsAttribute,
                     queryTagParametersAttribute),
@@ -56,6 +59,7 @@ public sealed class MissingProjectorQueryEventTypesAnalyzer : DiagnosticAnalyzer
     static void AnalyzeSymbol(
         SymbolAnalysisContext context,
         INamedTypeSymbol projectorType,
+        INamedTypeSymbol? chainedProjectorType,
         INamedTypeSymbol queryEventTypesAttribute,
         INamedTypeSymbol? queryTagsAttribute,
         INamedTypeSymbol? queryTagParametersAttribute)
@@ -67,6 +71,7 @@ public sealed class MissingProjectorQueryEventTypesAnalyzer : DiagnosticAnalyzer
         }
 
         if (!ImplementsProjector(symbol, projectorType) ||
+            (chainedProjectorType is not null && ImplementsProjector(symbol, chainedProjectorType)) ||
             HasAttribute(symbol, queryEventTypesAttribute) ||
             HasNonDefaultQueryIdAttribute(symbol, queryTagsAttribute, queryTagParametersAttribute))
         {

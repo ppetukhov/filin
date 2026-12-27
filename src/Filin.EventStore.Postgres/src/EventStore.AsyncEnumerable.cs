@@ -4,6 +4,7 @@ using System.Diagnostics;
 
 using Filin.Configuration;
 using Filin.EventStore.Postgres.Internal;
+using Filin.Storage;
 
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
@@ -191,6 +192,34 @@ sealed partial class EventStore
 
     internal static class EventRowMapper
     {
+        internal static async Task<ReadResult> ReadResultAsync(
+            DbDataReader reader,
+            EventStorePostgresOptions options,
+            ILogger logger,
+            CancellationToken cancellationToken)
+        {
+            var events = new List<DcbEventSequenced>();
+            Ordinals? ordinals = null;
+            var checkpointOrdinal = -1;
+            var checkpoint = default(EventPosition);
+
+            while (await reader.ReadAsync(cancellationToken).ConfigureAwait(false))
+            {
+                ordinals ??= Ordinals.CreateOrdinals(reader);
+                checkpointOrdinal = checkpointOrdinal < 0 ? reader.GetOrdinal(ColumnNames.Checkpoint) : checkpointOrdinal;
+                checkpoint = new EventPosition((ulong)reader.GetInt64(checkpointOrdinal));
+
+                if (reader.IsDBNull(ordinals.Position))
+                {
+                    continue;
+                }
+
+                events.Add(ReadEvent(reader, ordinals, options, logger));
+            }
+
+            return new ReadResult(events, checkpoint);
+        }
+
         internal static DcbEventSequenced ReadEvent(
             DbDataReader reader,
             Ordinals ordinals,

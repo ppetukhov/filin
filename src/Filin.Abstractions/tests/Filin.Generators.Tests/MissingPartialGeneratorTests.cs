@@ -154,6 +154,56 @@ public sealed class MissingPartialGeneratorTests
     }
 
     [Fact]
+    public void ChainedProjectorId_NonPartialChainedProjector_ReportsDiagnosticWithChainedReason()
+    {
+        const string source = """
+            using System;
+            using Filin;
+
+            namespace Sample.Chains;
+
+            public sealed record LoanState
+            {
+                public CopyState? Copy { get; init; }
+            }
+
+            public sealed record CopyState
+            {
+                public string? BorrowerId { get; init; }
+            }
+
+            [Projector("copy-stage")]
+            [QueryEventTypes("CopyLent")]
+            [QueryTagParameters("copy")]
+            public sealed partial class CopyStageProjector : IProjector<CopyState>
+            {
+                public static CopyState Project(DcbEventSequenced domainEvent) => throw new NotImplementedException();
+                public static CopyState Project(DcbEventSequenced domainEvent, CopyState state) => throw new NotImplementedException();
+            }
+
+            [ChainedProjector("loan-chain")]
+            [ChainStage(1, typeof(CopyStageProjector), nameof(LoanState.Copy))]
+            [ChainStageTag(1, "copy")]
+            public sealed class NonPartialChainedProjector : IChainedProjector<LoanState>
+            {
+                public static ProjectorId ProjectorId => new("loan-chain");
+                public static bool InMemoryOnly => true;
+                public static ProjectionId GetProjectionId(Tags tags) => throw new NotImplementedException();
+                public static DcbQuery GetQuery(Tags tags) => throw new NotImplementedException();
+                public static LoanState Project(DcbEventSequenced domainEvent) => throw new NotImplementedException();
+                public static LoanState Project(DcbEventSequenced domainEvent, LoanState state) => throw new NotImplementedException();
+            }
+            """;
+
+        var result = GeneratorHarness.Run(source);
+
+        var diagnostic = Assert.Single(result.Diagnostics);
+        Assert.Equal("FILIN101", diagnostic.Id);
+        Assert.Contains("[ChainedProjector]", diagnostic.GetMessage(CultureInfo.InvariantCulture), StringComparison.Ordinal);
+        Assert.Empty(result.CompilationErrors);
+    }
+
+    [Fact]
     public void ICommand_NestedPartialTypeInNonPartialOuter_ReportsDiagnosticAndDoesNotGenerate()
     {
         const string source = """

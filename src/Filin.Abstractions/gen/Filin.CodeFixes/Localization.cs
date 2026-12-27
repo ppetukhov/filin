@@ -40,6 +40,20 @@ static class Localization
         return string.Format(culture, format, stateTypeName);
     }
 
+    internal static string AddChainedProjectorAttributeTitle =>
+        GetString("AddChainedProjectorAttributeTitle", "Add [ChainedProjector] attribute");
+
+    internal static string RemoveChainedProjectorAttributeTitle =>
+        GetString("RemoveChainedProjectorAttributeTitle", "Remove [ChainedProjector] attribute");
+
+    internal static string GetImplementChainedProjectorInterfaceTitle(string stateTypeName)
+    {
+        var culture = CurrentCulture;
+        var format = ResourceManager.GetString("ImplementChainedProjectorInterfaceTitleFormat", culture);
+
+        return string.Format(culture, format, stateTypeName);
+    }
+
     internal static string RemoveQueryEventTypeTitle =>
         GetString("RemoveQueryEventTypeTitle", "Remove invalid event type from [QueryEventTypes]");
 
@@ -171,6 +185,12 @@ static class Localization
 
     internal static string MoveProjectorVersionToArgumentTitle =>
         GetString("MoveProjectorVersionToArgumentTitle", "Move version to the [Projector] argument");
+
+    internal static string RemoveInvalidChainedProjectorAttributeTitle =>
+        GetString("RemoveInvalidChainedProjectorAttributeTitle", "Remove [ChainedProjector] attribute");
+
+    internal static string MoveProjectorVersionToChainedArgumentTitle =>
+        GetString("MoveProjectorVersionToChainedArgumentTitle", "Move version to the [ChainedProjector] argument");
 
     static string GetString(string resourceName, string fallback) =>
         ResourceManager.GetString(resourceName, CurrentCulture) ?? fallback;

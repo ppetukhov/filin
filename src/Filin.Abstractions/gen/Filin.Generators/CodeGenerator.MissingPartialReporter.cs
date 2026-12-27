@@ -134,6 +134,11 @@ partial class CodeGenerator
                 reasons.Add("[Projector]");
             }
 
+            if (hasProjector && HasAttribute(attributes, Constants.ChainedProjectorAttribute))
+            {
+                reasons.Add("[ChainedProjector]");
+            }
+
             if (hasQuery)
             {
                 if (HasAttribute(attributes, Constants.QueryEventTypesAttribute))

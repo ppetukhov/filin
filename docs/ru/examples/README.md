@@ -78,7 +78,7 @@
 ### 5. 📚 [Библиотечные выдачи](LibraryLoans.md)
 
 * **Задача**: лимит **3 активных выдачи** и **2 продления**, проверка блокировки участника и резерваций книги, а также **цепочка чтений** при сканировании штрихкода (`CopyId` → `BorrowerId` + `BookId`).
-* **Решение DCB**: мультитеговые проекторы `copy:{id}`, `member:{id}`, `book:{id}`; `RenewLoan` определяет borrower и книгу по состоянию экземпляра и объединяет три сущности в одну границу.
+* **Решение DCB**: составной проектор `RenewLoanStateProjector` объединяет три независимые стадии: стадия 1 читает состояние выдачи экземпляра по `copy:{id}`, стадия 2 выводит `member:{borrowerId}` из `CopyLoanState.BorrowerId`, стадия 3 выводит `book:{bookId}` из `CopyLoanState.BookId`. Команда объявляет только тег экземпляра; `StateManager` загружает стадии до неподвижной точки, а `CommandHandler` записывает события с объединением всех запросов стадий и checkpoint первого чтения в `After`.
 * **Основные эндпоинты**: `POST /library-loans/copies`, `PUT /library-loans/copies/{copyId}/loan`, `PATCH /library-loans/copies/{copyId}/loan`, `PUT /library-loans/books/{bookId}/reservations/{memberId}`
 * **Документация**: [`LibraryLoans.md`](LibraryLoans.md)
 
@@ -128,7 +128,7 @@
 | **Course Subscriptions** | Course, Student | `course:{id}`, `student:{id}`, `course_name:{name}` | Вместимость, не более 10 курсов, уникальность названий |
 | **Dynamic Product Price** | Product, Order, Cart | `order:{id}`, `product:{id}` | Цена при заказе, льготный период 10 минут, мультитоварная корзина |
 | **Invoice Number** | Invoice, Series | `invoice:{id}`, `series:{id}` | Непрерывная последовательность ($N+1$) по серии |
-| **Library Loans** | Copy, Book, Member | `copy:{id}`, `member:{id}`, `book:{id}` | Лимит 3, 2 продления, блокировки и резервации |
+| **Library Loans** | Copy, Book, Member | `copy:{id}` и выведенные `member:{id}`, `book:{id}` | Лимит 3, 2 продления, блокировки и резервации через цепочку чтений |
 | **Opt-In Token** | Email, OTP Code | `emailAddress:{email}`, `otp:{otp}` | Одноразовый код, срок действия, без Redis |
 | **Prevent Record Duplication** | Command, Idempotency Token | `idempotencyToken:{token}` | Идемпотентность команд и реакций |
 | **Product Reviews** | Product, Customer, Order | `product:{id}`, `customer:{id}` | Один отзыв на пару, подтверждённая покупка, снятие с продажи |
@@ -141,8 +141,9 @@
 1. **Декларативные теги (`[EventTag]`)**: команды и события объявляют доменные теги, по которым Filin строит границы.
 2. **Чистые deciders (`IDecider<TCommand, TState>`)**: бизнес-правила в виде чистых функций, возвращающих `DecideResult` (события или доменные ошибки).
 3. **Лёгкие проекторы (`IProjector<TState>`)**: строят состояние только по событиям, соответствующим динамической границе.
-4. **In-memory проекторы (`InMemoryOnly = true`)**: в примерах одноразовые или крошечные проекции (например, OTP/idempotency-состояние или view одного события) помечаются `[Projector(..., InMemoryOnly = true)]`, когда переиграть несколько небольших событий из журнала дешевле, чем загружать и сохранять проекцию в `IProjectionStore`. Более крупные и долгоживущие проекции остаются персистентными, а `Playground.Web` по-прежнему подключает `AddProjectionStoreAdoNet()`.
-5. **Принцип FailFast**: проекторы выбрасывают `UnexpectedEventTypeException` при неожиданном событии, предотвращая тихую порчу состояния. Это пользовательское исключение из playground, унаследованное от `ProjectorException`; в своём приложении определите аналогичное.
-6. **Интеграция с RFC 7807 ProblemDetails**: `DomainErrors` отображаются в HTTP `422 Unprocessable Entity`.
+4. **Составные проекторы (`IChainedProjector<TState>`)**: `[ChainedProjector]`, `[ChainStage]` и `[ChainStageTag]` объединяют независимые проекторы стадий в составное состояние решения, выводят теги последующих запросов из состояния более ранних стадий и записывают события с объединением накопленных запросов и checkpoint первого чтения. См. [Цепочки чтений](../chained-reads.md) и пример [Library Loans](LibraryLoans.md).
+5. **In-memory проекторы (`InMemoryOnly = true`)**: в примерах одноразовые или крошечные проекции (например, OTP/idempotency-состояние или view одного события) помечаются `[Projector(..., InMemoryOnly = true)]`, когда переиграть несколько небольших событий из журнала дешевле, чем загружать и сохранять проекцию в `IProjectionStore`. Более крупные и долгоживущие проекции остаются персистентными, а `Playground.Web` по-прежнему подключает `AddProjectionStoreAdoNet()`. Дескрипторы цепочек всегда существуют только в памяти и никогда не сохраняют составное состояние и состояния стадий.
+6. **Принцип FailFast**: проекторы выбрасывают `UnexpectedEventTypeException` при неожиданном событии, предотвращая тихую порчу состояния. Это пользовательское исключение из playground, унаследованное от `ProjectorException`; в своём приложении определите аналогичное.
+7. **Интеграция с RFC 7807 ProblemDetails**: `DomainErrors` отображаются в HTTP `422 Unprocessable Entity`.
 
 Полная реализация и запуск примеров описаны в [Playground](../../../playground/Playground.Web/README.md).

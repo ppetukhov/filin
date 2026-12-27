@@ -20,27 +20,29 @@ sealed class RenewLoanDecider : IDecider<RenewLoan, RenewLoanState>
 
     public static DecideResult Decide(RenewLoan command, RenewLoanState state)
     {
-        if (state.BorrowerId is null)
+        var copy = state.Copy;
+
+        if (copy?.BorrowerId is not { } borrowerId)
         {
             return DomainErrors.Copy.NotLent(command.CopyId);
         }
 
-        if (state.RenewalCount >= MaxRenewals)
+        if (copy.RenewalCount >= MaxRenewals)
         {
             return DomainErrors.Loan.AlreadyRenewedTwice(command.CopyId);
         }
 
-        if (state.IsBorrowerSuspended)
+        if (state.Member?.IsSuspended == true)
         {
-            return DomainErrors.Member.IsSuspended(state.BorrowerId.Value);
+            return DomainErrors.Member.IsSuspended(borrowerId);
         }
 
-        if (state.HasBookReservations && state.BookId is not null)
+        if (state.Book is { ReservingMemberIds.IsEmpty: false } && copy.BookId is { } bookId)
         {
-            return DomainErrors.Book.IsReserved(state.BookId.Value);
+            return DomainErrors.Book.IsReserved(bookId);
         }
 
-        var baseDate = state.DueDate ?? DateOnly.FromDateTime(command.Now.UtcDateTime);
+        var baseDate = copy.DueDate ?? DateOnly.FromDateTime(command.Now.UtcDateTime);
         var newDueDate = baseDate.AddDays(command.Days);
 
         return new V1.LoanRenewed(command.CopyId, newDueDate).ToDcbEvent(command);

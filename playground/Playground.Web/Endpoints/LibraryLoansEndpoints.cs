@@ -126,29 +126,17 @@ static class LibraryLoansEndpoints
                 TimeProvider timeProvider,
                 CancellationToken ct) =>
         {
-            var cp = await mediator.QueryAsync<GetCopy, CopyView>(new(copyId), ct).ConfigureAwait(false);
-
-            if (cp is null)
-            {
-                return Problem(DomainErrors.Copy.NotExists(copyId).Error);
-            }
-
-            if (cp.BorrowerId is null)
-            {
-                return Problem(DomainErrors.Copy.NotLent(copyId).Error);
-            }
-
             var now = timeProvider.GetUtcNow();
 
-            var command = new RenewLoan(copyId, cp.BorrowerId.Value, cp.BookId, now, req.Days);
+            var command = new RenewLoan(copyId, now, req.Days);
             var res = await mediator.ExecuteAsync<RenewLoan, RenewLoanState>(command, ct).ConfigureAwait(false);
             return res.IsSuccess
-                ? Ok(new LoanResponse(copyId, res.State.BorrowerId!.Value, res.State.DueDate!.Value))
+                ? Ok(new LoanResponse(copyId, res.State.Copy!.BorrowerId!.Value, res.State.Copy.DueDate!.Value))
                 : Problem(res.Error);
         })
         .WithName("RenewLoan")
         .WithSummary("Renew an active book loan")
-        .WithDescription("Renews an active loan. Verifies that renewal count <= 2, borrower is not suspended, and no active reservations exist.");
+        .WithDescription("Renews an active loan using chained reads to derive the borrower and book from the copy. Verifies that renewal count < 2, borrower is not suspended, and no active reservations exist.");
 
         // Feature 3: Reservations
         _ = reservation.MapPut("/", async Task<Results<Created, ProblemHttpResult>> (

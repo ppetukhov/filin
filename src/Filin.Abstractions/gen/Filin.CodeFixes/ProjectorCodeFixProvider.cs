@@ -48,10 +48,15 @@ public sealed class ProjectorCodeFixProvider : CodeFixProvider
                 return;
             }
 
+            var semanticModel = await context.Document.GetSemanticModelAsync(context.CancellationToken).ConfigureAwait(false);
+            var isChained = semanticModel is not null &&
+                semanticModel.GetDeclaredSymbol(declaration, context.CancellationToken) is INamedTypeSymbol typeSymbol &&
+                ImplementsChainedProjector(typeSymbol, semanticModel.Compilation);
+
             context.RegisterCodeFix(
                 CodeAction.Create(
-                    Localization.AddProjectorAttributeTitle,
-                    cancellationToken => AddProjectorAttributeAsync(context.Document, declaration, cancellationToken),
+                    isChained ? Localization.AddChainedProjectorAttributeTitle : Localization.AddProjectorAttributeTitle,
+                    cancellationToken => AddProjectorAttributeAsync(context.Document, declaration, isChained, cancellationToken),
                     AddProjectorAttributeEquivalenceKey),
                 diagnostic);
 
@@ -76,14 +81,15 @@ public sealed class ProjectorCodeFixProvider : CodeFixProvider
             return;
         }
 
+        var semanticModel = await context.Document.GetSemanticModelAsync(context.CancellationToken).ConfigureAwait(false);
+        var isChained = semanticModel is not null && IsChainedProjectorAttribute(semanticModel, attribute, context.CancellationToken);
+
         context.RegisterCodeFix(
             CodeAction.Create(
-                Localization.RemoveProjectorAttributeTitle,
+                isChained ? Localization.RemoveChainedProjectorAttributeTitle : Localization.RemoveProjectorAttributeTitle,
                 cancellationToken => RemoveProjectorAttributeAsync(context.Document, declaration, attributeList, attribute, cancellationToken),
                 RemoveProjectorAttributeEquivalenceKey),
             diagnostic);
-
-        var semanticModel = await context.Document.GetSemanticModelAsync(context.CancellationToken).ConfigureAwait(false);
 
         if (semanticModel is null ||
             semanticModel.GetDeclaredSymbol(declaration, context.CancellationToken) is not INamedTypeSymbol typeSymbol)
@@ -99,16 +105,39 @@ public sealed class ProjectorCodeFixProvider : CodeFixProvider
 
             context.RegisterCodeFix(
                 CodeAction.Create(
-                    Localization.GetImplementProjectorInterfaceTitle(stateDisplayName),
-                    cancellationToken => ImplementProjectorInterfaceAsync(context.Document, declaration, stateType, cancellationToken),
+                    isChained
+                        ? Localization.GetImplementChainedProjectorInterfaceTitle(stateDisplayName)
+                        : Localization.GetImplementProjectorInterfaceTitle(stateDisplayName),
+                    cancellationToken => ImplementProjectorInterfaceAsync(context.Document, declaration, stateType, isChained, cancellationToken),
                     equivalenceKey),
                 diagnostic);
         }
     }
 
+    static bool ImplementsChainedProjector(INamedTypeSymbol typeSymbol, Compilation compilation)
+    {
+        var chainedProjectorInterface = compilation.GetTypeByMetadataName("Filin.IChainedProjector`1");
+
+        return chainedProjectorInterface is not null &&
+            typeSymbol.AllInterfaces.Any(implementedInterface =>
+                SymbolEqualityComparer.Default.Equals(implementedInterface.OriginalDefinition, chainedProjectorInterface));
+    }
+
+    static bool IsChainedProjectorAttribute(SemanticModel semanticModel, AttributeSyntax attribute, CancellationToken cancellationToken)
+    {
+        if (semanticModel.GetSymbolInfo(attribute, cancellationToken).Symbol is IMethodSymbol constructor &&
+            constructor.ContainingType is { } attributeType)
+        {
+            return string.Equals(attributeType.ToDisplayString(), "Filin.ChainedProjectorAttribute", StringComparison.Ordinal);
+        }
+
+        return attribute.Name.ToString().Contains("ChainedProjector", StringComparison.Ordinal);
+    }
+
     static async Task<Document> AddProjectorAttributeAsync(
         Document document,
         TypeDeclarationSyntax declaration,
+        bool chained,
         CancellationToken cancellationToken)
     {
         var root = await document.GetSyntaxRootAsync(cancellationToken).ConfigureAwait(false);
@@ -119,7 +148,7 @@ public sealed class ProjectorCodeFixProvider : CodeFixProvider
             return document;
         }
 
-        var attributeName = GetAttributeName(semanticModel, declaration);
+        var attributeName = GetAttributeName(semanticModel, declaration, chained);
         var typeName = semanticModel.GetDeclaredSymbol(declaration, cancellationToken) is INamedTypeSymbol typeSymbol
             ? typeSymbol.Name
             : declaration.Identifier.ValueText;
@@ -195,6 +224,7 @@ public sealed class ProjectorCodeFixProvider : CodeFixProvider
         Document document,
         TypeDeclarationSyntax declaration,
         ITypeSymbol stateType,
+        bool chained,
         CancellationToken cancellationToken)
     {
         var root = await document.GetSyntaxRootAsync(cancellationToken).ConfigureAwait(false);
@@ -205,7 +235,7 @@ public sealed class ProjectorCodeFixProvider : CodeFixProvider
             return document;
         }
 
-        var interfaceName = GetProjectorInterfaceName(semanticModel, declaration.SpanStart, stateType);
+        var interfaceName = GetProjectorInterfaceName(semanticModel, declaration.SpanStart, stateType, chained);
         var baseType = SyntaxFactory.SimpleBaseType(SyntaxFactory.ParseTypeName(interfaceName));
         var updatedDeclaration = declaration;
         BaseListSyntax baseList;
@@ -316,28 +346,33 @@ public sealed class ProjectorCodeFixProvider : CodeFixProvider
         return typeName;
     }
 
-    internal static string GetAttributeName(SemanticModel semanticModel, TypeDeclarationSyntax declaration)
+    internal static string GetAttributeName(SemanticModel semanticModel, TypeDeclarationSyntax declaration) =>
+        GetAttributeName(semanticModel, declaration, chained: false);
+
+    internal static string GetAttributeName(SemanticModel semanticModel, TypeDeclarationSyntax declaration, bool chained)
     {
-        var attributeType = semanticModel.Compilation.GetTypeByMetadataName("Filin.ProjectorAttribute");
+        var metadataName = chained ? "Filin.ChainedProjectorAttribute" : "Filin.ProjectorAttribute";
+        var simpleName = chained ? "ChainedProjector" : "Projector";
+        var attributeType = semanticModel.Compilation.GetTypeByMetadataName(metadataName);
 
         if (attributeType is null)
         {
-            return "global::Filin.Projector";
+            return "global::Filin." + simpleName;
         }
 
         var position = declaration.SpanStart;
 
-        if (IsAttributeType(semanticModel, position, "ProjectorAttribute", attributeType))
+        if (IsAttributeType(semanticModel, position, simpleName + "Attribute", attributeType))
         {
-            return "Projector";
+            return simpleName;
         }
 
-        if (IsAttributeType(semanticModel, position, "Filin.ProjectorAttribute", attributeType))
+        if (IsAttributeType(semanticModel, position, "Filin." + simpleName + "Attribute", attributeType))
         {
-            return "Filin.Projector";
+            return "Filin." + simpleName;
         }
 
-        return "global::Filin.Projector";
+        return "global::Filin." + simpleName;
     }
 
     static bool IsAttributeType(
@@ -357,31 +392,40 @@ public sealed class ProjectorCodeFixProvider : CodeFixProvider
     internal static string GetProjectorInterfaceName(
         SemanticModel semanticModel,
         int position,
-        ITypeSymbol stateType)
+        ITypeSymbol stateType) =>
+        GetProjectorInterfaceName(semanticModel, position, stateType, chained: false);
+
+    internal static string GetProjectorInterfaceName(
+        SemanticModel semanticModel,
+        int position,
+        ITypeSymbol stateType,
+        bool chained)
     {
-        var projectorType = semanticModel.Compilation.GetTypeByMetadataName("Filin.IProjector`1");
+        var metadataName = chained ? "Filin.IChainedProjector`1" : "Filin.IProjector`1";
+        var interfaceName = chained ? "IChainedProjector" : "IProjector";
+        var projectorType = semanticModel.Compilation.GetTypeByMetadataName(metadataName);
         var stateName = GetTypeName(semanticModel, position, stateType);
 
         if (projectorType is null)
         {
-            return $"global::Filin.IProjector<{stateName}>";
+            return $"global::Filin.{interfaceName}<{stateName}>";
         }
 
-        var shortName = $"IProjector<{stateName}>";
+        var shortName = $"{interfaceName}<{stateName}>";
 
         if (ResolvesToProjector(semanticModel, position, shortName, projectorType, stateType))
         {
             return shortName;
         }
 
-        var qualifiedName = $"Filin.IProjector<{stateName}>";
+        var qualifiedName = $"Filin.{interfaceName}<{stateName}>";
 
         if (ResolvesToProjector(semanticModel, position, qualifiedName, projectorType, stateType))
         {
             return qualifiedName;
         }
 
-        return $"global::Filin.IProjector<{stateName}>";
+        return $"global::Filin.{interfaceName}<{stateName}>";
     }
 
     static string GetTypeName(SemanticModel semanticModel, int position, ITypeSymbol type)

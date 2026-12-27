@@ -59,6 +59,49 @@ sealed partial class EventStore(
     public IAsyncEnumerable<DcbEventSequenced> ReadAsync(DcbQuery query, EventPosition afterPosition) => new AsyncEnumerable(commandFactory, query, afterPosition, options, _logger);
 
     /// <inheritdoc/>
+    public async Task<ReadResult> ReadWithCheckpointAsync(DcbQuery query, EventPosition after, CancellationToken cancellationToken)
+    {
+        cancellationToken.ThrowIfCancellationRequested();
+
+        var opt = options.Value;
+        await using var command = commandFactory.CreateReadEventsWithCheckpointCommand(after, query);
+        ReadResult result;
+
+        try
+        {
+            if (_logger.IsEnabled(LogLevel.Debug))
+            {
+                _logger.ReadingEvents();
+            }
+
+            await using var reader = await command.ExecuteReaderAsync(cancellationToken).ConfigureAwait(false);
+            result = await EventRowMapper.ReadResultAsync(reader, opt, _logger, cancellationToken).ConfigureAwait(false);
+
+            if (_logger.IsEnabled(LogLevel.Debug))
+            {
+                _logger.EventsReaded(result.Events.Count);
+            }
+        }
+        catch (OperationCanceledException)
+        {
+            if (_logger.IsEnabled(LogLevel.Debug))
+            {
+                _logger.ReadingEventsCancelled(0);
+            }
+
+            throw;
+        }
+        catch (Exception ex)
+        {
+            _logger.ErrorReadingEvents(ex);
+
+            throw EventStoreException(ex);
+        }
+
+        return result;
+    }
+
+    /// <inheritdoc/>
     public IAsyncEnumerable<DcbEventSequenced> Subscribe(DcbQuery query) =>
         new StreamAsyncEnumerable(
             messageWriter: messageWriter,

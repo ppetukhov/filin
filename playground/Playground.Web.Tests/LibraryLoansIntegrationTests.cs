@@ -201,7 +201,43 @@ public sealed class LibraryLoansIntegrationTests(DockerComposeFixture factory)
 
         var renewResult = await response.Content.ReadFromJsonAsync<LoanResponse>(JsonOptions, TestContext.Current.CancellationToken);
         Assert.NotNull(renewResult);
+        Assert.Equal(copyId, renewResult.CopyId);
+        Assert.Equal(memberId, renewResult.MemberId);
         Assert.True(renewResult.DueDate > initialCopy.DueDate);
+    }
+
+    [Fact]
+    public async Task RenewLoan_ShouldReturn422UnprocessableEntity_WhenCopyIsNotLent()
+    {
+        // Arrange: copy exists in catalog but has no active loan
+        var (copyId, _) = await CreateCopyInCatalogAsync("copy-renew-not-lent");
+
+        // Act: Attempt renewal using only the copy identifier
+        var response = await RenewLoanAsync(copyId, days: 7);
+
+        // Assert
+        Assert.Equal(HttpStatusCode.UnprocessableEntity, response.StatusCode);
+
+        var problem = await response.Content.ReadFromJsonAsync<JsonElement>(TestContext.Current.CancellationToken);
+        Assert.Equal("urn:library-loans:error:copy_not_lent", problem.GetProperty("type").GetString());
+    }
+
+    [Fact]
+    public async Task RenewLoan_ShouldReturn200OK_WhenSuspendedMemberIsReinstated()
+    {
+        // Arrange
+        var (copyId, _) = await CreateCopyInCatalogAsync("copy-renew-reinstated");
+        var memberId = new MemberId($"member-reinstated-{Guid.NewGuid():N}");
+
+        await LendCopyAsync(copyId, memberId);
+        await SetMemberSuspensionAsync(memberId, isSuspended: true);
+        await SetMemberSuspensionAsync(memberId, isSuspended: false);
+
+        // Act: Member status stage is derived from the copy borrower and allows renewal
+        var response = await RenewLoanAsync(copyId, days: 7);
+
+        // Assert
+        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
     }
 
     [Fact]

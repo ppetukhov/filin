@@ -79,6 +79,15 @@
   <data name="ImplementProjectorInterfaceTitleFormat" xml:space="preserve">
     <value>Реализовать IProjector&lt;{0}&gt;</value>
   </data>
+  <data name="AddChainedProjectorAttributeTitle" xml:space="preserve">
+    <value>Добавить атрибут [ChainedProjector]</value>
+  </data>
+  <data name="RemoveChainedProjectorAttributeTitle" xml:space="preserve">
+    <value>Удалить атрибут [ChainedProjector]</value>
+  </data>
+  <data name="ImplementChainedProjectorInterfaceTitleFormat" xml:space="preserve">
+    <value>Реализовать IChainedProjector&lt;{0}&gt;</value>
+  </data>
   <data name="RemoveQueryEventTypeTitle" xml:space="preserve">
     <value>Удалить неверный тип события из [QueryEventTypes]</value>
   </data>
@@ -156,5 +165,11 @@
   </data>
   <data name="MoveProjectorVersionToArgumentTitle" xml:space="preserve">
     <value>Перенести версию в аргумент [Projector]</value>
+  </data>
+  <data name="RemoveInvalidChainedProjectorAttributeTitle" xml:space="preserve">
+    <value>Удалить атрибут [ChainedProjector]</value>
+  </data>
+  <data name="MoveProjectorVersionToChainedArgumentTitle" xml:space="preserve">
+    <value>Перенести версию в аргумент [ChainedProjector]</value>
   </data>
 </root>

@@ -34,7 +34,7 @@ sealed class QueryHandler<TQuery, TState> : IDisposable
 
         var tcs = new TaskCompletionSource<TState?>();
 
-        var request = new LoadStateRequest(this, projectionId, q, tcs, cancellationToken);
+        var request = new LoadStateRequest(this, projectionId, q, tags, tcs, cancellationToken);
 
         var posted = _stateManager.LoadStateBlock.Post(request);
 
@@ -78,11 +78,13 @@ sealed class QueryHandler<TQuery, TState> : IDisposable
         QueryHandler<TQuery, TState> owner,
         ProjectionId projectionId,
         DcbQuery query,
+        Tags tags,
         TaskCompletionSource<TState?> tcs,
         CancellationToken cancellationToken) : LoadStateRequest<TState>(projectionId, query)
     {
         public QueryHandler<TQuery, TState> Owner => owner;
         public override CancellationToken CancellationToken => cancellationToken;
+        public override Tags Tags => tags;
 
         public bool TrySetResult(TState? result) => tcs.TrySetResult(result);
         public override bool TrySetCanceled(CancellationToken cancellationToken) => tcs.TrySetCanceled(cancellationToken);

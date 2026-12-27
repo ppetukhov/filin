@@ -86,22 +86,22 @@
     <value>Filin.DeciderAttribute помечает тип как decider; такой тип должен реализовывать Filin.IDecider&lt;TCommand, TState&gt;.</value>
   </data>
   <data name="MissingProjectorAttributeTitle" xml:space="preserve">
-    <value>Реализации IProjector не хватает [Projector]</value>
+    <value>У реализации IProjector нет атрибута обнаружения</value>
   </data>
   <data name="MissingProjectorAttributeMessageFormat" xml:space="preserve">
-    <value>Тип '{0}' реализует Filin.IProjector&lt;TState&gt;, но не помечен атрибутом [Projector]. Добавьте [Projector("...")], чтобы генератор кода мог обнаружить проектор.</value>
+    <value>Тип '{0}' реализует {1}, но не помечен атрибутом {2}. Добавьте {2}, чтобы генератор кода мог обнаружить проектор.</value>
   </data>
   <data name="MissingProjectorAttributeDescription" xml:space="preserve">
-    <value>Генератор кода обнаруживает проекторы через Filin.ProjectorAttribute; добавьте атрибут, чтобы реализация получила сгенерированное свойство ProjectorId.</value>
+    <value>Генератор кода обнаруживает обычные проекторы через Filin.ProjectorAttribute, а дескрипторы составных проекторов — через Filin.ChainedProjectorAttribute. Добавьте подходящий атрибут, чтобы реализация получила сгенерированные ProjectorId и метаданные проекции.</value>
   </data>
   <data name="MissingProjectorInterfaceTitle" xml:space="preserve">
-    <value>[Projector] требует реализации IProjector</value>
+    <value>[Projector] или [ChainedProjector] требует соответствующего интерфейса</value>
   </data>
   <data name="MissingProjectorInterfaceMessageFormat" xml:space="preserve">
-    <value>Тип '{0}' помечен атрибутом [Projector], но не реализует Filin.IProjector&lt;TState&gt;. Реализуйте интерфейс или удалите [Projector].</value>
+    <value>Тип '{0}' помечен атрибутом {1}, но не реализует {2}. Реализуйте интерфейс или удалите {1}.</value>
   </data>
   <data name="MissingProjectorInterfaceDescription" xml:space="preserve">
-    <value>Filin.ProjectorAttribute помечает тип как проектор; такой тип должен реализовывать Filin.IProjector&lt;TState&gt;.</value>
+    <value>Filin.ProjectorAttribute помечает обычный проектор и требует Filin.IProjector&lt;TState&gt;; Filin.ChainedProjectorAttribute помечает дескриптор составного проектора и требует Filin.IChainedProjector&lt;TState&gt;.</value>
   </data>
   <data name="UnknownQueryEventTypeTitle" xml:space="preserve">
     <value>Неизвестный тип события в [QueryEventTypes]</value>
@@ -128,7 +128,7 @@
     <value>Имя проектора '{0}' некорректно. Имя должно быть непустым, не начинаться и не заканчиваться пробельным символом, содержать хотя бы один непробельный символ и не содержать управляющие или невидимые форматирующие символы и разделители строк и абзацев; видимые пробелы допустимы только внутри имени; имя, оканчивающееся на '@&lt;цифры&gt;', требует аргумента версии.</value>
   </data>
   <data name="InvalidProjectorNameDescription" xml:space="preserve">
-    <value>Filin использует имена [Projector] как канонические идентификаторы проекторов. Имена могут содержать видимые пробельные символы Unicode категории Zs и '@' только внутри имени: они должны содержать хотя бы один непробельный символ, не начинаться и не заканчиваться пробельным символом и не могут содержать управляющие символы, форматирующие символы Unicode и разделители строк и абзацев. Имя, оканчивающееся на '@' с последующими цифрами, неоднозначно с формой Name@Version, поэтому версию нужно указывать аргументом атрибута.</value>
+    <value>Filin использует имена [Projector] и [ChainedProjector] как канонические идентификаторы проекторов. Имена могут содержать видимые пробельные символы Unicode категории Zs и '@' только внутри имени: они должны содержать хотя бы один непробельный символ, не начинаться и не заканчиваться пробельным символом и не могут содержать управляющие символы, форматирующие символы Unicode и разделители строк и абзацев. Имя, оканчивающееся на '@' с последующими цифрами, неоднозначно с формой Name@Version, поэтому версию нужно указывать аргументом атрибута.</value>
   </data>
   <data name="InvalidTagNameTitle" xml:space="preserve">
     <value>Некорректное имя тега</value>
@@ -201,5 +201,32 @@
   </data>
   <data name="UnusedCommandQueryEventTagDescription" xml:space="preserve">
     <value>[QueryTagParameters] определяет, какие теги проектор читает из Tags для построения запроса. [EventTag] у команды или запроса, который не используется как параметр тега ни в одном подходящем IProjector&lt;TState&gt;, добавляет лишний или неверный тег границы согласованности; удалите или замените его.</value>
+  </data>
+  <data name="InvalidChainedProjectorTitle" xml:space="preserve">
+    <value>Некорректное объявление составного проектора</value>
+  </data>
+  <data name="InvalidChainedProjectorMessageFormat" xml:space="preserve">
+    <value>Составной проектор '{0}' объявлен некорректно ({1}). Убедитесь, что дескриптор реализует IChainedProjector&lt;TState&gt;, объявляет стадии с номерами 1..N в порядке объявления, ссылается на проекторы стадий, реализующие IProjector&lt;TState&gt;, и сопоставляет публичные init-свойства типа составного состояния с соответствующими типами состояний стадий.</value>
+  </data>
+  <data name="InvalidChainedProjectorDescription" xml:space="preserve">
+    <value>Дескриптор [ChainedProjector] объединяет независимые проекторы стадий в составное состояние. Дескриптор должен реализовывать Filin.IChainedProjector&lt;TState&gt;; атрибуты [ChainStage] должны иметь сквозную нумерацию от 1 в порядке объявления; каждый проектор стадии должен реализовывать Filin.IProjector&lt;TStageState&gt;; а каждое указанное свойство составного состояния должно быть публичным и допускать инициализацию с типом, совпадающим с типом состояния стадии. У составного состояния должен быть публичный конструктор без параметров.</value>
+  </data>
+  <data name="InvalidChainStageTagTitle" xml:space="preserve">
+    <value>Некорректный источник тега стадии</value>
+  </data>
+  <data name="InvalidChainStageTagMessageFormat" xml:space="preserve">
+    <value>У составного проектора '{0}' некорректный источник тега у стадии '{1}' для параметра тега '{2}'. Укажите каждому параметру тега проектора стадии один источник: тег команды или FromStage с публичным поддерживаемым свойством FromState; не сочетайте From с FromStage или FromState; используйте разветвление коллекции только в элементах запроса с одним параметром тега.</value>
+  </data>
+  <data name="InvalidChainStageTagDescription" xml:space="preserve">
+    <value>Каждый атрибут [ChainStageTag] у дескриптора [ChainedProjector] задаёт значение для параметра тега, объявленного в [QueryTagParameters] проектора стадии. Без FromStage тег берётся из тега команды с именем из From или из имени параметра; с FromStage — из публичного свойства состояния указанной более ранней стадии. From и FromState взаимоисключающие, FromStage должен ссылаться на ранее объявленную стадию, скалярные значения должны форматироваться, строки и nullable-скаляры пропускаются при null, а коллекции разветвляются только в элементах запроса с одним параметром тега.</value>
+  </data>
+  <data name="DuplicateChainStageEventTypeTitle" xml:space="preserve">
+    <value>Стадии цепочки используют один тип события</value>
+  </data>
+  <data name="DuplicateChainStageEventTypeMessageFormat" xml:space="preserve">
+    <value>Тип события '{0}' объявлен несколькими стадиями ('{1}' и '{2}') составного проектора '{3}'. Назначьте каждый тип события одной стадии или удалите повторяющееся значение [QueryEventTypes].</value>
+  </data>
+  <data name="DuplicateChainStageEventTypeDescription" xml:space="preserve">
+    <value>Составной проектор направляет каждое событие ровно в одну стадию по типам событий, объявленным в [QueryEventTypes]. Две стадии не должны объявлять один и тот же тип события, а стадия с wildcard, принимающая любой тип события, должна быть единственной; иначе принадлежность события стадии неоднозначна.</value>
   </data>
 </root>
