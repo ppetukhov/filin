@@ -185,13 +185,7 @@ jobs:
         run: |
           set -euo pipefail
 
-          dotnet nuget add source \
-            --username "${{ github.actor }}" \
-            --password "$GITHUB_TOKEN" \
-            --store-password-in-clear-text \
-            --name github \
-            "https://nuget.pkg.github.com/${{ github.repository_owner }}/index.json"
-
           dotnet nuget push "./artifacts/Release/*.nupkg" \
-            --source github \
+            --api-key "$GITHUB_TOKEN" \
+            --source "https://nuget.pkg.github.com/${{ github.repository_owner }}/index.json" \
             --skip-duplicate
