@@ -29,7 +29,22 @@ git status --short
 - If the request is only to draft or validate a description, or ownership of the changes is mixed or ambiguous, leave them uncommitted, list the paths, and ask the user whether to include them.
 - Never commit unrelated changes; tell the user they remain excluded from the PR.
 
-## 2. Gather facts
+## 2. Check patch coverage
+
+Before drafting or creating a PR, run the patch coverage check on the branch diff:
+
+```bash
+./eng/scripts/coverage-diff.sh
+```
+
+Use `eng/scripts/coverage-diff.cmd` from cmd/PowerShell. The script compares the working tree (including untracked C# files) against the merge base of the base branch, builds Release, runs the unit tests with Cobertura coverage on net10.0 and net11.0 (the same reports CI uploads to Codecov), and checks line and branch coverage of changed/added coverable lines. It reads the patch target/threshold from the repository Codecov config when present and otherwise uses Codecov's default 80% patch target.
+
+- Pass `--base <branch>` (for example `--base origin/main`) when the base differs from the existing PR base or `main`.
+- The script prints per-file and total changed-line/branch coverage plus uncovered changed lines, and exits non-zero when patch line or branch coverage is below the required threshold.
+- If it fails, add or update tests to cover the missing changed lines/branches, rerun the script, and do not open the PR until it passes. Use `--no-run` only to reuse existing reports from a current build/run.
+- Report the coverage check result and rerun command in the PR testing/verification section when relevant.
+
+## 3. Gather facts
 
 ```bash
 ./eng/scripts/pr.sh context
@@ -43,7 +58,7 @@ The script resolves the base branch (existing PR base or `main`), inspects commi
 - Include staged/unstaged changes only if committed or the user explicitly wants them described; warn when uncommitted changes are excluded.
 - If `pr.sh` warns that uncommitted changes are excluded from the PR diff, handle them as described above before drafting: commit changes that belong to the PR or confirm they should be excluded.
 
-## 3. Draft the body
+## 4. Draft the body
 
 ```bash
 ./eng/scripts/pr.sh draft --out <temp-file> --base <base> [--ran-format] [--ran-unit] [--ran-integration]
@@ -62,13 +77,13 @@ Edit the draft before validation:
 - **Release notes**: summarize notable user-facing changes and migration steps for breaking changes. Keep the metadata checkbox only when neither `eng/Versions.props` nor `CHANGELOG.md` changed; do not hand-edit them.
 - **AI assistance**: replace the `TODO(AI assistance)` placeholder with the actual tools and scope used for this PR work, or write `None`. Keep it factual and concise.
 
-## 4. Choose the PR title
+## 5. Choose the PR title
 
 Follow [Conventional Commits](https://www.conventionalcommits.org/): prefixes such as `feat:`, `fix:`, `refactor:`, `docs:`, `test:`, and `chore:`, in English, concise (about 72 characters or fewer), and imperative. Use `!` only for breaking changes (`feat!: ...`) and explain the break in the body.
 
 Breaking changes include removed/renamed public API, diagnostic ID/severity changes that break configuration, analyzer behavior requiring code updates, and release-visible contract changes. Choose the type from the actual change, not the number of commits. Refine the script's title candidate as needed.
 
-## 5. Validate and publish
+## 6. Validate and publish
 
 ```bash
 ./eng/scripts/pr.sh validate <file> --base <base> [--ran-format] [--ran-unit] [--ran-integration]
