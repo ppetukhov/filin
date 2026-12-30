@@ -16,6 +16,10 @@
     <PackageReference Include="Microsoft.CodeAnalysis.CSharp.Workspaces" PrivateAssets="all" />
   </ItemGroup>
 
+  <ItemGroup Condition="'$(IsTestProject)' == 'true'">
+    <PackageReference Include="Microsoft.Testing.Extensions.CodeCoverage" PrivateAssets="all" />
+  </ItemGroup>
+
   <Import Project="$(FilinRoot)eng/msbuild/GeneratorProjects.targets" Condition="'$(IsGeneratorProject)' == 'true'" />
 
   <!-- Packaging -->
