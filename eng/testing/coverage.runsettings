@@ -8,7 +8,6 @@
       </Include>
       <Exclude>
         <ModulePath>.*Tests\.dll$</ModulePath>
-        <ModulePath>.*Playground.*</ModulePath>
         <ModulePath>.*QuickStart.*\.dll$</ModulePath>
         <ModulePath>.*Benchmarks.*\.dll$</ModulePath>
         <ModulePath>.*Release\.Automation\.dll$</ModulePath>

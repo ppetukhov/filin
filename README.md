@@ -109,7 +109,7 @@ Configure a connection string and connection names in `appsettings.json` (do not
 - [Getting Started](docs/en/getting-started.md) — complete setup and a compilable sample walkthrough ([Русский](docs/ru/getting-started.md)).
 - [Architecture](docs/en/architecture.md) — DCB concepts, command/query lifecycles, retry and persistence behavior ([Русский](docs/ru/architecture.md)).
 - [Examples](docs/en/examples/README.md) — nine DCB domains implemented with Filin ([Русский](docs/ru/examples/README.md)).
-- [Playground](playground/Playground.Web/README.md) — run the full sample host locally.
+- [Samples](samples/README.md) — run the QuickStart host and explore the standalone DCB examples.
 - [Benchmarks](docs/en/benchmarks.md) — reproducible benchmark methodology and GitHub Actions workflow ([Русский](docs/ru/benchmarks.md)).
 - [DCB Specification](https://dcb.events/specification/) and [Related topics](https://dcb.events/topics/).
 

@@ -1,0 +1,4 @@
+<Solution>
+  <Project Path="src/BikeRental.Domain/BikeRental.Domain.csproj" />
+  <Project Path="tests/BikeRental.Tests/BikeRental.Tests.csproj" />
+</Solution>

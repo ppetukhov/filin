@@ -1,4 +1,4 @@
-name: dcb-playground
+name: filin
 
 services:
   db:
@@ -33,24 +33,6 @@ services:
       timeout: 5s
       retries: 5
       start_period: 10s
-
-  playground.web:
-    image: ${DOCKER_REGISTRY-}playgroundweb
-    build:
-      context: ../..
-      dockerfile: playground/Playground.Web/Dockerfile
-    environment:
-      - ConnectionStrings__EventStorePostgresDev=Server=db;Port=${POSTGRES_PORT:-5432};Database=${EVENT_STORE_DB:-filin};Include Error Detail=true;Application Name=Playground.Web App;User Id=${EVENT_STORE_APP_USER:-svc_event_store_app};Password=${EVENT_STORE_APP_PASSWORD:-svc_event_store_app}
-      - ConnectionStrings__ProjectionStorePostgresDev=Server=db;Port=${POSTGRES_PORT:-5432};Database=${PROJECTION_STORE_DB:-filin};Include Error Detail=true;Application Name=Playground.Web App;User Id=${PROJECTION_STORE_APP_USER:-svc_projection_store_app};Password=${PROJECTION_STORE_APP_PASSWORD:-svc_projection_store_app}
-      - Filin__EventStore__ConnectionName=EventStorePostgresDev
-      - Filin__ProjectionStore__ConnectionName=ProjectionStorePostgresDev
-      - Filin__ProjectionStore__Invariant=Npgsql
-    ports:
-      - "8080"
-      - "8081"
-    depends_on:
-      db:
-        condition: service_healthy
 
   pgadmin:
     image: dpage/pgadmin4:latest

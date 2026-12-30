@@ -9,4 +9,4 @@
 - [Analyzer Rules](analyzer-rules.md) — Roslyn analyzer diagnostics, categories, severities, and code fixes for decider and projector contracts (including chained projectors).
 - [Examples](examples/README.md) — nine DCB example domains implemented with Filin, including courses, bike rental, invoicing, library loans, OTP tokens, idempotency, reviews, and unique usernames.
 
-The compilable sample referenced by the guides lives in [`samples/QuickStart`](../../samples/QuickStart).
+The compilable sample referenced by the guides lives in [`samples/QuickStart`](../../samples/QuickStart). Standalone DCB examples and their solutions are listed in [`samples/README.md`](../../samples/README.md).

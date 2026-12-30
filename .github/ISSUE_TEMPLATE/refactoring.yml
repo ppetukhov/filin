@@ -17,7 +17,7 @@ body:
         - Filin.EventStore.Postgres
         - Filin.ProjectionStore.AdoNet
         - Filin.Generators
-        - Playground
+        - Samples
         - Docs / examples
         - Build / release tooling
         - Other / not sure

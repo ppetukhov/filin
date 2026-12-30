@@ -11,7 +11,7 @@ You can help by:
 * Reporting bugs and suggesting improvements through
   [GitHub Issues](https://github.com/ppetukhov/filin/issues)
 * Improving the documentation, the examples in `docs/en/examples/` /
-  `docs/ru/examples/`, the sample in `samples/`, or `playground/`
+  `docs/ru/examples/`, or the samples in `samples/`
 * Fixing bugs, adding tests, or implementing features via pull requests
 * Reviewing pull requests and participating in discussions
 
@@ -28,7 +28,7 @@ open a public issue with vulnerability details.
   `net10.0` and `net11.0`; applications target `net11.0`. The repository uses
   C# preview features.
 * [Docker](https://docs.docker.com/get-docker/) with Docker Compose for
-  integration tests and the local playground.
+  integration tests and the local QuickStart sample.
 * A PostgreSQL client is not required; the databases run in containers.
 
 ## Build and local checks
@@ -39,9 +39,8 @@ repository root. On Windows use the matching `.cmd` wrappers (available from
 `cmd.exe`/PowerShell), or run the `.sh` scripts from Git Bash or WSL.
 
 `ci.slnx` and `release.slnx` are generated, untracked solution files.
-`prepare-solution.sh ci` copies `Filin.slnx` and removes the Docker Compose
-project (`.dcproj`). `prepare-solution.sh release` additionally removes
-`playground/**` and test projects.
+`prepare-solution.sh ci` copies `Filin.slnx`. `prepare-solution.sh release`
+removes `samples/**` and test projects.
 
 The main local check prepares the CI solution, restores packages, verifies
 formatting, builds in Release, and runs unit tests:
@@ -64,7 +63,7 @@ Individual steps are available too:
 ./eng/scripts/check-docs.sh
 ```
 
-Formatting must run as **two passes**, because test and playground code
+Formatting must run as **two passes**, because test and sample code
 references source-generated members that the first pass cannot resolve;
 `format.sh` runs both passes.
 
@@ -99,37 +98,34 @@ To run a single test:
 Other xUnit v3 MTP filters include `--filter-class`, `--filter-namespace`,
 `--filter-trait`, and `--filter-not-trait`.
 
-### Integration tests and playground
+### Integration tests and samples
 
 Integration tests are tagged with `[Trait("Category", "Integration")]`. The
 `EventStorePostgresIntegrationTests` and `ProjectionStorePostgresIntegrationTests`
 suites under `src/*/tests/Integration` run on both `net10.0` and `net11.0` and
-start their own isolated database containers. The `playground/Playground.Web.Tests`
-suites run on `net11.0` and require Docker and a root `.env` copied from
-`.env.example`:
+start their own isolated database containers. DCB examples under
+`samples/*/tests` are scenario tests that run without Docker or PostgreSQL:
 
 ```bash
-cp .env.example .env
+dotnet test samples/BikeRental/BikeRental.slnx -c Release
+```
+
+Integration tests require Docker:
+
+```bash
 ./eng/scripts/test.sh integration
 ```
 
-`DockerComposeFixture` starts the stack with
-`docker compose --env-file .env -p filin-playground-tests --profile test -f eng/docker/docker-compose.yml -f eng/docker/docker-compose.test.yml up -d --build`,
-waits for `/health` at `http://localhost:8880`, and tears the stack down with
-`down -v`. The database init script `postgres/init/00-init.sh` aborts if
+The database init script `postgres/init/00-init.sh` aborts if
 `PG_CRON_WORKER_PASSWORD`, `EVENT_STORE_APP_PASSWORD`, or
 `PROJECTION_STORE_APP_PASSWORD` is empty.
 
-Useful options for working with an existing environment:
-
-* Set `TEST_BACKEND_URL` to test an already running backend and skip Docker
-  Compose.
-* Set `DOCKER_COMPOSE_NO_BUILD=1` to reuse existing images.
-
-To run the host locally:
+To run the QuickStart sample locally (copy `.env.example` to `.env` first):
 
 ```bash
-dotnet run --project playground/Playground.Web
+cp .env.example .env
+docker compose --env-file .env -f eng/docker/docker-compose.yml -p filin-quickstart up -d --build db
+dotnet run --project samples/QuickStart/src/QuickStart.Web
 ```
 
 Add pgAdmin for development with:
@@ -150,7 +146,7 @@ docker compose --env-file .env -f eng/docker/docker-compose.yml --profile develo
   an analyzer, not shipped as a separate package. Generator tests live in
   `src/Filin.Abstractions/tests/Filin.Generators.Tests`.
 * `GetTags()`, `ToDcbEvent()`, and type manifests used by tests and the
-  playground are source-generated. Rebuild after generator changes before
+  samples are source-generated. Rebuild after generator changes before
   investigating downstream compile errors.
 * Every source and generator project under `src/` has
   `PublicAPI.Shipped.txt` and `PublicAPI.Unshipped.txt` (with

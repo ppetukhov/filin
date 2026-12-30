@@ -82,19 +82,17 @@ The descriptor is registered in the generated type manifest under the composite 
 
 ### Example: Library Loans
 
-The LibraryLoans playground renews a loan knowing only the copy barcode. Stage 1 reads copy loan state from the command's `copy` tag; stages 2 and 3 derive the borrower and book identifiers from `CopyLoanState`:
+The LibraryLoans sample renews a loan knowing only the copy barcode. Stage 1 reads copy loan state from the command's `copy` tag; stages 2 and 3 derive the borrower and book identifiers from `CopyLoanState`:
 
 ```csharp
 public sealed partial record RenewLoan(
-    [EventTag("copy")] CopyId CopyId,
-    DateTimeOffset Now,
-    int Days) : ICommand<RenewLoanState>;
+    [EventTag("copy")] string CopyId) : ICommand<RenewLoanState>;
 
 public sealed record RenewLoanState
 {
     public CopyLoanState? Copy { get; init; }
     public MemberStatusState? Member { get; init; }
-    public ReserveBookState? Book { get; init; }
+    public BookReservationsState? Book { get; init; }
 }
 
 [ChainedProjector("RenewLoanStateProjector")]
@@ -102,7 +100,7 @@ public sealed record RenewLoanState
 [ChainStageTag(1, "copy")]
 [ChainStage(2, typeof(MemberStatusStateProjector), nameof(RenewLoanState.Member))]
 [ChainStageTag(2, "member", FromStage = 1, FromState = nameof(CopyLoanState.BorrowerId))]
-[ChainStage(3, typeof(ReserveBookStateProjector), nameof(RenewLoanState.Book))]
+[ChainStage(3, typeof(BookReservationsStateProjector), nameof(RenewLoanState.Book))]
 [ChainStageTag(3, "book", FromStage = 1, FromState = nameof(CopyLoanState.BookId))]
 sealed partial class RenewLoanStateProjector : IChainedProjector<RenewLoanState>;
 ```

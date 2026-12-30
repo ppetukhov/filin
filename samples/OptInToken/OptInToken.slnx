@@ -1,0 +1,4 @@
+<Solution>
+  <Project Path="src/OptInToken.Domain/OptInToken.Domain.csproj" />
+  <Project Path="tests/OptInToken.Tests/OptInToken.Tests.csproj" />
+</Solution>

@@ -11,7 +11,6 @@ CONFIGURATION="${CONFIGURATION:-Release}"
 FORMAT_EXCLUDED_PATHS=(
   src/Filin/tests/
   src/Filin.Abstractions/tests/
-  playground/
   samples/
   benchmarks/
 )

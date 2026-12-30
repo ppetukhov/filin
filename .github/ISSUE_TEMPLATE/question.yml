@@ -37,7 +37,7 @@ body:
         .NET SDK:
         PostgreSQL version:
         Operating system:
-        Deployment mode (e.g. standalone service, Playground):
+        Deployment mode (e.g. standalone service, Samples):
   - type: checkboxes
     id: checks
     attributes:

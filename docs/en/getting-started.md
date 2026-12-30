@@ -334,7 +334,7 @@ From the repository root, start the development database from the Compose file u
 ```bash
 cp .env.example .env
 docker compose --env-file .env -f eng/docker/docker-compose.yml -p filin-quickstart up -d --build db
-dotnet run --project samples/QuickStart/QuickStart.Web
+dotnet run --project samples/QuickStart/src/QuickStart.Web
 ```
 
 The sample's default `appsettings.json` uses the Compose database roles and database `filin`. If you use a standalone PostgreSQL instance with the scripts from step 2, override both connection strings, for example:
@@ -342,7 +342,7 @@ The sample's default `appsettings.json` uses the Compose database roles and data
 ```bash
 export ConnectionStrings__EventStore="Host=localhost;Port=5432;Database=filin;Username=postgres;Password=postgres"
 export ConnectionStrings__ProjectionStore="$ConnectionStrings__EventStore"
-dotnet run --project samples/QuickStart/QuickStart.Web
+dotnet run --project samples/QuickStart/src/QuickStart.Web
 ```
 
 Create a course, register a student, subscribe the student, and query active courses:

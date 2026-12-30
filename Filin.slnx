@@ -20,7 +20,7 @@
   <Folder Name="/docs/en/examples/">
     <File Path="docs/en/examples/BikeRental.md" />
     <File Path="docs/en/examples/DynamicProductPrice.md" />
-    <File Path="docs/en/examples/Edu.md" />
+    <File Path="docs/en/examples/CourseSubscriptions.md" />
     <File Path="docs/en/examples/InvoiceNumber.md" />
     <File Path="docs/en/examples/LibraryLoans.md" />
     <File Path="docs/en/examples/OptInToken.md" />
@@ -39,7 +39,7 @@
   <Folder Name="/docs/ru/examples/">
     <File Path="docs/ru/examples/BikeRental.md" />
     <File Path="docs/ru/examples/DynamicProductPrice.md" />
-    <File Path="docs/ru/examples/Edu.md" />
+    <File Path="docs/ru/examples/CourseSubscriptions.md" />
     <File Path="docs/ru/examples/InvoiceNumber.md" />
     <File Path="docs/ru/examples/LibraryLoans.md" />
     <File Path="docs/ru/examples/OptInToken.md" />
@@ -48,20 +48,56 @@
     <File Path="docs/ru/examples/README.md" />
     <File Path="docs/ru/examples/UniqueUsername.md" />
   </Folder>
-  <Folder Name="/samples/" />
-  <Folder Name="/samples/QuickStart/">
+  <Folder Name="/samples/">
     <File Path="samples/Directory.Build.props" />
-    <Project Path="samples/QuickStart/QuickStart.Domain/QuickStart.Domain.csproj" />
-    <Project Path="samples/QuickStart/QuickStart.Web/QuickStart.Web.csproj" />
+    <File Path="samples/README.md" />
+  </Folder>
+  <Folder Name="/samples/BikeRental/">
+    <Project Path="samples/BikeRental/src/BikeRental.Domain/BikeRental.Domain.csproj" />
+    <Project Path="samples/BikeRental/tests/BikeRental.Tests/BikeRental.Tests.csproj" />
+  </Folder>
+  <Folder Name="/samples/CourseSubscriptions/">
+    <Project Path="samples/CourseSubscriptions/src/CourseSubscriptions.Domain/CourseSubscriptions.Domain.csproj" />
+    <Project Path="samples/CourseSubscriptions/tests/CourseSubscriptions.Tests/CourseSubscriptions.Tests.csproj" />
+  </Folder>
+  <Folder Name="/samples/DynamicProductPrice/">
+    <Project Path="samples/DynamicProductPrice/src/DynamicProductPrice.Domain/DynamicProductPrice.Domain.csproj" />
+    <Project Path="samples/DynamicProductPrice/tests/DynamicProductPrice.Tests/DynamicProductPrice.Tests.csproj" />
+  </Folder>
+  <Folder Name="/samples/InvoiceNumber/">
+    <Project Path="samples/InvoiceNumber/src/InvoiceNumber.Domain/InvoiceNumber.Domain.csproj" />
+    <Project Path="samples/InvoiceNumber/tests/InvoiceNumber.Tests/InvoiceNumber.Tests.csproj" />
+  </Folder>
+  <Folder Name="/samples/LibraryLoans/">
+    <Project Path="samples/LibraryLoans/src/LibraryLoans.Domain/LibraryLoans.Domain.csproj" />
+    <Project Path="samples/LibraryLoans/tests/LibraryLoans.Tests/LibraryLoans.Tests.csproj" />
+  </Folder>
+  <Folder Name="/samples/OptInToken/">
+    <Project Path="samples/OptInToken/src/OptInToken.Domain/OptInToken.Domain.csproj" />
+    <Project Path="samples/OptInToken/tests/OptInToken.Tests/OptInToken.Tests.csproj" />
+  </Folder>
+  <Folder Name="/samples/PreventRecordDuplication/">
+    <Project Path="samples/PreventRecordDuplication/src/PreventRecordDuplication.Domain/PreventRecordDuplication.Domain.csproj" />
+    <Project Path="samples/PreventRecordDuplication/tests/PreventRecordDuplication.Tests/PreventRecordDuplication.Tests.csproj" />
+  </Folder>
+  <Folder Name="/samples/ProductReviews/">
+    <Project Path="samples/ProductReviews/src/ProductReviews.Domain/ProductReviews.Domain.csproj" />
+    <Project Path="samples/ProductReviews/tests/ProductReviews.Tests/ProductReviews.Tests.csproj" />
+  </Folder>
+  <Folder Name="/samples/QuickStart/">
+    <Project Path="samples/QuickStart/src/QuickStart.Domain/QuickStart.Domain.csproj" />
+    <Project Path="samples/QuickStart/src/QuickStart.Web/QuickStart.Web.csproj" />
     <Project Path="samples/QuickStart/tests/QuickStart.Tests/QuickStart.Tests.csproj" />
+  </Folder>
+  <Folder Name="/samples/UniqueUsername/">
+    <Project Path="samples/UniqueUsername/src/UniqueUsername.Domain/UniqueUsername.Domain.csproj" />
+    <Project Path="samples/UniqueUsername/tests/UniqueUsername.Tests/UniqueUsername.Tests.csproj" />
   </Folder>
   <Folder Name="/eng/">
     <File Path="eng/Versions.props" />
   </Folder>
   <Folder Name="/eng/docker/">
     <File Path="eng/docker/Dockerfile" />
-    <File Path="eng/docker/docker-compose.override.yml" />
-    <File Path="eng/docker/docker-compose.test.yml" />
     <File Path="eng/docker/docker-compose.yml" />
   </Folder>
   <Folder Name="/eng/msbuild/">
@@ -80,51 +116,7 @@
   <Folder Name="/eng/Release.Automation/tests/">
     <Project Path="eng/Release.Automation/tests/Release.Automation.Tests.csproj" Id="39981aa0-46e6-4f9a-9941-51d40140448b" />
   </Folder>
-  <Folder Name="/playground/">
-    <File Path="playground/Directory.Build.props" />
-    <Project Path="playground/Playground.Web.Tests/Playground.Web.Tests.csproj" Id="ff367304-d366-4280-abc0-501494512f37" />
-    <Project Path="playground/Playground.Web/Playground.Web.csproj" />
-  </Folder>
-  <Folder Name="/playground/BikeRental/">
-    <Project Path="playground/BikeRental/BikeRental.Contract/BikeRental.Contract.csproj" Id="047c5509-4c71-4cf1-8c17-f229ccac5505" />
-    <Project Path="playground/BikeRental/BikeRental/BikeRental.csproj" Id="e04c1bab-818b-451b-9c9c-0cda5d13e63f" />
-  </Folder>
-  <Folder Name="/playground/Common/">
-    <Project Path="playground/Common/ValueObjects/ValueObjects.csproj" Id="3b5139ee-039f-4357-b502-60bb4c1f4e94" />
-  </Folder>
-  <Folder Name="/playground/DynamicProductPrice/">
-    <Project Path="playground/DynamicProductPrice/DynamicProductPrice.Contract/DynamicProductPrice.Contract.csproj" Id="0a045656-3854-44d5-b4ba-bd9254bb6c71" />
-    <Project Path="playground/DynamicProductPrice/DynamicProductPrice/DynamicProductPrice.csproj" Id="b3ece4f2-b541-408e-8b72-8a3f6a89befa" />
-  </Folder>
-  <Folder Name="/playground/Edu/">
-    <Project Path="playground/Education/Edu.App/Edu.App.csproj" Id="52698aac-1988-4001-be45-65ad8a617283" />
-    <Project Path="playground/Education/Edu.Contract/Edu.Contract.csproj" />
-    <Project Path="playground/Education/Edu/Edu.csproj" />
-  </Folder>
-  <Folder Name="/playground/InvoiceNumber/">
-    <Project Path="playground/InvoiceNumber/InvoiceNumber.Contract/InvoiceNumber.Contract.csproj" Id="1d3c389f-f83f-4177-a1fe-00d58a474edb" />
-    <Project Path="playground/InvoiceNumber/InvoiceNumber/InvoiceNumber.csproj" Id="9c0bf4c3-ec9a-42a7-8c7e-0e7ffdd4dee8" />
-  </Folder>
-  <Folder Name="/playground/LibraryLoans/">
-    <Project Path="playground/LibraryLoans/LibraryLoans.Contract/LibraryLoans.Contract.csproj" Id="ff5f20e1-23c2-4d04-91fb-99e3a1d869aa" />
-    <Project Path="playground/LibraryLoans/LibraryLoans/LibraryLoans.csproj" Id="316e6df5-9726-4d5a-941d-d8bc9b5d74fb" />
-  </Folder>
-  <Folder Name="/playground/OptInToken/">
-    <Project Path="playground/OptInToken/OptInToken.Contract/OptInToken.Contract.csproj" Id="b25ee551-810a-409a-b85a-829116f35e97" />
-    <Project Path="playground/OptInToken/OptInToken/OptInToken.csproj" Id="dd72e05d-62b1-4f7d-8391-3abfdd9aeebb" />
-  </Folder>
-  <Folder Name="/playground/PreventRecordDuplication/">
-    <Project Path="playground/PreventRecordDuplication/PreventRecordDuplication.Contract/PreventRecordDuplication.Contract.csproj" Id="95a38315-5e99-481e-84a5-ed2a00a4b695" />
-    <Project Path="playground/PreventRecordDuplication/PreventRecordDuplication/PreventRecordDuplication.csproj" Id="399892f0-bb93-4b8a-9b12-9b43c2471a12" />
-  </Folder>
-  <Folder Name="/playground/ProductReviews/">
-    <Project Path="playground/ProductReviews/ProductReviews.Contract/ProductReviews.Contract.csproj" Id="d598782b-2ef0-4f21-9afb-3837da89eedb" />
-    <Project Path="playground/ProductReviews/ProductReviews/ProductReviews.csproj" Id="92d07120-e085-4739-8f23-d480923c90bb" />
-  </Folder>
-  <Folder Name="/playground/UniqueUsername/">
-    <Project Path="playground/UniqueUsername/UniqueUsername.Contract/UniqueUsername.Contract.csproj" />
-    <Project Path="playground/UniqueUsername/UniqueUsername/UniqueUsername.csproj" />
-  </Folder>
+
   <Folder Name="/Solution Items/">
     <File Path=".editorconfig" />
     <File Path=".env.example" />
@@ -188,8 +180,4 @@
   <Folder Name="/src/Filin/tests/">
     <Project Path="src/Filin/tests/Filin.Tests.csproj" />
   </Folder>
-  <Project Path="eng/docker/docker-compose.dcproj">
-    <Platform Project="AnyCPU" />
-    <Build />
-  </Project>
 </Solution>

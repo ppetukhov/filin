@@ -20,7 +20,7 @@
   </ItemGroup>
 
   <ItemGroup>
-    <ProjectReference Include="..\..\QuickStart.Domain\QuickStart.Domain.csproj" />
+    <ProjectReference Include="..\..\src\QuickStart.Domain\QuickStart.Domain.csproj" />
   </ItemGroup>
 
   <ItemGroup>

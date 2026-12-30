@@ -1,0 +1,4 @@
+<Solution>
+  <Project Path="src/UniqueUsername.Domain/UniqueUsername.Domain.csproj" />
+  <Project Path="tests/UniqueUsername.Tests/UniqueUsername.Tests.csproj" />
+</Solution>

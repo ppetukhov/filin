@@ -22,7 +22,7 @@
 
 - [ ] Formatting verified (`./eng/scripts/format.sh --verify`)
 - [ ] Unit tests (`./eng/scripts/test.sh unit`)
-- [ ] Integration tests / playground (`./eng/scripts/test.sh integration`, if applicable)
+- [ ] Integration tests (`./eng/scripts/test.sh integration`, if applicable)
 
 ## Breaking changes and public API
 

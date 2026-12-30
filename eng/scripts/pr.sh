@@ -303,7 +303,7 @@ analyze() {
     [[ -n "$path" ]] || continue
 
     case "$path" in
-      */tests/*|tests/*|*Tests.cs|*Test.cs|*Tests.csproj|playground/Playground.Web.Tests/*)
+      */tests/*|tests/*|*Tests.cs|*Test.cs|*Tests.csproj)
         C_TEST_FILES=$((C_TEST_FILES + 1))
         C_TESTS_CHANGED=true
         ;;
@@ -335,7 +335,7 @@ analyze() {
     esac
 
     case "$path" in
-      *IntegrationTests*|playground/Playground.Web.Tests/*|src/Filin.EventStore.Postgres/*|src/Filin.ProjectionStore.AdoNet/*|postgres/*|eng/docker/*|playground/Playground.Web/*)
+      *IntegrationTests*|src/Filin.EventStore.Postgres/*|src/Filin.ProjectionStore.AdoNet/*|postgres/*|eng/docker/*)
         C_INTEGRATION_RELEVANT=true
         ;;
     esac
@@ -904,7 +904,7 @@ cmd_draft() {
           case "$label" in
             "Formatting verified"*) checked="$RAN_FORMAT" ;;
             "Unit tests"*) checked="$RAN_UNIT" ;;
-            "Integration tests / playground"*) checked="$RAN_INTEGRATION" ;;
+            "Integration tests"*) checked="$RAN_INTEGRATION" ;;
           esac
           ;;
         "Checklist")
@@ -1093,11 +1093,11 @@ validate_body() {
             errors+=("--ran-unit was passed but 'Unit tests' is unchecked; check it in the body.")
           fi
           ;;
-        "Integration tests / playground"*)
+        "Integration tests"*)
           if [[ "$checked" == true && "$RAN_INTEGRATION" != true ]]; then
-            errors+=("'Integration tests / playground' is checked but --ran-integration was not passed; pass it only if integration tests actually ran, or uncheck the box.")
+            errors+=("'Integration tests' is checked but --ran-integration was not passed; pass it only if integration tests actually ran, or uncheck the box.")
           elif [[ "$checked" != true && "$RAN_INTEGRATION" == true ]]; then
-            errors+=("--ran-integration was passed but 'Integration tests / playground' is unchecked; check it in the body.")
+            errors+=("--ran-integration was passed but 'Integration tests' is unchecked; check it in the body.")
           fi
           ;;
         "I did not edit"*)
