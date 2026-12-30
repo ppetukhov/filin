@@ -1,124 +1,47 @@
-# Аренда велосипедов — Dynamic Consistency Boundaries (DCB) с Filin
+# Bike Rental
 
 [English](../../en/examples/BikeRental.md) | [Русский](BikeRental.md)
 
-Реализация примера **Bike Rental** по спецификации [dcb.events/examples/bike-rental/](https://dcb.events/examples/bike-rental/) на библиотеке **Filin** с поддержкой **DCB**. Исходный код — в `playground/BikeRental`.
+По мотивам [dcb.events/examples/bike-rental](https://dcb.events/examples/bike-rental/). Пример: [`samples/BikeRental`](../../../samples/BikeRental/README.md).
 
----
+## Задача
 
-## 🎯 Задача
+- Велосипед можно арендовать только в статусе `Available`, но не `Rented` или `InRepair`.
+- Участник может одновременно арендовать не более двух велосипедов и возвращать только свои.
+- Возвращённый с повреждением велосипед сразу отправляется в ремонт в рамках того же решения.
 
-Правила аренды затрагивают несколько сущностей одновременно:
+Основная проблема — согласованно проверять доступность велосипеда, лимит аренд участника и атомарный ремонт при повреждённом возврате, не блокируя данные других велосипедов и участников.
 
-1. **Жизненный цикл велосипеда**: `Available` → `Rented` → `InRepair` → `Available`.
-2. **Лимит аренды**: у участника одновременно не более **2 активных аренд**.
-3. **Проверка владельца**: вернуть велосипед может только арендовавший его участник.
-4. **Повреждённый возврат**: возврат повреждённого велосипеда должен атомарно переводить его в `InRepair` без промежуточного состояния доступности.
+## Традиционные подходы
 
-### Основная проблема:
+- **Отдельные агрегаты `Bike` и `Member`:** каждый агрегат остаётся небольшим, но лимит аренд и проверка владельца охватывают обе сущности; проверки по read-модели и компенсирующие саги дают лишь eventual consistency и могут отменить аренду после подтверждения.
+- **Более крупный агрегат (например `Fleet`):** объединение велосипедов и участников в один агрегат возвращает строгую согласованность, но каждая команда блокирует весь парк и создаёт конкуренцию.
+- **Паттерн резервирования:** сначала зарезервировать велосипед и слот участника, затем подтвердить аренду и освободить резерв при ошибке; это добавляет дополнительные состояния, задержку и очистку брошенных резервов.
 
-Как проверить доступность `Bike` и число аренд `Member` при `RentBike`, не создавая монолитный aggregate root, не допуская гонок и не используя сложные компенсации?
+## Модель DCB
 
----
+События: `BikeAddedToFleet`, `BikeRented`, `BikeReturned`, `BikeSentToRepair`, `BikeRepaired`.
 
-## 🏛 Традиционные подходы
+Команды: `AddBikeToFleet`, `SendBikeToRepair`, `RepairBike`, `RentBike`, `ReturnBike`.
 
-### 1. Монолитный `FleetAggregate`
+Проекции:
 
-Все велосипеды и участники в одном aggregate root. Каждая команда блокирует весь парк; параллельные запросы вызывают массу конфликтов.
+- `status` велосипеда: `Unknown` → `Available` → `Rented` / `InRepair`;
+- `activeRentals` участника: увеличивается на `BikeRented`, уменьшается на `BikeReturned`;
+- `BikeRentedByMember(bike, member)` для проверки владельца при возврате.
 
-### 2. Саги с eventual consistency
+`RentBike` и `ReturnBike` несут теги `bike` и `member`, поэтому конкурентные аренды одним участником или одного велосипеда попадают в одну границу согласованности.
 
-Отдельные `Bike` и `Member` с асинхронной компенсацией при превышении лимита. Плохой UX (подтверждение аренды отменяется позже) и риск реальных конфликтов.
+## Реализация на Filin
 
-### 3. Внешние блокировки БД
+`BikeStatus` — перечисление. `BikeStateProjector` обслуживает команды жизненного цикла велосипеда; `RentalStateProjector` проецирует события велосипедов и аренды участников в словари по идентификаторам, поэтому decider ищет только сущности из команды. Повреждённый возврат возвращает два события, которые добавляются атомарно.
 
-`SELECT FOR UPDATE` по read-таблицам нарушает изоляцию Event Sourcing и связывает логику с БД.
+## Сценарии
 
----
+Тесты покрывают аренду доступного, занятого, отремонтированного велосипеда, аренду третьего велосипеда, отправку арендованного велосипеда в ремонт, возврат своего, чужого и повреждённого велосипеда, а также повторную аренду после возврата.
 
-## ⚡ Подход Filin
+Запуск:
 
-Границы строятся динамически по тегам событий и команд.
-
-### Ключевые концепции:
-
-#### 1. Динамические границы по тегам
-
-```csharp
-public sealed partial record RentBike(
-    [EventTag("bike")] BikeId BikeId,
-    [EventTag("member")] MemberId MemberId) : ICommand<RentBikeState>;
+```bash
+dotnet test samples/BikeRental/BikeRental.slnx -c Release
 ```
-
-При `RentBike` граница включает события `bike:{bikeId}` **и** `member:{memberId}`, не затрагивая остальных.
-
-#### 2. Состояния и deciders
-
-`RentBikeStateProjector` строит лёгкое состояние:
-
-```csharp
-public sealed record RentBikeState
-{
-    public BikeStatus Status { get; init; } = BikeStatus.Unknown;
-    public int ActiveRentalsCount { get; init; }
-}
-```
-
-Decider проверяет инварианты:
-
-```csharp
-public static DecideResult Decide(RentBike command, RentBikeState state)
-{
-    if (state.Status != BikeStatus.Available)
-        return DomainErrors.Bike.NotAvailable(command.BikeId);
-
-    if (state.ActiveRentalsCount >= MaxActiveRentals)
-        return DomainErrors.Member.LimitReached(command.MemberId, MaxActiveRentals);
-
-    return ToEvent(command);
-}
-```
-
-#### 3. Атомарная запись нескольких событий
-
-При возврате повреждённого велосипеда `ReturnBikeDecider` атомарно создаёт два события:
-
-```csharp
-var bikeReturnedEvent = new V1.BikeReturned(command.BikeId, command.MemberId).ToDcbEvent(command);
-var bikeSentToRepairEvent = new V1.BikeSentToRepair(command.BikeId).ToDcbEvent(command);
-return (bikeReturnedEvent, bikeSentToRepairEvent);
-```
-
-#### 4. FailFast-проекторы
-
-```csharp
-var evt => throw new UnexpectedEventTypeException(evt?.GetType())
-```
-
-Проекторы не маскируют неожиданные события.
-
-#### 5. Фабрика DomainErrors
-
-Ошибки бизнес-правил возвращаются через `DecideResult`/`DomainErrors` и отображаются в HTTP `422` Problem Details.
-
----
-
-## 🌐 REST API
-
-- `POST /bike-rental/bikes` — добавить велосипед (`201 Created`)
-- `GET /bike-rental/bikes/{bikeId}` — статус велосипеда (`200 OK`)
-- `POST /bike-rental/bikes/{bikeId}/rent` — арендовать (`201 Created`)
-- `POST /bike-rental/bikes/{bikeId}/return` — вернуть (`200 OK`)
-- `POST /bike-rental/bikes/{bikeId}/send-to-repair` — отправить в ремонт (`200 OK`)
-- `POST /bike-rental/bikes/{bikeId}/repair` — завершить ремонт (`200 OK`)
-- `GET /bike-rental/members/{memberId}/rentals` — активные аренды участника (`200 OK`)
-
----
-
-## 💡 Вывод
-
-1. **Параллелизм**: независимые велосипеды и участники работают параллельно.
-2. **Строгие инварианты**: лимит аренд и проверка владельца согласованы в динамической границе.
-3. **Чистая логика**: deciders и projectors легко тестировать.
-4. **Декларативные границы**: `[EventTag]` и `[QueryTagParameters]` заменяют блокировки.

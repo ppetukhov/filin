@@ -1,0 +1,4 @@
+<Solution>
+  <Project Path="src/LibraryLoans.Domain/LibraryLoans.Domain.csproj" />
+  <Project Path="tests/LibraryLoans.Tests/LibraryLoans.Tests.csproj" />
+</Solution>

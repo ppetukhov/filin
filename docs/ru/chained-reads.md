@@ -82,19 +82,17 @@ Filin реализует цепочки чтений как полноценну
 
 ### Пример: Library Loans
 
-Playground LibraryLoans продлевает выдачу, зная только штрихкод экземпляра. Стадия 1 читает состояние выдачи экземпляра по тегу команды `copy`; стадии 2 и 3 выводят идентификаторы участника и книги из `CopyLoanState`:
+Sample LibraryLoans продлевает выдачу, зная только штрихкод экземпляра. Стадия 1 читает состояние выдачи экземпляра по тегу команды `copy`; стадии 2 и 3 выводят идентификаторы участника и книги из `CopyLoanState`:
 
 ```csharp
 public sealed partial record RenewLoan(
-    [EventTag("copy")] CopyId CopyId,
-    DateTimeOffset Now,
-    int Days) : ICommand<RenewLoanState>;
+    [EventTag("copy")] string CopyId) : ICommand<RenewLoanState>;
 
 public sealed record RenewLoanState
 {
     public CopyLoanState? Copy { get; init; }
     public MemberStatusState? Member { get; init; }
-    public ReserveBookState? Book { get; init; }
+    public BookReservationsState? Book { get; init; }
 }
 
 [ChainedProjector("RenewLoanStateProjector")]
@@ -102,7 +100,7 @@ public sealed record RenewLoanState
 [ChainStageTag(1, "copy")]
 [ChainStage(2, typeof(MemberStatusStateProjector), nameof(RenewLoanState.Member))]
 [ChainStageTag(2, "member", FromStage = 1, FromState = nameof(CopyLoanState.BorrowerId))]
-[ChainStage(3, typeof(ReserveBookStateProjector), nameof(RenewLoanState.Book))]
+[ChainStage(3, typeof(BookReservationsStateProjector), nameof(RenewLoanState.Book))]
 [ChainStageTag(3, "book", FromStage = 1, FromState = nameof(CopyLoanState.BookId))]
 sealed partial class RenewLoanStateProjector : IChainedProjector<RenewLoanState>;
 ```

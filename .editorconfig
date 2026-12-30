@@ -455,7 +455,7 @@ dotnet_diagnostic.FAA0002.severity = none
 [**/Filin.Abstractions/tests/**.cs]
 dotnet_diagnostic.IDE0005.severity = none
 
-[playground/**.cs]
+[samples/**.cs]
 # IDE0046: Convert to conditional expression
 dotnet_diagnostic.IDE0046.severity = suggestion
 # CA1308: Normalize strings to uppercase

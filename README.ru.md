@@ -109,7 +109,7 @@ app.Run();
 - [Начало работы](docs/ru/getting-started.md) — полная настройка и пошаговый разбор компилируемого sample ([English](docs/en/getting-started.md)).
 - [Архитектура](docs/ru/architecture.md) — концепции DCB, жизненные циклы команд и запросов, повторы и сохранение проекций ([English](docs/en/architecture.md)).
 - [Примеры](docs/ru/examples/README.md) — девять доменных примеров DCB на Filin ([English](docs/en/examples/README.md)).
-- [Playground](playground/Playground.Web/README.md) — запуск полного примера локально.
+- [Примеры кода](samples/README.md) — запуск QuickStart и самостоятельные DCB-примеры.
 - [Бенчмарки](docs/ru/benchmarks.md) — методика воспроизводимых замеров и GitHub Actions workflow ([English](docs/en/benchmarks.md)).
 - [DCB Specification](https://dcb.events/specification/) и [Related topics](https://dcb.events/topics/).
 

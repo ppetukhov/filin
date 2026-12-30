@@ -1,0 +1,5 @@
+<Solution>
+  <Project Path="src/QuickStart.Domain/QuickStart.Domain.csproj" />
+  <Project Path="src/QuickStart.Web/QuickStart.Web.csproj" />
+  <Project Path="tests/QuickStart.Tests/QuickStart.Tests.csproj" />
+</Solution>

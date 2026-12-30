@@ -1,5 +1,5 @@
 name: Bug report
-description: Report a problem with Filin, its generators, SQL scripts, or playground.
+description: Report a problem with Filin, its generators, SQL scripts, or samples.
 title: "[Bug]: "
 body:
   - type: markdown
@@ -57,7 +57,7 @@ body:
         .NET SDK:
         PostgreSQL version:
         Operating system:
-        Deployment mode (e.g. standalone service, Playground):
+        Deployment mode (e.g. standalone service, Samples):
   - type: dropdown
     id: area
     attributes:
@@ -69,7 +69,7 @@ body:
         - Filin.EventStore.Postgres
         - Filin.ProjectionStore.AdoNet
         - Filin.Generators
-        - Playground
+        - Samples
         - Documentation
         - Other / not sure
     validations:

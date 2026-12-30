@@ -334,7 +334,7 @@ sealed partial class ActiveCoursesProjector : IProjector<ActiveCourses>
 ```bash
 cp .env.example .env
 docker compose --env-file .env -f eng/docker/docker-compose.yml -p filin-quickstart up -d --build db
-dotnet run --project samples/QuickStart/QuickStart.Web
+dotnet run --project samples/QuickStart/src/QuickStart.Web
 ```
 
 `appsettings.json` sample по умолчанию использует роли и базу `filin` из Compose. Если вы используете отдельный PostgreSQL с ручным применением скриптов из шага 2, переопределите обе строки подключения:
@@ -342,7 +342,7 @@ dotnet run --project samples/QuickStart/QuickStart.Web
 ```bash
 export ConnectionStrings__EventStore="Host=localhost;Port=5432;Database=filin;Username=postgres;Password=postgres"
 export ConnectionStrings__ProjectionStore="$ConnectionStrings__EventStore"
-dotnet run --project samples/QuickStart/QuickStart.Web
+dotnet run --project samples/QuickStart/src/QuickStart.Web
 ```
 
 Создайте курс, зарегистрируйте студента, оформите подписку и запросите активные курсы:
