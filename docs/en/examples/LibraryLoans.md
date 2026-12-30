@@ -11,6 +11,14 @@ Based on [dcb.events/examples/library-loans](https://dcb.events/examples/library
 - A loan cannot be renewed while another member has reserved the book.
 - Renewal scans only the copy; the borrower and book are discovered from the copy's state.
 
+The core problem is renewing a loan based on copy, member, and book state from separate concerns without stale read-model checks or a global lock.
+
+## Traditional approaches
+
+- **`Copy` aggregate:** let the copy handle loans and renewals and query a read model for member suspension and book reservations; read-model lag allows renewals for suspended members or reserved books.
+- **Larger `Book` aggregate:** group copies, reservations, and loans per book; popular books serialize all commands, and member suspension spans multiple books.
+- **Eventual consistency:** allow the renewal and compensate later if another rule is violated; this adds sagas and poor user experience when a physical loan extension must be reversed.
+
 ## DCB model
 
 Events: `CopyAddedToCatalog`, `CopyLent`, `CopyReturned`, `LoanRenewed`, `MemberSuspended`, `MemberReinstated`, `BookReserved`, `ReservationCancelled`.

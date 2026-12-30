@@ -12,6 +12,14 @@ Based on [dcb.events/examples/unique-username](https://dcb.events/examples/uniqu
 - Released usernames stay reserved for a three-day retention period.
 - Decisions depend on the current time, which is passed into commands.
 
+The core problem is enforcing global uniqueness, renames, and retention under concurrency without stale unique indexes or losing claims on failure.
+
+## Traditional approaches
+
+- **Eventual consistency:** check usernames against an asynchronously updated index and revoke one account if two concurrent claims collide; users may see a registration confirmed and later revoked, causing identity confusion.
+- **Dedicated storage:** keep claimed names in a relational unique table or key-value cache and check-and-insert before appending; this creates a dual-write problem with orphaned reservations when one side fails.
+- **Reservation pattern:** reserve a username, verify uniqueness asynchronously, then confirm or fail; this adds multiple state transitions, latency, and cleanup for expired or abandoned reservations.
+
 ## DCB model
 
 Events: `AccountRegistered(username)`, `AccountClosed(username, closedAt)`, `UsernameChanged(oldUsername, newUsername, changedAt)`.

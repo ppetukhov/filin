@@ -11,6 +11,13 @@ Based on [dcb.events/examples/dynamic-product-price](https://dcb.events/examples
 - A replaced price remains valid for a ten-minute grace period.
 - A multi-product cart is accepted or rejected atomically.
 
+The core problem is validating an order against the displayed price and its grace period across independent product and order streams without racing concurrent price changes.
+
+## Traditional approaches
+
+- **Aggregate pattern:** keep product prices and orders in one `Product` or `Catalog` aggregate; strong consistency comes at the cost of serializing all checkouts and price changes for a product, causing contention.
+- **Eventual consistency / read-model price validation:** check a projected price model before accepting an order; the read model must track temporal price history for the grace period, and projection lag can accept an outdated price or reject a valid one.
+
 ## DCB model
 
 Events: `ProductDefined`, `ProductPriceChanged`, `ProductOrdered`, `ProductsOrdered`.

@@ -11,6 +11,14 @@ Based on [dcb.events/examples/course-subscriptions](https://dcb.events/examples/
 - A student can subscribe to at most five courses.
 - A student cannot subscribe to the same course twice.
 
+The core problem is enforcing per-course capacity and per-student subscription limits together without serializing all course and student activity.
+
+## Traditional approaches
+
+- **Eventual consistency:** keep separate `Course` and `Student` aggregates and validate limits against a read model, compensating later; concurrent requests can overbook a course or exceed the limit, and a student may see a subscription revoked.
+- **Larger aggregate:** combine courses and students in one aggregate (for example a university or registration aggregate); consistency is strong, but every course definition, capacity change, and subscription serializes on the same stream.
+- **Reservation pattern / saga:** reserve a seat and a student subscription slot before confirming; this adds multiple steps, latency, and cleanup for expired or failed reservations.
+
 ## DCB model
 
 Events: `CourseDefined`, `CourseCapacityChanged`, `StudentSubscribedToCourse`.

@@ -10,6 +10,14 @@ Based on [dcb.events/examples/bike-rental](https://dcb.events/examples/bike-rent
 - A member can rent at most two bikes at a time and can return only bikes they rented.
 - A bike returned damaged goes to repair in the same decision.
 
+The core problem is enforcing bike availability, per-member rental limits, and atomic damaged returns across bikes and members without locking unrelated data.
+
+## Traditional approaches
+
+- **Separate `Bike` and `Member` aggregates:** each aggregate stays small, but rental limits and return ownership span both entities; read-model checks and compensating sagas provide only eventual consistency and can revoke a rental after confirmation.
+- **Larger aggregate (for example `Fleet`):** grouping bikes and members into one aggregate restores strong consistency, but every command locks the whole fleet and creates contention.
+- **Reservation pattern:** reserve the bike and a member slot before confirming the rental and release them on failure; this adds extra state, latency, and cleanup for abandoned reservations.
+
 ## DCB model
 
 Events: `BikeAddedToFleet`, `BikeRented`, `BikeReturned`, `BikeSentToRepair`, `BikeRepaired`.

@@ -6,7 +6,12 @@ Based on [dcb.events/examples/opt-in-token](https://dcb.events/examples/opt-in-t
 
 ## Challenge
 
-Implement a double opt-in flow that verifies an email address with a short one-time password (OTP). The code can be used once and expires after 60 minutes.
+Implement a double opt-in flow that verifies an email address with a short one-time password (OTP). The code can be used once and expires after 60 minutes. The core problem is enforcing single use and expiration for a short code without a mutable out-of-band token store or a race between concurrent confirmations.
+
+## Traditional approaches
+
+- **Stateless signed token:** encode claims, expiry, and a signature in a JWT or HMAC link; tokens are too long for manual OTP entry, and single-use or revocation requires a server-side blacklist that removes the stateless benefit.
+- **Persisted token:** store the OTP with `used` and `expires_at` flags in a database or TTL cache; this adds cleanup jobs, breaks event-sourced state, and needs locking against concurrent confirmation requests.
 
 ## DCB model
 

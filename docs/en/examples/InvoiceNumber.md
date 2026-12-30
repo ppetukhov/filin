@@ -6,7 +6,13 @@ Based on [dcb.events/examples/invoice-number](https://dcb.events/examples/invoic
 
 ## Challenge
 
-Create invoices with unique numbers that form an unbroken sequence: 1, 2, 3, and so on.
+Create invoices with unique numbers that form an unbroken sequence: 1, 2, 3, and so on. The core problem is assigning the next number safely under concurrency without gaps or duplicates.
+
+## Traditional approaches
+
+- **Eventual consistency:** allocate numbers from an asynchronously updated read model or background worker; concurrent requests or failures can duplicate numbers or leave gaps that are hard to repair.
+- **Dedicated storage:** use a relational sequence, an auto-increment column, or a key-value counter; rollbacks and crashes leave permanent gaps, and the sequence lives outside the event stream.
+- **Reservation pattern:** reserve a number or a block of numbers, confirm it, and release or fail it later; this adds extra steps and latency, and can leak or permanently lose reserved numbers.
 
 ## DCB model
 

@@ -6,7 +6,12 @@ Based on [dcb.events/examples/prevent-record-duplication](https://dcb.events/exa
 
 ## Challenge
 
-Process an operation only once even when the client retries the request. The client supplies an idempotency token together with a server-side order id.
+Process an operation only once even when the client retries the request. The client supplies an idempotency token together with a server-side order id. The core problem is rejecting duplicate retries atomically with order placement without coupling domain identifiers to the client or adding an external token store.
+
+## Traditional approaches
+
+- **Client-generated identifier:** let the client choose the entity id (for example a UUID) and reject a second order with the same id; this gives clients control over domain identity and can expose or encourage probing of identifiers.
+- **Pre-issued server token:** issue and store a temporary token in a database or cache before use and invalidate it on submission; this requires extra infrastructure, TTL cleanup, and locks against concurrent submissions.
 
 ## DCB model
 
