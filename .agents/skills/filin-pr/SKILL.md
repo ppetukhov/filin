@@ -1,5 +1,5 @@
 ---
-name: Filin Pull Request
+name: filin-pull-request
 description: Use when drafting, creating, or updating a GitHub pull request for Filin, including committing pending changes when needed, choosing a title, filling .github/pull_request_template.md from the branch diff, and running gh commands
 ---
 
