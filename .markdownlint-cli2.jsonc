@@ -17,7 +17,6 @@
   },
   "ignores": [
     "src/Filin.Abstractions/gen/Filin.Generators/AnalyzerReleases.*.md",
-    ".github/skills/**",
     ".claude/skills/generated/**",
     "issues/**"
   ],
