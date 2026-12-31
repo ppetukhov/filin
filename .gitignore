@@ -8,14 +8,6 @@
 
 # AI Agents & Assistants (project-local state/overrides)
 .opencode/*
-!.opencode/skills/
-.opencode/skills/*
-!.opencode/skills/filin-analyzer/
-.opencode/skills/filin-analyzer/*
-!.opencode/skills/filin-analyzer/SKILL.md
-!.opencode/skills/filin-pr/
-.opencode/skills/filin-pr/*
-!.opencode/skills/filin-pr/SKILL.md
 .claude/
 !.claude/settings.json
 .cursor/
@@ -25,7 +17,16 @@
 .cline/
 .roo/
 .kilocode/
-.agents/
+
+.agents/*
+!.agents/skills/
+.agents/skills/*
+!.agents/skills/filin-analyzer/
+.agents/skills/filin-analyzer/*
+!.agents/skills/filin-analyzer/SKILL.md
+!.agents/skills/filin-pr/
+.agents/skills/filin-pr/*
+!.agents/skills/filin-pr/SKILL.md
 
 # Local personal instructions & cache
 CLAUDE.local.md
