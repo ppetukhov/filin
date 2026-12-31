@@ -97,7 +97,7 @@ For the template-only checks that CI runs (without git diff or `--ran-*` flags),
 ./eng/scripts/pr.sh validate-template <file>
 ```
 
-`validate` includes these template checks plus the diff/fact checks. CI runs `validate-template` on PR `opened`, `edited`, `reopened`, and `synchronize` events; on failure it creates or updates a single bot comment with the validation errors, and removes that comment when the description passes.
+`validate` includes these template checks plus the diff/fact checks. CI runs `validate-template` on PR `opened`, `edited`, `reopened`, and `synchronize` events (`.github/workflows/pr-template.yml`); `.github/workflows/pr-template-comment.yml` then creates or updates a single bot comment with the validation errors, or removes that comment when the description passes.
 
 If any `pr.sh` command warns about uncommitted changes that belong to the PR, stop, commit them, and rerun the command.
 
