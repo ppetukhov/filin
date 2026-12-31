@@ -1,5 +1,5 @@
 ---
-name: Filin Analyzer Rules
+name: filin-analyzer-rules
 description: Use when adding or changing Roslyn diagnostic analyzers, DiagnosticDescriptors, analyzer localization resources, analyzer docs, or code fixes in Filin
 ---
 

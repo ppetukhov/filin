@@ -17,9 +17,7 @@
   },
   "ignores": [
     "src/Filin.Abstractions/gen/Filin.Generators/AnalyzerReleases.*.md",
-    ".github/skills/**",
     ".claude/skills/generated/**",
-    ".opencode/skills/gortex-*/**",
     "issues/**"
   ],
   "overrides": [
@@ -35,17 +33,6 @@
       "config": {
         "MD041": false,
         "MD012": false
-      },
-      "combine": "merge"
-    },
-    {
-      "filter": [
-        ".github/copilot-instructions.md",
-        ".continue/rules/gortex-communities.md"
-      ],
-      "config": {
-        "MD041": false,
-        "MD060": false
       },
       "combine": "merge"
     }
